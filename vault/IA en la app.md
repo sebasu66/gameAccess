@@ -47,7 +47,7 @@ IA (ese no toca nada de esto).
 
 ### Medido contra OpenRouter de verdad (2026-11-21, con una clave de Seba)
 
-Nueve pedidos reales con los mismos prompts y el mismo esquema que manda `aiSuggestions.ts` (el perfil de prueba:
+Diez pedidos reales (nueve a Gemma, uno a Nemotron) con los mismos prompts y el mismo esquema que manda `aiSuggestions.ts` (el perfil de prueba:
 le gustan Hollow Knight, Hades y Portal 2; no le gusta Call of Duty; tiene Stardew Valley, The Witcher 3, Noita y
 DOOM Eternal).
 
