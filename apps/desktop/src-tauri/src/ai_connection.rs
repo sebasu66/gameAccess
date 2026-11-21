@@ -262,10 +262,10 @@ fn worth_retrying(error: &str) -> bool { error == "failed:json" || error == "fai
 /// Asks the model for an answer in a fixed shape (aiSuggestions.ts builds the prompts and checks every answer against
 /// what really exists). Same errors as `ai_test`, plus "failed:json" when the answer is not the JSON asked for.
 ///
-/// A model without `structured_outputs` can answer almost-JSON that does not parse: measured against OpenRouter on
-/// 2026-11-21, Gemma got it right seven times out of nine. So that answer is asked for **once more** before giving up,
-/// which is what [[IA en la app]] said from the start. A model that takes the schema cannot answer anything else, so
-/// it is never asked twice and the free daily limit is not spent on it.
+/// Any model can answer almost-JSON that does not parse: measured against OpenRouter on 2026-11-21, Gemma (no strict
+/// schema) got it right seven times out of nine, and Particle-1 and LFM3 failed it **with** a strict schema. So that
+/// answer is asked for **once more** before giving up, which is what [[IA en la app]] said from the start. Only a
+/// malformed answer is retried, so a working model never spends two of the free daily requests.
 #[tauri::command]
 pub async fn ai_chat_json(system: String, prompt: String, schema: serde_json::Value) -> Result<serde_json::Value, String> {
     if system.len() + prompt.len() > MAX_PROMPT { return Err("failed:too_long".into()); }
@@ -275,7 +275,7 @@ pub async fn ai_chat_json(system: String, prompt: String, schema: serde_json::Va
         let (response_format, told) = answer_shape(&schema, takes_schema);
         let body = serde_json::json!({ "model": model, "stream": false, "temperature": 0.4, "response_format": response_format,
             "messages": [{ "role": "system", "content": format!("{system}{told}") }, { "role": "user", "content": prompt }] });
-        let tries = if takes_schema { 1 } else { 2 };
+        let tries = 2;
         let mut last = "failed:json".to_string();
         for attempt in 1..=tries {
             match ask_once(&client, &key, &model, &body) {

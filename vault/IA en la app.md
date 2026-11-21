@@ -116,6 +116,51 @@ Game Access con una clave propia (que es otra cosa, porque entonces la clave no 
 esquema estricto (ERNIE 5.5 Flash, Ling 3.2 Flash, Particle-1, LFM3-1.7B) no se probaron todavia: si alguno trae el
 app id de Steam **y** tiene esquema estricto, le gana a Gemma en los dos frentes.
 
+### Medidos los otros gratis, y por que nunca llegaba el app id (2026-11-21, segunda medicion)
+
+Seba pidio medir los cuatro gratis con esquema estricto que faltaban. Salio una causa, no solo una tabla.
+
+**La causa.** `PICKS_SCHEMA` tenia `required: ["name", "why"]`: `steam_app_id` y `year` quedaban afuera. En el modo
+estricto de OpenAI —y por lo tanto de OpenRouter— **un campo que no esta en `required` no es opcional: el modelo lo
+descarta**. Por eso **ningun** modelo con esquema estricto trajo nunca un app id, y parecia un defecto de los modelos
+cuando era del esquema nuestro. Con el esquema cerrado (todos los campos en `required` y `additionalProperties:
+false`, que es lo que el modo estricto pide) **ERNIE paso de 0 a 20 app ids de 20 juegos**.
+
+**Lo medido, con el esquema cerrado y el pedido real de la app:**
+
+| | `baidu/ernie-5.5-flash-preview:free` | `google/gemma-4-31b-it:free` |
+|---|---|---|
+| Esquema estricto | **si** | no (`json_object`) |
+| Tarda | 3,1 - 3,4 s | 3,3 - 3,4 s |
+| Juegos | **20** | 10 |
+| Con app id | **20 de 20** | 10 de 10 |
+| **App ids correctos** | **10/11 y 11/11** | **4/9 y 4/9** |
+| JSON valido | 3 de 3 | 2 de 2 |
+| El «por que» en rioplatense | bien, nombra los juegos del jugador | bien |
+
+Los otros tres gratis con esquema estricto: `particle-ai/particle-1:free` y `liquid/lfm-3-1.7b:free` contestaron bien
+con el esquema **abierto** pero **no parsearon** con el cerrado; `inclusionai/ling-3.2-flash:free` dio 429 del
+proveedor en los cinco intentos y no se pudo medir.
+
+**Correccion de lo que se escribio mas arriba.** La medicion de la manana dejo «se queda Gemma porque trae el app id
+de Steam en los 10». Era cierto que los traia, pero **no se habia verificado si eran los correctos, y en su mayoria
+no lo son**: aciertan 4 de 9, con ids errados por un digito (1057690 en vez de 1057090 para Ori, 504200 en vez de
+504230 para Celeste). Como `resolveSuggestions` solo confia en el id cuando el juego del catalogo con ese id tiene el
+mismo nombre, un id errado no hace dano, pero tampoco sirve de nada: se termina buscando por nombre igual. **La
+ventaja por la que se eligio Gemma era, en la practica, casi inexistente.** Tambien quedo desmentido que Gemma
+tardara ~20 s: hoy tarda 3,4 s, igual que el resto (la medicion de la manana debe haber pegado un momento cargado).
+
+**Recomendacion (pendiente de Seba):** poner **ERNIE 5.5 Flash** por defecto. Misma velocidad, el doble de juegos,
+app ids que sirven, y esquema estricto, con lo que el reintento pasa a ser un seguro que casi no se usa. El riesgo es
+que es un modelo **preview**: los preview se retiran sin aviso, y por eso el selector de Configuracion › IA (que lee
+el catalogo en vivo) es justamente lo que cubre ese riesgo.
+
+**Lo que se cambio ya, sin esperar esa decision** (porque es un arreglo, no una eleccion): los **cuatro** esquemas que
+la app manda (`PICKS_SCHEMA`, `ASK_SCHEMA`, `FRESH_SCHEMA`, `EXPLAIN_SCHEMA`) estan cerrados, y el reintento de
+`ai_chat_json` ahora vale **tambien** para los modelos con esquema estricto, porque se vio que Particle-1 y LFM3
+pueden no parsear teniendolo. Solo se reintenta la respuesta mal formada, asi que un modelo que anda nunca gasta dos
+pedidos del limite diario.
+
 ## Lo que ya existe
 - **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\openrouter-key.dpapi`. La prueba usa `openrouter.ai/api/v1/chat/completions` con el modelo gratis elegido.
 - **El botón mágico del filtro** (`CatalogFilterToolbar.tsx`, `ga-personal-order`): hoy ordena el catálogo con el perfil de gustos (`tasteProfile.ts`), sin IA.

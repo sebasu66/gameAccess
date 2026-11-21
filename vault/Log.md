@@ -821,3 +821,23 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
   gastar el límite diario. Test nuevo, los 8 de `ai_connection` pasan.
 - **Para tener en cuenta:** el botón Probar manda `max_tokens: 4` y la respuesta vuelve con `content` vacío. No
   molesta porque `ai_test` mira el estado HTTP, pero que no sorprenda.
+
+## 2026-11-21 (tercera vuelta) · Por que no llegaba el app id: era nuestro esquema (Claude)
+- Seba pidio medir los cuatro gratis con esquema estricto que faltaban. **La causa aparecio en el camino:**
+  `PICKS_SCHEMA` dejaba `steam_app_id` y `year` fuera de `required`, y en el modo estricto de OpenAI/OpenRouter un
+  campo fuera de `required` **no es opcional: el modelo lo descarta**. Por eso ningun modelo con esquema estricto
+  habia traido nunca un app id. Con el esquema cerrado, ERNIE paso de 0 a 20 de 20.
+- **Arreglado:** los cuatro esquemas de `aiSuggestions.ts` (`PICKS_SCHEMA`, `ASK_SCHEMA`, `FRESH_SCHEMA`,
+  `EXPLAIN_SCHEMA`) van cerrados, con todos los campos en `required` y `additionalProperties: false`.
+- **Tambien:** el reintento de `ai_chat_json` ahora vale para cualquier modelo, no solo para los que no tienen esquema
+  estricto, porque se midio que Particle-1 y LFM3 pueden no parsear teniendolo. Solo se reintenta lo mal formado.
+- **Medido (esquema cerrado, pedido real de la app):** ERNIE 5.5 Flash 3,1 s, 20 juegos, 20 app ids, 10/11 y 11/11
+  correctos. Gemma 3,4 s, 10 juegos, 10 app ids, **4 de 9 correctos**. Particle-1 y LFM3 no parsean con el esquema
+  cerrado; Ling 3.2 Flash dio 429 del proveedor en los cinco intentos.
+- **Me corrijo:** la medicion de la manana recomendo Gemma «porque trae el app id» sin verificar si eran los
+  correctos, y en su mayoria no lo son. Esa ventaja era casi inexistente. Tampoco es cierto que Gemma tarde ~20 s:
+  hoy tarda 3,4 s.
+- **Recomendacion abierta para Seba:** ERNIE 5.5 Flash por defecto en vez de Gemma ([[Mensajes]] M013 punto 2).
+- **Verificado:** `tsc` limpio, `check:i18n` y `check:css` pasan, los 8 tests de `ai_connection` pasan, y los numeros
+  de arriba son pedidos reales contra OpenRouter con una clave de Seba (que quedo en el `.env` local, ignorado por
+  git, a pedido suyo para poder seguir probando). Detalle en [[IA en la app]].

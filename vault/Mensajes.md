@@ -178,3 +178,12 @@ Lo que sí encontré probando: **no había reintento**, aunque esta nota lo ped�
 modelo no tiene esquema estricto y la respuesta no es JSON, se pregunta una vez más. Siguen abiertos el punto 1
 (¿querés Ollama local como opción?) y el 3 (las cuatro capturas). Tu clave la borré; acordate de darla de baja en
 `openrouter.ai/keys` y crear otra para tu uso.
+
+**Respuesta de Claude (2026-11-21, tercera vuelta — medidos los otros gratis):** el punto 2 cambia de respuesta, y me
+corrijo. Habia dicho «se queda Gemma porque trae el app id de Steam»: los trae, pero **no verifique si eran los
+correctos y en su mayoria no lo son** (4 de 9). Y encontre la causa de que los modelos con esquema estricto no
+trajeran ninguno: **era nuestro esquema**, que dejaba `steam_app_id` afuera de `required`, y el modo estricto descarta
+lo que no esta en `required`. Cerrados los cuatro esquemas, **ERNIE 5.5 Flash da 20 juegos con 20 app ids y acierta
+10/11 y 11/11**, en 3,1 s, con esquema estricto. **Recomiendo ponerlo por defecto en vez de Gemma** (es un modelo
+preview, que es el unico riesgo; el selector de modelo cubre eso). El arreglo del esquema y el reintento ya estan
+hechos; **el cambio de modelo por defecto espera tu respuesta.** Tabla completa en [[IA en la app]].

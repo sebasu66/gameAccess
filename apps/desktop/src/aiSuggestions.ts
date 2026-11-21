@@ -85,7 +85,13 @@ export function aiError(error: unknown): AiError {
   return text === "no_key" || text === "rejected" || text === "limit" || text === "offline" ? text : "failed";
 }
 
-const PICKS_SCHEMA = { type: "object", properties: { games: { type: "array", maxItems: 20, items: { type: "object", properties: { name: { type: "string" }, steam_app_id: { type: "integer" }, year: { type: "integer" }, why: { type: "string" } }, required: ["name", "why"] } } }, required: ["games"] };
+// Every schema sent to the AI is closed: all the fields in `required` and `additionalProperties: false`. That is what
+// the strict mode of OpenAI (and so of OpenRouter) demands, and leaving a field out of `required` does not make it
+// optional there: it makes the model DROP it. That is why no model with a strict schema ever gave a steam_app_id
+// (measured 2026-11-21, vault/IA en la app.md). A wrong id costs nothing: resolveSuggestions only trusts it when the
+// catalog game with that id has the same name, and looks the game up by name otherwise.
+const PICK_ITEM = { type: "object", additionalProperties: false, properties: { name: { type: "string" }, steam_app_id: { type: "integer" }, year: { type: "integer" }, why: { type: "string" } }, required: ["name", "steam_app_id", "year", "why"] };
+const PICKS_SCHEMA = { type: "object", additionalProperties: false, properties: { games: { type: "array", maxItems: 20, items: PICK_ITEM } }, required: ["games"] };
 
 /** The catalog game a suggested name stands for: the same name, else the closest one that starts with it. */
 export function matchSuggested(name: string, found: CatalogGame[]): CatalogGame | null {
@@ -141,7 +147,7 @@ export function aiWhy(gameId: number): string | null {
   return read<Record<number, { why: string }>>(WHY_KEY, {})[gameId]?.why ?? null;
 }
 
-const EXPLAIN_SCHEMA = { type: "object", properties: { explanation: { type: "string" } }, required: ["explanation"] };
+const EXPLAIN_SCHEMA = { type: "object", additionalProperties: false, properties: { explanation: { type: "string" } }, required: ["explanation"] };
 
 /**
  * The longer reason for a game the AI suggested, asked when its detail opens (once; it is kept with the short one).
@@ -219,7 +225,7 @@ export function refreshPicks(signals: TasteSignals, options: { force?: boolean }
   return running;
 }
 
-const FRESH_SCHEMA = { type: "object", properties: { picks: { type: "array", maxItems: 3, items: { type: "object", properties: { id: { type: "integer" }, why: { type: "string" } }, required: ["id", "why"] } } }, required: ["picks"] };
+const FRESH_SCHEMA = { type: "object", additionalProperties: false, properties: { picks: { type: "array", maxItems: 3, items: { type: "object", additionalProperties: false, properties: { id: { type: "integer" }, why: { type: "string" } }, required: ["id", "why"] } } }, required: ["picks"] };
 
 /** Keeps only answers about games that were offered, once each, with a reason. */
 export function pickOffered(answer: unknown, offered: CatalogGame[], max: number): AiPick[] {
@@ -259,7 +265,7 @@ export interface AiAnswer { reply: string; picks: AiPick[] }
 const ASK_ASKED = 40;
 const ASK_SHOWN = 30;
 const MIN_SCORE = 65;
-const ASK_SCHEMA = { type: "object", properties: { reply: { type: "string" }, games: { ...PICKS_SCHEMA.properties.games, maxItems: ASK_ASKED } }, required: ["reply", "games"] };
+const ASK_SCHEMA = { type: "object", additionalProperties: false, properties: { reply: { type: "string" }, games: { ...PICKS_SCHEMA.properties.games, maxItems: ASK_ASKED } }, required: ["reply", "games"] };
 const ASK_KEY = "gameaccess:ai-answers";
 
 export function askPrompt(text: string, signals: TasteSignals): string {
