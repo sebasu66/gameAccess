@@ -19,6 +19,16 @@ const STEPS_LABEL: &str = "ai-steps";
 /// Whether the steps window got its key, for the event when it closes.
 static KEY_KEPT: AtomicBool = AtomicBool::new(false);
 const KEYS_PAGE: &str = "https://openrouter.ai/keys";
+/// Where the player authorizes Game Access (OAuth PKCE). It gives us a key of theirs without them copying anything.
+const AUTH_PAGE: &str = "https://openrouter.ai/auth";
+/// Where the single-use code that comes back turns into the key.
+const EXCHANGE_URL: &str = "https://openrouter.ai/api/v1/auth/keys";
+/// The credit limit asked for the key, in dollars. The app only ever uses `:free` models, so it never spends a cent;
+/// the limit is there so a key that leaks cannot empty the player's balance. OpenRouter wants it positive, so it
+/// cannot be zero. No expiry is asked for: a key that dies on its own would stop the AI with no explanation.
+const KEY_LIMIT: &str = "1";
+/// How long the browser dance may take before we give up and free the port.
+const OAUTH_WAIT: std::time::Duration = std::time::Duration::from_secs(300);
 const CHAT_URL: &str = "https://openrouter.ai/api/v1/chat/completions";
 /// The public catalog of models: no key needed. `ai_models` keeps the free ones.
 const MODELS_URL: &str = "https://openrouter.ai/api/v1/models";
@@ -367,6 +377,149 @@ pub async fn ai_guide_open(app: tauri::AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub fn ai_open_keys_in_browser() -> Result<(), String> { crate::execution_profiles::open_external(KEYS_PAGE) }
 
+// ---- Connecting without copying anything: OAuth PKCE (Seba, 2026-11-21) ----
+
+/// Set while a connection is being waited for, so a second button press does not open two browsers and so
+/// `ai_oauth_cancel` can stop the wait.
+static OAUTH_WAITING: AtomicBool = AtomicBool::new(false);
+
+/// Percent-encoding for what goes in the query string. Everything that is not unreserved is escaped, which is more
+/// than strictly needed and never less.
+fn escaped(text: &str) -> String {
+    text.bytes().map(|byte| match byte {
+        b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => (byte as char).to_string(),
+        other => format!("%{other:02X}"),
+    }).collect()
+}
+
+/// The `code_verifier` of PKCE: a fresh secret per attempt, never leaves this PC.
+fn new_verifier() -> String {
+    use rand::RngCore;
+    let mut bytes = [0u8; 48];
+    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    use base64::Engine as _;
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
+}
+
+/// The `code_challenge` OpenRouter checks the verifier against: base64url (no padding) of its SHA-256. Only `S256`
+/// is accepted, so the verifier never travels.
+fn challenge_of(verifier: &str) -> String {
+    use sha2::{Digest, Sha256};
+    use base64::Engine as _;
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
+}
+
+/// The page the player is sent to. The callback is this PC on a port the system just gave us: OpenRouter accepts
+/// localhost on any port, so nothing has to be registered with them and there is no secret to keep.
+fn auth_url(port: u16, challenge: &str, state: &str) -> String {
+    let callback = escaped(&format!("http://localhost:{port}/callback"));
+    format!("{AUTH_PAGE}?callback_url={callback}&code_challenge={challenge}&code_challenge_method=S256\
+&key_label={}&limit={KEY_LIMIT}&state={state}", escaped("Game Access"))
+}
+
+/// The `code` of a callback like `GET /callback?code=abc&state=xyz HTTP/1.1`, when `state` is the one we sent.
+/// None for anything else the browser may ask for on the way (favicon, for one).
+fn code_in_request(line: &str, state: &str) -> Option<String> {
+    let target = line.strip_prefix("GET ")?.split_whitespace().next()?;
+    let query = target.split_once('?')?.1;
+    let mut code = None;
+    let mut came_back = false;
+    for pair in query.split('&') {
+        match pair.split_once('=') {
+            Some(("code", value)) if !value.is_empty() => code = Some(value.to_string()),
+            Some(("state", value)) => came_back = value == state,
+            _ => {}
+        }
+    }
+    if came_back { code } else { None }
+}
+
+/// What the browser shows when it comes back, so the player knows to return to Game Access.
+fn thanks_page() -> String {
+    let body = "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><title>Game Access</title>\
+<body style=\"margin:0;display:grid;place-items:center;height:100vh;background:#15161a;color:#f3f3f3;\
+font:16px/1.5 system-ui,sans-serif\"><div style=\"text-align:center\"><h1 style=\"font-size:22px\">Listo</h1>\
+<p>Ya pod\u{e9}s volver a Game Access y cerrar esta pesta\u{f1}a.</p></div>";
+    format!("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+}
+
+/// Waits on the port for the browser to come back with the code. "cancelled" if the player stopped it or never
+/// finished: the port is freed either way.
+fn wait_for_code(listener: &std::net::TcpListener, state: &str) -> Result<String, String> {
+    use std::io::{BufRead, BufReader, Write};
+    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    let until = std::time::Instant::now() + OAUTH_WAIT;
+    while std::time::Instant::now() < until {
+        if !OAUTH_WAITING.load(Ordering::SeqCst) { return Err("cancelled".into()); }
+        match listener.accept() {
+            Ok((mut stream, _)) => {
+                stream.set_nonblocking(false).ok();
+                stream.set_read_timeout(Some(std::time::Duration::from_secs(5))).ok();
+                let mut line = String::new();
+                if BufReader::new(&stream).read_line(&mut line).is_err() { continue; }
+                let found = code_in_request(line.trim_end(), state);
+                let _ = stream.write_all(thanks_page().as_bytes());
+                let _ = stream.flush();
+                if let Some(code) = found { return Ok(code); }
+            }
+            Err(err) if err.kind() == io::ErrorKind::WouldBlock => std::thread::sleep(std::time::Duration::from_millis(120)),
+            Err(err) => return Err(err.to_string()),
+        }
+    }
+    Err("cancelled".into())
+}
+
+/// The single-use code for the key. The exchange carries no secret of ours: PKCE is the whole proof.
+fn exchange(code: &str, verifier: &str) -> Result<String, String> {
+    let client = reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(30)).build().map_err(|e| e.to_string())?;
+    let body = serde_json::json!({ "code": code, "code_verifier": verifier, "code_challenge_method": "S256" });
+    let response = client.post(EXCHANGE_URL).json(&body).send().map_err(|err| {
+        log("WARN", format!("OpenRouter did not answer the exchange: {err}"));
+        "offline".to_string()
+    })?;
+    let status = response.status().as_u16();
+    if status != 200 {
+        log("ERROR", format!("OpenRouter refused the exchange ({status})"));
+        // Measured 2026-11-21: a code that is not good comes back 400 {"error":{"message":"Invalid code"}}, not the
+        // 403 the docs name. Both mean the same to the player: the authorization did not go through.
+        return Err(if status == 400 || status == 403 { "rejected".into() } else { format!("failed:{status}") });
+    }
+    let value: serde_json::Value = response.json().map_err(|_| "failed:body".to_string())?;
+    match value["key"].as_str() {
+        Some(key) if !key.is_empty() => Ok(key.to_string()),
+        _ => Err("failed:body".into()),
+    }
+}
+
+/// Connects without the player copying anything: their browser opens on OpenRouter, they log in and authorize, and
+/// the key comes back to a port of this PC. Returns the state with the key already kept, as `ai_save_key` leaves it.
+/// Errors: "busy" if one is already being waited for, "cancelled" if it was stopped or never came back, plus the ones
+/// of the exchange.
+#[tauri::command]
+pub async fn ai_oauth_connect(app: tauri::AppHandle) -> Result<AiState, String> {
+    if OAUTH_WAITING.swap(true, Ordering::SeqCst) { return Err("busy".into()); }
+    let kept = tauri::async_runtime::spawn_blocking(move || {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
+        let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+        let verifier = new_verifier();
+        let state = new_verifier();
+        crate::execution_profiles::open_external(&auth_url(port, &challenge_of(&verifier), &state))?;
+        let code = wait_for_code(&listener, &state)?;
+        let key = exchange(&code, &verifier)?;
+        save_at(&store_path()?, &key)
+    }).await;
+    OAUTH_WAITING.store(false, Ordering::SeqCst);
+    let state = kept.map_err(|e| e.to_string())??;
+    KEY_KEPT.store(true, Ordering::SeqCst);
+    let _ = app.emit_to("main", "gameaccess:ai-key", serde_json::json!({ "ending": state.ending }));
+    if let Some(window) = app.get_webview_window(STEPS_LABEL) { let _ = window.close(); }
+    Ok(state)
+}
+
+/// Stops the wait, when the player closes the dialog or presses cancel.
+#[tauri::command]
+pub fn ai_oauth_cancel() { OAUTH_WAITING.store(false, Ordering::SeqCst); }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -450,6 +603,40 @@ mod tests {
         assert!(!worth_retrying("limit"));
         assert!(!worth_retrying("offline"));
         assert!(!worth_retrying("failed:500"));
+    }
+
+    #[test]
+    fn the_challenge_is_the_sha256_of_the_verifier_in_base64url() {
+        // El vector del RFC 7636, apendice B: con ese verificador el desafio es exactamente este.
+        assert_eq!(challenge_of("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+        // Y cada intento estrena verificador: dos seguidos no pueden salir iguales.
+        assert_ne!(new_verifier(), new_verifier());
+    }
+
+    #[test]
+    fn the_page_the_player_is_sent_to_carries_what_pkce_needs() {
+        let url = auth_url(51423, "DESAFIO", "ESTADO");
+        assert!(url.starts_with("https://openrouter.ai/auth?"));
+        assert!(url.contains("callback_url=http%3A%2F%2Flocalhost%3A51423%2Fcallback"));
+        assert!(url.contains("code_challenge=DESAFIO"));
+        // S256 es el unico metodo que OpenRouter acepta.
+        assert!(url.contains("code_challenge_method=S256"));
+        assert!(url.contains("state=ESTADO"));
+        // Con tope de credito, para que una clave que se filtre no vacie la cuenta del jugador.
+        assert!(url.contains("limit=1"));
+        assert!(url.contains("key_label=Game%20Access"));
+    }
+
+    #[test]
+    fn only_the_callback_that_comes_back_with_our_state_counts() {
+        let good = "GET /callback?code=abc123&state=ESTADO HTTP/1.1";
+        assert_eq!(code_in_request(good, "ESTADO").as_deref(), Some("abc123"));
+        // Otro estado es otra ventana, o alguien probando: no se toma.
+        assert_eq!(code_in_request(good, "OTRO"), None);
+        // Lo que el navegador pide de paso no trae codigo.
+        assert_eq!(code_in_request("GET /favicon.ico HTTP/1.1", "ESTADO"), None);
+        assert_eq!(code_in_request("GET /callback?state=ESTADO HTTP/1.1", "ESTADO"), None);
+        assert_eq!(code_in_request("POST /callback?code=abc&state=ESTADO HTTP/1.1", "ESTADO"), None);
     }
 
     #[test]

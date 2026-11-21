@@ -855,3 +855,23 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
   `AiConnectWizard` pasan. **No** se pudo ver en la vista previa: hoy la app no monta en `?uiDemo=1` (el `#root` queda
   vacio, sin un solo error en consola) porque otra sesion esta en medio del refactor de `main.tsx`, `index.html` y la
   navegacion. No lo toca nada de esta tarea, pero **queda sin ver en pantalla**. Detalle en [[IA en la app]].
+
+## 2026-11-21 (quinta vuelta) · Conectar la IA sin copiar la clave: OAuth PKCE (Claude)
+- Seba pregunto si se podia automatizar el alta de la clave. Se puede, y bastante: OpenRouter tiene **OAuth PKCE**.
+  El jugador toca Conectar, autoriza en su navegador y **la clave llega sola**.
+- **Rust (`ai_connection.rs`):** comandos `ai_oauth_connect` y `ai_oauth_cancel`. Verificador de 48 bytes al azar,
+  desafio SHA-256 en base64url, `callback_url` a un puerto cualquiera de `127.0.0.1`, espera de hasta cinco minutos
+  con comprobacion del `state`, y canje en `POST /api/v1/auth/keys`. La clave se guarda con DPAPI como siempre. No
+  hace falta registrar la app ni hay secreto de cliente.
+- **Interfaz:** el paso 2 del asistente pasa a ser «Autoriza a Game Access», con el boton **Pegar la clave a mano**
+  al lado, que es el camino viejo (pagina de claves + ventanita de pasos) como salida de emergencia. Textos nuevos en
+  `es` y `en`.
+- **Comprobado de verdad:** sin sesion, la URL de autorizacion manda a Sign Up y vuelve al flujo (el que no tiene
+  cuenta se la crea ahi); el canje con un codigo falso contesta **400 «Invalid code»**, no el 403 de la
+  documentacion, asi que `exchange` trata los dos igual; y el asistente se recorrio entero en la vista previa
+  (`?uiDemo=1`), con el paso 2 nuevo y el paso 3 mostrando ERNIE.
+- **Tests:** tres nuevos en Rust (el vector del RFC 7636 para el desafio, los parametros de la URL, y que solo cuenta
+  el callback con nuestro `state`) — 11 de 11 pasan. `AiConnectWizard.test.tsx` reescrito para el camino nuevo, con
+  el camino a mano cubierto: 5 de 5. `tsc` limpio, `check:i18n` y `check:css` pasan.
+- **Falta:** la vuelta completa contra OpenRouter de verdad, que necesita que Seba autorice una vez en la app
+  compilada. Detalle y decisiones en [[IA en la app]].

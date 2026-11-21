@@ -192,3 +192,11 @@ hechos; **el cambio de modelo por defecto espera tu respuesta.** Tabla completa 
 cambiarlo salio que la bandera de «acepta el esquema» solo se guardaba al elegir un modelo a mano, asi que el de
 fabrica hubiera ido por `json_object` igual; arreglado con `DEFAULT_SCHEMA` y `model_of`. **Siguen abiertos el punto 1
 (Ollama local) y el 3 (las cuatro capturas).**
+
+**Conectar sin copiar nada (Seba, 2026-11-21):** OpenRouter tiene **OAuth PKCE**, asi que el asistente ya no pide
+pegar la clave: el jugador toca Conectar, autoriza en su navegador y la clave llega sola. No hay que registrar la app
+ni hay secreto, el callback es `localhost` en cualquier puerto, y la clave se pide con tope de un dolar. **Esto cierra
+el punto 3 de M013**: las cuatro capturas ya no hacen falta para el camino normal (solo para «Pegar la clave a mano»,
+que queda como salida de emergencia). Comprobado que el que no tiene cuenta se la puede crear dentro del flujo.
+**Falta** la vuelta completa contra OpenRouter de verdad, que necesita que autorices una vez vos en la app compilada.
+**Sigue abierto el punto 1** (¿querés Ollama local como opcion?).

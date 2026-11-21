@@ -178,6 +178,47 @@ jugador queda con un modelo que no existe y la IA deja de contestar. Lo que lo c
 y ofrezca cambiar: hoy `failed:404` (o lo que devuelva OpenRouter) se muestra como un error cualquiera. Vale anotarlo
 como tarea si ERNIE empieza a fallar.
 
+### Conectar sin copiar nada: OAuth PKCE (Seba, 2026-11-21)
+
+El jugador toca **Conectar** y listo: se le abre el navegador en OpenRouter, inicia sesion (o se crea la cuenta ahi
+mismo), toca autorizar, y **la clave llega sola**. No copia ni pega nada. Reemplaza los cuatro pasos de la ventanita.
+
+**Como funciona** (todo en `ai_connection.rs`, comando `ai_oauth_connect`):
+1. La app abre un puerto cualquiera en `127.0.0.1` y arma un `code_verifier` nuevo (48 bytes al azar, base64url).
+2. Manda al navegador a `https://openrouter.ai/auth` con `callback_url=http://localhost:<puerto>/callback`,
+   `code_challenge` (el SHA-256 del verificador, base64url), `code_challenge_method=S256` —el unico que OpenRouter
+   acepta—, `key_label=Game Access`, `limit=1` y un `state` al azar.
+3. Espera en ese puerto hasta cinco minutos. Cuando el navegador vuelve con `?code=...&state=...`, **compara el
+   `state`** (si no es el nuestro, no se toma) y le muestra al jugador una pagina que dice que puede volver.
+4. Canjea el codigo: `POST https://openrouter.ai/api/v1/auth/keys` con `code`, `code_verifier` y
+   `code_challenge_method`. Vuelve `{ key }`, y esa clave se guarda con DPAPI como cualquier otra.
+
+**Por que se puede hacer en una app de escritorio:** OpenRouter acepta `localhost` en **cualquier puerto**, no hay
+que registrar la app, y **no hay secreto de cliente**: PKCE es toda la prueba. Nada de esto depende de un servidor
+nuestro.
+
+**Decisiones que se tomaron:**
+- **`limit=1`** (un dolar). La app solo usa modelos `:free`, asi que nunca gasta un centavo; el tope esta para que
+  una clave que se filtre no pueda vaciarle la cuenta al jugador. OpenRouter lo quiere positivo, por eso no es cero.
+- **Sin caducidad.** Se podria pedir (`expiration`), pero una clave que se muere sola dejaria la IA muda sin
+  explicacion. Pesa mas que siga andando.
+- **El camino a mano sigue existiendo**, detras de «Pegar la clave a mano»: la pagina de claves mas la ventanita de
+  pasos de siempre. Es la salida cuando el navegador no abre o OpenRouter no completa.
+
+**Comprobado de verdad (2026-11-21), no solo leido en la documentacion:**
+- Entrando a la URL de autorizacion **sin sesion**, OpenRouter manda a **Sign Up** con `redirect_url` de vuelta al
+  flujo: o sea que **el que no tiene cuenta se la puede crear ahi mismo**, sin salir del camino.
+- El canje con un codigo inventado contesta **400 `{"error":{"message":"Invalid code"}}`**, no el 403 que nombra la
+  documentacion. Por eso `exchange` trata **400 y 403** igual: la autorizacion no se completo.
+- El asistente se recorrio entero en la vista previa (`?uiDemo=1`): paso 2 dice «Autoriza a Game Access», espera, y
+  al volver la clave pasa al paso 3 con el modelo ERNIE.
+- **Lo que falta:** la vuelta completa contra OpenRouter de verdad, que necesita que Seba autorice una vez en la app
+  compilada. Lo de aca se probo por partes (la pagina de autorizacion, el canje, el vector del RFC 7636 para el
+  desafio, y el servidor local con tests).
+
+**Lo que esto cierra:** las cuatro capturas de la ventana de pasos ([[Mensajes]] M013 punto 3) dejan de hacer falta
+para el camino normal. Solo las necesitaria el camino a mano, que ahora es la excepcion.
+
 ## Lo que ya existe
 - **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\openrouter-key.dpapi`. La prueba usa `openrouter.ai/api/v1/chat/completions` con el modelo gratis elegido.
 - **El botón mágico del filtro** (`CatalogFilterToolbar.tsx`, `ga-personal-order`): hoy ordena el catálogo con el perfil de gustos (`tasteProfile.ts`), sin IA.

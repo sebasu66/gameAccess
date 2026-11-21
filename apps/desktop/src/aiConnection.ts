@@ -18,6 +18,8 @@ export const AI_DEFAULT_MODEL = "baidu/ernie-5.5-flash-preview:free";
 export const AI_KEYS_PAGE = "https://openrouter.ai/keys";
 /** Why a test failed: OpenRouter refused the key, the free use ran out, there was no answer, or another status. */
 export type AiTestError = "no_key" | "rejected" | "limit" | "offline" | "failed";
+/** Why connecting did not end in a key: the player stopped or never finished, or OpenRouter said no. */
+export type AiConnectError = "cancelled" | "rejected" | "offline" | "failed";
 
 export const AI_KEY_EVENT = "gameaccess:ai-key";
 export const AI_GUIDE_CLOSED_EVENT = "gameaccess:ai-guide-closed";
@@ -78,7 +80,30 @@ export function aiTestError(error: unknown): AiTestError {
   return (["no_key", "rejected", "limit", "offline"] as const).find(kind => kind === said) ?? "failed";
 }
 
-/** Opens OpenRouter's key page in the player's browser and the steps window. */
+/**
+ * Connects without the player copying anything (OAuth PKCE, ai_connection.rs): their browser opens on OpenRouter,
+ * they log in and authorize Game Access, and the key comes back on its own. Resolves once the key is kept.
+ */
+export async function aiOauthConnect(): Promise<AiState> {
+  if (demo()) {
+    await new Promise(resolve => window.setTimeout(resolve, 2200));
+    return setDemo({ ...demoState, connected: true, ending: "a91f" });
+  }
+  return invoke<AiState>("ai_oauth_connect");
+}
+
+/** Stops waiting for the browser, when the player closes the dialog or goes back. */
+export async function aiOauthCancel(): Promise<void> {
+  if (demo()) return;
+  await invoke("ai_oauth_cancel");
+}
+
+export function aiConnectError(error: unknown): AiConnectError {
+  const said = String(error instanceof Error ? error.message : error);
+  return (["cancelled", "rejected", "offline"] as const).find(kind => kind === said) ?? "failed";
+}
+
+/** Opens OpenRouter's key page in the player's browser and the steps window. The way out when OAuth cannot be used. */
 export async function aiGuideOpen(): Promise<void> {
   if (demo()) { setDemo({ ...demoState, connected: true, ending: "a91f" }); demoEmit(AI_KEY_EVENT, { ending: "a91f" }, 2500); demoEmit(AI_GUIDE_CLOSED_EVENT, { saved: true }, 3700); return; }
   await invoke("ai_guide_open");
