@@ -21,6 +21,9 @@
   --ga-dialog-radius:12px; --ga-dialog-shadow:0 24px 60px #0008;
 }
 /* The PLUS look's gold (plus-look.css): lines, glows and the PLUS mark, only while PLUS is on. */
+/* La botonera del marco (components/ga/frame-tools.css) y la ventanita de sus teclas: el marco es otro hardware y
+   tiene su propio color: los íconos encienden en dorado cobrizo (Seba, 2026-11-20). */
+:root { --ga-tools-led:#e0a44c; --ga-tools-key-shadow:0 2px 3px #000000b3; }
 :root { --ga-plus-gold:#e6bf6e; --ga-plus-gold-soft:#e6bf6e59; --ga-plus-gold-faint:#e6bf6e2e; --ga-plus-gold-line:#e6bf6e4d; --ga-plus-gold-line-faint:#e6bf6e2b;
   --ga-plus-gold-tint:#e6bf6e14; --ga-plus-gold-bright:#f5dc9c; --ga-plus-gold-label:#f0d48f; --ga-plus-glow:#d9a74a66; --ga-plus-glow-strong:#d9a74acc;
   --ga-plus-cut:#000a; --ga-plus-seam:#000000b3; --ga-plus-lip:#ffffff1a; }

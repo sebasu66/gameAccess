@@ -6,9 +6,7 @@ import { useLibraryDownloads } from "./useLibraryDownloads";
 import RenderProbe from "./RenderProbe";
 import { useLibraryGames } from "./libraryMembership";
 import { applyInstalledSnapshot, STORAGE_SNAPSHOT_EVENT } from "./libraryStorageSnapshot";
-import { buildLibraryCollection, type CatalogSort, type LibraryView } from "./librarySections";
-import { navigationShellEnabled } from "./navigation/navigationSelection";
-import { useSectionTab } from "./navigation/navigationSelection";
+import { buildLibraryCollection, type CatalogSort, type LibraryLayout, type LibraryOrder, type LibraryView } from "./librarySections";
 import { useCatalogQuery } from "./useCatalogQuery";
 import { buildTasteProfile, rememberTasteGame, tailorCatalog, tasteQuery } from "./tasteProfile";
 import { publishTasteReadiness, usePersonalOrder } from "./personalOrder";
@@ -24,7 +22,6 @@ import { useDesktopWindowMaximized } from "./useDesktopWindowMaximized";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent } from "react";
-import { MoreHorizontal, X } from "lucide-react";
 
 import { translate, useI18n } from "./i18n";
 import { DESKTOP_IDLE_TIMEOUT_MS, HIGH_FREQUENCY_ACTIVITY_EVENTS, HIGH_FREQUENCY_ACTIVITY_TRAILING_MS, IMMEDIATE_ACTIVITY_EVENTS } from "./desktopIdle";
@@ -162,9 +159,11 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
     return () => window.removeEventListener(REQUEST_GAMES_VIEW_EVENT, show);
   }, []);
   const [catalogSort, setCatalogSort] = useState<CatalogSort>("steam-popularity");
-  // The new shell chooses Play's order in the sections panel (Last played, Favourites, A–Z).
-  const chosenPlayTab = useSectionTab("play");
-  const playTab = navigationShellEnabled() ? chosenPlayTab as "recent" | "favorites" | "alphabetical" | "genres" | undefined : undefined;
+  // Play's order and its favourites filter are controls of this grid, beside the search and the filters
+  // (CatalogFilterToolbar); they were submodes of the navigation tree until Seba saw what they are (2026-11-19).
+  const [libraryOrder, setLibraryOrder] = useState<LibraryOrder>("last-played");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [libraryLayout, setLibraryLayout] = useState<LibraryLayout>("grid");
   const isWindowMaximized = useDesktopWindowMaximized();
   const [bigScreen, setBigScreen] = useState(false);
   const [confirmGame, setConfirmGame] = useState<CatalogGame | null>(null);
@@ -379,9 +378,10 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       libraryView,
       catalogSort,
       libraryIds,
-      playTab,
+      libraryOrder,
+      favoritesOnly,
     );
-  }, [gameCards, playTab, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, taste, tasteParams, tasteCandidates.items, catalogBase, tailoring, aiMode, aiResult]);
+  }, [gameCards, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, taste, tasteParams, tasteCandidates.items, catalogBase, tailoring, aiMode, aiResult]);
   const displayGames = catalogCollection.games;
   const selectedIndexRaw = displayGames.findIndex((game) => game.id === selectedGameId);
   const selectedIndex = selectedIndexRaw >= 0 ? selectedIndexRaw : 0;
@@ -691,7 +691,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       return;
     }
     if (detailOpen && event.key === "Tab") {
-      const dialog = navigationShellEnabled() ? document.querySelector<HTMLElement>(".ga-detail-overlay") : event.currentTarget.querySelector<HTMLElement>(".ga-detail-overlay");
+      const dialog = document.querySelector<HTMLElement>(".ga-detail-overlay");
       const focusable = Array.from(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])') ?? []).filter(node => node.getClientRects().length > 0);
       if (focusable.length) {
         const first = focusable[0];
@@ -792,13 +792,16 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       setFocusZone={setFocusZone}
       setActionIndex={setActionIndex}
       onAction={onAction}
-      {...(navigationShellEnabled() ? {
-        onClose: closeGameDetail, closeRef: detailCloseRef, moreOpen: Boolean(detailMenu), onOpenGame: setOwnDetailGame,
-        onMore: (anchor: DOMRect) => setDetailMenu(current => current ? null : { game: selectedGame, x: anchor.left, y: anchor.bottom + 6, status: selectedAppId ? effectiveDownloads[selectedAppId] : undefined }),
-      } : {})}
+      onClose={closeGameDetail}
+      closeRef={detailCloseRef}
+      moreOpen={Boolean(detailMenu)}
+      onOpenGame={setOwnDetailGame}
+      onMore={(anchor: DOMRect) => setDetailMenu(current => current ? null : { game: selectedGame, x: anchor.left, y: anchor.bottom + 6, status: selectedAppId ? effectiveDownloads[selectedAppId] : undefined })}
     />
   ) : null;
-  const placeDetailOverlay = (overlay: React.ReactNode) => navigationShellEnabled() ? createPortal(overlay, document.body) : overlay;
+  // La ficha va al body, por encima del marco. En un render de servidor (los tests) no hay `document`: va en su
+  // lugar. Antes esto lo tapaba la bandera del shell, que en los tests daba falso.
+  const placeDetailOverlay = (overlay: React.ReactNode) => typeof document === "undefined" ? overlay : createPortal(overlay, document.body);
 
   return (
     <section ref={rootRef} className={rootClass} tabIndex={-1} onKeyDown={onKeyDown} onPointerDown={markActivity} aria-label={t("uiBiblioteca")}>
@@ -812,15 +815,12 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
           {detailOpen && selectedGame ? placeDetailOverlay(<div className={`ga-detail-overlay${detailMorphs ? " is-morph" : ""}${detailClosing ? " is-closing" : ""}${detailMorphing ? " is-morphing" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) closeGameDetail(); }}>
             <OverlayScreenDimmer panelRef={detailDialogRef} />
             <div ref={detailDialogRef} className="ga-detail-dialog" role="dialog" aria-modal="true" aria-label={t("detailsOfAria", { name: selectedGame.name })} tabIndex={-1}>
-              {/* The new shell's detail carries its own close and options at its title (EN10, LibraryDetailPanel). */}
-              {navigationShellEnabled() ? null : <><button ref={detailCloseRef} type="button" className="ga-detail-close" onClick={closeGameDetail} aria-label={t("uiCerrarDetalles")}><X size={23} strokeWidth={2.5} /></button>
-              <button type="button" className="ga-detail-more" aria-label={t("moreOptionsForAria", { name: selectedGame.name })} aria-haspopup="menu" aria-expanded={Boolean(detailMenu)} onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); setDetailMenu(current => current ? null : { game: selectedGame, x: rect.left, y: rect.bottom + 6, status: selectedAppId ? effectiveDownloads[selectedAppId] : undefined }); }}><MoreHorizontal size={25} fill="currentColor" /></button></>}
               {detailPanel}
             </div>
             {detailMenu ? <GameDetailMenu request={detailMenu} onClose={() => setDetailMenu(null)} onInstall={onDownload} onPlay={playGame} onDetails={setInfoGame} onLeave={closeGameDetail} /> : null}
           </div>) : null}
           {infoGame ? <GameInfoCard game={infoGame} onClose={() => setInfoGame(null)} /> : null}
-          <RenderProbe id="CatalogPanel"><DownloadCatalogPanel onOpenGame={setOwnDetailGame} isInstalled={isInstalledGame} toolbarTarget={toolbarTarget} actionsTarget={actionsTarget} games={displayGames} allGames={games} searchQuery={searchValue} onSearchQueryChange={onSearchQueryChange} searchFilters={searchFilters} onSearchFiltersChange={onSearchFiltersChange} section={catalogCollection} view={libraryView} onViewChange={setLibraryView} catalogSort={catalogSort} onCatalogSortChange={setCatalogSort} hasInstalled={hasInstalledGames} hasFavorites={hasFavoriteGames} catalogUnavailable={catalogUnavailable} catalogTotal={isCatalog ? catalogCollection.total : undefined} catalogLoading={isCatalog ? (aiMode ? Boolean(aiResult?.busy) : catalogQuery.loading) : undefined} lead={aiMode ? <AiSearchAnswer busy={aiResult?.busy ?? false} reply={aiResult?.answer?.reply ?? ""} count={aiResult?.answer?.picks.length ?? 0} error={aiResult?.error ?? null} idle={aiResult?.idle ?? false} connected={aiSearch.connected} /> : undefined} aiReasons={aiReasons} downloads={effectiveDownloads} selectedIndex={selectedIndex} gridRef={gridRef} pinnedAppIds={pinnedAppIds} preferences={preferences} history={history} onSelect={onSelectGame} onInstall={onDownload} onPlay={playGame} onPreference={onPreference} /></RenderProbe>
+          <RenderProbe id="CatalogPanel"><DownloadCatalogPanel onOpenGame={setOwnDetailGame} isInstalled={isInstalledGame} toolbarTarget={toolbarTarget} actionsTarget={actionsTarget} games={displayGames} allGames={games} searchQuery={searchValue} onSearchQueryChange={onSearchQueryChange} searchFilters={searchFilters} onSearchFiltersChange={onSearchFiltersChange} section={catalogCollection} view={libraryView} onViewChange={setLibraryView} catalogSort={catalogSort} onCatalogSortChange={setCatalogSort} libraryOrder={libraryOrder} onLibraryOrderChange={setLibraryOrder} favoritesOnly={favoritesOnly} onFavoritesOnlyChange={setFavoritesOnly} libraryLayout={libraryLayout} onLibraryLayoutChange={setLibraryLayout} hasInstalled={hasInstalledGames} hasFavorites={hasFavoriteGames} catalogUnavailable={catalogUnavailable} catalogTotal={isCatalog ? catalogCollection.total : undefined} catalogLoading={isCatalog ? (aiMode ? Boolean(aiResult?.busy) : catalogQuery.loading) : undefined} lead={aiMode ? <AiSearchAnswer busy={aiResult?.busy ?? false} reply={aiResult?.answer?.reply ?? ""} count={aiResult?.answer?.picks.length ?? 0} error={aiResult?.error ?? null} idle={aiResult?.idle ?? false} connected={aiSearch.connected} /> : undefined} aiReasons={aiReasons} downloads={effectiveDownloads} selectedIndex={selectedIndex} gridRef={gridRef} pinnedAppIds={pinnedAppIds} preferences={preferences} history={history} onSelect={onSelectGame} onInstall={onDownload} onPlay={playGame} onPreference={onPreference} /></RenderProbe>
         </>
       ) : <EmptyLibraryContent gridRef={gridRef} loading={loading} />}
       <LibraryHint />

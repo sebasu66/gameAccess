@@ -1,16 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { NAVIGATION } from "./navigationTree";
-import { getNavigationSelection, newsDestination, resetNavigationSelection, resolveNavigationShell, sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, shellMode } from "./navigationSelection";
+import { getNavigationSelection, newsDestination, resetNavigationSelection, sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, shellMode } from "./navigationSelection";
 
 beforeEach(resetNavigationSelection);
 
 describe("selección del nuevo panel", () => {
-  it("activa Escena por defecto en Tauri y conserva opciones explícitas para pruebas", () => {
-    expect(resolveNavigationShell("", true)).toBe(true);
-    expect(resolveNavigationShell("", false)).toBe(false);
-    expect(resolveNavigationShell("?navigationShell=1", false)).toBe(true);
-    expect(resolveNavigationShell("?navigationShell=0", true)).toBe(false);
-  });
   it("acepta secciones reales y rechaza destinos ajenos al modo", () => {
     expect(selectNavigationSection("gameAccess", "support")).toBe(true);
     expect(getNavigationSelection().gameAccess).toBe("support");
@@ -57,9 +51,10 @@ describe("submodos de cada sección", () => {
     expect(sectionTab("downloads")).toBe("active");
     expect(selectNavigationTab("library", "downloads", "queued")).toBe(true);
     expect(sectionTab("downloads", getNavigationSelection().tabs)).toBe("queued");
-    expect(selectNavigationTab("library", "play", "genres")).toBe(true);
-    expect(selectNavigationTab("library", "play", "recent")).toBe(true);
     expect(selectNavigationTab("library", "downloads", "nada")).toBe(false);
-    expect(sectionTab("play", getNavigationSelection().tabs)).toBe("recent");
+    // Play has no submodes: its order, its favourites and its decks view are controls of the grid (Seba, 2026-11-19),
+    // and the subitems it will have are the player's collections.
+    expect(selectNavigationTab("library", "play", "recent")).toBe(false);
+    expect(sectionTab("play", getNavigationSelection().tabs)).toBeUndefined();
   });
 });

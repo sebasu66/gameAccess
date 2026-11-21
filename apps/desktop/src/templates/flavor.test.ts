@@ -6,14 +6,14 @@ import { numberedStyleFlavors, setStyleFlavor, styleFlavor } from "./flavor";
 
 const css = (name: string) => readFileSync(join(process.cwd(), "src", name), "utf8");
 const base = css("templates/base.css"), flavor = css("templates/flavor-terminal.css");
-const screens = css("game-info-card.css") + css("plugin-settings.css") + css("plugin-files.css") + css("ai-settings.css") + css("mcp-settings.css") + css("activity/activity.css") + css("components/ga/smoke.css") + css("big-play-confirm.css") + css("big-picture-browse.css") + css("game-detail-wide.css") + css("navigation/download-wizard.css") + css("account-libraries.css") + css("navigation/scene-look.css") + css("library-manager/column-filter.css") + css("components/ga/wizard.css") + css("library-manager/hdd.css") + css("components/ga/switch.css") + css("components/ga/slice-card.css") + css("components/ga/pad-button.css") + css("detail-editorial.css") + css("detail-sheet.css") + css("library-manager/space.css") + css("library-manager/rack.css") + css("library-manager/list-detail.css") + css("components/ga/plus-lock.css") + css("components/ga/accordion.css");
+const screens = css("game-info-card.css") + css("plugin-settings.css") + css("plugin-files.css") + css("ai-settings.css") + css("mcp-settings.css") + css("activity/activity.css") + css("components/ga/smoke.css") + css("big-play-confirm.css") + css("big-picture-browse.css") + css("game-detail-wide.css") + css("navigation/download-wizard.css") + css("account-libraries.css") + css("navigation/scene-look.css") + css("library-manager/column-filter.css") + css("components/ga/wizard.css") + css("library-manager/hdd.css") + css("components/ga/switch.css") + css("components/ga/slice-card.css") + css("components/ga/pad-button.css") + css("detail-editorial.css") + css("detail-sheet.css") + css("library-manager/space.css") + css("library-manager/rack.css") + css("library-manager/list-detail.css") + css("components/ga/plus-lock.css") + css("components/ga/accordion.css") + css("navigation/submode-lens.css") + css("navigation/slice-nav.css") + css("components/ga/frame-tools.css");
 
 describe("capas de estilo", () => {
   it("Escena usa recursos locales y las variables de sus plantillas", () => {
     const sheet = css("navigation/scene-frame.css");
     for (const role of [...sheet.matchAll(/var\((--ga-scene-[\w-]+)/g)].map(match => match[1]))
       expect(`${base}${flavor}`).toContain(`${role}:`);
-    for (const font of ["Outfit-variable.ttf", "Anton-Regular.ttf", "OFL-Outfit.txt", "OFL-Anton.txt"])
+    for (const font of ["Outfit-variable.ttf", "Anton-Regular.ttf", "Rajdhani-Bold.ttf", "OFL-Outfit.txt", "OFL-Anton.txt", "OFL-Rajdhani.txt"])
       expect(existsSync(join(process.cwd(), "public", "fonts", "escena", font))).toBe(true);
   });
   it("activa y quita un sabor", () => {
@@ -54,7 +54,7 @@ describe("capas de estilo", () => {
   });
 
   it("cada variable de las piezas nuevas está definida en la base o en el sabor", () => {
-    const used = [...screens.matchAll(/var\((--ga-(?:card|tool|tray|light|feed|files|kind|field-line|field-ink|field-font|t\d)[\w-]*)/g)].map(match => match[1]);
+    const used = [...screens.matchAll(/var\((--ga-(?:card|tool|tray|light|feed|files|kind|lens|field-line|field-ink|field-font|t\d)[\w-]*)/g)].map(match => match[1]);
     expect(used.length).toBeGreaterThan(10);
     for (const token of new Set(used)) expect(`${base}${flavor}`).toContain(`${token}:`);
   });

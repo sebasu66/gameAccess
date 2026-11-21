@@ -62,3 +62,4 @@
 .ga-pad:is(:focus-visible, .is-selected) { outline: var(--ga-pad-focus-w) solid var(--ga-pad-color); outline-offset: var(--ga-pad-focus-offset); border-radius: calc(var(--ga-pad-h) * var(--ga-pad-round)); }
 .ga-pad:disabled { cursor: default; opacity: var(--ga-pad-disabled); }
 
+

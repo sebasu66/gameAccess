@@ -3,7 +3,6 @@ import { Activity, AlertOctagon, AlertTriangle, Check, ChevronDown, ChevronRight
 import { isDownloadHistory } from "../catalog/DigitalDownloadService";
 import { centralDialog, type TaskView } from "../centralDialog/centralDialog";
 import { activeDownloadService } from "../downloads/activeService";
-import { GaButton } from "../components/ga/Buttons";
 import { cancelFreezeJob, freezeTitle, useFreezeConsole } from "../freezeJobs";
 import { useI18n, type TranslationKey } from "../i18n";
 import { setAppScreen } from "../appScreen";
@@ -14,8 +13,6 @@ import { openReleaseNotes } from "../releaseNotes";
 import { confirmNotice } from "../notice/notice";
 import { noticeGame } from "../notice/noticeGame";
 import { GameThumb } from "../GameArt";
-import { navigationShellEnabled } from "../navigation/navigationSelection";
-import { downloadPhaseLabel } from "../DigitalDownloadsScreen";
 import type { DownloadProgressSnapshot } from "../downloadProvider";
 import { formatDownloadBytes, sourceDownloadSize } from "../downloadSize";
 import type { CatalogGame } from "../types";
@@ -256,17 +253,6 @@ export default function ActivityPanel({ onOpen }: { onOpen?: () => void }) {
   };
 
   const running: Running[] = [
-    // In the new shell the downloads in progress are on Library › Downloads: the history only tells what happened to
-    // them (added to the queue, started, ready or failed; downloadNotifications.ts). Seba, 2026-11-12.
-    // A download says it is one, its speed and how much it has of its size: the bar already shows the percent (Seba, 2026-11-03).
-    ...(navigationShellEnabled() ? [] : downloads).map(({ game, snapshot }) => ({
-      key: `download:${snapshot.gameId}`, appId: game.app_id ?? snapshot.gameId, title: game.name, percent: snapshot.progress ?? 0, kind: t("activityDownload"),
-      waiting: snapshot.phase === "queued" ? t("downloadQueued") : snapshot.phase === "paused" ? t("downloadPaused") : undefined,
-      state: snapshot.phase === "downloading" ? `${formatDownloadBytes(snapshot.speedBps ?? 0, locale)}/s` : downloadPhaseLabel(snapshot.phase, locale),
-      detail: downloadSizeText(game, snapshot, locale, t),
-      cancelling: snapshot.phase === "cancelling",
-      cancel: () => void activeDownloadService().confirmCancel(game, snapshot.gameId).catch(() => undefined),
-    })),
     ...jobs.map(job => ({
       key: `job:${job.appId}`, appId: job.appId, title: freezeTitle(job.mode, job.name, job.drive), percent: job.progress?.percent ?? 0,
       waiting: job.queued ? t("tasksWaiting") : undefined, cancelling: job.cancelling, cancel: () => cancelFreezeJob(job.appId),
@@ -278,7 +264,7 @@ export default function ActivityPanel({ onOpen }: { onOpen?: () => void }) {
     }] : []),
   ];
 
-  if (navigationShellEnabled()) return <div className="ga-activity ga-scene-activity">
+  return <div className="ga-activity ga-scene-activity">
     <div className="ga-scene-activity-title"><span className="ga-scene-activity-mark"><Activity aria-hidden="true" /></span>{t("processesTitle")}</div>
     <section className="ga-process-tasks" aria-labelledby="ga-scene-running">
       <h3 id="ga-scene-running" className="ga-label">{t("activityRunning")} <span>{running.length}</span></h3>
@@ -287,20 +273,4 @@ export default function ActivityPanel({ onOpen }: { onOpen?: () => void }) {
     <SceneHistory entries={activity} onOpen={onOpen} />
   </div>;
 
-  return <div className="ga-activity">
-    <section className="ga-activity-history" aria-labelledby="ga-activity-history">
-      <div className="ga-activity-history-head">
-        <h3 id="ga-activity-history" className="ga-label">{t("activityHistory")}</h3>
-        {groups.length ? <GaButton onClick={clearActivity}>{t("activityClear")}</GaButton> : null}
-      </div>
-      {groups.length ? <ul className="ga-activity-groups">
-        {groups.map(group => <GroupCard key={group.category} group={group} fresh={fresh.has(group.category)} open={expanded.has(group.category)} onToggle={() => toggle(group.category)} onOpen={onOpen} />)}
-      </ul> : <p className="ga-hint">{t("activityEmpty")}</p>}
-    </section>
-    {running.length ? <section className="ga-process-tasks" aria-labelledby="ga-activity-running">
-      <h3 id="ga-activity-running" className="ga-label">{t("activityRunning")}</h3>
-      <ul>{running.map(item => <RunningRow key={item.key} item={item} onOpen={onOpen} />)}</ul>
-    </section> : null}
-    <div ref={end} />
-  </div>;
 }

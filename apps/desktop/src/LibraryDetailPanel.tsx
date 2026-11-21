@@ -6,7 +6,7 @@ import { useLibraryEntry } from "./libraryScan";
 import { notify } from "./toasts";
 import { openSteamStore } from "./native";
 import { usePluginReady } from "./usePluginReady";
-import CooptimusDetails, { CoopFacts, loadCooptimusDetails, type CoopDetails } from "./CooptimusDetails";
+import { CoopFacts, loadCooptimusDetails, type CoopDetails } from "./CooptimusDetails";
 import { AiReasonPanel } from "./AiPicks";
 import { aiWhy } from "./aiSuggestions";
 import PluginDownloadButton from "./PluginDownloadButton";
@@ -15,7 +15,6 @@ import { cacheMediaImage, useMediaPoster } from "./mediaPosterCache";
 
 
 import {translate, useI18n} from "./i18n";
-import CircularScrollbar from "./CircularScrollbar";
 import { useMagneticButtons } from "./motion/magnetic";
 import { Flip, gsap, motionOk } from "./motion/gsap";
 import { scheduleSelectedMedia } from "./selectedMediaDelay";
@@ -45,7 +44,6 @@ import type { ManagedDownloadStatus } from "./downloadTypes";
 import type { FocusZone, LibraryAction } from "./LibraryRoomParts";
 import type { CatalogGame, GameDetails, SteamMovie } from "./types";
 import { useSelectedGameDetails } from "./useSelectedGameDetails";
-import { navigationShellEnabled } from "./navigation/navigationSelection";
 import "./game-detail-wide.css";
 import DetailDownloads from "./DetailDownloads";
 import { GaPadButton } from "./components/ga/PadButton";
@@ -613,48 +611,8 @@ function ExtendedDetails({ details }: { details: GameDetails | null }) {
   );
 }
 
-function DesktopFeature(props: FeaturePanelProps) {
-  const { t } = useI18n();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
-  useMagneticButtons(actionsRef);
-  const detailState = useSelectedGameDetails({ selectedGameId: props.game.id, localSteamAppId: props.game.app_id, knownGame: props.game });
-  const details = detailState.details;
-  const ratingGame = details ?? props.game;
-  const description = plainText(details?.steam?.short_description);
-  const summary = description || (detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable"));
-  const installSize = useInstallSize(props.game.app_id);
-  const steam = details?.steam;
-  return (
-    <article className="ga-game-detail">
-      <SteamHeaderArtwork game={props.game} details={details} />
-      <div className="ga-detail-body">
-        <section className="ga-detail-info" aria-label={t("uiInformacionDelJuego")}>
-          <div className="ga-detail-heading-tools"><p className="ga-detail-eyebrow">{genreLabels(steam?.genres ?? props.game.genres).join(" · ")}</p>{hasTauriRuntime() && props.game.app_id ? <button className="ga-steam-refresh" type="button" title={t("uiActualizarDatosDeSteam")} aria-label={t("uiActualizarDatosDeSteam")} disabled={!details || detailState.refreshingSteam} onClick={() => void detailState.refreshSteam()}><RotateCw size={16} className={detailState.refreshingSteam ? "is-refreshing" : undefined} /></button> : null}</div>
-          <h1>{props.game.name}</h1>
-          <div className="ga-detail-facts"><span>{steam?.release_date ?? props.game.release_date ?? "Lanzamiento no informado"}</span><span>{installSize}</span><span>{platforms(details)}</span></div>
-          <DetailPlayModes game={props.game} details={details} />
-          <div className="ga-scroll-frame ga-detail-scroll-frame">
-          <div ref={scrollRef} className="ga-detail-scroll">
-            <p className="ga-detail-lead">{summary}</p>
-            {detailState.loading ? <span role="status">{t("uiCargandoFichaDeSteam")}</span> : detailState.error ? <span role="status">Steam no respondió; podés seguir navegando.</span> : null}
-            <RatingBar score={ratingGame.steam_review_score} count={ratingGame.steam_review_count} />
-            <ExtendedDetails details={details} />
-            <section className="ga-detail-metadata"><h3>{t("uiMasInformacion")}</h3><SteamFacts details={details} game={props.game} />{props.game.tags?.length ? <><h3>{t("uiEtiquetas")}</h3><div className="ga-detail-tags">{props.game.tags.map(tag => <span key={tag}>{tag}</span>)}</div></> : null}</section>
-            <ActiveDownloadFacts download={props.download} />
-          </div>
-          <CircularScrollbar targetRef={scrollRef} label={t("uiDesplazarInformacionDelJuego")} />
-          </div>
-          <div ref={actionsRef} className="ga-detail-actions"><ActionButtons {...props} /><button type="button" className="ga-favorite" aria-label={t("uiMeGusta")} aria-pressed={props.preference === 1} onClick={() => props.onPreference(1)}><ThumbsUp size={22} fill={props.preference === 1 ? "currentColor" : "none"} /></button><button type="button" className="ga-favorite" aria-label={t("uiNoMeGusta")} aria-pressed={props.preference === -1} onClick={() => props.onPreference(-1)}><ThumbsDown size={19} /></button></div>
-        </section>
-        <section className="ga-detail-gallery" aria-label={t("uiVideosYCapturas")}><DesktopDetailMedia game={props.game} details={details} />{props.showcaseMode ? null : <AiReasonPanel game={props.game} />}<CooptimusDetails appId={props.game.app_id} name={props.game.name} enabled={!props.showcaseMode} /></section>
-      </div>
-    </article>
-  );
-}
-
 export function FeaturePanel(props: FeaturePanelProps) {
-  return navigationShellEnabled() ? <WideDetail key={props.game.id} {...props} /> : <DesktopFeature key={props.game.id} {...props} />;
+  return <WideDetail key={props.game.id} {...props} />;
 }
 
 type DetailSection = "description" | "about" | "details" | "ai" | "coop" | "downloads";

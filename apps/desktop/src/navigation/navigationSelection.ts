@@ -8,13 +8,6 @@ import { NAVIGATION, type NavigationModeId } from "./navigationTree";
  * guide, account, subscription, help) or the Catalog sections that still live there (AI suggestions, new games).
  */
 type Selection = Record<NavigationModeId, string> & { homeMode: HomeMode; tabs: Readonly<Record<string, string>> };
-/** Tauri opens Escena by default; browser previews can opt in or explicitly return to the old shell. */
-export function resolveNavigationShell(search: string, native: boolean): boolean {
-  const option = new URLSearchParams(search).get("navigationShell");
-  return option === "1" || (option !== "0" && native);
-}
-export const navigationShellEnabled = () => typeof window !== "undefined" && resolveNavigationShell(window.location.search, "__TAURI_INTERNALS__" in window);
-
 export type HomeMode = "gameAccess" | "catalog";
 
 /** Catalog sections drawn by the Home screen until they get screens of their own (AiPicks, NewsPanel). */
@@ -41,12 +34,11 @@ export function selectNavigationSection(mode: NavigationModeId, section: string)
 
 /**
  * The submode tabs (§2) that already have something to show. The others are drawn but cannot be chosen yet: their
- * screens do not have that part (Play › By genre is the decks of RN8; Manager's Freeze, the
- * three parts of Parental controls and Catalog's new games still have one screen for everything).
+ * screens do not have that part (Manager's Freeze, the three parts of Parental controls and Catalog's new games
+ * still have one screen for everything). Play is not here: its order and its favourites are controls of the grid.
  */
 export const READY_TABS: Readonly<Record<string, readonly string[]>> = {
   newGames: ["downloadable"],
-  play: ["recent", "genres", "favorites", "alphabetical"],
   downloads: ["active", "queued", "completed"],
   manager: ["games", "accounts", "space"],
   news: ["release", "announcements"],

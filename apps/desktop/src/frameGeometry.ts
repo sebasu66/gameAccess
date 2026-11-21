@@ -16,11 +16,12 @@ const n = (value: number) => Math.round(value * 10) / 10;
 export const JOIN_CUT = 8;
 
 /**
- * Whether a bottom tab reaches a corner of the frame: then it takes the corner in (the corner cut sits inside its
- * metal) instead of stepping back to the edge right before the cut.
+ * Whether a tab of the top or bottom edge reaches a corner of the frame: then it takes the corner in (the corner cut
+ * sits inside its metal) instead of stepping back to the edge right before the cut. Arriba lo usa la botonera, que
+ * tiene que fundirse con la esquina de verdad y no dejar un escalón al lado (Seba, 2026-11-20).
  */
 export function tabMerge(m: FrameMetrics, tab: FrameTab): { left: boolean; right: boolean } {
-  if (tab.edge !== "bottom") return { left: false, right: false };
+  if (tab.edge !== "bottom" && tab.edge !== "top") return { left: false, right: false };
   const reach = m.corner + m.cut + JOIN_CUT;
   return { left: tab.from < m.inset + reach, right: tab.to > m.width - m.inset - reach };
 }
@@ -28,7 +29,7 @@ export function tabMerge(m: FrameMetrics, tab: FrameTab): { left: boolean; right
 /** The inner line, clockwise from the top-left corner, stepping into each tab. */
 export function frameInnerPath(m: FrameMetrics, tabs: FrameTab[]): string {
   const { width: W, height: H, inset: I, corner: K } = m;
-  const points: Array<[number, number]> = [[I, I + K], [I + K, I]];
+  const points: Array<[number, number]> = [];
   // Outside the corners a tab is clamped to the straight part of its edge.
   const span = (edge: FrameEdge) => (edge === "right" ? H : W) - I - K;
   const along = (edge: FrameEdge) => tabs
@@ -40,11 +41,20 @@ export function frameInnerPath(m: FrameMetrics, tabs: FrameTab[]): string {
     .filter(tab => tab.to - tab.from > 2 * m.cut);
   // Depth, cut of the tab's own corners and the concave cut where it leaves the edge (never deeper than the tab).
   const shape = (tab: FrameTab) => { const d = Math.max(0, tab.depth), c = Math.min(m.cut, d); return { d, c, j: Math.max(0, Math.min(JOIN_CUT, d - c)) }; };
-  for (const tab of along("top").sort((a, b) => a.from - b.from)) {
+  const top = along("top").sort((a, b) => a.from - b.from);
+  const topLeft = top.find(tab => tab.merge.left), topRight = top.find(tab => tab.merge.right);
+  // The top-left corner, or the tab that takes it in: the left edge comes down onto the tab's bottom and turns with
+  // the same 45° cut as the original corner, no square angle anywhere on the tab (Seba, 2026-11-20).
+  if (topLeft) { const { d } = shape(topLeft); points.push([I, I + d + K], [I + K, I + d]); }
+  else points.push([I, I + K], [I + K, I]);
+  for (const tab of top) {
     const { d, c, j } = shape(tab);
-    points.push([tab.from - j, I], [tab.from, I + j], [tab.from, I + d - c], [tab.from + c, I + d], [tab.to - c, I + d], [tab.to, I + d - c], [tab.to, I + j], [tab.to + j, I]);
+    if (!tab.merge.left) points.push([tab.from - j, I], [tab.from, I + j], [tab.from, I + d - c], [tab.from + c, I + d]);
+    if (!tab.merge.right) points.push([tab.to - c, I + d], [tab.to, I + d - c], [tab.to, I + j], [tab.to + j, I]);
   }
-  points.push([W - I - K, I], [W - I, I + K]);
+  // The top-right corner, or the tab that takes it in.
+  if (topRight) { const { d } = shape(topRight); points.push([W - I - K, I + d], [W - I, I + d + K]); }
+  else points.push([W - I - K, I], [W - I, I + K]);
   for (const tab of along("right").sort((a, b) => a.from - b.from)) {
     const { d, c, j } = shape(tab);
     points.push([W - I, tab.from - j], [W - I - j, tab.from], [W - I - d + c, tab.from], [W - I - d, tab.from + c], [W - I - d, tab.to - c], [W - I - d + c, tab.to], [W - I - j, tab.to], [W - I, tab.to + j]);

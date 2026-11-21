@@ -25,9 +25,7 @@
 .ga-process-task[data-app-task] .ga-process-task-open:hover { border-color: var(--ga-line); }
 
 /* History: one card per category, the newest at the bottom. */
-.ga-activity-history { display: grid; gap: var(--ga-row-gap); }
-.ga-activity-history-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
-.ga-activity-groups, .ga-activity-items { display: grid; gap: var(--ga-feed-gap); margin: 0; padding: 0; list-style: none; }
+.ga-activity-items { display: grid; gap: var(--ga-feed-gap); margin: 0; padding: 0; list-style: none; }
 .ga-activity-group { display: grid; gap: var(--ga-feed-gap); }
 .ga-activity-items { padding-inline-start: var(--ga-space-2); }
 

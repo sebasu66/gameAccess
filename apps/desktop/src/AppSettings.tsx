@@ -1,6 +1,5 @@
 import DigitalStorageSettings from "./DigitalStorageSettings";
 import SteamSettings from "./SteamSettings";
-import GaTabs from "./GaTabs";
 import LanguageSwitch from "./LanguageSwitch";
 import StartupSettings from "./StartupSettings";
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +19,6 @@ import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import ModeRailSettings from "./ModeRailSettings";
-import { navigationShellEnabled } from "./navigation/navigationSelection";
 import ShellLookSettings from "./navigation/ShellLookSettings";
 import { sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, useNavigationSelection } from "./navigation/navigationSelection";
 const copy = {
@@ -31,7 +29,6 @@ const copy = {
 function SettingsScreen() {
  const { locale, t } = useI18n(); const c = copy[locale];
  const scrollRef = useRef<HTMLDivElement>(null);
- const newShell = navigationShellEnabled();
  const navigation = useNavigationSelection();
  const selectedSection = navigation.settings;
  const [style, setStyle] = useState(loadPixelStyle);
@@ -41,7 +38,7 @@ function SettingsScreen() {
  useEffect(() => {
   clearAiTabRequest();
   // In the new shell the AI tab is in General: choose it there, in the sections panel.
-  if (newShell && aiFirst) { selectNavigationSection("settings", "general"); selectNavigationTab("settings", "general", "ai"); }
+  if (aiFirst) { selectNavigationSection("settings", "general"); selectNavigationTab("settings", "general", "ai"); }
  // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
  useEffect(() => {
@@ -60,15 +57,12 @@ function SettingsScreen() {
    { id: "ai", label: t("aiTab"), content: <AiSettings /> },
    { id: "mcp", label: t("mcpTab"), content: <McpSettings /> },
    // The new shell puts language and start with Windows in General › Options (vault/Rediseño de navegación.md §2).
-   ...(newShell ? [{ id: "options", label: t("navOptions"), content: options }] : []),
+   { id: "options", label: t("navOptions"), content: options },
    // The new shell's Appearance: Escena's gradients, figures, word font and saved variations (Seba 2026-11-16).
    // Styles 2–4 and the "details" tab (mode bar, sections panel) are hidden and kept for later: ShellLookSettings.tsx.
-   ...(newShell ? [
-    { id: "style", label: t("navStyle"), content: <ShellLookSettings tab="style" /> },
-    // { id: "details", label: t("navDetails"), content: <ShellLookSettings tab="details" /> },
-   ] : []),
+   { id: "style", label: t("navStyle"), content: <ShellLookSettings tab="style" /> },
+   // { id: "details", label: t("navDetails"), content: <ShellLookSettings tab="details" /> },
    { id: "legacyStyle", label: c.tabStyle, content: <>
-    {newShell ? null : options}
     <fieldset><legend>{c.background}</legend><label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.field} onChange={e => { const next = { ...style, field: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.field}</label>{style.field ? (["spd", "cob", "blink"] as StyleParam[]).map(slider) : <p className="ga-style-hint">{c.fieldHint}</p>}</fieldset>
     <fieldset><legend>{c.buttons}</legend>{(["ovar", "oled", "glass"] as StyleParam[]).map(slider)}</fieldset>
     <ModeRailSettings />
@@ -81,12 +75,11 @@ function SettingsScreen() {
    { id: "plugins", label: t("pluginsTab"), content: <PluginSettings focus={pluginFocus.id} /> },
   ];
  const shown = settingsTabIds(selectedSection);
- const visibleTabs = !newShell ? tabs : tabs.filter(tab => shown.includes(tab.id));
+ const visibleTabs = tabs.filter(tab => shown.includes(tab.id));
  return <GaScreen id="ga-settings" mode="settings" title={c.title} subtitle={c.subtitle} className="ga-settings-screen">
   <div className="ga-scroll-frame ga-settings-frame">
    <div ref={scrollRef} className="ga-settings-content ga-settings-screen-content">
-    {newShell ? visibleTabs.find(tab => tab.id === (selectedSection === "plugins" ? "plugins" : sectionTab(selectedSection, navigation.tabs)))?.content ?? null
-     : <GaTabs key={pluginFocus.times} initial={pluginFocus.id ? "plugins" : aiFirst ? "ai" : undefined} label={c.title} tabs={visibleTabs} />}
+    {visibleTabs.find(tab => tab.id === (selectedSection === "plugins" ? "plugins" : sectionTab(selectedSection, navigation.tabs)))?.content ?? null}
     <BuildStamp />
    </div>
    <CircularScrollbar targetRef={scrollRef} label={c.title} />

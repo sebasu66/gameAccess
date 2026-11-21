@@ -313,6 +313,20 @@ Ordenadas a partir de las notas sueltas de Seba y de lo conversado ese día.
 
 ## Rediseño de navegación (diseño en [[Rediseño de navegación]]; Seba 2026-11-11)
 Codifica: el agente que tome la tarea · Verifica: Claude · Prueba: Seba. Un commit probado por tarea en `dev`, mirado en la app compilada. Referencia: `examples/GA Arbol de Navegacion/index.html`.
+## Navegación por tiras
+
+Reemplaza la navegación principal por el modelo de tiras (decisión de Seba, 2026-11-20). La nota manda:
+[[Navegación por tiras]]. Deja sin sentido varias de las RN de abajo (RN2, RN4, RN5 y RN6), que describen el marco viejo.
+
+- [x] **P2 · La tira de Ajustes, de punta a punta**. Hecha 2026-11-20 (Claude), sin commit: capa de las cuatro tiras con sus dos estados, la tira abierta como columna 1 con los dos niveles adentro (secciones en el cuerpo, subítems en un riel de botones redondos) y el botón de volver. Queda por decidir con Seba qué forma final toma el nivel 3.
+- [ ] **P3 · Las tiras que quedan**: Catálogo y Librería, con lo aprendido en P2. Ya no son tres: Game Access y Configuración salen de las tiras (ver P7 y P8).
+- [x] **P7 · La botonera del marco**. Hecha 2026-11-20 (Claude), sin commit: cuatro teclas físicas (`GaPadButton`) con display de LEDs, en la esquina de arriba a la izquierda, fundidas con el bisel. «Ayuda» se mudó de la barra de estado. Detalle de lo que salió distinto, en [[Navegación por tiras]] §3b.
+- [ ] **P8 · Configuración y Game Access como `GaSmoke`**: subsecciones al modo de la ficha de juego, botón de cerrar en la esquina y desplazamiento donde haga falta.
+- [ ] **P4 · Plegado y tamaños**: el §3.6 en serio, probado en varias formas de ventana.
+- [ ] **P5 · Limpieza**: borrar el shell viejo (§2 de la nota: `SceneNavigation.tsx`, `scene-frame.css`, `ModeBar`/`SceneModeDock`, la lupa y sus cinco archivos), cambiar la pantalla vieja por la nueva en `templates/flavor.test.ts` y actualizar `docs/GUI_DESIGN.md` (§4.53, la lupa).
+- [ ] **P6 · Atajos de teclado y mando**, reusando la capa de Big Picture. *Nice to have*: va al final.
+- [ ] **Modelo B 1–5** (autónomas, no tocan la lógica): depurar el código de Stitch a una referencia limpia, inventario de textos nuevos, arte de marcador de posición, ficha de medidas para el arte definitivo y revisión de contraste. Ver la nota, §6.
+
 - [ ] **RN1 · Variables y estilos 1–4**: tokens nuevos en `templates/base.css` (estructura: anchos de las zonas, aire, relleno) y un sabor por estilo (`flavor-*.css`, `setStyleFlavor`), con los valores de §6. Fuentes condensadas empaquetadas en la app. `flavor.test.ts` cubre los cuatro.
 - [ ] **RN2 · Marco de cuatro zonas + barra de estado** (§1, §4.4, §4.5): barra de modos, panel de secciones, contenido que crece, Actividad con bloque de marca; sin proporción fija (probar 1366×768, 1920×1080, 2560×1080, 3440×1440).
 - [ ] **RN3 · Árbol de navegación** (§2): modos, secciones y submodos con `t()`; Home → Game Access, Library Manager → Librería › Manager, Descargas → Librería, Niños en casa → Configuración › Control parental. Que nada de lo que hay hoy quede sin lugar.

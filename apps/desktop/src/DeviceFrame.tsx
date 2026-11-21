@@ -45,9 +45,14 @@ function accentPath(m: FrameMetrics, tabs: FrameTab[]): string {
   const b = 2.5;
   // A bottom corner taken in by a tab has no cut of its own left to mark.
   const merged = tabs.map(tab => tabMerge(m, tab));
+  // Una pestaña de arriba que se tomó la esquina se lleva la diagonal con ella: la marca naranja acompaña a la
+  // esquina nueva, abajo del panel, no a la que ya no está (Seba, 2026-11-20).
+  const topLeftTab = tabs.find(tab => tab.edge === "top" && tabMerge(m, tab).left);
+  const topRightTab = tabs.find(tab => tab.edge === "top" && tabMerge(m, tab).right);
+  const leftTop = topLeftTab ? topLeftTab.depth : 0, rightTop = topRightTab ? topRightTab.depth : 0;
   const parts = [
-    `M${I - b} ${I + K + L} V${I + K - b * .4} L${I + K - b * .4} ${I - b} H${I + K + L}`,
-    `M${W - I - K - L} ${I - b} H${W - I - K + b * .4} L${W - I + b} ${I + K - b * .4} V${I + K + L}`,
+    `M${I - b} ${I + leftTop + K + L} V${I + leftTop + K - b * .4} L${I + K - b * .4} ${I + leftTop - b} H${I + K + L}`,
+    `M${W - I - K - L} ${I + rightTop - b} H${W - I - K + b * .4} L${W - I + b} ${I + rightTop + K - b * .4} V${I + rightTop + K + L}`,
   ];
   if (!merged.some(side => side.right)) parts.push(`M${W - I + b} ${H - I - K - L} V${H - I - K + b * .4} L${W - I - K + b * .4} ${H - I + b} H${W - I - K - L}`);
   if (!merged.some(side => side.left)) parts.push(`M${I + K + L} ${H - I + b} H${I + K - b * .4} L${I - b} ${H - I - K + b * .4} V${H - I - K - L}`);
@@ -122,6 +127,8 @@ export default function DeviceFrame() {
       const m = metrics();
       tabs.current = [
         tabAround("top", below(rectOf(".ga-frame-name")), m, 5),
+        // La botonera de lo secundario sale del bisel arriba a la izquierda (vault/Navegación por tiras.md §3b).
+        tabAround("top", below(rectOf(".ga-tools")), m, 6),
         tabAround("bottom", below(rectOf(".ga-footer-left")), m, 10),
         tabAround("bottom", below(rectOf(".ga-dock")), m, 10),
       ].filter((tab): tab is FrameTab => Boolean(tab));
@@ -151,7 +158,7 @@ export default function DeviceFrame() {
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     const watched = new Set<Element>();
     const watch = () => {
-      for (const selector of [".ga-footer-left", ".ga-dock", ".window-chrome"]) {
+      for (const selector of [".ga-footer-left", ".ga-dock", ".window-chrome", ".ga-tools"]) {
         const element = document.querySelector(selector);
         if (element && !watched.has(element)) { watched.add(element); resize?.observe(element); }
       }

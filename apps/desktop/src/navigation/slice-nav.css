@@ -1,0 +1,117 @@
+/* Navegación por tiras (vault/Navegación por tiras.md §3): solo distribución.
+   Las medidas salen de templates/base.css y el aspecto del sabor; acá no se escribe ni un color ni una fuente. */
+
+/* Con la tira en la columna 1, el contenido empieza donde terminaba el panel de secciones: la barra de modos ya no
+   está, así que su ancho pasa a cero y el de la tira ocupa el lugar del panel. */
+html.ga-navigation-shell[data-ga-slice="column"] { --ga-nav-mode-w: 0px; --ga-nav-sections-w: var(--ga-slice-column-w); }
+/* La tira no se pliega con el cajón del menú viejo (scene-frame.css): con ella, el contenido empieza siempre
+   donde termina la tira, también en ventana angosta, donde el cajón se cerraba solo y el título se le metía debajo. */
+html.ga-navigation-shell[data-ga-slice="column"],
+html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
+  --ga-nav-content-left: calc(var(--ga-nav-left) + var(--ga-slice-column-w) + var(--ga-nav-column-gap));
+}
+
+/* La capa de las cuatro tiras (§3.1) */
+.ga-slices {
+  position: absolute; left: var(--ga-nav-left); right: var(--ga-nav-right); top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
+  z-index: var(--ga-slice-layer); display: flex; gap: var(--ga-slice-gap); background: var(--ga-nav-backdrop);
+}
+.ga-slice {
+  position: relative; flex: var(--ga-slice-rest) 1 0%; min-width: 0; overflow: hidden; cursor: pointer;
+  padding: var(--ga-slice-pad); border: 0; border-top: var(--ga-slice-edge) solid var(--ga-mode);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint), var(--ga-nav-void)), var(--ga-nav-void));
+  color: var(--ga-nav-shell-ink); display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  clip-path: var(--ga-nav-panel-shape); filter: brightness(var(--ga-slice-dim));
+  transition: flex-grow var(--ga-slice-time), filter var(--ga-slice-time);
+}
+.ga-slice[data-slice="catalog"] { --ga-mode: var(--ga-nav-catalog); --ga-slice-image: var(--ga-nav-panel-catalog); }
+.ga-slice[data-slice="library"] { --ga-mode: var(--ga-nav-library); --ga-slice-image: var(--ga-nav-panel-library); }
+.ga-slice[data-slice="gameAccess"] { --ga-mode: var(--ga-nav-game-access); --ga-slice-image: var(--ga-nav-panel-game-access); }
+.ga-slice[data-slice="settings"] { --ga-mode: var(--ga-nav-settings); --ga-slice-image: var(--ga-nav-panel-settings); }
+.ga-slice:hover, .ga-slice:focus-visible { flex-grow: var(--ga-slice-grow); filter: none; outline: none; }
+/* El arte de la tira, abajo, desvanecido hacia arriba para que el texto se lea encima. */
+.ga-slice-art {
+  position: absolute; inset: 0; background: var(--ga-slice-image) center bottom / cover no-repeat;
+  opacity: var(--ga-slice-art-opacity); mask-image: linear-gradient(transparent, black var(--ga-slice-art-fade));
+  pointer-events: none;
+}
+.ga-slice > * { position: relative; }
+.ga-slice-number {
+  flex: none; font: var(--ga-nav-display-style) 400 var(--ga-slice-number-size)/1 var(--ga-nav-display-family);
+  letter-spacing: var(--ga-nav-caption-tracking); color: var(--ga-mode);
+}
+/* Cerrada: el nombre en vertical, como la columna 1 de hoy. Enfocada, se va y entra el bloque de abajo. */
+.ga-slice-word {
+  flex: 1; min-height: 0; display: flex; align-items: center; writing-mode: vertical-rl; transform: rotate(180deg);
+  white-space: nowrap; font: var(--ga-nav-display-style) 400 var(--ga-slice-word-size)/1 var(--ga-nav-display-family);
+  text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
+  transition: opacity var(--ga-slice-time);
+}
+.ga-slice-open {
+  position: absolute; left: var(--ga-slice-pad); right: var(--ga-slice-pad); top: var(--ga-slice-pad);
+  display: flex; flex-direction: column; gap: var(--ga-slice-gap); opacity: 0;
+  transition: opacity var(--ga-slice-time); pointer-events: none;
+}
+.ga-slice:hover .ga-slice-word, .ga-slice:focus-visible .ga-slice-word { opacity: 0; }
+.ga-slice:hover .ga-slice-open, .ga-slice:focus-visible .ga-slice-open { opacity: 1; }
+.ga-slice-name { overflow-wrap: anywhere; font: var(--ga-nav-display-style) 400 var(--ga-slice-name-size)/var(--ga-nav-title-leading) var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); }
+.ga-slice-phrase { font-size: var(--ga-slice-desc-size); opacity: var(--ga-nav-desc-opacity); }
+.ga-slice-preview { display: flex; flex-direction: column; gap: var(--ga-slice-row-gap); }
+.ga-slice-chip { display: flex; align-items: center; gap: var(--ga-slice-back-gap); font-size: var(--ga-slice-desc-size); opacity: var(--ga-nav-desc-opacity); white-space: nowrap; }
+.ga-slice-chip i { display: grid; place-items: center; width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); color: var(--ga-mode); flex: none; }
+.ga-slice-chip svg { width: 100%; height: 100%; }
+
+/* La tira abierta, columna 1 (§3.3 y §3.4) */
+.ga-slice-column {
+  position: absolute; left: var(--ga-nav-left); top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
+  width: var(--ga-slice-column-w); overflow: hidden; display: flex; flex-direction: column; gap: var(--ga-slice-gap);
+  padding: var(--ga-slice-pad); box-sizing: border-box; color: var(--ga-nav-shell-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint), var(--ga-nav-void)), var(--ga-nav-void));
+  border-top: var(--ga-slice-edge) solid var(--ga-mode); clip-path: var(--ga-nav-panel-shape);
+}
+.ga-slice-column-art {
+  position: absolute; inset: 0; background: var(--ga-nav-panel-image) center bottom / cover no-repeat;
+  opacity: var(--ga-slice-art-opacity); mask-image: linear-gradient(transparent, black var(--ga-slice-art-fade)); pointer-events: none;
+}
+.ga-slice-column > *:not(.ga-slice-column-art) { position: relative; }
+.ga-slice-back {
+  flex: none; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--ga-slice-back-h); height: var(--ga-slice-back-h); padding: 0; cursor: pointer;
+  border: var(--ga-nav-line-w) solid var(--ga-mode); border-radius: var(--ga-nav-drawer-tab-radius);
+  background: transparent; color: var(--ga-nav-shell-ink); transition: background var(--ga-nav-hover-time), color var(--ga-nav-hover-time);
+}
+.ga-slice-back:hover, .ga-slice-back:focus-visible { background: var(--ga-mode); color: var(--ga-nav-ink-dark); outline: none; }
+.ga-slice-back svg { width: var(--ga-slice-back-icon); height: var(--ga-slice-back-icon); }
+.ga-slice-column-head { flex: none; display: flex; align-items: baseline; gap: var(--ga-slice-back-gap); min-width: 0; }
+.ga-slice-column-number { font: var(--ga-nav-display-style) 400 var(--ga-slice-number-size)/1 var(--ga-nav-display-family); color: var(--ga-mode); letter-spacing: var(--ga-nav-caption-tracking); }
+.ga-slice-column-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--ga-nav-display-style) 400 var(--ga-slice-word-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking); }
+/* Los dos niveles, uno al lado del otro: el riel del nivel 3 a la izquierda, las secciones del nivel 2 al lado. */
+.ga-slice-levels { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--ga-slice-rail-w) 1fr; gap: var(--ga-slice-gap); }
+.ga-slice-rail { display: flex; flex-direction: column; gap: var(--ga-slice-dot-gap); margin: 0; padding: 0; list-style: none; align-items: center; }
+.ga-slice-dot {
+  display: grid; place-items: center; width: var(--ga-slice-dot); height: var(--ga-slice-dot); padding: 0; cursor: pointer;
+  border: var(--ga-slice-dot-ring) solid var(--ga-mode); border-radius: var(--ga-nav-drawer-tab-radius);
+  background: transparent; color: var(--ga-nav-shell-ink); font-size: var(--ga-slice-dot-size);
+  transition: background var(--ga-nav-hover-time), color var(--ga-nav-hover-time);
+}
+.ga-slice-dot:hover, .ga-slice-dot:focus-visible { background: var(--ga-mode); color: var(--ga-nav-ink-dark); outline: none; }
+.ga-slice-dot[aria-current="true"] { background: var(--ga-mode); color: var(--ga-nav-ink-dark); }
+.ga-slice-sections { display: flex; flex-direction: column; gap: var(--ga-slice-row-gap); margin: 0; padding: 0; list-style: none; }
+.ga-slice-row {
+  display: flex; align-items: center; gap: var(--ga-slice-back-gap); width: 100%; height: var(--ga-slice-row-h);
+  padding: 0 var(--ga-slice-row-pad); cursor: pointer; text-align: left; background: transparent;
+  border: 0; border-left: var(--ga-slice-row-bar) solid transparent; color: var(--ga-nav-shell-ink);
+  transition: background var(--ga-nav-hover-time), border-color var(--ga-nav-hover-time);
+}
+.ga-slice-row:disabled { cursor: default; opacity: var(--ga-nav-tab-off-text); }
+.ga-slice-row:hover:not(:disabled), .ga-slice-row:focus-visible { border-left-color: var(--ga-mode); outline: none; }
+.ga-slice-row[aria-current="page"] { border-left-color: var(--ga-mode); background: color-mix(in srgb, var(--ga-mode) var(--ga-nav-tab-tint), transparent); }
+.ga-slice-row strong { font: var(--ga-nav-display-style) 400 var(--ga-slice-row-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking); }
+.ga-slice-row-icon { display: grid; place-items: center; width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); flex: none; color: var(--ga-mode); }
+.ga-slice-row-icon svg { width: 100%; height: 100%; }
+
+/* Ventana angosta (§3.6): la capa pone las tiras una debajo de otra, así la elegida sigue entrando entera. */
+@media (max-width: 1100px) {
+  .ga-slices { flex-direction: column; }
+  .ga-slice-word { writing-mode: horizontal-tb; transform: none; align-items: flex-start; }
+}

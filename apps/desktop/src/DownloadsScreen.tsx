@@ -6,7 +6,6 @@ import { activeDownloadService } from "./downloads/activeService";
 import { openSection } from "./gameArea";
 import { useI18n } from "./i18n";
 import type { CatalogGame } from "./types";
-import { navigationShellEnabled } from "./navigation/navigationSelection";
 import { useSectionTab } from "./navigation/navigationSelection";
 import "./downloads-screen.css";
 
@@ -19,7 +18,7 @@ export default function DownloadsScreen({ games, onPlay, onOpenGame }: { games: 
   const { t } = useI18n();
   const screen = useAppScreen();
   const tab = useSectionTab("downloads");
-  const only = navigationShellEnabled() ? tab as "active" | "queued" | "completed" | undefined : undefined;
+  const only = tab as "active" | "queued" | "completed" | undefined;
   if (screen !== "downloads") return null;
   return <GaScreen id="ga-downloads" mode="downloads" title={t("downloadsTitle")} subtitle={t("downloadsScreenSubtitle")} className="ga-downloads-screen">
     <div className="ga-downloads-content ga-stack">

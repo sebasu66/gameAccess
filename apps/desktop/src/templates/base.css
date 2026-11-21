@@ -36,14 +36,19 @@
   --ga-scene-frame-inset: 8px; --ga-scene-frame-radius: 34px; --ga-scene-frame-width: 1.5px; --ga-scene-frame-first-stop: 30%; --ga-scene-frame-clear-stop: 55%;
   --ga-scene-dock-scallop-radius: 44px; --ga-scene-dock-scallop-offset: 29px; --ga-scene-dock-base-height: 54px; --ga-scene-active-scale: 1.08; --ga-scene-notice-notch-w: 26px; --ga-scene-notice-notch-h: 76px; --ga-scene-activity-mark: 42px; --ga-scene-dock-inset: 16px; --ga-scene-dock-button: 92px; --ga-scene-dock-gap: 8px; --ga-scene-dock-badge: 22px; --ga-scene-dock-focus: 2px;
   --ga-scene-dock-clear: 20px; --ga-scene-cut-radius: 27px; --ga-scene-panel-radius: 40px;
-  --ga-scene-radius: 34px; --ga-scene-inner: 16px; --ga-scene-plan-h: 48px; --ga-scene-plan-radius: 14px; --ga-slice-body-pad: 24px 44px 28px; --ga-slice-foot-inset: 24% 24% 22%; --ga-plan-cards-max: 1180px; --ga-plan-card-min: 340px; --ga-plan-lead-size: 20px; --ga-plan-check-nudge: 2px;
+  --ga-scene-radius: 34px; --ga-scene-inner: 16px; --ga-scene-plan-h: 48px; --ga-scene-plan-radius: 14px; --ga-slice-body-pad: 24px 44px 28px; --ga-slice-foot-inset: 24% 24% 22%; --ga-slice-foot-rise: calc(-40% + 3px); --ga-plan-cards-max: 1180px; --ga-plan-card-min: 340px; --ga-plan-lead-size: 20px; --ga-plan-check-nudge: 2px;
   /* The pad button (components/ga/pad-button.css, §4.42): size, edge, glow and how much of its colour each part takes. */
   --ga-pad-size: 112px; --ga-pad-round: .24; --ga-pad-edge-ratio: .02; --ga-pad-edge-lit-ratio: .013; --ga-pad-time: .18s; --ga-pad-lift: -1px; --ga-pad-glow: .125; --ga-pad-glow-hover: .18;
   --ga-pad-icon: .42; --ga-pad-label: .3; --ga-pad-gap: .18; --ga-pad-pad-x: .42; --ga-pad-engrave: 1px; --ga-pad-engrave-opacity: 1; --ga-pad-deboss-mix: 42%; --ga-pad-outline: 1px; --ga-pad-halo-inset: 26%; --ga-pad-halo-inset-wide: 24% 12%; --ga-pad-halo-blur: .14;
   --ga-pad-core-mix: 83%; --ga-pad-mid-mix: 50%; --ga-pad-rim-mix: 36%; --ga-pad-edge-mix: 72%; --ga-pad-glow-mix: 42%; --ga-pad-glow-hover-mix: 60%; --ga-pad-hover-edge-mix: 55%;
   --ga-pad-hover-bright: 1.1; --ga-pad-sheen-strength: .028; --ga-pad-rim-light: .2; --ga-pad-rim-mid: .12; --ga-pad-rim-dim: .06;
-  --ga-pad-lit-rim-light: .95; --ga-pad-lit-rim-mid: .6; --ga-pad-lit-rim-dim: .35; --ga-pad-focus-w: 2px; --ga-pad-focus-offset: 4px; --ga-pad-disabled: .45; --ga-scene-menu-pad: 16px; --ga-scene-menu-gap: 8px; --ga-scene-menu-bottom-space: 20px; --ga-scene-row-height: 58px; --ga-scene-icon-size: 34px; --ga-scene-selected-icon-size: 46px; --ga-scene-selected-icon-drawing: 23px; --ga-scene-lock-size: 30px;
-  --ga-scene-row-pad: 10px; --ga-scene-row-gap: 13px; --ga-scene-list-gap: 2px; --ga-scene-list-top: 10px; --ga-scene-copy-gap: 3px; --ga-scene-icon-drawing: 19px; --ga-scene-icon-stroke: 2.2px;
+  --ga-pad-lit-rim-light: .95; --ga-pad-lit-rim-mid: .6; --ga-pad-lit-rim-dim: .35; --ga-pad-focus-w: 2px; --ga-pad-focus-offset: 4px; --ga-pad-disabled: .45; --ga-scene-menu-pad: 16px; --ga-scene-menu-gap: 8px; --ga-scene-menu-bottom-space: 20px; --ga-scene-row-height: 58px; --ga-scene-icon-size: 40px; --ga-scene-selected-icon-size: 52px; --ga-scene-selected-icon-drawing: 23px; --ga-scene-lock-size: 30px;
+  --ga-scene-row-pad: 10px;
+  /* The chosen row is the one in play: it grows, the others step back a little and keep their distance, so the
+     shadow each one lifts on hover never lands on the chosen row's own dark shape (Seba, 2026-11-19).
+     It also sits a little further right, or its cavity would reach the panel's edge. */
+  --ga-scene-row-grow: 1.18; --ga-scene-row-quiet: .97; /* Altura de las mayúsculas de la letra de Escena, para igualar palabra e icono. */
+  --ga-scene-cap-ratio: .72; --ga-scene-row-shift: 15px; --ga-scene-row-air: 9px; --ga-scene-row-gap: 10px; --ga-scene-list-gap: 2px; --ga-scene-list-top: 10px; --ga-scene-copy-gap: 3px; --ga-scene-icon-drawing: 19px; --ga-scene-icon-stroke: 2.2px;
   --ga-scene-menu-head-gap: 12px; --ga-scene-menu-head-side: 6px; --ga-scene-menu-head-bottom: 14px; --ga-scene-menu-head-size: 21px;
   /* The figure's place; the player's scale and offsets (Settings › Appearance) replace these on the figure. */
   /* The look editor on right-click and in Settings › Appearance (navigation/scene-look.css). */
@@ -119,10 +124,46 @@
   --ga-nav-head-clear: calc(var(--ga-nav-hero-tip) + 3 * (var(--ga-nav-chevron-big-t) + var(--ga-nav-chevron-big-g)) + var(--ga-nav-section-gap));
   --ga-nav-head-search-w: 560px; --ga-nav-grid-search-min: 220px; --ga-nav-head-field-h: clamp(40px, 4.6vh, 50px); --ga-nav-head-icon: 20px; --ga-nav-head-text: clamp(14px, 1.5vh, 16px);
   --ga-nav-head-fact-gap: clamp(18px, 2.4vw, 40px); --ga-nav-head-fact-size: clamp(22px, 3vh, 32px);
+  /* The third level's control inside the chosen row of the menu (navigation/submode-lens.css). */
+  --ga-lens-trigger-h: clamp(22px, 2.6vh, 28px); --ga-lens-trigger-pad: 11px; --ga-lens-trigger-gap: 6px;
+  --ga-lens-trigger-size: calc(var(--ga-scene-section-name) * .82); --ga-lens-trigger-edge: 1.5px; --ga-lens-trigger-inset: 30px; --ga-lens-trigger-max: 48%;
+  --ga-lens-chevron: 16px; --ga-lens-rule-w: 1.5px;
+  /* Los subítems sobre el arco del bulbo: su capa, su alto, su letra, el punto del anclaje y la línea que los une. */
+  --ga-lens-layer: 140; --ga-lens-row-h: clamp(26px, 3vh, 32px); --ga-lens-row-pad: 12px; --ga-lens-row-w: clamp(118px, 11vw, 168px); --ga-lens-row-radius: 5px; --ga-lens-row-pitch: clamp(34px, 4.4vh, 46px); --ga-lens-row-size: clamp(13px, 1.5vh, 16px);
+  --ga-lens-dot: 11px; --ga-lens-dot-ring: 2px; --ga-lens-guide-w: 0.75px; --ga-lens-behind-layer: 420; --ga-lens-haze-hold: 58%; --ga-lens-smoke-hold: 38%; --ga-lens-dot-gap: 10px; --ga-lens-thread-w: 1.5px; --ga-lens-rule-h: clamp(16px, 2vh, 24px); --ga-lens-rule-gap: 10px;
+  /* Game Access's icon (components/ga/GaIcon.tsx): its own size, and how much bigger the disc is around it. */
+  /* `--ga-icon-size` es lo que el icono OCUPA, lleve disco o no; con disco, el dibujo se mete adentro
+     (`--ga-icon-ring-inset`), así una fila con iconos de los dos tipos se lee pareja. */
+  --ga-icon-size: 1.15em; --ga-icon-ring-inset: 62%; --ga-icon-ring-edge: 2px;
+  /* La lupa del tercer nivel: el grosor de su borde y hasta dónde llega el vidrio antes de desvanecerse. */
+  --ga-scene-lens-edge-w: 2px; --ga-scene-lens-layer: 9; --ga-scene-lens-veil-hold: 72%;
+  --ga-nav-circle-inset: 2px;
   --ga-nav-glow-r: 22px; --ga-nav-fit-min: 15px; --ga-nav-dim-hover: .62; --ga-nav-panel-fade-shape: 75% 32%; --ga-nav-panel-fade-hold: 8%; --ga-nav-panel-fade-reach: 100%;
   /* Big picture: its side rail's width, the layer of its rail, search and legend over the games, and one key of its on-screen keyboard. */
   --ga-big-rail-w: 248px; --ga-big-layer: 60; --ga-key-h: 52px; --ga-key-w: 64px; --ga-focus-w: 3px;
+  /* La botonera del marco (components/ga/frame-tools.css, §3b): sale del bisel, arriba a la izquierda, fundida con
+     la esquina. Sus cuatro teclas son GaPadButton con ventanita de vidrio. */
+  --ga-tools-layer: 2147483603; --ga-tools-w: 194px; --ga-tools-h: 52px; --ga-tools-button: 40px;
+  --ga-tools-band: 5px; --ga-tools-corner-pad: 15px; --ga-tools-corner: 0px; --ga-tools-cut: 12px;
+  /* La tecla de la botonera: cuánto de su cara ocupa el display, qué grueso es su borde y su sombra. */
+  --ga-tools-key-icon: .76; --ga-tools-key-edge: .045;
+  /* Navegación por tiras (navigation/slice-nav.css): la capa de las cuatro tiras y la tira semi-colapsada de la
+     columna 1. Medidas y estructura acá; el color, la letra y las esquinas salen del sabor (--ga-mode,
+     --ga-nav-display-family, --ga-nav-panel-corner). */
+  --ga-slice-layer: 70; --ga-slice-gap: 10px; --ga-slice-pad: clamp(16px, 2.2vh, 28px); --ga-slice-time: .42s;
+  /* Cuánto crece la tira enfocada y cuánto le queda a cada una de las otras tres (Stitch: 5.2 contra 1.4). */
+  --ga-slice-grow: 5.2; --ga-slice-rest: 1.4;
+  --ga-slice-number-size: clamp(13px, 1.5vh, 16px); --ga-slice-name-size: clamp(34px, 5.6vh, 68px);
+  --ga-slice-word-size: clamp(28px, 4.2vh, 48px); --ga-slice-desc-size: clamp(12px, 1.4vh, 14px);
+  --ga-slice-edge: 3px; --ga-slice-art-fade: 38%; --ga-slice-art-opacity: .78; --ga-slice-dim: .72; --ga-slice-tint: 14%;
+  /* La tira abierta en la columna 1: su ancho, el riel de botones redondos del nivel 3 y las filas del nivel 2. */
+  --ga-slice-column-w: clamp(268px, 34vh, 348px); --ga-slice-rail-w: clamp(44px, 5.4vh, 56px);
+  --ga-slice-dot: clamp(30px, 3.8vh, 40px); --ga-slice-dot-gap: 10px; --ga-slice-dot-ring: 2px; --ga-slice-dot-size: clamp(11px, 1.3vh, 13px);
+  --ga-slice-row-h: clamp(40px, 5vh, 54px); --ga-slice-row-gap: 6px; --ga-slice-row-size: clamp(15px, 1.8vh, 19px); --ga-slice-row-pad: 14px; --ga-slice-row-bar: 3px;
+  --ga-slice-back-h: clamp(32px, 3.8vh, 40px); --ga-slice-back-icon: 18px; --ga-slice-back-gap: 8px;
   /* A list of the files inside a download (Settings › Plugins): how tall it grows before it scrolls, and one row. */
+  /* El detalle del Manager: cuánto alto toma la imagen apaisada y cuánto baja el triangulito de aviso. */
+  --ga-lm-wide-max-h: 150px; --ga-lm-needs-rise: 2px; --ga-lm-needs-size-ink: .7;
   --ga-files-max-h: 320px; --ga-files-row-h: 32px;
   /* Games of a news item past its covers, as links: the least width of one column. */
   --ga-news-link-col: 220px;
@@ -230,5 +271,6 @@
     --ga-nav-outer-pad: 12px; --ga-nav-column-gap: 8px; --ga-nav-title-size: 52px;
     --ga-nav-content-pad: 16px; --ga-nav-section-pad: 12px; --ga-nav-section-button-h: 52px;
     --ga-nav-section-title-size: 38px;
+    --ga-slice-column-w: min(232px, 46vw); --ga-slice-rail-w: 42px; --ga-slice-pad: 12px; --ga-slice-name-size: 40px; --ga-slice-word-size: 24px;
   }
 }

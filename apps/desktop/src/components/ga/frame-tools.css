@@ -1,0 +1,28 @@
+/* La botonera del marco (vault/Navegación por tiras.md §3b): solo distribución.
+   Las medidas salen de templates/base.css y los colores del marco, de gameaccess-theme.css. */
+
+/* Paso 1: el panel, fundido con la esquina de verdad. Arranca en el vértice de la ventana, sin hueco a la izquierda
+   ni arriba, y su esquina de arriba a la izquierda lleva el mismo corte a 45° que el bisel, así es la misma pieza.
+   La de abajo a la derecha va cortada al revés que los paneles de la aplicación. */
+.ga-tools {
+  position: fixed; z-index: var(--ga-tools-layer);
+  top: var(--ga-frame-offset, 0px); left: 0;
+  width: var(--ga-tools-w); height: var(--ga-tools-h); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--ga-tools-band) var(--ga-tools-band) var(--ga-tools-band) var(--ga-tools-corner-pad);
+  /* El panel es el propio metal del marco, que se extiende hacia adentro (DeviceFrame.tsx lo dibuja como
+     una pestaña del bisel alrededor de este rectángulo). Acá no se pinta nada: lo que va adentro es la pantallita. */
+  background: none;
+  clip-path: polygon(var(--ga-tools-corner) 0, 100% 0, 100% calc(100% - var(--ga-tools-cut)), calc(100% - var(--ga-tools-cut)) 100%, 0 100%, 0 var(--ga-tools-corner));
+}
+/* Paso 3: las cuatro teclas, repartidas sobre el metal del panel. Con borde más marcado que el de la aplicación y
+   una sombra angosta pero visible, para que tengan volumen contra el metal (Seba, 2026-11-20). */
+.ga-tool { --ga-pad-size: var(--ga-tools-button); --ga-pad-edge-ratio: var(--ga-tools-key-edge); --ga-pad-shadow: var(--ga-tools-key-shadow); }
+/* El display de LEDs ocupa la cara de la tecla, sin ventanita: su propio fondo ya es el del display. */
+.ga-tool .ga-pad-icon { display: grid; place-items: center; width: calc(var(--ga-pad-size) * var(--ga-tools-key-icon)); height: calc(var(--ga-pad-size) * var(--ga-tools-key-icon));
+  /* El mismo valor de redondeo que las esquinas de la tecla (Seba, 2026-11-20). */
+  border-radius: calc(var(--ga-pad-size) * var(--ga-pad-round)); overflow: hidden; }
+.ga-tool .ga-pad-icon icono-led { display: block; width: 100%; height: 100%; }
+
+/* La pantalla sigue dibujando como si esta esquina no existiera, y el panel tapa lo que haya detrás (Seba,
+   2026-11-20): correr el contenido hacia abajo era perder superficie útil de la pantalla principal. */

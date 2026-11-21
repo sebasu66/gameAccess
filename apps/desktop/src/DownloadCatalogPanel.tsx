@@ -9,7 +9,7 @@ import { setCoverCardWidth } from "./coverSize";
 import { useI18n } from "./i18n";
 import CircularScrollbar from "./CircularScrollbar";
 import LibraryFilterDialog from "./LibraryFilterDialog";
-import CatalogFilterToolbar, { AiSearchSwitch } from "./CatalogFilterToolbar";
+import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch, LayoutSwitch } from "./CatalogFilterToolbar";
 import { createPortal, flushSync } from "react-dom";
 import LibrarySectionShelf from "./LibrarySectionShelf";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -22,7 +22,7 @@ import { downloadManager } from "./downloadManager";
 import { gameStateManager } from "./GameStateManager";
 import { formatBytes, getDownloadStatusLabel } from "./GenericDownloadProgress";
 import type { ManagedDownloadStatus } from "./downloadTypes";
-import type { CatalogSort, LibrarySection, LibraryView } from "./librarySections";
+import { LIBRARY_ORDERS, type CatalogSort, type LibraryLayout, type LibraryOrder, type LibrarySection, type LibraryView } from "./librarySections";
 import { genreConceptIds, genreLabel, offeredGenres } from "./libraryGenres";
 import { DEFAULT_LIBRARY_FILTERS, filterLibraryGamesDetailed, getLibrarySearchFacets, hasNoActiveFilters, LIBRARY_FEATURE_OPTIONS, SOFTWARE_GENRES } from "./librarySearch";
 import type { LibrarySearchFilters } from "./librarySearch";
@@ -36,7 +36,7 @@ import GameStorageContextMenu from "./GameStorageContextMenu";
 import type { GameStorageContextMenuRequest } from "./GameStorageContextMenu";
 import SteamCover from "./SteamCover";
 import SteamGlobalSearch from "./SteamGlobalSearch";
-import { navigationShellEnabled, sectionTab, useNavigationSelection } from "./navigation/navigationSelection";
+import { sectionTab, useNavigationSelection } from "./navigation/navigationSelection";
 import AccountLibraries from "./AccountLibraries";
 import type { DownloadMap } from "./LibraryRoomParts";
 import type { CatalogGame } from "./types";
@@ -167,6 +167,14 @@ interface DownloadCatalogPanelProps {
   onViewChange?: (view: LibraryView) => void;
   catalogSort?: CatalogSort;
   onCatalogSortChange?: (sort: CatalogSort) => void;
+  /** Play's order and favourites filter, from this grid's own bar (they are not submodes; Seba, 2026-11-19). */
+  libraryOrder?: LibraryOrder;
+  onLibraryOrderChange?: (order: LibraryOrder) => void;
+  favoritesOnly?: boolean;
+  onFavoritesOnlyChange?: (on: boolean) => void;
+  /** How Play draws the list: the grid or the genre decks (another view of the same games, not a submode). */
+  libraryLayout?: LibraryLayout;
+  onLibraryLayoutChange?: (layout: LibraryLayout) => void;
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
   /** Shown above the grid instead of the spotlight: the AI's answer to a search in words (AiSearchAnswer). */
@@ -210,6 +218,9 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const onViewChange = props.onViewChange ?? (() => undefined);
   const catalogSort = props.catalogSort ?? "steam-popularity";
   const onCatalogSortChange = props.onCatalogSortChange ?? (() => undefined);
+  const libraryOrder = props.libraryOrder ?? "last-played";
+  const favoritesOnly = props.favoritesOnly ?? false;
+  const libraryLayout = props.libraryLayout ?? "grid";
   const searchQuery = props.searchQuery ?? "";
   // The library has no game at all (not one hidden by a search or a filter): say so and offer the two ways to add games.
   const libraryEmpty = view === "library" && getCatalogMode() === "digital" && !props.hasInstalled && !displaySection.games.length && !searchQuery.trim();
@@ -372,13 +383,21 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const availableWidth = Math.max(120, (props.gridRef.current?.clientWidth ?? viewport.width * .92) - 26);
   const { coverFloor, coverColumns, coverGap } = overviewCoverSizing(viewport.width, viewport.height, availableWidth, displaySection.games.length);
   setCoverCardWidth(coverFloor);
-  const sortOptions: { id: CatalogSort; label: string }[] = [
-    { id: "release-date", label: t("sortRelease") },
-    { id: "steam-popularity", label: t("sortPopularity") },
-    { id: "steam-review-score", label: t("sortReviewScore") },
-    { id: "name", label: t("sortName") },
-  ];
-  const selectedSortLabel = sortOptions.find(option => option.id === catalogSort)?.label ?? t("sortLabel");
+  // Play orders by its own criteria (last played, A-Z, by genre); the catalog by the catalog's.
+  const orderLabels: Record<LibraryOrder, string> = { "last-played": t("navLastPlayed"), name: t("navAlphabetical") };
+  const sortOptions: { id: string; label: string }[] = view === "library"
+    ? LIBRARY_ORDERS.map(id => ({ id, label: orderLabels[id] }))
+    : [
+      { id: "release-date", label: t("sortRelease") },
+      { id: "steam-popularity", label: t("sortPopularity") },
+      { id: "steam-review-score", label: t("sortReviewScore") },
+      { id: "name", label: t("sortName") },
+    ];
+  const chosenSort = view === "library" ? libraryOrder : catalogSort;
+  const onSortChange = view === "library"
+    ? (id: string) => props.onLibraryOrderChange?.(id as LibraryOrder)
+    : (id: string) => onCatalogSortChange(id as CatalogSort);
+  const selectedSortLabel = sortOptions.find(option => option.id === chosenSort)?.label ?? t("sortLabel");
 
   const latestStateRef = useRef({ selectedIndex: props.selectedIndex, indexes, onSelect: props.onSelect });
   useEffect(() => {
@@ -500,10 +519,11 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
 
   // In the new shell the one game search sits with the filters and sort, under the banner (§4.3, Seba 2026-11-11).
   // Manager › Accounts (the new shell's tab): the account libraries instead of the games list.
-  // Library › Play › By genre shows decks in place of the bento (LibraryGenreDecks.tsx).
-  const genreDecks = navigationShellEnabled() && sectionTab("play", navigationSelection.tabs) === "genres";
-  const managerTab = navigationShellEnabled() ? sectionTab("manager", navigationSelection.tabs) : "games";
-  const gridSearch = navigationShellEnabled() ? <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div> : null;
+  // The decks view of Play draws one deck per genre in place of the bento (LibraryGenreDecks.tsx); the grid's own
+  // view control chooses it (Seba, 2026-11-19), not a submode of the navigation tree.
+  const genreDecks = view !== "catalog" && libraryLayout === "decks";
+  const managerTab = sectionTab("manager", navigationSelection.tabs);
+  const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
   const toolbar = (
       <>
       
@@ -521,11 +541,11 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     filters={searchFilters}
     sortOptions={sortOptions}
     selectedSortLabel={selectedSortLabel}
-    catalogSort={catalogSort}
-    onSortChange={onCatalogSortChange}
+    catalogSort={chosenSort}
+    onSortChange={onSortChange}
     onFiltersChange={onSearchFiltersChange}
     onOpenFilters={() => setFiltersOpen(true)}
-    trailing={view === "catalog" ? <AiSearchSwitch /> : null}
+    trailing={view === "catalog" ? <AiSearchSwitch /> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} /><LayoutSwitch layout={libraryLayout} onChange={layout => props.onLibraryLayoutChange?.(layout)} /></> : null}
   />;
   const aiReasons = view === "catalog" ? props.aiReasons : undefined;
   const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
@@ -538,7 +558,8 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
       {props.lead ?? null}
       {view === "catalog" && !searchQuery.trim() && !props.lead ? <CatalogSpotlight exclude={props.isInstalled ?? (() => false)} onOpen={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : null}
       {/* Filters and sort sit above the grid, where people look for them. */}
-      {showManager ? (gridSearch && managerTab !== "space" ? <div className="ga-grid-toolbar">{gridSearch}</div> : null) : <div className="ga-grid-toolbar">{gridSearch}{aiReasons ? <div className="library-catalog-filter-actions"><AiSearchSwitch /></div> : filters}{aiReasons ? null : view === "catalog" ? <CatalogRefreshButton /> : null}{view !== "catalog" ? <div className="ga-library-pills" role="group" aria-label={t("pillsLabel")}>
+      {/* El Manager no lleva buscador: cada columna de su grilla tiene su propio filtro (Seba, 2026-11-19). */}
+      {showManager ? null : <div className="ga-grid-toolbar">{gridSearch}{aiReasons ? <div className="library-catalog-filter-actions"><AiSearchSwitch /></div> : filters}{aiReasons ? null : view === "catalog" ? <CatalogRefreshButton /> : null}{view !== "catalog" ? <div className="ga-library-pills" role="group" aria-label={t("pillsLabel")}>
         {libraryGroups.map(group =>
           <GaIconButton key={group.kind} className={`ga-library-pill pill-${group.kind}`} icon={group.icon} label={group.label} pressed={libraryPill === group.kind} onClick={() => setLibraryPill(current => (current === group.kind ? "all" : group.kind))} />)}
       </div> : null}<span className="ga-strip-info" ref={setInfoTarget} /></div>}
