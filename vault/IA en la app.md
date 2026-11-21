@@ -45,6 +45,34 @@ Si Seba la quiere, es una tarea nueva (ver [[Mensajes]] M013), no algo que se ha
 sugerencias, la búsqueda con IA, la explicación en la ficha y el conector MCP de Configuración › General › Control por
 IA (ese no toca nada de esto).
 
+### Medido contra OpenRouter de verdad (2026-11-21, con una clave de Seba)
+
+Nueve pedidos reales con los mismos prompts y el mismo esquema que manda `aiSuggestions.ts` (el perfil de prueba:
+le gustan Hollow Knight, Hades y Portal 2; no le gusta Call of Duty; tiene Stardew Valley, The Witcher 3, Noita y
+DOOM Eternal).
+
+| | `google/gemma-4-31b-it:free` | `nvidia/nemotron-3.5-super-vl:free` |
+|---|---|---|
+| Esquema JSON estricto | no (`json_object`) | **sí** (`json_schema`) |
+| Tarda | **~20 s** | ~52 s |
+| Juegos que propone | 10 | **20** |
+| Trae el app id de Steam | **sí, en los 10** | no, en ninguno |
+| JSON válido | 7 de 9 | 1 de 1 |
+| El «por qué» en castellano | bien, nombra los juegos del jugador | bien, nombra los juegos del jugador |
+
+**Lo que se decidió con esto (Seba, 2026-11-21): se queda Gemma**, y se agrega el reintento.
+- Gemma tarda menos de la mitad y **trae el app id de Steam**, que es con lo que `resolveSuggestions` encuentra el
+  juego exacto en el catálogo; sin app id hay que buscar por nombre, que es más flojo. Nemotron no trajo ninguno.
+- Su única falla era el JSON que no parsea de vez en cuando. **Se arregló con el reintento**, que [[IA en la app]]
+  pedía desde el principio y nunca se había implementado: si el modelo no tiene esquema estricto y la respuesta no
+  es JSON, se pregunta **una vez más** (`worth_retrying` en `ai_connection.rs`). Con 7 de 9 sueltas, dos tiros dejan
+  la falla cerca de 1 en 20. A un modelo con esquema estricto no se le pregunta dos veces: no puede contestar otra
+  cosa y no tiene sentido gastar el límite diario.
+- Nemotron sigue en la lista del selector: si algún día hace falta esquema estricto, está a un clic.
+
+**Un detalle del botón Probar:** con `max_tokens: 4` la respuesta vuelve con `content` vacío. No molesta, porque
+`ai_test` mira el estado HTTP y no el texto, pero conviene saberlo antes de «arreglar» algo que no está roto.
+
 ## Lo que ya existe
 - **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\openrouter-key.dpapi`. La prueba usa `openrouter.ai/api/v1/chat/completions` con el modelo gratis elegido.
 - **El botón mágico del filtro** (`CatalogFilterToolbar.tsx`, `ga-personal-order`): hoy ordena el catálogo con el perfil de gustos (`tasteProfile.ts`), sin IA.

@@ -805,3 +805,19 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
 - **Sin tocar:** el conector MCP de Configuración › General › Control por IA, el launcher y la API (no tenían ni una
   línea de Ollama).
 - **Decisiones y detalle:** [[IA en la app]]. **Preguntas abiertas para Seba:** [[Mensajes]] M013.
+
+## 2026-11-21 (después) · La IA probada contra OpenRouter real, y el reintento que faltaba (Claude)
+- Seba pasó una clave suya para poder probar de verdad (por archivo fuera del repo, nunca por el chat; borrada al
+  terminar). Nueve pedidos reales con los prompts y el esquema que manda `aiSuggestions.ts`.
+- **Resultado:** Gemma contesta en ~20 s, propone 10 juegos **con el app id de Steam en todos** y acierta el JSON 7
+  de 9 veces. Nemotron 3.5 Super VL contesta siempre JSON válido (esquema estricto) y propone 20, pero tarda ~52 s y
+  **no trae ningún app id**. Tabla completa en [[IA en la app]].
+- **Decisión: se queda Gemma por defecto.** Pesa más el app id (con él `resolveSuggestions` encuentra el juego
+  exacto; sin él hay que buscar por nombre) y la mitad de espera.
+- **Lo que faltaba de verdad:** no había reintento. [[IA en la app]] lo pedía desde el principio («si la respuesta
+  no sirve, se reintenta una vez») y nunca se había implementado, así que una respuesta mal formada dejaba al
+  jugador sin sugerencias. Ahora `ai_chat_json` pregunta una segunda vez cuando el modelo no tiene esquema estricto y
+  la respuesta no es JSON (`worth_retrying`); a un modelo con esquema estricto no se le pregunta dos veces, para no
+  gastar el límite diario. Test nuevo, los 8 de `ai_connection` pasan.
+- **Para tener en cuenta:** el botón Probar manda `max_tokens: 4` y la respuesta vuelve con `content` vacío. No
+  molesta porque `ai_test` mira el estado HTTP, pero que no sorprenda.

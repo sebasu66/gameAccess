@@ -169,3 +169,12 @@ probarlo con una clave de verdad en la app compilada**: conectar, Probar, y pedi
 **Límite gratis, para que lo sepas:** 20 pedidos por minuto y 50 por día con una cuenta nueva. Si alguna vez comprás
 10 dólares de crédito (una sola vez, no es suscripción), el tope diario sube a 1000 y los modelos `:free` siguen sin
 cobrarse. 50 por día alcanza para probar, pero para un jugador de verdad puede quedar corto.
+
+**Respuesta de Claude (2026-11-21, después de probar con tu clave):** el punto 2 queda resuelto **midiendo**, no
+opinando: **se queda Gemma**. Nueve pedidos reales (tabla en [[IA en la app]]). Gemma tarda ~20 s, propone 10 juegos
+**con el app id de Steam en todos** y acierta el JSON 7 de 9; Nemotron 3.5 Super VL nunca falla el JSON pero tarda
+~52 s y **no trae un solo app id**, que es justo lo que la app usa para encontrar el juego exacto en el catálogo.
+Lo que sí encontré probando: **no había reintento**, aunque esta nota lo pedía desde el principio. Ya está: si el
+modelo no tiene esquema estricto y la respuesta no es JSON, se pregunta una vez más. Siguen abiertos el punto 1
+(¿querés Ollama local como opción?) y el 3 (las cuatro capturas). Tu clave la borré; acordate de darla de baja en
+`openrouter.ai/keys` y crear otra para tu uso.

@@ -255,8 +255,17 @@ fn answer_shape(schema: &serde_json::Value, takes_schema: bool) -> (serde_json::
     }
 }
 
+/// Whether it is worth asking again. Only the answer that did not come out as JSON: the model wrote something almost
+/// right and another go usually fixes it. A refused key, the limit or no connection do not get better by insisting.
+fn worth_retrying(error: &str) -> bool { error == "failed:json" || error == "failed:empty" }
+
 /// Asks the model for an answer in a fixed shape (aiSuggestions.ts builds the prompts and checks every answer against
 /// what really exists). Same errors as `ai_test`, plus "failed:json" when the answer is not the JSON asked for.
+///
+/// A model without `structured_outputs` can answer almost-JSON that does not parse: measured against OpenRouter on
+/// 2026-11-21, Gemma got it right seven times out of nine. So that answer is asked for **once more** before giving up,
+/// which is what [[IA en la app]] said from the start. A model that takes the schema cannot answer anything else, so
+/// it is never asked twice and the free daily limit is not spent on it.
 #[tauri::command]
 pub async fn ai_chat_json(system: String, prompt: String, schema: serde_json::Value) -> Result<serde_json::Value, String> {
     if system.len() + prompt.len() > MAX_PROMPT { return Err("failed:too_long".into()); }
@@ -266,21 +275,41 @@ pub async fn ai_chat_json(system: String, prompt: String, schema: serde_json::Va
         let (response_format, told) = answer_shape(&schema, takes_schema);
         let body = serde_json::json!({ "model": model, "stream": false, "temperature": 0.4, "response_format": response_format,
             "messages": [{ "role": "system", "content": format!("{system}{told}") }, { "role": "user", "content": prompt }] });
-        let response = request(&client, &key).json(&body).send().map_err(|err| {
-            log("WARN", format!("OpenRouter did not answer: {err}"));
-            "offline".to_string()
-        })?;
-        let status = response.status().as_u16();
-        let text = response.text().map_err(|err| { log("WARN", format!("OpenRouter's answer ({status}) could not be read: {err}")); "failed:body".to_string() })?;
-        if status != 200 {
-            let kind = error_for(status);
-            log(if kind == "rejected" || kind == "limit" { "WARN" } else { "ERROR" }, format!("OpenRouter answered {status}: {}", brief(&text)));
-            return Err(kind);
+        let tries = if takes_schema { 1 } else { 2 };
+        let mut last = "failed:json".to_string();
+        for attempt in 1..=tries {
+            match ask_once(&client, &key, &model, &body) {
+                Ok(value) => return Ok(value),
+                Err(error) => {
+                    if attempt < tries && worth_retrying(&error) {
+                        log("WARN", format!("{model} did not answer the JSON asked for; asking once more"));
+                        last = error;
+                        continue;
+                    }
+                    return Err(error);
+                }
+            }
         }
-        let reply: serde_json::Value = serde_json::from_str(&text).map_err(|_| { log("ERROR", format!("OpenRouter's answer is not JSON: {}", brief(&text))); "failed:body".to_string() })?;
-        let Some(content) = reply["choices"][0]["message"]["content"].as_str() else { log("ERROR", format!("OpenRouter's answer has no content: {}", brief(&text))); return Err("failed:empty".into()); };
-        json_in(content).ok_or_else(|| { log("ERROR", format!("{model} did not answer the JSON asked for: {}", brief(content))); "failed:json".to_string() })
+        Err(last)
     }).await.map_err(|e| e.to_string())?
+}
+
+/// One call to OpenRouter: the JSON of the answer, or the error that `ai_chat_json` passes on.
+fn ask_once(client: &reqwest::blocking::Client, key: &str, model: &str, body: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let response = request(client, key).json(body).send().map_err(|err| {
+        log("WARN", format!("OpenRouter did not answer: {err}"));
+        "offline".to_string()
+    })?;
+    let status = response.status().as_u16();
+    let text = response.text().map_err(|err| { log("WARN", format!("OpenRouter's answer ({status}) could not be read: {err}")); "failed:body".to_string() })?;
+    if status != 200 {
+        let kind = error_for(status);
+        log(if kind == "rejected" || kind == "limit" { "WARN" } else { "ERROR" }, format!("OpenRouter answered {status}: {}", brief(&text)));
+        return Err(kind);
+    }
+    let reply: serde_json::Value = serde_json::from_str(&text).map_err(|_| { log("ERROR", format!("OpenRouter's answer is not JSON: {}", brief(&text))); "failed:body".to_string() })?;
+    let Some(content) = reply["choices"][0]["message"]["content"].as_str() else { log("ERROR", format!("OpenRouter's answer has no content: {}", brief(&text))); return Err("failed:empty".into()); };
+    json_in(content).ok_or_else(|| { log("ERROR", format!("{model} did not answer the JSON asked for: {}", brief(content))); "failed:json".to_string() })
 }
 
 /// Opens OpenRouter's key page in the player's browser and the steps window beside it, or brings the steps window
@@ -390,6 +419,17 @@ mod tests {
         assert_eq!(empty, AiState { connected: false, ending: String::new(), model: DEFAULT_MODEL.to_string() });
         let chosen = state_of(&Stored { openrouter_key: Some("sk-or-v1-abcdef0123456789".into()), model: Some("maker/strict:free".into()), schema: true });
         assert_eq!(chosen, AiState { connected: true, ending: "6789".to_string(), model: "maker/strict:free".to_string() });
+    }
+
+    #[test]
+    fn only_an_answer_that_was_not_json_is_asked_for_again() {
+        assert!(worth_retrying("failed:json"));
+        assert!(worth_retrying("failed:empty"));
+        // Insistir no arregla ninguno de estos.
+        assert!(!worth_retrying("rejected"));
+        assert!(!worth_retrying("limit"));
+        assert!(!worth_retrying("offline"));
+        assert!(!worth_retrying("failed:500"));
     }
 
     #[test]
