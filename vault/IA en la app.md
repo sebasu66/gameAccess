@@ -73,6 +73,49 @@ DOOM Eternal).
 **Un detalle del botón Probar:** con `max_tokens: 4` la respuesta vuelve con `content` vacío. No molesta, porque
 `ai_test` mira el estado HTTP y no el texto, pero conviene saberlo antes de «arreglar» algo que no está roto.
 
+### El catalogo gratis de OpenRouter al 2026-11-21 (y por que no hay Qwen, DeepSeek, GPT-OSS ni GLM)
+
+Seba pregunto por esas cuatro familias. **Ninguna tiene edicion `:free` hoy.** De los 476 modelos que publica
+OpenRouter, **solo 11 son gratis**:
+
+| Esquema estricto | Modelo | Contexto |
+|---|---|---|
+| **si** | `baidu/ernie-5.5-flash-preview:free` | 1.024.000 |
+| **si** | `inclusionai/ling-3.2-flash:free` | 1.048.576 |
+| **si** | `liquid/lfm-3-1.7b:free` | 262.144 |
+| **si** | `nvidia/nemotron-3.5-super-vl:free` | 1.000.000 |
+| **si** | `particle-ai/particle-1:free` | 1.048.576 |
+| solo `json_object` | `google/gemma-4-31b-it:free` ← **el que usa la app** | 262.144 |
+| solo `json_object` | `google/gemma-4-26b-a4b-it:free` | 262.144 |
+| solo `json_object` | `recursive/flint-v1.0:free` | 262.144 |
+| no | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 256.000 |
+| no | `nvidia/nemotron-3-ultra-550b-a55b:free` | 1.000.000 |
+| no | `nvidia/nemotron-3.5-lightning:free` | 1.000.000 |
+
+Qwen, DeepSeek, GPT-OSS y GLM **si estan, pero de pago**: 101 variantes entre las cuatro. Lo que importa es
+**cuanto**, porque es muchisimo menos de lo que suena. Las mas baratas con esquema estricto:
+
+| Modelo | Entrada | Salida |
+|---|---|---|
+| `z-ai/glm-5.3-flash` | $0,040 / millon | $0,078 / millon |
+| `openai/gpt-oss-20b` | $0,017 / millon | $0,085 / millon |
+| `deepseek/deepseek-v4.1-flash` | $0,050 / millon | $0,199 / millon |
+| `qwen/qwen3.5-flash-02-23` | $0,065 / millon | $0,260 / millon |
+
+Un pedido de sugerencias de la app son unos 1000 tokens de entrada y 500 de salida (medido). Con GLM 5.3 Flash eso
+sale **unos 8 centesimos de centavo de dolar**: **un dolar da para unos 12.500 pedidos**, y no hay limite de 50 por
+dia. Pero **no es gratis**, y `clean_model` en `ai_connection.rs` acepta a proposito **solo** modelos `:free`, para
+que un nombre mal escrito no le empiece a cobrar al jugador.
+
+**Decision pendiente de Seba:** seguir solo con gratis (y aguantar el limite de 50 pedidos por dia y que Gemma no
+tenga esquema estricto), o permitir tambien modelos de pago muy baratos como GLM 5.3 Flash. Lo segundo es cambiar
+`clean_model` y, sobre todo, decidir **quien paga**: si cada jugador pone su propia clave con credito, o si la paga
+Game Access con una clave propia (que es otra cosa, porque entonces la clave no puede viajar en la app).
+
+**Lo que falta medir:** de los gratis, **solo se probaron Gemma 4 31B y Nemotron 3.5 Super VL**. Los otros cuatro con
+esquema estricto (ERNIE 5.5 Flash, Ling 3.2 Flash, Particle-1, LFM3-1.7B) no se probaron todavia: si alguno trae el
+app id de Steam **y** tiene esquema estricto, le gana a Gemma en los dos frentes.
+
 ## Lo que ya existe
 - **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\openrouter-key.dpapi`. La prueba usa `openrouter.ai/api/v1/chat/completions` con el modelo gratis elegido.
 - **El botón mágico del filtro** (`CatalogFilterToolbar.tsx`, `ga-personal-order`): hoy ordena el catálogo con el perfil de gustos (`tasteProfile.ts`), sin IA.
