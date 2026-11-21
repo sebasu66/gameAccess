@@ -30,7 +30,7 @@ Si Seba la quiere, es una tarea nueva (ver [[Mensajes]] M013), no algo que se ha
 - **Modelos gratis.** Son los que terminan en `:free`. Hoy (21-11-2026) hay doce, de los cuales nueve contestan en JSON.
   Cambian seguido: entran y salen del catálogo. Por eso la app **no clava uno solo**: Configuración › IA muestra la
   lista que OpenRouter publica en ese momento (`ai_models`, el catálogo es público y no necesita clave) y el jugador
-  elige. El que viene puesto es `google/gemma-4-31b-it:free` — Gemma, el que había elegido Seba, en su edición gratis.
+  elige. El que viene puesto es `baidu/ernie-5.5-flash-preview:free` (Seba, 2026-11-21; antes era Gemma).
 - **Límite de uso.** 20 pedidos por minuto y 50 por día con una cuenta nueva; con 10 dólares de crédito comprados
   alguna vez (una sola vez, no es una suscripción) el tope diario sube a 1000. Cuando se termina, OpenRouter contesta
   429 y la app lo trata igual que antes: la clave queda guardada y Game Access sigue andando sin IA.
@@ -80,12 +80,12 @@ OpenRouter, **solo 11 son gratis**:
 
 | Esquema estricto | Modelo | Contexto |
 |---|---|---|
-| **si** | `baidu/ernie-5.5-flash-preview:free` | 1.024.000 |
+| **si** | `baidu/ernie-5.5-flash-preview:free` ← **el que usa la app** | 1.024.000 |
 | **si** | `inclusionai/ling-3.2-flash:free` | 1.048.576 |
 | **si** | `liquid/lfm-3-1.7b:free` | 262.144 |
 | **si** | `nvidia/nemotron-3.5-super-vl:free` | 1.000.000 |
 | **si** | `particle-ai/particle-1:free` | 1.048.576 |
-| solo `json_object` | `google/gemma-4-31b-it:free` ← **el que usa la app** | 262.144 |
+| solo `json_object` | `google/gemma-4-31b-it:free` | 262.144 |
 | solo `json_object` | `google/gemma-4-26b-a4b-it:free` | 262.144 |
 | solo `json_object` | `recursive/flint-v1.0:free` | 262.144 |
 | no | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 256.000 |
@@ -160,6 +160,23 @@ la app manda (`PICKS_SCHEMA`, `ASK_SCHEMA`, `FRESH_SCHEMA`, `EXPLAIN_SCHEMA`) es
 `ai_chat_json` ahora vale **tambien** para los modelos con esquema estricto, porque se vio que Particle-1 y LFM3
 pueden no parsear teniendolo. Solo se reintenta la respuesta mal formada, asi que un modelo que anda nunca gasta dos
 pedidos del limite diario.
+
+### El modelo que quedo: ERNIE 5.5 Flash (Seba, 2026-11-21)
+
+Seba eligio **`baidu/ernie-5.5-flash-preview:free`** por defecto, sobre la medicion de arriba. `DEFAULT_MODEL` en
+`ai_connection.rs` y `AI_DEFAULT_MODEL` en `aiConnection.ts`.
+
+Al cambiarlo aparecio un detalle que hubiera pasado inadvertido: la bandera de «si el modelo acepta el esquema» se
+guardaba **solo** cuando el jugador elegia un modelo, y arrancaba en `false`. Con ERNIE por defecto eso le hubiera
+pedido `json_object` a un modelo que **si** acepta el esquema, y seguiriamos sin los app ids. Ahora hay
+`DEFAULT_SCHEMA` al lado de `DEFAULT_MODEL` y una funcion `model_of` que devuelve las dos cosas juntas: la eleccion
+del jugador con su propia bandera, o el de fabrica con la suya. Con test.
+
+**El riesgo asumido:** ERNIE 5.5 Flash es un modelo **preview**, y los preview se retiran sin aviso. Si se retira, el
+jugador queda con un modelo que no existe y la IA deja de contestar. Lo que lo cubre es el selector de Configuracion
+› IA, que lee el catalogo en vivo: alcanza con elegir otro. **Lo que no esta hecho** es que la app se de cuenta sola
+y ofrezca cambiar: hoy `failed:404` (o lo que devuelva OpenRouter) se muestra como un error cualquiera. Vale anotarlo
+como tarea si ERNIE empieza a fallar.
 
 ## Lo que ya existe
 - **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\openrouter-key.dpapi`. La prueba usa `openrouter.ai/api/v1/chat/completions` con el modelo gratis elegido.

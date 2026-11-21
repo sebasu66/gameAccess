@@ -24,9 +24,14 @@ const CHAT_URL: &str = "https://openrouter.ai/api/v1/chat/completions";
 const MODELS_URL: &str = "https://openrouter.ai/api/v1/models";
 const STEPS_WIDTH: f64 = 340.0;
 const STEPS_HEIGHT: f64 = 980.0;
-/// The model of every request while the player has not chosen another: Gemma, the one Seba chose (2026-11-05), in the
-/// free edition OpenRouter publishes. Free models come and go, so Settings › AI lists the ones there are today.
-pub const DEFAULT_MODEL: &str = "google/gemma-4-31b-it:free";
+/// The model of every request while the player has not chosen another (Seba, 2026-11-21): ERNIE 5.5 Flash, free on
+/// OpenRouter and the best of the free ones measured with the app's own prompts — 20 games in ~3 s, with Steam app
+/// ids that are almost always right, and it takes the schema. Free models come and go (and this one is a preview), so
+/// Settings › AI lists the ones there are today and the player can change it.
+pub const DEFAULT_MODEL: &str = "baidu/ernie-5.5-flash-preview:free";
+/// Whether DEFAULT_MODEL takes the schema itself (`structured_outputs`). Kept beside it because a model chosen by the
+/// player carries its own flag, and the default has nowhere else to keep one.
+pub const DEFAULT_SCHEMA: bool = true;
 
 #[derive(serde::Serialize, serde::Deserialize, Default)]
 struct Stored {
@@ -101,8 +106,18 @@ fn clean_model(model: &str) -> Result<String, String> {
     if shaped { Ok(model.to_string()) } else { Err("bad_model".into()) }
 }
 
+/// The model in use and whether it takes the schema: the player's choice, else the default and its own flag. Without
+/// this the default would be asked for `json_object` even though it takes the schema, because `schema` is false until
+/// a model is chosen.
+fn model_of(stored: &Stored) -> (String, bool) {
+    match &stored.model {
+        Some(model) => (model.clone(), stored.schema),
+        None => (DEFAULT_MODEL.to_string(), DEFAULT_SCHEMA),
+    }
+}
+
 fn state_of(stored: &Stored) -> AiState {
-    let model = stored.model.clone().unwrap_or_else(|| DEFAULT_MODEL.to_string());
+    let model = model_of(stored).0;
     match &stored.openrouter_key {
         Some(key) => AiState { connected: true, ending: key.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect(), model },
         None => AiState { connected: false, ending: String::new(), model },
@@ -133,8 +148,9 @@ fn clear_at(path: &Path) -> Result<(), String> {
 /// The key and the model, for the Rust side that calls OpenRouter. The key is never sent to the interface.
 fn credentials() -> Option<(String, String, bool)> {
     let stored = store_path().ok().and_then(|path| read_at(&path).ok())?;
-    let key = stored.openrouter_key?;
-    Some((key, stored.model.unwrap_or_else(|| DEFAULT_MODEL.to_string()), stored.schema))
+    let key = stored.openrouter_key.clone()?;
+    let (model, schema) = model_of(&stored);
+    Some((key, model, schema))
 }
 
 // DPAPI and the network run off the window's thread.
@@ -376,11 +392,11 @@ mod tests {
 
     #[test]
     fn only_a_free_model_of_openrouter_can_be_chosen() {
-        assert_eq!(clean_model(" google/gemma-4-31b-it:free ").unwrap(), "google/gemma-4-31b-it:free");
+        assert_eq!(clean_model(" baidu/ernie-5.5-flash-preview:free ").unwrap(), "baidu/ernie-5.5-flash-preview:free");
         assert_eq!(clean_model(DEFAULT_MODEL).unwrap(), DEFAULT_MODEL);
         // Not free: it would start charging the player.
         assert!(clean_model("openai/gpt-5").is_err());
-        assert!(clean_model("google/gemma-4-31b-it").is_err());
+        assert!(clean_model("baidu/ernie-5.5-flash-preview").is_err());
         // Not a model name.
         assert!(clean_model("gemma:free").is_err());
         assert!(clean_model("a/b c:free").is_err());
@@ -419,6 +435,10 @@ mod tests {
         assert_eq!(empty, AiState { connected: false, ending: String::new(), model: DEFAULT_MODEL.to_string() });
         let chosen = state_of(&Stored { openrouter_key: Some("sk-or-v1-abcdef0123456789".into()), model: Some("maker/strict:free".into()), schema: true });
         assert_eq!(chosen, AiState { connected: true, ending: "6789".to_string(), model: "maker/strict:free".to_string() });
+        // Sin modelo elegido va el de fabrica CON su propia bandera de esquema: `schema` es false hasta que se elige
+        // uno, y tomarla de ahi le pediria `json_object` a un modelo que acepta el esquema.
+        assert_eq!(model_of(&Stored::default()), (DEFAULT_MODEL.to_string(), DEFAULT_SCHEMA));
+        assert_eq!(model_of(&Stored { openrouter_key: None, model: Some("maker/loose:free".into()), schema: false }), ("maker/loose:free".to_string(), false));
     }
 
     #[test]

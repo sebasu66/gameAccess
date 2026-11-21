@@ -841,3 +841,17 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
 - **Verificado:** `tsc` limpio, `check:i18n` y `check:css` pasan, los 8 tests de `ai_connection` pasan, y los numeros
   de arriba son pedidos reales contra OpenRouter con una clave de Seba (que quedo en el `.env` local, ignorado por
   git, a pedido suyo para poder seguir probando). Detalle en [[IA en la app]].
+
+## 2026-11-21 (cuarta vuelta) · ERNIE 5.5 Flash por defecto (Seba) (Claude)
+- Seba eligio **`baidu/ernie-5.5-flash-preview:free`** sobre la medicion: `DEFAULT_MODEL` en `ai_connection.rs` y
+  `AI_DEFAULT_MODEL` en `aiConnection.ts`. Cierra el punto 2 de [[Mensajes]] M013.
+- **Lo que aparecio al cambiarlo:** la bandera «este modelo acepta el esquema» se guardaba solo cuando el jugador
+  elegia un modelo a mano, y arrancaba en `false`. Con ERNIE de fabrica eso le hubiera pedido `json_object` a un
+  modelo que si acepta el esquema, y seguiriamos sin app ids. Ahora hay `DEFAULT_SCHEMA` al lado de `DEFAULT_MODEL` y
+  `model_of(&Stored)` devuelve modelo y bandera juntos, con test.
+- **Riesgo anotado:** ERNIE 5.5 Flash es **preview** y los preview se retiran sin aviso. El selector de
+  Configuracion › IA lo cubre a mano; la app todavia **no** se da cuenta sola ni ofrece cambiar de modelo.
+- **Verificado:** `tsc` limpio, `check:i18n` y `check:css` pasan, los 8 tests de `ai_connection` y los de
+  `AiConnectWizard` pasan. **No** se pudo ver en la vista previa: hoy la app no monta en `?uiDemo=1` (el `#root` queda
+  vacio, sin un solo error en consola) porque otra sesion esta en medio del refactor de `main.tsx`, `index.html` y la
+  navegacion. No lo toca nada de esta tarea, pero **queda sin ver en pantalla**. Detalle en [[IA en la app]].

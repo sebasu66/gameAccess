@@ -187,3 +187,8 @@ lo que no esta en `required`. Cerrados los cuatro esquemas, **ERNIE 5.5 Flash da
 10/11 y 11/11**, en 3,1 s, con esquema estricto. **Recomiendo ponerlo por defecto en vez de Gemma** (es un modelo
 preview, que es el unico riesgo; el selector de modelo cubre eso). El arreglo del esquema y el reintento ya estan
 hechos; **el cambio de modelo por defecto espera tu respuesta.** Tabla completa en [[IA en la app]].
+
+**Cerrado el punto 2 (Seba, 2026-11-21): ERNIE.** Queda `baidu/ernie-5.5-flash-preview:free` por defecto. Al
+cambiarlo salio que la bandera de «acepta el esquema» solo se guardaba al elegir un modelo a mano, asi que el de
+fabrica hubiera ido por `json_object` igual; arreglado con `DEFAULT_SCHEMA` y `model_of`. **Siguen abiertos el punto 1
+(Ollama local) y el 3 (las cuatro capturas).**

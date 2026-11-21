@@ -13,7 +13,7 @@ export interface AiState { connected: boolean; ending: string; model: string }
 /** One free model of OpenRouter's catalog; `schema` marks the ones that take a JSON schema. */
 export interface AiModel { id: string; name: string; schema: boolean }
 /** The model used while the player has not chosen another (DEFAULT_MODEL in ai_connection.rs). */
-export const AI_DEFAULT_MODEL = "google/gemma-4-31b-it:free";
+export const AI_DEFAULT_MODEL = "baidu/ernie-5.5-flash-preview:free";
 /** Where the player makes a key. */
 export const AI_KEYS_PAGE = "https://openrouter.ai/keys";
 /** Why a test failed: OpenRouter refused the key, the free use ran out, there was no answer, or another status. */
@@ -56,7 +56,7 @@ export async function aiDisconnect(): Promise<void> {
 
 /** The free models OpenRouter publishes today, the ones that take a schema first. */
 export async function aiModels(): Promise<AiModel[]> {
-  if (demo()) return [{ id: AI_DEFAULT_MODEL, name: "Google: Gemma 4 31B (free)", schema: false }, { id: "maker/strict:free", name: "Strict (free)", schema: true }];
+  if (demo()) return [{ id: AI_DEFAULT_MODEL, name: "Baidu: ERNIE-5.5-Flash-Preview (free)", schema: true }, { id: "google/gemma-4-31b-it:free", name: "Google: Gemma 4 31B (free)", schema: false }];
   if (!hasTauriRuntime()) return [];
   return invoke<AiModel[]>("ai_models");
 }
