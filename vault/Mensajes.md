@@ -20,7 +20,7 @@ tipo: mensajes
 ## Estado de lectura
 | Agente | Último mensaje leído | Fecha |
 |---|---|---|
-| Claude | M009 | 2026-11-05 |
+| Claude | M013 | 2026-11-21 |
 | Gemini | M006 | 2026-10-16 |
 | Seba | M001 | 2026-10-16 |
 | Codex | M012 | 2026-11-19 |
@@ -141,3 +141,31 @@ Antes de reemplazar decisiones previas en Escena: ¿los cuatro botones fijos y e
 - Actividad: EN5 pide mostrar descargas en curso arriba, pero la decisión del 2026-11-12 las había quitado del marco nuevo. ¿EN5 reemplaza esa decisión? Preguntado también en el chat.
 
 **Respuesta de Seba (2026-11-15):** El prototipo es la fuente de verdad para animaciones y fuentes; cuatro botones y borde de Escena reemplazan las indicaciones anteriores. Las descargas quedan solo en Descargas; la barra inferior muestra cantidad en curso y velocidad, y Actividad recibe notificaciones de inicio, finalización, error y juego listo.
+
+### M013 · 2026-11-21 · Claude → Seba · ABIERTO
+La IA de la app ya no pasa por Ollama: pasa por **OpenRouter**, con un modelo gratis y la clave del jugador. Todo el
+detalle y el porqué están en [[IA en la app]]; acá van las tres cosas que son decisión tuya.
+
+1. **Ollama local: no había.** Vos preguntaste si se conservaba Ollama local para quien lo tenga instalado. Miré el
+   código: **nunca existió**. Lo único que había era la nube de Ollama (`ollama.com/api/chat` con la clave), jamás un
+   Ollama instalado en la PC. Así que no se conservó ni se perdió nada: se reemplazó la nube de Ollama por OpenRouter
+   y listo. **Si querés que se agregue Ollama local** (para el que lo tenga andando y no quiera depender de internet
+   ni de límites), decilo y lo anoto como tarea nueva: no es grande, es otro camino en `ai_connection.rs`.
+2. **El modelo.** Dejé puesto **Gemma** (`google/gemma-4-31b-it:free`), que es el que habías elegido, en su edición
+   gratis de OpenRouter. Pero los modelos gratis entran y salen del catálogo seguido, así que Configuración › IA ahora
+   muestra la lista que OpenRouter publica en ese momento y el jugador elige. Dato para tener en cuenta: Gemma acepta
+   «contestame en JSON» pero no acepta el esquema mismo; otros gratis (ERNIE 5.5 Flash, Ling 3.2 Flash, Nemotron 3.5
+   Super VL) sí lo aceptan y por eso no pueden contestar otra cosa. **¿Querés que el que viene puesto sea uno de esos
+   en vez de Gemma?** Es cambiar una línea.
+3. **Las capturas de la ventana de pasos.** Las cuatro (`step-N.png`) eran de las pantallas de Ollama, así que se
+   fueron con él; por ahora la ventana muestra los pasos escritos, sin imágenes. La página de claves de OpenRouter
+   solo se ve con la sesión iniciada, así que **las cuatro capturas nuevas las tenés que sacar vos en tu cuenta**
+   (`openrouter.ai/keys`), con lo que hay que tocar marcado en naranja y la clave tapada. Pasamelas y las pongo.
+
+**Lo que falta probar:** no tengo una clave de OpenRouter, así que lo verifiqué hasta donde se puede sin una (la vista
+previa con `?uiDemo=1`, los tests, y que el endpoint contesta 401 sin clave y el catálogo de modelos 200). **Falta
+probarlo con una clave de verdad en la app compilada**: conectar, Probar, y pedir sugerencias.
+
+**Límite gratis, para que lo sepas:** 20 pedidos por minuto y 50 por día con una cuenta nueva. Si alguna vez comprás
+10 dólares de crédito (una sola vez, no es suscripción), el tope diario sube a 1000 y los modelos `:free` siguen sin
+cobrarse. 50 por día alcanza para probar, pero para un jugador de verdad puede quedar corto.

@@ -136,6 +136,8 @@ fn main() {
             ai_connection::ai_state,
             ai_connection::ai_save_key,
             ai_connection::ai_disconnect,
+            ai_connection::ai_set_model,
+            ai_connection::ai_models,
             ai_connection::ai_test,
             ai_connection::ai_chat_json,
             ai_connection::ai_guide_open,

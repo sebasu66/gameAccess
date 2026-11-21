@@ -1,5 +1,5 @@
 /* The small "Connect AI" window that stays on top of the browser (AiStepsWindow.tsx, docs/GUI_DESIGN.md §4.29):
-   one column, numbered steps, a screenshot of each Ollama screen with what to press marked in orange. */
+   one column, numbered steps, the steps of OpenRouter's key page (the captures went with Ollama, 2026-11-21). */
 html { --ga-text-family: Manrope, "Segoe UI", sans-serif; }
 html, body { height: 100%; margin: 0; background: var(--ga-panel); }
 .ga-steps { box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; min-height: 100%; padding: 20px; color: var(--ga-text-ink); font-family: var(--ga-text-family); }

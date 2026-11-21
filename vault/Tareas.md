@@ -301,11 +301,12 @@ Ordenadas a partir de las notas sueltas de Seba y de lo conversado ese día.
 - [ ] Mostrar en la app los datos nuevos del catálogo (GetItems, commit `b424881`; Seba 2026-11-04: pendiente, no crítico): filtro «en español» (interfaz, subtítulos, audio, latinoamericano), insignias de Steam Deck (verificado / jugable) y de soporte de mando, desarrollador, editor y saga en la ficha («más de este estudio o saga»), edad mínima para el modo chicos. El catálogo ya los trae desde la corrida diaria del 2026-11-05.
 
 **IA (Seba, 2026-11-04)**
-- [x] Asistente para conectar una IA gratis de Ollama (en la nube): Ollama en el navegador del jugador y ventana chica de pasos siempre encima, donde se pega la clave; clave guardada con DPAPI, prueba con `gemma4:31b`, Configuración › IA. Falta probarlo en la app compilada.
+- [x] Asistente para conectar una IA gratis (en la nube): la página de claves en el navegador del jugador y ventana chica de pasos siempre encima, donde se pega la clave; clave guardada con DPAPI, prueba con el modelo gratis elegido, Configuración › IA. Falta probarlo en la app compilada.
+- [x] **Pasar la IA de Ollama a OpenRouter** (Seba, 2026-11-21): el modelo de nube de Ollama no era gratis. `ai_connection.rs` habla con `openrouter.ai/api/v1/chat/completions` con la clave del jugador; el modelo gratis se elige en Configuración › IA sobre la lista que OpenRouter publica, y viene puesto `google/gemma-4-31b-it:free`. Textos en `es` y `en`, `tsc`, `check:i18n`, `check:css` y los tests de IA pasan, visto en la vista previa. Detalle y decisiones en [[IA en la app]]. **Falta:** probarlo con una clave de verdad en la app compilada y las cuatro capturas de la ventana de pasos (ver [[Mensajes]] M013).
 - [ ] Usar la IA: recomendaciones del catálogo con el perfil de gustos, ayuda cuando un juego no arranca, aviso de juegos que ocupan lugar sin usarse.
 - [x] Perfil para la IA en Configuración › IA y búsqueda con IA solo PLUS en el catálogo (Claude, 2026-11-05; §4.31 y §4.32 de `docs/GUI_DESIGN.md`). Falta probarlo en la app compilada con Ollama de verdad.
-- [ ] Integrar la clave de Ollama (ya guardada por el asistente «Conectar IA») en la búsqueda: sugerencias mejores a partir de lo que escribe el jugador, y otros usos de la IA (Seba 2026-11-04: pendiente, no crítico).
-- [ ] **IA1 · `ai_chat`** con Gemma por Ollama, respuesta en JSON con esquema y validación ([[IA en la app]]).
+- [ ] Integrar la clave de OpenRouter (ya guardada por el asistente «Conectar IA») en la búsqueda: sugerencias mejores a partir de lo que escribe el jugador, y otros usos de la IA (Seba 2026-11-04: pendiente, no crítico).
+- [ ] **IA1 · `ai_chat`** con el modelo gratis por OpenRouter, respuesta en JSON con esquema y validación ([[IA en la app]]).
 - [ ] **IA2 · Botón mágico con IA**: la frase del jugador → filtros válidos y un «por qué».
 - [ ] **IA3 · Diagnóstico con herramientas**: `ai-tools.json` (riesgo read/fix), bucle de hasta 8 pasos, permiso del jugador para los `fix`, `dev_report`; las mismas herramientas en `tools/gameaccess-mcp`.
 - [ ] **IA4 · Recomendaciones y administrador de biblioteca con IA.**

@@ -775,3 +775,33 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
 | 2026-11-19 (tarde) | Claude | archivo | Pie de la aplicación (§4.52): más aire entre las piezas (16 px), separador también tras «En línea», y los discos con la cifra en tinta neutra y solo un triangulito ámbar o rojo al lado del que se está quedando sin lugar | `navigation/StatusBar.tsx`, `statusBarData.ts`, `navigation-shell.css`, `templates/base.css` |
 | 2026-11-19 (tarde) | Claude | archivo | En el pie, cada disco muestra su nombre además de la letra («C: Sistema 3 %»), cortado con puntos suspensivos si es largo | `navigation/StatusBar.tsx`, `navigation-shell.css`, `locales/` |
 | 2026-11-19 (tarde) | Claude | commit | `5175c7a` en `dev`: Manager como lista con detalle, candado de PLUS, plantillas generales (campos, botones, barras de desplazamiento) y el idioma a pedido. 232 archivos. **Quedaron afuera a propósito**: `archive/` (1,3 GB), `archive.zip` (310 MB), el PDF con la frase de recuperación de Proton y los archivos sueltos de la raíz (fuentes, zips, texturas, `bugs.txt`, `logo.png`) | `5175c7a` |
+
+## 2026-11-21 · La IA de la app pasa de Ollama a OpenRouter (Claude)
+- **Por qué:** el modelo de nube que se había elegido en Ollama (`gemma4:31b-cloud`) no es gratis y por ese camino no
+  hay ninguno que lo sea. OpenRouter publica modelos gratis (los que terminan en `:free`) y habla la API de OpenAI,
+  así que se reusó casi todo el código.
+- **Rust (`ai_connection.rs`):** `POST openrouter.ai/api/v1/chat/completions` con `Authorization: Bearer` y
+  `X-Title: Game Access`; la respuesta se lee de `choices[0].message.content`. La clave se guarda igual, con DPAPI, en
+  `openrouter-key.dpapi`. Comandos nuevos `ai_set_model` y `ai_models` (el catálogo de OpenRouter es público: no hace
+  falta clave para listar los gratis). `ai_state` ahora dice también qué modelo usa. 402 y 429 se tratan como
+  «se terminó el uso gratis»; 401 y 403 como «no aceptó la clave». Solo se puede elegir un modelo `:free`, para que
+  un nombre mal escrito no le empiece a cobrar al jugador. Siete tests nuevos o actualizados, todos pasan.
+- **Modelo:** viene puesto `google/gemma-4-31b-it:free` (Gemma, el que eligió Seba, en su edición gratis). Como los
+  modelos gratis cambian seguido, Configuración › IA muestra la lista que OpenRouter publica en ese momento y el
+  jugador elige. El esquema JSON se manda con `response_format`: `json_schema` con `strict` si el modelo lo acepta,
+  `json_object` más el esquema escrito en el pedido si no.
+- **Interfaz:** `AiSettings.tsx` suma el grupo «Modelo gratis» con los tres niveles de estilo (`ga-group
+  ga-settings-group`, `ga-label`, `ga-settings-select`, `ga-hint`; sin un color ni una medida a mano, no hizo falta
+  tocar `ai-settings.css`). Textos de IA reescritos en `es` y `en`. La ventana de pasos ya no muestra las capturas:
+  eran de Ollama y se fueron con él (las nuevas las tiene que sacar Seba, ver [[Mensajes]] M013).
+- **Verificado:** `tsc` limpio, `npm run check:i18n` y `npm run check:css` pasan, los tests de IA pasan, y se vio
+  andando en la vista previa (`?uiDemo=1`, Configuración › IA): la tarjeta dice OpenRouter, el asistente llega a
+  «Modelo listo: google/gemma-4-31b-it:free, gratis en OpenRouter» y aparece el selector de modelo. Los endpoints
+  contestan (401 sin clave en el chat, 200 en el catálogo). **Falta probarlo con una clave de verdad en la app
+  compilada.**
+- **Arreglos de paso, para que los guardianes pasen:** `check-i18n.mjs` acepta el marcador de URL `https://…`
+  (`DigitalGameOptions.tsx`, venía fallando desde antes de esta tarea) y `parity.test.ts` acepta que
+  `aiSettingsTitle` sea igual en los dos idiomas, porque «OpenRouter» es un nombre propio.
+- **Sin tocar:** el conector MCP de Configuración › General › Control por IA, el launcher y la API (no tenían ni una
+  línea de Ollama).
+- **Decisiones y detalle:** [[IA en la app]]. **Preguntas abiertas para Seba:** [[Mensajes]] M013.

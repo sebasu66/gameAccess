@@ -10,7 +10,7 @@ const LETTERS = /[A-Za-zÀ-ÿ]{2,}/;
 
 // Textos permitidos (marcas, nombres propios, símbolos). Se comparan sin espacios sobrantes.
 export const ALLOWED_TEXT = new Set([
-  "Steam", "GameAccess", "gameAccess", "Game", "Access", "GAME ACCESS", "Co-Optimus ↗", "DIGITAL", "Steam AppID", "12 GB", "Game Access", "PLUS", "GA", "ESC", "Esc", "FPS", "GB", "MB", "KB", "OK", "EN", "ES", "PC",
+  "Steam", "GameAccess", "gameAccess", "Game", "Access", "GAME ACCESS", "Co-Optimus ↗", "DIGITAL", "Steam AppID", "12 GB", "Game Access", "PLUS", "GA", "ESC", "Esc", "FPS", "GB", "MB", "KB", "OK", "EN", "ES", "PC", "https://…",
 ]);
 
 // Lo que queda entre un > y un < y es código, no texto: genéricos de TypeScript (`Props<typeof X>, React.Ref<…>`) y

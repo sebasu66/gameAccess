@@ -29,7 +29,7 @@ export function AiPickTile({ pick, onOpenGame, fresh = false }: { pick: AiPick; 
 
 /**
  * Home's AI card (Seba, 2026-11-04; aiSuggestions.ts): it explains that the thumbs and the library teach the AI the
- * player's taste, shows how far along that is and, once there is enough, the games Gemma picked with their reason,
+ * player's taste, shows how far along that is and, once there is enough, the games the AI picked with their reason,
  * plus a new release that fits when there is one. Without a connected AI it explains how to connect one.
  */
 export default function AiPicks({ onOpenGame }: { onOpenGame: (game: CatalogGame) => void }) {
@@ -87,7 +87,7 @@ export default function AiPicks({ onOpenGame }: { onOpenGame: (game: CatalogGame
 }
 
 /**
- * The detail's glass panel for a game Gemma suggested (Seba, 2026-11-04): her short reason right away, then her
+ * The detail's glass panel for a game the AI suggested (Seba, 2026-11-04): its short reason right away, then its
  * longer explanation, asked once when the detail opens (aiExplain). Games she did not suggest show nothing.
  */
 export function AiReasonPanel({ game }: { game: CatalogGame }) {

@@ -3,7 +3,7 @@ import { Check, Eye, Sparkles, X } from "lucide-react";
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "./components/ui/alert-dialog";
 import { GaButton, GaClose } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
-import { aiDisconnect, aiGuideOpen, aiTest, aiTestError, listenAiGuide, type AiTestError } from "./aiConnection";
+import { AI_DEFAULT_MODEL, aiDisconnect, aiGuideOpen, aiTest, aiTestError, listenAiGuide, type AiTestError } from "./aiConnection";
 import "./ai-connect.css";
 
 type Step = "intro" | "guide" | "test";
@@ -12,8 +12,8 @@ type Note = { tone: "warn" | "error"; text: string };
 
 /**
  * "Connect AI" (Seba, 2026-11-04; docs/GUI_DESIGN.md §4.29): three steps in one large dialog.
- * 1. What it does and what goes to Ollama. 2. Ollama's key page opens in the player's browser, with a small window of
- * ours on top (src/aiSteps): the steps and the field for the key, which closes it.
+ * 1. What it does and what goes to OpenRouter. 2. OpenRouter's key page opens in the player's browser, with a small
+ * window of ours on top (src/aiSteps): the steps and the field for the key, which closes it.
  * 3. The key is tried with the free model; "Done" closes. `onDone` gets whether a key is now kept.
  */
 export default function AiConnectWizard({ onDone }: { onDone: (connected: boolean) => void }) {
@@ -78,7 +78,7 @@ export default function AiConnectWizard({ onDone }: { onDone: (connected: boolea
           <div className="ga-ai-checks">
             {test.kind === "error" && !connected ? <p role="status" className="ga-ai-lead">{t(`aiError_${test.error}`)}</p> : <ul>
               <li className={test.kind === "running" ? "is-pending" : undefined}><Check size={16} aria-hidden="true" />{t("aiCheckKey")}</li>
-              <li className={test.kind === "running" ? "is-pending" : undefined}><Check size={16} aria-hidden="true" />{t("aiCheckModel", { model: test.kind === "ok" ? test.model : "gemma4" })}</li>
+              <li className={test.kind === "running" ? "is-pending" : undefined}><Check size={16} aria-hidden="true" />{t("aiCheckModel", { model: test.kind === "ok" ? test.model : AI_DEFAULT_MODEL })}</li>
               <li className={test.kind === "running" ? "is-pending" : undefined}><Check size={16} aria-hidden="true" />{t("aiCheckSaved")}</li>
             </ul>}
             {test.kind === "error" && test.error === "limit" ? <p role="status" className="ga-status is-warn">{t("aiError_limit")}</p> : null}

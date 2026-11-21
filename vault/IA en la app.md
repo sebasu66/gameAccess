@@ -1,16 +1,52 @@
 ---
 tipo: diseño
-actualizado: 2026-11-04
+actualizado: 2026-11-21
 ---
-# IA en la app (Gemma por Ollama)
+# IA en la app (modelo gratis por OpenRouter)
 
 Pedido de Seba (2026-11-04): usar la clave de Ollama, que ya toma el asistente «Conectar IA», para hablar con **Gemma** (el modelo abierto de Google; no Gemini). Usos:
 - Mejores sugerencias de búsqueda y filtros con el botón mágico.
 - Diagnosticar y arreglar juegos con las herramientas de la app, explicando el problema al jugador y a nosotros.
 - Recomendaciones y un administrador de biblioteca guiado por IA.
 
+## El proveedor: OpenRouter (Seba, 2026-11-21)
+
+**Qué pasó.** La integración se hizo con Ollama en la nube y el modelo elegido (`gemma4:31b-cloud`) resultó pago: por
+ese camino no hay ningún modelo de nube gratis. OpenRouter sí publica modelos gratis, así que la IA de Game Access pasa
+por ahí.
+
+**Qué se hizo con lo que ya existía.** Se reemplazó Ollama del todo. **No había IA local**: el único camino que existía
+en el código era la nube de Ollama (`ollama.com/api/chat` con la clave del jugador), nunca un Ollama instalado en la PC
+(`localhost:11434`). Así que el cambio no le saca nada a nadie que tenga Ollama instalado: esa opción no existía.
+Si Seba la quiere, es una tarea nueva (ver [[Mensajes]] M013), no algo que se haya perdido acá.
+
+**Cómo es OpenRouter.**
+- **Clave del jugador.** Se hace en `openrouter.ai/keys` y empieza con `sk-or-v1-`. Va en `Authorization: Bearer …`.
+  Se guarda igual que antes: un archivo que protege Windows (DPAPI), ahora `…\GameAccess\ai\openrouter-key.dpapi`.
+  La interfaz sigue sin verla nunca: solo sabe si hay una, sus últimos cuatro caracteres y qué modelo usa.
+- **La API es la de OpenAI.** `POST https://openrouter.ai/api/v1/chat/completions`, con `messages` y la respuesta en
+  `choices[0].message.content`. Por eso se reusó casi todo: cambió la URL, el nombre de los campos de la respuesta y la
+  forma de pedir JSON.
+- **Modelos gratis.** Son los que terminan en `:free`. Hoy (21-11-2026) hay doce, de los cuales nueve contestan en JSON.
+  Cambian seguido: entran y salen del catálogo. Por eso la app **no clava uno solo**: Configuración › IA muestra la
+  lista que OpenRouter publica en ese momento (`ai_models`, el catálogo es público y no necesita clave) y el jugador
+  elige. El que viene puesto es `google/gemma-4-31b-it:free` — Gemma, el que había elegido Seba, en su edición gratis.
+- **Límite de uso.** 20 pedidos por minuto y 50 por día con una cuenta nueva; con 10 dólares de crédito comprados
+  alguna vez (una sola vez, no es una suscripción) el tope diario sube a 1000. Cuando se termina, OpenRouter contesta
+  429 y la app lo trata igual que antes: la clave queda guardada y Game Access sigue andando sin IA.
+- **JSON con esquema.** OpenRouter toma `response_format`. Los modelos marcados con `structured_outputs` aceptan el
+  esquema mismo (`json_schema` con `strict`) y no pueden contestar otra cosa; los demás solo aceptan «contestá JSON»
+  (`json_object`) y reciben el esquema escrito en el pedido. La app usa lo que acepte el modelo elegido, y la
+  validación contra lo que existe de verdad (`aiSuggestions.ts`) no cambió: sigue siendo la que manda.
+- **Qué se manda.** Lo mismo que antes y nada más: el perfil, los nombres de los juegos y el pedido. Ni la clave, ni
+  rutas con el nombre del usuario, ni datos de la cuenta. El único encabezado que se agrega es `X-Title: Game Access`.
+
+**Lo que no cambió.** El asistente «Conectar IA» de tres pasos, la ventana chica de los pasos, el perfil de gustos, las
+sugerencias, la búsqueda con IA, la explicación en la ficha y el conector MCP de Configuración › General › Control por
+IA (ese no toca nada de esto).
+
 ## Lo que ya existe
-- **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\ollama-key.dpapi`. La prueba usa `ollama.com/api/chat` con `gemma4:31b`.
+- **Conectar IA** (`AiConnectWizard.tsx`, `ai_connection.rs`): la clave se guarda con DPAPI en `%LOCALAPPDATA%\GameAccess\ai\openrouter-key.dpapi`. La prueba usa `openrouter.ai/api/v1/chat/completions` con el modelo gratis elegido.
 - **El botón mágico del filtro** (`CatalogFilterToolbar.tsx`, `ga-personal-order`): hoy ordena el catálogo con el perfil de gustos (`tasteProfile.ts`), sin IA.
 - **El MCP de pruebas** (`tools/gameaccess-mcp`): abre una instancia de prueba y llama a los comandos de la app (`ga_call`, `ga_module`, `ga_catalog_search`, `ga_events`, `ga_files`…). Es para desarrollo, no para los jugadores.
 

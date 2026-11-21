@@ -67,7 +67,7 @@ export function rememberTasteGame(game: (CatalogGame & { steam?: SteamMetadata |
   const saved = loadTraits();
   saved[game.id] = traits;
   try { localStorage.setItem(TRAITS_KEY, JSON.stringify(saved)); } catch { /* the profile then uses loaded games */ }
-  // Its name too: the AI suggestions (aiSuggestions.ts) tell Gemma which games the player liked or not, by name.
+  // Its name too: the AI suggestions (aiSuggestions.ts) tell the AI which games the player liked or not, by name.
   try {
     const names = loadTasteNames();
     names[game.id] = game.name;
