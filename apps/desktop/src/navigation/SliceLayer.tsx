@@ -5,8 +5,8 @@ import { SCENE_SECTION_ICONS } from "./sceneSectionIcons";
 
 /** La frase de cada modo, la misma que usa el menú de hoy. */
 const PHRASES = {
-  catalog: "sceneCatalogPhrase", library: "sceneLibraryPhrase",
-  gameAccess: "sceneGameAccessPhrase", settings: "sceneSettingsPhrase",
+  explore: "sceneCatalogPhrase", play: "sceneLibraryPhrase",
+  manage: "sceneLibraryPhrase", parental: "sceneSettingsPhrase",
 } as const;
 
 /**

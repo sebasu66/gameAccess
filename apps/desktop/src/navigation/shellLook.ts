@@ -10,7 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import { setStyleFlavor } from "../templates/flavor";
-import { DEFAULT_SCENE, dropUnusedFigures, normalizeScene, normalizeVariations, sceneVariables, usedImages, type SceneLook, type SceneVariation } from "./sceneLook";
+import { DEFAULT_SCENE, dropUnusedFigures, normalizeScene, normalizeVariations, sceneVariables, usedImages, type SceneLook, type SceneVariation, modeInkVariables } from "./sceneLook";
 
 export const SHELL_LOOK_EVENT = "gameaccess:shell-look-changed";
 export const SHELL_LOOK_KEY = "gameaccess:shell-look:v1";
@@ -130,7 +130,10 @@ export function applyShellLook(look: ShellLook, root: HTMLElement = document.doc
   const vars = shellLookVariables(look);
   for (const name of applied) if (!(name in vars)) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
-  applied = Object.keys(vars);
+  // Con el estilo y el degradé ya puestos, se decide la tinta de cada modo sobre lo que quedó (sceneLook.ts).
+  const inks = modeInkVariables(root);
+  for (const [name, value] of Object.entries(inks)) root.style.setProperty(name, value);
+  applied = [...Object.keys(vars), ...Object.keys(inks)];
 }
 
 /** Takes the shell's look off the root (the old interface). */

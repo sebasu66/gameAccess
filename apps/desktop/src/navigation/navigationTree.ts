@@ -2,49 +2,79 @@ import type { AppScreen } from "../appScreen";
 import type { GameSection } from "../gameArea";
 import type { TranslationKey } from "../i18n";
 
-/** Canonical hierarchy from vault/Rediseño de navegación.md §2. */
+/**
+ * Los modos se nombran por lo que el jugador va a hacer (vault/Navegación por tiras.md §3d, Seba 2026-11-21):
+ * Explorar, Jugar, Administrar y Control parental. Lo secundario —Game Access y Configuración— salió del árbol y
+ * vive en la botonera del marco (§3b), acá abajo en `SECONDARY`.
+ *
+ * Qué cambió respecto del árbol anterior: Librería se partió en dos (Jugar sube a modo propio; Descargas y el
+ * Manager pasan a Administrar), el perfil de gustos quedó en Explorar junto a las sugerencias, y Control parental
+ * subió a primer nivel porque es argumento de venta y enterrado no se encontraba.
+ */
 export const NAVIGATION = [
   {
-    id: "catalog", label: "navModeCatalog", sections: [
-      { id: "explore", label: "navExplore", desc: "navDescExplore", tabs: [] },
+    id: "explore", label: "navModeExplore", sections: [
+      { id: "catalog", label: "navExplore", desc: "navDescExplore", tabs: [] },
       { id: "smartSearch", label: "navSmartSearch", desc: "navDescSmartSearch", tabs: [] },
       { id: "aiSuggestions", label: "navAiSuggestions", desc: "navDescAiSuggestions", tabs: [] },
       { id: "newGames", label: "navNewGames", desc: "navDescNewGames", tabs: [
         { id: "catalog", label: "navInCatalog" },
         { id: "downloadable", label: "navReadyToDownload" },
       ] },
+      // El perfil de gustos es la materia prima de las sugerencias: sin guía configurada no significa nada, así que
+      // va al lado de ellas y no en la cuenta (Seba, 2026-11-21).
       { id: "tasteProfile", label: "navTasteProfile", desc: "navDescTasteProfile", tabs: [] },
     ],
   },
   {
-    id: "library", label: "navModeLibrary", sections: [
-      { id: "play", label: "navPlay", desc: "navDescPlay", tabs: [
-        { id: "recent", label: "navLastPlayed" },
-        { id: "genres", label: "navByGenre" },
-        { id: "favorites", label: "navFavorites" },
-        { id: "alphabetical", label: "navAlphabetical" },
+    id: "play", label: "navModePlay", sections: [
+      { id: "all", label: "navPlayAll", desc: "navDescPlayAll", tabs: [] },
+      { id: "views", label: "navPlayViews", desc: "navDescPlayViews", tabs: [] },
+      // Las colecciones son paquetes de vista (vault/Colecciones.md): una forma de mirar los juegos, no un modo.
+      { id: "collections", label: "navPlayCollections", desc: "navDescPlayCollections", tabs: [] },
+    ],
+  },
+  {
+    id: "manage", label: "navModeManage", sections: [
+      { id: "inventory", label: "navInventory", desc: "navDescManager", tabs: [
+        { id: "games", label: "navInventory" },
+        { id: "accounts", label: "navAccounts" },
+        { id: "freeze", label: "navFreeze" },
       ] },
       { id: "downloads", label: "navDownloads", desc: "navDescDownloads", tabs: [
         { id: "active", label: "navActive" },
         { id: "queued", label: "navQueued" },
         { id: "completed", label: "navCompleted" },
       ] },
-      { id: "manager", label: "navManager", desc: "navDescManager", tabs: [
-        { id: "games", label: "navGames" },
-        { id: "accounts", label: "navAccounts" },
-        { id: "space", label: "navSpace" },
-        { id: "freeze", label: "navFreeze" },
-      ] },
+      { id: "space", label: "navSpace", desc: "navDescSpace", tabs: [] },
     ],
   },
+  {
+    id: "parental", label: "navModeParental", sections: [
+      { id: "kidsGames", label: "navGames", desc: "navDescKidsGames", tabs: [] },
+      { id: "kidsTime", label: "navTime", desc: "navDescKidsTime", tabs: [] },
+      { id: "kidsFilter", label: "navFilter", desc: "navDescKidsFilter", tabs: [] },
+    ],
+  },
+] as const satisfies readonly {
+  id: string;
+  label: TranslationKey;
+  sections: readonly { id: string; label: TranslationKey; desc: TranslationKey; tabs: readonly { id: string; label: TranslationKey }[] }[];
+}[];
+
+export type NavigationModeId = (typeof NAVIGATION)[number]["id"];
+
+/**
+ * Lo secundario: se ve una vez y se sale (§3b). No son modos ni tienen tira; se llega por la botonera de la esquina
+ * y, cuando P8 esté, se abren como `GaSmoke`.
+ */
+export const SECONDARY = [
   {
     id: "gameAccess", label: "navModeGameAccess", sections: [
       { id: "news", label: "navNews", desc: "navDescNews", tabs: [
         { id: "release", label: "navLatestVersion" },
         { id: "announcements", label: "navAnnouncements" },
       ] },
-      // Support gathers how to use it, the questions and contact (Seba, 2026-11-11); the account lives under the
-      // subscription, since without PLUS there is no account to keep.
       { id: "support", label: "navSupport", desc: "navDescSupport", tabs: [
         { id: "instructions", label: "navInstructions" },
         { id: "faq", label: "navFaq" },
@@ -66,16 +96,9 @@ export const NAVIGATION = [
         { id: "options", label: "navOptions" },
       ] },
       { id: "appearance", label: "navAppearance", desc: "navDescAppearance", tabs: [
-        { id: "general", label: "navGeneral" },
         { id: "style", label: "navStyle" },
-        // Hidden with Styles 2–4 (Seba 2026-11-16): { id: "details", label: "navDetails" },
       ] },
       { id: "plugins", label: "navPlugins", desc: "navDescPlugins", tabs: [] },
-      { id: "parental", label: "navParental", desc: "navDescParental", tabs: [
-        { id: "games", label: "navGames" },
-        { id: "time", label: "navTime" },
-        { id: "filter", label: "navFilter" },
-      ] },
     ],
   },
 ] as const satisfies readonly {
@@ -84,7 +107,9 @@ export const NAVIGATION = [
   sections: readonly { id: string; label: TranslationKey; desc: TranslationKey; tabs: readonly { id: string; label: TranslationKey }[] }[];
 }[];
 
-export type NavigationModeId = (typeof NAVIGATION)[number]["id"];
+export type SecondaryId = (typeof SECONDARY)[number]["id"];
+/** Un lugar del árbol: un modo con tira, o uno de los secundarios de la botonera. */
+export type NavigationPlaceId = NavigationModeId | SecondaryId;
 
 /** Where each section of the tree is today (a section of the games' area or a screen of its own). */
 export type LegacyDestination = GameSection | Exclude<AppScreen, "games">;
@@ -94,8 +119,10 @@ export type LegacyDestination = GameSection | Exclude<AppScreen, "games">;
  * has one (checked by the type: a missing section or a destination that does not exist does not compile).
  */
 export const LEGACY_DESTINATIONS = {
-  catalog: { explore: "catalog", smartSearch: "catalog", aiSuggestions: "home", newGames: "home", tasteProfile: "catalog" },
-  library: { play: "play", downloads: "downloads", manager: "manager" },
+  explore: { catalog: "catalog", smartSearch: "catalog", aiSuggestions: "home", newGames: "home", tasteProfile: "catalog" },
+  play: { all: "play", views: "play", collections: "play" },
+  manage: { inventory: "manager", downloads: "downloads", space: "manager" },
+  parental: { kidsGames: "kids", kidsTime: "kids", kidsFilter: "kids" },
   gameAccess: { news: "home", support: "home", subscription: "home" },
-  settings: { general: "settings", appearance: "settings", plugins: "settings", parental: "kids" },
-} as const satisfies { [M in (typeof NAVIGATION)[number] as M["id"]]: Record<M["sections"][number]["id"], LegacyDestination> };
+  settings: { general: "settings", appearance: "settings", plugins: "settings" },
+} as const satisfies { [M in (typeof NAVIGATION)[number] | (typeof SECONDARY)[number] as M["id"]]: Record<M["sections"][number]["id"], LegacyDestination> };

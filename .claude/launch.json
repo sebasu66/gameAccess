@@ -81,6 +81,20 @@
         "examples/GA Arbol de Navegacion"
       ],
       "port": 8792
+    },
+    {
+      "name": "colmena",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "apps/desktop/node_modules/vite/bin/vite.js",
+        "examples/colmena",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8793",
+        "--strictPort"
+      ],
+      "port": 8793
     }
   ]
 }

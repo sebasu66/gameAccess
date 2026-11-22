@@ -68,10 +68,10 @@ function Home({ games, onOpenGame }: { games: CatalogGame[]; onOpenGame: (game: 
     return () => window.removeEventListener(OPEN_RELEASE_NOTES_EVENT, show);
   }, [notes]);
   // The new shell's Catalog › AI suggestions and Catalog › New games are drawn here until they get screens of their own.
-  if (selection.homeMode === "catalog") return <GaScreen id="ga-home" mode="home" title={t(greetingKey())} subtitle={t("homeSubtitle")} className="ga-home-screen">
+  if (selection.homeMode === "explore") return <GaScreen id="ga-home" mode="home" title={t(greetingKey())} subtitle={t("homeSubtitle")} className="ga-home-screen">
     <div className="ga-home-content ga-stack ga-stack-lg">
-      {selection.catalog === "aiSuggestions" ? <AiPicks onOpenGame={openGame} /> : null}
-      {selection.catalog === "newGames" ? <section className="ga-home-card" aria-labelledby="ga-home-news-title">
+      {selection.explore === "aiSuggestions" ? <AiPicks onOpenGame={openGame} /> : null}
+      {selection.explore === "newGames" ? <section className="ga-home-card" aria-labelledby="ga-home-news-title">
         <h3 id="ga-home-news-title" className="ga-home-card-title">{t("navNewGames")}</h3>
         <NewsPanel games={games} onOpenGame={openGame} downloadsOnly />
       </section> : null}

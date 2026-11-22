@@ -31,7 +31,10 @@ export default function StatusBar() {
   const sync = useCatalogSync();
   const version = useAppVersion();
 
+  // Dos mitades con un hueco al medio: ahí abajo está la botonera de los modos, y nada se imprime detrás de ella
+  // (Seba, 2026-11-22). El ancho del hueco lo mide el marco (`--ga-modes-w`, DeviceFrame.tsx).
   return <footer className="ga-nav-status" aria-label={t("navStatusAria")}>
+    <div className="ga-nav-status-side">
     <BackendStatus />
     <span className="ga-nav-status-sep" aria-hidden="true" />
     <button type="button" className="ga-nav-status-item" data-state={!plugins.length ? "off" : livePlugins ? "on" : "bad"}
@@ -55,7 +58,9 @@ export default function StatusBar() {
       <Download aria-hidden="true" />{t("navDownloads")} <b>{t("navDownloadsActive", { count: downloads.inProgress })} · {formatSpeed(downloads.speedBps, locale)}</b>
       {downloads.speedBps > 0 && <span className="ga-nav-meter" aria-hidden="true"><i /><i /><i /><i /></span>}
     </button>
-    <span className="ga-nav-status-grow" />
+    </div>
+    <span className="ga-nav-status-hole" aria-hidden="true" />
+    <div className="ga-nav-status-side is-end">
     <button type="button" className="ga-nav-status-item ga-nav-status-sync" data-busy={sync.busy || undefined} onClick={() => openSection("catalog")}>
       <RefreshCw aria-hidden="true" />{sync.busy ? t("navCatalogUpdating") : sync.at ? <>{t("navCatalogUpToDate")} · <b>{formatSyncTime(sync.at, Date.now(), locale)}</b></> : t("navCatalogNever")}
     </button>
@@ -66,5 +71,6 @@ export default function StatusBar() {
     <button type="button" className="ga-nav-status-item ga-nav-status-bell" onClick={openNews} aria-label={t("navNewsUnread", { count: unread })}>
       <Bell aria-hidden="true" />{unread > 0 && <em>{unread}</em>}
     </button>
+    </div>
   </footer>;
 }

@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { ArrowUpDown, Sparkles, X } from "lucide-react";
+import { ArrowUpDown, LayoutGrid, Layers, Sparkles, Star, X } from "lucide-react";
 import FilledIcon from "./FilledIcon";
 import { activeFilterTags, setCriterionState, type FilterTagGroup } from "./LibraryFilterDialog";
 import { usePluginReady } from "./usePluginReady";
 import { withoutSourceFilters } from "./librarySearch";
 import { type LibrarySearchFilters } from "./librarySearch";
-import type { CatalogSort } from "./librarySections";
 import type { CatalogGame } from "./types";
 import { useI18n } from "./i18n";
 import { GaIconButton } from "./components/ga/Buttons";
@@ -75,6 +74,31 @@ export function AiSearchSwitch() {
 }
 
 /**
+ * How Play draws the list (Seba, 2026-11-19): the usual grid or one deck per genre. It was a submode of the
+ * navigation tree, and it is what any table calls its list or grid view, so it belongs in this bar.
+ */
+export function LayoutSwitch({ layout, onChange }: { layout: "grid" | "decks"; onChange: (layout: "grid" | "decks") => void }) {
+  const { t } = useI18n();
+  const choices = [{ id: "grid" as const, label: t("viewGrid"), icon: <LayoutGrid size={18} aria-hidden="true" /> },
+    { id: "decks" as const, label: t("viewDecks"), icon: <Layers size={18} aria-hidden="true" /> }];
+  return <div className="ga-view-switch" role="group" aria-label={t("viewLayoutAria")}>{choices.map(choice =>
+    <button key={choice.id} type="button" className={`ga-cube${layout === choice.id ? " is-on" : ""}`} aria-pressed={layout === choice.id}
+      aria-label={choice.label} title={choice.label} onClick={() => onChange(choice.id)}>{choice.icon}<span className="ga-cube-label">{choice.label}</span></button>)}</div>;
+}
+
+/**
+ * Play's favourites filter (Seba, 2026-11-19): only the games with a thumbs up. It was a submode of the navigation
+ * tree, and it is a filter of this grid, so it sits in this bar with the order and the other filters.
+ */
+export function FavoritesSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const { t } = useI18n();
+  const label = t("navFavorites");
+  const tip = t(on ? "favoritesOnlyOn" : "favoritesOnlyOff");
+  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`} title={tip}
+    onClick={() => onChange(!on)}><Star size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
+}
+
+/**
  * The filter bar above the catalog grid: which filters are active, how to remove
  * one, the sort control, and how many games the active filters are hiding.
  *
@@ -86,10 +110,11 @@ export default function CatalogFilterToolbar({ games, query, filters, sortOption
   games: CatalogGame[];
   query: string;
   filters: LibrarySearchFilters;
-  sortOptions: { id: CatalogSort; label: string }[];
+  /** The order criteria of the grid on show: the catalog's, or Play's own (librarySections.LIBRARY_ORDERS). */
+  sortOptions: { id: string; label: string }[];
   selectedSortLabel: string;
-  catalogSort: CatalogSort;
-  onSortChange: (sort: CatalogSort) => void;
+  catalogSort: string;
+  onSortChange: (sort: string) => void;
   onFiltersChange: (filters: LibrarySearchFilters) => void;
   onOpenFilters: () => void;
   trailing?: ReactNode;

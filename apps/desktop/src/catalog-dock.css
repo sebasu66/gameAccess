@@ -52,6 +52,8 @@ html body:not(.ga-pixel-field-on) .library-catalog-tabs > button.ga-led-button >
 html body .ga-grid-toolbar .library-catalog-filter-actions { width: auto; justify-content: flex-start; flex-wrap: nowrap; gap: 12px !important; }
 html body .ga-grid-toolbar button.ga-cube.ga-filter-open:not(:hover):not(:focus-visible),
 html body .ga-grid-toolbar details.library-sort-dropdown:not([open]) > summary.ga-cube:not(:hover):not(:focus-visible) { background: transparent; box-shadow: none; border-color: #ffffff33; }
+/* Jugar's view control (grid or decks): two cubes of the strip, together as one group. */
+.ga-view-switch { display: inline-flex; align-items: center; gap: 6px; }
 .ga-strip-info { margin-left: auto; }
 .ga-strip-info:empty { display: none; }
 .ga-strip-count { font: 600 12px Manrope, sans-serif; color: #929ba2; white-space: nowrap; }

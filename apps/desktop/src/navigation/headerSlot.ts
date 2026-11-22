@@ -1,6 +1,6 @@
 /** What the content header (§4.3) shows in each section: nothing in the game sections (their search sits with the
  *  filters, DownloadCatalogPanel), a search over what is on screen, or a summary. */
-export const GAME_SEARCH_SECTIONS: readonly string[] = ["explore", "newGames", "play", "manager"];
+export const GAME_SEARCH_SECTIONS: readonly string[] = ["catalog", "newGames", "all", "inventory"];
 export const PAGE_SEARCH_SECTIONS: readonly string[] = ["support"];
 export const SETTINGS_SECTIONS: readonly string[] = ["general", "appearance", "plugins", "parental"];
 export type HeaderKind = "games" | "page" | "summary" | "none";

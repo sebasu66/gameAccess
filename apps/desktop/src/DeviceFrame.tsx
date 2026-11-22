@@ -125,21 +125,28 @@ export default function DeviceFrame() {
       frame = 0;
       offset = Math.round(titleBarHeight());
       const m = metrics();
+      // La botonera de los modos sale del bisel abajo al medio (vault/Navegación por tiras.md §3d).
+      const modes = tabAround("bottom", below(rectOf(".ga-modes")), m, 6);
       tabs.current = [
         tabAround("top", below(rectOf(".ga-frame-name")), m, 5),
         // La botonera de lo secundario sale del bisel arriba a la izquierda (vault/Navegación por tiras.md §3b).
         tabAround("top", below(rectOf(".ga-tools")), m, 6),
+        modes,
         tabAround("bottom", below(rectOf(".ga-footer-left")), m, 10),
         tabAround("bottom", below(rectOf(".ga-dock")), m, 10),
       ].filter((tab): tab is FrameTab => Boolean(tab));
       // How far the bezel reaches into the window on each side (the band, plus its tabs): side panels sit inside it.
-      const reach = (edge: FrameTab["edge"]) => m.inset + Math.max(0, ...tabs.current.filter(tab => tab.edge === edge).map(tab => tab.depth));
+      // La botonera de los modos no cuenta: está al medio, así que subir toda la barra de estado por ella dejaba un
+      // hueco muerto abajo. En vez de eso, la barra le abre un hueco en el centro (navigation-shell.css, Seba 2026-11-22).
+      const reach = (edge: FrameTab["edge"]) => m.inset + Math.max(0, ...tabs.current.filter(tab => tab.edge === edge && tab !== modes).map(tab => tab.depth));
       const root = document.documentElement.style;
       root.setProperty("--ga-frame-offset", `${offset}px`);
       root.setProperty("--ga-frame-top", `${m.inset}px`);
       root.setProperty("--ga-frame-left", `${m.inset}px`);
       root.setProperty("--ga-frame-right", `${Math.round(reach("right"))}px`);
       root.setProperty("--ga-frame-bottom", `${Math.round(reach("bottom"))}px`);
+      // El ancho del hueco que la barra de estado le deja a la botonera: lo que ocupa su pestaña, de punta a punta.
+      root.setProperty("--ga-modes-w", `${modes ? Math.round(modes.to - modes.from) : 0}px`);
       paint();
       // Elements can move by transform, which no observer reports: while anything moved since the last measure,
       // measure again next frame, for at most 1.5 s, then rest.
@@ -158,7 +165,7 @@ export default function DeviceFrame() {
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     const watched = new Set<Element>();
     const watch = () => {
-      for (const selector of [".ga-footer-left", ".ga-dock", ".window-chrome", ".ga-tools"]) {
+      for (const selector of [".ga-footer-left", ".ga-dock", ".window-chrome", ".ga-tools", ".ga-modes"]) {
         const element = document.querySelector(selector);
         if (element && !watched.has(element)) { watched.add(element); resize?.observe(element); }
       }
@@ -170,7 +177,7 @@ export default function DeviceFrame() {
     measure();
     return () => {
       window.removeEventListener("resize", schedule); window.removeEventListener(FRAME_MEASURE_EVENT, schedule); resize?.disconnect(); mutations.disconnect(); window.cancelAnimationFrame(frame);
-      for (const name of ["--ga-frame-offset", "--ga-frame-top", "--ga-frame-left", "--ga-frame-right", "--ga-frame-bottom"]) document.documentElement.style.removeProperty(name);
+      for (const name of ["--ga-frame-offset", "--ga-frame-top", "--ga-frame-left", "--ga-frame-right", "--ga-frame-bottom", "--ga-modes-w"]) document.documentElement.style.removeProperty(name);
     };
   }, []);
 

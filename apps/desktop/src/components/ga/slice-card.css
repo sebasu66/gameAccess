@@ -5,4 +5,7 @@
 .ga-slice-card img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
 .ga-slice-body { flex: 1; display: grid; align-content: start; gap: var(--ga-space-2); padding: var(--ga-slice-body-pad); background-size: 100% 100%; background-repeat: no-repeat; }
 .ga-slice-foot { position: relative; }
-.ga-slice-foot-content { position: absolute; inset: var(--ga-slice-foot-inset); display: flex; align-items: center; justify-content: center; gap: var(--ga-space-2); }
+/* El contenido del pie sube hasta apoyarse en la línea de la moldura, en vez de flotar en el medio del adorno
+   (Seba, 2026-11-19). `--ga-slice-foot-rise` es cuánto sube, en alto del propio contenido. */
+.ga-slice-foot-content { position: absolute; inset: var(--ga-slice-foot-inset); display: flex; align-items: center; justify-content: center; gap: var(--ga-space-2);
+  transform: translateY(var(--ga-slice-foot-rise)); }

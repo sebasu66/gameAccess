@@ -629,6 +629,15 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   const headerProps = { sort, setSort, t, onFilter: openFilter };
   const columns = 8;
   const pickedRow = picked == null ? undefined : gridRows.find(row => row.game?.app_id === picked);
+  /**
+   * La grilla se abre siempre con un juego elegido, así el panel de la izquierda muestra algo en vez de un hueco
+   * (Seba, 2026-11-19). También vuelve a elegir si el que estaba se fue de la lista (un filtro, una desinstalación).
+   */
+  useEffect(() => {
+    if (pickedRow) return;
+    const first = gridRows.find(row => row.game?.app_id != null)?.game?.app_id;
+    if (first != null) setPicked(first);
+  }, [pickedRow, gridRows]);
   // One block per library: Game Access's own first, then each account's (apps/launcher/account_registry.py).
   const groups = new Map<string, { title: string; hint: string; rows: GridRow[] }>([["gameaccess", { title: c.groupGameAccess, hint: c.groupHint, rows: [] }]]);
   for (const row of gridRows) {

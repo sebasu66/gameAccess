@@ -17,10 +17,10 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-shell, html.ga-navigation-shell body { --ga-nav-stage-base: color-mix(in srgb, var(--ga-mode) var(--ga-nav-stage-tint), var(--ga-nav-void)); }
 .ga-nav-shell { position: fixed; inset: 0; z-index: 50; pointer-events: none; color: var(--ga-nav-shell-ink); }
 .ga-nav-shell > * { pointer-events: auto; }
-.ga-nav-shell[data-mode="catalog"], html[data-ga-nav-mode="catalog"] { --ga-mode: var(--ga-nav-catalog); --ga-mode-acc: var(--ga-nav-catalog-acc); --ga-nav-panel-image: var(--ga-nav-panel-catalog); }
-.ga-nav-shell[data-mode="library"], html[data-ga-nav-mode="library"] { --ga-mode: var(--ga-nav-library); --ga-mode-acc: var(--ga-nav-library-acc); --ga-nav-panel-image: var(--ga-nav-panel-library); }
-.ga-nav-shell[data-mode="gameAccess"], html[data-ga-nav-mode="gameAccess"] { --ga-mode: var(--ga-nav-game-access); --ga-mode-acc: var(--ga-nav-game-access-acc); --ga-nav-panel-image: var(--ga-nav-panel-game-access); }
-.ga-nav-shell[data-mode="settings"], html[data-ga-nav-mode="settings"] { --ga-mode: var(--ga-nav-settings); --ga-mode-acc: var(--ga-nav-settings-acc); --ga-nav-panel-image: var(--ga-nav-panel-settings); }
+.ga-nav-shell[data-mode="explore"], html[data-ga-nav-mode="explore"] { --ga-mode: var(--ga-nav-catalog); --ga-mode-acc: var(--ga-nav-catalog-acc); --ga-nav-panel-image: var(--ga-nav-panel-catalog); }
+.ga-nav-shell[data-mode="play"], html[data-ga-nav-mode="play"] { --ga-mode: var(--ga-nav-library); --ga-mode-acc: var(--ga-nav-library-acc); --ga-nav-panel-image: var(--ga-nav-panel-library); }
+.ga-nav-shell[data-mode="parental"], html[data-ga-nav-mode="parental"] { --ga-mode: var(--ga-nav-game-access); --ga-mode-acc: var(--ga-nav-game-access-acc); --ga-nav-panel-image: var(--ga-nav-panel-game-access); }
+.ga-nav-shell[data-mode="manage"], html[data-ga-nav-mode="manage"] { --ga-mode: var(--ga-nav-settings); --ga-mode-acc: var(--ga-nav-settings-acc); --ga-nav-panel-image: var(--ga-nav-panel-settings); }
 .ga-nav-modes, .ga-nav-sections, .ga-nav-activity { position: absolute; top: var(--ga-nav-top); bottom: var(--ga-nav-bottom); }
 /* The activity column carries on the screen's fade: a trace of the mode's wash on its left, near black by its far side,
    and a thin strip of the mode's colour on its outer edge, so the mode bar and it frame the whole window (Seba, 2026-11-11). */
@@ -52,10 +52,10 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
   clip-path: polygon(0 var(--ga-nav-mode-slant), 100% 0, 100% calc(100% - var(--ga-nav-mode-slant)), 0 100%); filter: var(--ga-nav-band-rest); transition: filter var(--ga-nav-hover-time); }
 .ga-nav-band:first-child { margin-top: 0; }
 .ga-nav-band:last-child { clip-path: polygon(0 var(--ga-nav-mode-slant), 100% 0, 100% 100%, 0 100%); }
-.ga-nav-band[data-target="catalog"] { --ga-band: var(--ga-nav-catalog); }
-.ga-nav-band[data-target="library"] { --ga-band: var(--ga-nav-library); }
-.ga-nav-band[data-target="gameAccess"] { --ga-band: var(--ga-nav-game-access); }
-.ga-nav-band[data-target="settings"] { --ga-band: var(--ga-nav-settings); }
+.ga-nav-band[data-target="explore"] { --ga-band: var(--ga-nav-catalog); }
+.ga-nav-band[data-target="play"] { --ga-band: var(--ga-nav-library); }
+.ga-nav-band[data-target="parental"] { --ga-band: var(--ga-nav-game-access); }
+.ga-nav-band[data-target="manage"] { --ga-band: var(--ga-nav-settings); }
 .ga-nav-band:hover, .ga-nav-band:focus-visible { filter: var(--ga-nav-band-hover); outline: none; }
 .ga-nav-band svg { width: var(--ga-nav-band-icon); height: var(--ga-nav-band-icon); fill: none; stroke-width: var(--ga-nav-band-icon-line); filter: var(--ga-nav-icon-drop); transition: transform var(--ga-nav-hover-time); }
 .ga-nav-band:hover svg, .ga-nav-band:focus-visible svg { transform: scale(var(--ga-nav-icon-grow)); }
@@ -185,7 +185,12 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-status-item:hover, .ga-nav-status-item:focus-visible { color: var(--ga-nav-shell-ink); background: var(--ga-nav-status-hover); outline: var(--ga-nav-line-w) solid var(--ga-mode-acc); }
 .ga-nav-status-item:disabled { opacity: var(--ga-nav-disabled-opacity); cursor: default; }
 .ga-nav-status-sep { flex: none; width: var(--ga-nav-line-w); height: var(--ga-nav-status-sep-h); background: var(--ga-nav-shell-line); }
-.ga-nav-status-grow { flex: 1; min-width: 0; }
+/* Las dos mitades de la barra y el hueco del medio (Seba, 2026-11-22): la botonera de los modos está abajo al
+   centro, así que la información se imprime antes y después de ella, nunca detrás. Las dos mitades parten de la misma
+   base (`flex: 1 1 0`), así el hueco queda centrado; su ancho lo mide el marco en `--ga-modes-w`. */
+.ga-nav-status-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--ga-nav-status-gap); overflow: hidden; }
+.ga-nav-status-side.is-end { justify-content: flex-end; }
+.ga-nav-status-hole { flex: none; width: var(--ga-modes-w, 0px); }
 .ga-nav-status-bell em { position: absolute; top: 0; right: 0; min-width: var(--ga-nav-status-badge); height: var(--ga-nav-status-badge); border-radius: var(--ga-nav-status-badge); background: var(--ga-mode-acc); color: var(--ga-nav-badge-ink); font: 800 var(--ga-nav-status-badge-size)/var(--ga-nav-status-badge) var(--ga-text-family); font-style: normal; text-align: center; }
 .ga-nav-meter { display: flex; align-items: flex-end; gap: var(--ga-nav-meter-gap); height: var(--ga-nav-meter-h); }
 .ga-nav-meter i { width: var(--ga-nav-meter-w); height: 100%; background: var(--ga-mode-acc); transform-origin: 50% 100%; animation: ga-nav-meter var(--ga-nav-meter-time) ease-in-out infinite; }

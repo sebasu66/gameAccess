@@ -36,7 +36,7 @@ import GameStorageContextMenu from "./GameStorageContextMenu";
 import type { GameStorageContextMenuRequest } from "./GameStorageContextMenu";
 import SteamCover from "./SteamCover";
 import SteamGlobalSearch from "./SteamGlobalSearch";
-import { sectionTab, useNavigationSelection } from "./navigation/navigationSelection";
+import { managerView, useNavigationSelection } from "./navigation/navigationSelection";
 import AccountLibraries from "./AccountLibraries";
 import type { DownloadMap } from "./LibraryRoomParts";
 import type { CatalogGame } from "./types";
@@ -522,7 +522,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   // The decks view of Play draws one deck per genre in place of the bento (LibraryGenreDecks.tsx); the grid's own
   // view control chooses it (Seba, 2026-11-19), not a submode of the navigation tree.
   const genreDecks = view !== "catalog" && libraryLayout === "decks";
-  const managerTab = sectionTab("manager", navigationSelection.tabs);
+  const managerTab = managerView(navigationSelection);
   const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
   const toolbar = (
       <>

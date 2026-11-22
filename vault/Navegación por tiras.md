@@ -168,6 +168,103 @@ Son **dos cosas distintas** y no se mezclan (Seba):
 
 ---
 
+## 3d · Navegación por verbos y tiras como composición (Seba, 2026-11-21)
+
+**Los modos se nombran por lo que el jugador va a hacer**, no por dónde vive el contenido:
+
+| Modo | Subsecciones |
+|---|---|
+| **Explorar** | Catálogo · Búsqueda smart · Sugerencias de la guía · Juegos nuevos · Perfil de gustos |
+| **Jugar** | Todos (grilla) · Vistas (mazos, hexágonos) · Colecciones y por género |
+| **Administrar** | Juegos (lista-detalle) · Descargas · Espacio y discos |
+| **Control parental** | Juegos · Tiempo · Filtro |
+
+- **Librería se parte en dos**: Jugar sube a modo propio; Descargas y el Manager pasan a Administrar.
+- **El perfil de gustos va en Explorar**, al lado de las sugerencias: es la materia prima que se le manda a la guía
+  (historial y gustos), así que sin guía no significa nada. Además deja juntas las tres funciones de PLUS.
+- **Control parental sube a primer nivel** porque es argumento de venta para los padres, y enterrado en Configuración
+  no se encuentra. En BASE se va a ver con candado en la botonera principal: es el precio de que esté a la vista.
+- **El panel del personaje no se borra.** Ese componente con el humo y el cartel al costado (hoy adentro de
+  `SceneNavigation.tsx`) se reusa como plantilla de colecciones: el jugador arma una colección, elige el género y
+  puede cambiarle el personaje. Hay que rescatarlo **antes** de que P5 barra el shell viejo.
+
+**Sin estado intermedio.** El hover que extendía una tira hasta media pantalla se saca: al apuntar, el blanco se movía
+y las otras tiras se corrían solas. Las tiras dejan de ser el selector y pasan a ser la columna del modo abierto.
+
+**El selector es otra botonera del marco**, abajo al centro, con las mismas teclas de LED que la de la esquina
+(§3b): acceso directo a cada uno de los cuatro modos. Hecha (`components/ga/FrameModes.tsx`, 2026-11-22): el bisel la
+envuelve como una pestaña más (`DeviceFrame.tsx`) y la tecla del modo en el que estás queda encendida.
+
+Los íconos, y por qué:
+
+| Tecla | Ícono | Por qué |
+|---|---|---|
+| Explorar | un mapa plegado | La brújula se leía como un **reloj** (Seba, 2026-11-22). La lupa queda descartada porque es el dibujo de Catálogo, una de sus secciones. |
+| Jugar | play, en verde | Es el modo al que el jugador vuelve siempre. Verde dice «andá»; el rojo diría «pará». |
+| Administrar | la llave inglesa del set de la app (`herramienta.png`) | El disco es el dibujo de **Espacio**, sección suya; la lista, de Inventario, y la flecha de bajada, de Descargas. Los libritos dirían «librería», que ahora es Jugar, y el engranaje, configuración. |
+| Control parental | la cabeza de un osito | El nene del set se leía **igual que el usuario**, y a esta resolución una cara no entra. Las dos orejas hacen la silueta inconfundible. |
+
+**Dos reglas para cualquier ícono de LED que venga después**, las dos aprendidas a los golpes:
+
+1. **El ícono de un modo no puede ser el de una de sus secciones.** Si no, el padre dice lo mismo que uno de sus hijos.
+2. **A ~13 LEDs de lado solo se entiende una silueta maciza.** Nada de anillos (se leen como relojes), líneas finas,
+   caras ni detalles. Antes de meter un ícono conviene bajarlo a 13 × 13 y mirarlo: así se descartaron la brújula, los
+   binoculares (quedaban como una «H»), las huellas, el cohete y el nene.
+
+**Las teclas son un bloque, no cuatro botones sueltos** (Seba, 2026-11-22). Las de los extremos redondean su lado de
+afuera, las del medio son cuadradas, y entre todas forman un volumen, como la botonera de un aparato de los noventa.
+Sale de recortar el bloque entero (`overflow: hidden`) y separar las teclas con un surco. Dos razones: se recupera el
+espacio que se iba en separaciones y bordes —el ícono entra casi del tamaño de la tecla, y a esta resolución cada
+píxel se nota— y las cuatro quedan **del mismo alto**: una más alta que las otras quedaba rara.
+
+### Las cuatro teclas (Seba, 2026-11-22)
+
+**Las funciones son fijas**: inicio, jugar, menú y Big Picture. Esa es la regla y no se negocia por pantalla. La
+razón: lo único que justifica una tecla física al borde de la pantalla es que siempre haga lo mismo; en cuanto cambia
+según el contexto se pierde la memoria muscular, y entonces es peor que un botón en pantalla, porque además está
+lejos del contenido. Las teclas blandas de los celulares viejos murieron por eso. Quedaron descartadas, por lo mismo,
+las ideas de que las teclas fueran 1-2-3-4 en la capa de tiras, o anterior/siguiente y play/pausa según el contenido:
+esos son controles del contenido y van pegados al contenido.
+
+| Tecla | Qué hace | Ícono |
+|---|---|---|
+| Inicio | Vuelve a las cuatro tiras. **Antes no había forma de volver ahí**: una vez que entrabas a un modo, no se salía. | una casita (dibujada acá: la del set tiene chimenea y a 13 LEDs queda como un bulto en el techo) |
+| Jugar | Acceso directo al modo. | el play, en verde |
+| Menú | Abre las secciones de la pantalla en la que estás. | tres rayitas |
+| Big Picture | Entra y sale del modo. La botonera **no** se esconde en Big Picture, así que la misma tecla es la salida, y sale por el mismo camino que F11 y el botón de la barra: preguntando antes. | los cuatro vértices |
+
+**Lo único contextual es qué hay adentro del menú.** Cuando esa lista cambia, el ícono se vuelve a dibujar rayita por
+rayita para avisarlo; donde no hay menú (la capa de tiras, por ejemplo) la tecla se apaga y queda un punto. El aviso
+va solo en el cambio, no en cada navegación: avisar siempre es no avisar nada.
+
+El menú es un rectángulo del ancho exacto del bloque, apoyado encima, como parte del BIOS de la tablet. Vale la pena
+saber que **donde la tira-columna está a la vista, el menú repite lo que ella ya muestra**: su razón de ser es donde
+la columna no está —ventana angosta, Big Picture, adentro de la ficha de un juego—.
+
+La botonera no es la única forma de navegar: las tiras y las filas de la columna siguen funcionando igual.
+
+**La barra de estado se abre al medio.** La pestaña de esta botonera no cuenta para cuánto entra el bisel por abajo
+(`DeviceFrame.tsx`): está al centro, y subir toda la barra por ella dejaba un hueco muerto contra el borde. En vez de
+eso la barra baja hasta el bisel como siempre y se parte en dos mitades con un hueco del ancho de la botonera en el
+medio (`--ga-modes-w`, que mide el marco), así no se imprime nada detrás de ella (Seba, 2026-11-22).
+
+### Las tiras como composición
+
+Con cuatro modos y el selector afuera, cada tira tiene espacio para mostrar **una imagen por subsección**, como un
+layout de revista: composición libre, no una lista. Al navegar entre paneles se corren, se agrandan y se colapsan
+(animación tipo Slide Revolution), y puede haber secciones con videítos integrados.
+
+Dos cosas a tener en cuenta, que no son el movimiento:
+
+1. **El movimiento es barato; el arte no.** GSAP Flip ya está en la app y hace exactamente esto. Lo caro es que cuatro
+   modos por cuatro o cinco subsecciones son unas **dieciocho imágenes**, y la ficha de medidas del Modelo B (§6,
+   tarea 4) estaba escrita para cuatro.
+2. **Los videos, de a uno.** Solo en el panel abierto, en pausa al colapsarse y locales (la CSP permite `media-src
+   'self'`, nada de afuera). Ya hubo un parpadeo por tener tres desenfoques grandes por cuadro ([[Log]], 2026-10-23):
+   varios videos a la vez son la misma trampa.
+
+---
+
 ## 3c · Una sola interfaz viva (Seba, 2026-11-21)
 
 Había **tres generaciones** conviviendo: la anterior a Escena, Escena, y las tiras. La primera no vivía en una carpeta

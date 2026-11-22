@@ -14,6 +14,7 @@ import { EyeSlash } from "@phosphor-icons/react";
 import { useI18n } from "../i18n";
 import DigitalGameOptions from "../DigitalGameOptions";
 import SteamCover from "../SteamCover";
+import type { CatalogGame as CatalogGameType } from "../types";
 import { GaButton } from "../components/ga/Buttons";
 import type { RowAction } from "./RowExpand";
 import { ArtworkFallback } from "../GameArt";
@@ -44,6 +45,19 @@ function GameLog({ game, c }: { game: LibraryGame; c: LibraryCopy }) {
   </div>;
 }
 
+/**
+ * La imagen del juego en esta columna: **la apaisada**, no la carta.
+ *
+ * La columna del detalle es angosta (Seba, 2026-11-19), y una carta vertical ahí se ve como una tira: o se recorta
+ * casi entera o se achica hasta no leerse. Steam trae las dos; acá va la horizontal, que es la que entra. Si el juego
+ * no la tiene, cae en la carta de siempre.
+ */
+function DetailArt({ game, name }: { game: CatalogGameType; name: string }) {
+  const wide = game.header_image ?? game.capsule_image ?? null;
+  if (wide) return <img className="lm-detail-wide" src={wide} alt="" draggable={false} />;
+  return game.app_id || game.id ? <SteamCover game={game} /> : <ArtworkFallback name={name} />;
+}
+
 export default function GameDetail({ game, member, catalogGame, c, picked, actions }: {
   game?: LibraryGame; catalogGame?: CatalogGame; c: LibraryCopy;
   /** A game of the library with no folder yet: it has its art, its name and its two actions, and nothing to edit. */ member?: CatalogGame;
@@ -57,7 +71,7 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
   useEffect(() => { log.current?.scrollTo({ top: 0 }); }, [id]);
   if (!game) return <aside className="lm-detail-pane" aria-label={t("lmDetailAria")}>
     {member ? <>
-      <div className="lm-detail-art"><SteamCover game={member} /></div>
+      <div className="lm-detail-art"><DetailArt game={member} name={member.name} /></div>
       <header className="lm-detail-head"><h3 className="ga-heading lm-detail-name" title={member.name}>{member.name}</h3></header>
       <DetailActions actions={actions.filter(action => action.tone !== "danger")} />
       <DetailActions actions={actions.filter(action => action.tone === "danger")} className="lm-detail-risky" />
@@ -68,14 +82,14 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
   return <aside className="lm-detail-pane" aria-label={t("lmDetailAria")}>
     {picked > 1 ? <p className="lm-detail-many" role="status">{t("lmDetailMany", { count: picked })}</p> : null}
     {/* The art fills the detail's width, edge to edge, and the name sits under it. */}
-    <div className="lm-detail-art">{id ? <SteamCover game={asCatalog} /> : <ArtworkFallback name={game.name} />}</div>
+    <div className="lm-detail-art"><DetailArt game={asCatalog} name={game.name} /></div>
     <header className="lm-detail-head">
       <h3 className="ga-heading lm-detail-name" title={game.name}>{game.name}</h3>
       {hidden ? <p className="lm-detail-state"><span className="lm-status" title={c.hiddenInPlayTip}><EyeSlash />{c.hiddenInPlay}</span></p> : null}
     </header>
     <DetailActions actions={actions.filter(action => action.tone !== "danger")} />
     {game.issues.length && (!game.unfinished || game.stalled) ? <div className="lm-needs"><b>{c.whatNeeds}</b>
-      <ul>{game.issues.map(issue => <li key={issue.code}><AlertTriangle />{issue.message}{issue.bytes ? <em>({formatBytes(issue.bytes)})</em> : null}</li>)}</ul></div> : null}
+      <ul>{game.issues.map(issue => <li key={issue.code}><AlertTriangle /><span>{issue.message}{issue.bytes ? <em>({formatBytes(issue.bytes)})</em> : null}</span></li>)}</ul></div> : null}
     <DigitalGameOptions key={id ?? game.name} game={asCatalog} layout="panel" cardOnly={!runnable(game)}
       after={[{ id: "log", label: c.historyTitle, icon: <ScrollText aria-hidden="true" />, content: <div ref={log}><GameLog game={game} c={c} /></div> }]} />
     <DetailActions actions={actions.filter(action => action.tone === "danger")} className="lm-detail-risky" />

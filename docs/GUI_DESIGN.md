@@ -592,6 +592,11 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - **El pie respira**: las piezas se separan con `--ga-nav-status-gap` (16 px, antes usaba la separación más apretada de la app) y hay un separador también entre «En línea» y los plugins. El tooltip del disco dice su letra, su nombre y lo que le queda libre.
 - `statusBarData.ts` (`disksInUse`, `diskLevel`) y `StatusBar.tsx`; colores con los tokens de aviso y peligro. Mientras no se conocen los discos, se sigue mostrando el de la carpeta de juegos, como antes.
 
+### 4.54 Qué es un submodo y qué es un control de la grilla (Seba, 2026-11-19)
+- **Un submodo es un lugar al que se va.** Las **colecciones del jugador** lo son: conjuntos armados a mano, con su propia manera de mostrarse. Eso cuelga de Jugar y se elige con la lupa (§4.53).
+- **No son submodos** el orden ni los filtros: «Última partida» y «A–Z» son **criterios de orden** y viven en el control de orden de la grilla; «Favoritos» es un **filtro** y vive con los filtros; «Por género» (los mazos) es **otra forma de ver la misma lista**, como la vista de lista o de grilla de cualquier tabla, y vive en el control de vista de la grilla. Jugar se quedó sin submodos hasta que haya colecciones instaladas.
+- En la práctica: `LIBRARY_ORDERS` y `LibraryLayout` en `librarySections.ts`, los tres controles en `CatalogFilterToolbar.tsx` (orden, `FavoritesSwitch`, `LayoutSwitch`), y nada de esto en `navigationTree.ts`.
+
 ## 5. Reglas de uso
 
 1. Un diálogo tiene exactamente un botón de cierre `ga-close` (overlay) o un botón `ga-back` (pantalla completa), y como mucho una acción principal naranja. Escape lo activa en ambos casos.

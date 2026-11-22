@@ -30,7 +30,7 @@ const TOOLS: readonly { id: FrameTool; icon: string; label: TranslationKey }[] =
 declare global {
   namespace JSX {
     interface IntrinsicElements {
-      "icono-led": { src: string; alt?: string; density?: string; color?: string; "color-mode"?: string; brightness?: string; "reveal-ms"?: string; "reveal-mode"?: string; class?: string };
+      "icono-led": { src: string; alt?: string; density?: string; color?: string; "color-mode"?: string; brightness?: string; "reveal-ms"?: string; "reveal-mode"?: string; class?: string; ref?: React.Ref<HTMLElement> };
     }
   }
 }

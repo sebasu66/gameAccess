@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { NAVIGATION, type NavigationModeId } from "./navigationTree";
+import { NAVIGATION, type NavigationModeId, type NavigationPlaceId } from "./navigationTree";
 
 /**
  * Navegación por tiras (vault/Navegación por tiras.md §3): cuál de los cuatro modos está abierto, o `null` mientras
@@ -38,9 +38,5 @@ export function resetSliceNav(): void {
 export const sliceNumber = (mode: NavigationModeId) =>
   String(NAVIGATION.findIndex(item => item.id === mode) + 1).padStart(2, "0");
 
-/**
- * Los modos que ya se dibujan con una tira. P2 hace Ajustes sola, para medir el costo antes de las otras tres
- * (§5); los demás siguen con el menú de hoy hasta P3.
- */
-export const SLICE_MODES: readonly NavigationModeId[] = ["settings"];
-export const hasSlice = (mode: NavigationModeId) => SLICE_MODES.includes(mode);
+/** Los cuatro modos por verbo se dibujan con tira (§3d). Lo secundario no tiene: va en la botonera del marco. */
+export const hasSlice = (place: NavigationPlaceId): place is NavigationModeId => NAVIGATION.some(mode => mode.id === place);

@@ -1,0 +1,33 @@
+/* Game Access's icon (GaIcon.tsx), general layer: one set for the whole app.
+   Layout and behaviour only — sizes are `--ga-icon-*` of templates/base.css and the colours come from the context
+   (`currentColor`), so the same drawing serves the menu, a button or a warning without another file. */
+
+.ga-icon {
+  display: inline-grid; place-items: center; flex: none; vertical-align: middle;
+  width: var(--ga-icon-size, 1.15em); height: var(--ga-icon-size, 1.15em);
+}
+/* The drawing is a mask, so it takes the ink of whatever it sits in. */
+.ga-icon > i {
+  display: block; width: 100%; height: 100%; background: var(--ga-icon-ink, currentColor);
+  -webkit-mask: var(--ga-icon-drawing) center / contain no-repeat;
+  mask: var(--ga-icon-drawing) center / contain no-repeat;
+}
+
+/* On a disc: the drawing in the shell's light ink over black, as the menu and the dock show it.
+   The size asked for is what the icon TAKES UP, disc or no disc (Seba, 2026-11-19), so the two kinds can sit in the
+   same row and read as the same size: here the disc fills that room and the drawing steps back inside it. */
+.ga-icon-ring {
+  border-radius: 50%; background: var(--ga-icon-ring-fill); color: var(--ga-icon-ring-ink);
+  box-shadow: inset 0 0 0 var(--ga-icon-ring-edge) var(--ga-icon-ring-line);
+}
+.ga-icon-ring > i { width: var(--ga-icon-ring-inset); height: var(--ga-icon-ring-inset); }
+
+/* The set seen whole (`?iconDemo=1`, dev only): a sheet of every drawing with its name. */
+.ga-icon-sheet { padding: 32px; color: var(--ga-icon-ring-ink); font-family: var(--ga-text-family); }
+.ga-icon-sheet h1 { display: flex; align-items: baseline; gap: 10px; }
+.ga-icon-sheet ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
+.ga-icon-sheet li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ga-icon-sheet-show { display: inline-flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ga-icon-sheet code { min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
+.ga-icon-sheet-rims { display: flex; flex-wrap: wrap; gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; }
+.ga-icon-sheet-rims li { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent); }

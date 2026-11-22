@@ -25,7 +25,7 @@ export default function SteamSettings() {
       return true;
     } catch (failure) { setError(String(failure instanceof Error ? failure.message : failure)); return false; }
   };
-  const openAccounts = () => { selectNavigationSection("library", "manager"); selectNavigationTab("library", "manager", "accounts"); openSection("manager"); };
+  const openAccounts = () => { selectNavigationSection("manage", "inventory"); selectNavigationTab("manage", "inventory", "accounts"); openSection("manager"); };
 
   // The controller's Xbox button: Game Access's big picture instead of Steam's (steamGuide.ts, steam_guide.rs).
   const [guide, setGuide] = useState(guideChosen);

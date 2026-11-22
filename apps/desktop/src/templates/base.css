@@ -147,6 +147,13 @@
   --ga-tools-band: 5px; --ga-tools-corner-pad: 15px; --ga-tools-corner: 0px; --ga-tools-cut: 12px;
   /* La tecla de la botonera: cuánto de su cara ocupa el display, qué grueso es su borde y su sombra. */
   --ga-tools-key-icon: .76; --ga-tools-key-edge: .045;
+  /* La segunda botonera, abajo al medio (§3d): un bloque de cuatro teclas iguales, pegadas, con los extremos
+     redondeados. `key` es el lado de cada tecla y `key-pad` lo único que queda entre su borde y el display. */
+  --ga-modes-key: 46px; --ga-modes-key-pad: 4px; --ga-modes-round: 12px; --ga-modes-foot: 6px;
+  --ga-modes-groove: 1px; --ga-modes-rim: 1px; --ga-modes-on-top: 46%; --ga-modes-on-bottom: 22%; --ga-modes-press: .86;
+  /* El menú de la tecla del medio: mismo ancho que el bloque, apoyado encima. */
+  --ga-modes-menu-gap: 8px; --ga-modes-menu-pad: 6px; --ga-modes-menu-row-gap: 2px; --ga-modes-menu-row-h: 30px;
+  --ga-modes-menu-row-pad: 10px; --ga-modes-menu-size: 14px; --ga-modes-menu-bar: 3px; --ga-modes-off: .34;
   /* Navegación por tiras (navigation/slice-nav.css): la capa de las cuatro tiras y la tira semi-colapsada de la
      columna 1. Medidas y estructura acá; el color, la letra y las esquinas salen del sabor (--ga-mode,
      --ga-nav-display-family, --ga-nav-panel-corner). */

@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from "react";
 
-export const SCENE_MODES = ["catalog", "library", "gameAccess", "settings"] as const;
+export const SCENE_MODES = ["explore", "play", "manage", "parental"] as const;
 export type SceneMode = (typeof SCENE_MODES)[number];
 export interface SceneGradient { from: string; to: string }
 export interface SceneFigure { image: string | null; scale: number; x: number; y: number }
@@ -29,13 +29,13 @@ export const FIGURE_LIMITS = { scale: [.6, 1.5, .02], x: [-40, 40, 1], y: [-30, 
 
 /** The original gradients, written as two colours (the CSS derives them from one; these are what the pickers show). */
 export const DEFAULT_GRADIENTS: Record<SceneMode, SceneGradient> = {
-  catalog: { from: "#fdda60", to: "#ff864b" },
-  library: { from: "#ff6c51", to: "#cd2a9b" },
-  gameAccess: { from: "#88c1ff", to: "#00a8c2" },
-  settings: { from: "#5affd2", to: "#a2c31c" },
+  explore: { from: "#fdda60", to: "#ff864b" },
+  play: { from: "#ff6c51", to: "#cd2a9b" },
+  manage: { from: "#88c1ff", to: "#00a8c2" },
+  parental: { from: "#5affd2", to: "#a2c31c" },
 };
 /** The figure files that ship with the app. */
-export const SCENE_FIGURE_FILES: Record<SceneMode, string> = { catalog: "catalogo", library: "libreria", gameAccess: "gameaccess", settings: "config" };
+export const SCENE_FIGURE_FILES: Record<SceneMode, string> = { explore: "catalogo", play: "libreria", manage: "config", parental: "gameaccess" };
 /** What a player's figure has to match: the original's size and shape, with a transparent background. */
 export const FIGURE_SIZE = { width: 1024, height: 1536 } as const;
 
@@ -51,10 +51,10 @@ export const SCENE_GRADIENTS = [
 export type SceneGradientId = (typeof SCENE_GRADIENTS)[number]["id"];
 /** Whole palettes: one gradient for each of the four modes. */
 export const SCENE_PALETTES: Record<string, Record<SceneMode, SceneGradientId>> = {
-  original: { catalog: "amber", library: "coral", gameAccess: "sky", settings: "mint" },
-  neon: { catalog: "lime", library: "rose", gameAccess: "ocean", settings: "lavender" },
-  warm: { catalog: "sunset", library: "ember", gameAccess: "rose", settings: "amber" },
-  cool: { catalog: "ice", library: "lavender", gameAccess: "ocean", settings: "mint" },
+  original: { explore: "amber", play: "coral", manage: "sky", parental: "mint" },
+  neon: { explore: "lime", play: "rose", manage: "ocean", parental: "lavender" },
+  warm: { explore: "sunset", play: "ember", manage: "rose", parental: "amber" },
+  cool: { explore: "ice", play: "lavender", manage: "ocean", parental: "mint" },
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -66,11 +66,61 @@ const luminance = (hex: string) => {
   const [r, g, b] = channels(hex).map(value => { const c = value / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
   return .2126 * r + .7152 * g + .0722 * b;
 };
-/** Black or white text for a gradient: the one whose worst contrast along it is better. */
+/**
+ * Cuánta luz tiene que tener el promedio del degradé para que el texto vaya en oscuro. Por debajo de esto va blanco.
+ * No es el cruce matemático de contraste (0,179): es más alto a propósito, porque sobre un degradé el texto blanco se
+ * sostiene bastante más abajo de lo que dice la cuenta, y es lo que pidió Seba mirándolo (2026-11-19).
+ */
+const LIGHT_ENOUGH = .5;
+
+/**
+ * Negro o blanco para TODO el texto de un componente con degradé.
+ *
+ * Se promedian los dos colores del degradé y se decide sobre ese promedio, una sola vez: así no puede pasar que
+ * dentro del mismo menú un texto salga negro y otro blanco según sobre qué parte del degradé haya caído.
+ */
 export function inkFor(gradient: SceneGradient): "dark" | "light" {
-  const stops = [gradient.from, mixHex(gradient.from, gradient.to), gradient.to].map(luminance);
-  const onDark = Math.min(...stops.map(l => (l + .05) / .05)), onLight = Math.min(...stops.map(l => 1.05 / (l + .05)));
-  return onDark >= onLight ? "dark" : "light";
+  return luminance(mixHex(gradient.from, gradient.to)) >= LIGHT_ENOUGH ? "dark" : "light";
+}
+
+/* Los nombres de las variables de CSS no cambian con los modos: se mapean acá. */
+const CSS_MODE: Record<SceneMode, string> = { explore: "catalog", play: "library", manage: "settings", parental: "game-access" };
+const cssMode = (mode: SceneMode) => CSS_MODE[mode];
+
+/**
+ * La tinta de cada modo, decidida sobre el degradé que tiene puesto.
+ *
+ * `inkFor` ya elegía negro o blanco para el degradé que arma el jugador, pero los cuatro modos de fábrica traían la
+ * tinta escrita a mano en el sabor, así que al oscurecer un modo su texto seguía en negro (Seba, 2026-11-19). Acá se
+ * resuelven los colores que el CSS tenga puestos —vengan del sabor, de un estilo o del jugador— y se decide **una
+ * sola tinta por modo**, mirando las dos puntas y el promedio: dentro de un mismo componente nunca puede haber un
+ * texto negro y otro blanco.
+ *
+ * Devuelve también la tinta contraria (`-ink-against`), que es la que usan las sombras para despegar el texto.
+ */
+export function modeInkVariables(root: HTMLElement = document.documentElement): Record<string, string> {
+  if (typeof document === "undefined") return {};
+  const probe = document.createElement("span");
+  probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:0;height:0;pointer-events:none";
+  root.appendChild(probe);
+  const read = (cssVar: string): string | null => {
+    probe.style.color = "";
+    probe.style.color = `var(${cssVar})`;
+    const rgb = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g);
+    return rgb && rgb.length >= 3 ? toHex(rgb.slice(0, 3).map(Number)) : null;
+  };
+  const out: Record<string, string> = {};
+  try {
+    for (const mode of SCENE_MODES) {
+      const name = `--ga-scene-${cssMode(mode)}`;
+      const from = read(`${name}-start`), to = read(`${name}-end`);
+      if (!from || !to) continue;
+      const ink = inkFor({ from, to });
+      out[`${name}-ink`] = `var(--ga-scene-ink-${ink})`;
+      out[`${name}-ink-against`] = `var(--ga-scene-ink-${ink === "dark" ? "light" : "dark"})`;
+    }
+  } finally { probe.remove(); }
+  return out;
 }
 
 const clamp = (value: unknown, [min, max]: readonly [number, number, number], fallback: number) =>
@@ -105,7 +155,6 @@ export function normalizeVariations(value: unknown): SceneVariation[] {
   });
 }
 
-const cssMode = (mode: SceneMode) => mode === "gameAccess" ? "game-access" : mode;
 /** The CSS variables a scene look becomes on the root; a mode left alone writes nothing and keeps the flavor's. */
 export function sceneVariables(scene: SceneLook): Record<string, string> {
   const out: Record<string, string> = {};

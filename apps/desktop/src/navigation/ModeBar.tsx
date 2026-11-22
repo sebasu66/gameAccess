@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Gamepad2, House, LayoutGrid, Settings } from "lucide-react";
+import { Baby, Compass, HardDrive, Play } from "lucide-react";
 import { gsap, motionOk } from "../motion/gsap";
 import { RAIL_PRESETS } from "../components/ga/modeRail/gaModeRail";
 import { useI18n } from "../i18n";
@@ -7,7 +7,7 @@ import { NAVIGATION, type NavigationModeId } from "./navigationTree";
 import { currentCssValue, SHELL_LOOK_EVENT, type WordPrefs } from "./shellLook";
 
 /** Fixed icons (§4.1): they do not change with the style, so each mode is always recognised. */
-export const MODE_ICONS = { catalog: LayoutGrid, library: Gamepad2, gameAccess: House, settings: Settings } as const;
+export const MODE_ICONS = { explore: Compass, play: Play, manage: HardDrive, parental: Baby } as const;
 
 type Animation = (word: HTMLElement, ctx: { gsap: typeof gsap; chars: HTMLElement[]; duration: number }) => { then?: (done: () => void) => unknown } | void;
 const animation = (name: string, kind: "start" | "end"): Animation => ((RAIL_PRESETS as Record<string, Record<string, Animation>>)[name] ?? RAIL_PRESETS.none)[kind];

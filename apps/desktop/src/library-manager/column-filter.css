@@ -16,7 +16,12 @@
 .lm-colfilter-count { flex: none; color: var(--ga-colfilter-muted); font: var(--ga-colfilter-count-font); }
 .lm-colfilter-actions { display: flex; justify-content: flex-end; gap: var(--ga-space-1); padding-top: var(--ga-space-1); border-top: var(--ga-nav-line-w) solid var(--ga-colfilter-line); }
 /* The header: its funnel shows on hover and stays lit while the column has a filter. */
-.lm-grid th .lm-colfilter-open { display: inline-grid; place-items: center; width: var(--ga-tool-size); height: var(--ga-tool-size); margin-left: var(--ga-colfilter-mark); padding: 0; border: 0; border-radius: var(--ga-radius-s); background: none; color: inherit; opacity: 0; cursor: pointer; vertical-align: middle; }
+/* El embudo va anclado al borde derecho de su columna y la celda le guarda el lugar. Antes compartía renglón con el
+   nombre y, en las columnas angostas, se bajaba al renglón siguiente: la celda crecía y ese nombre quedaba más arriba
+   que los demás (Seba, 2026-11-19). */
+.lm-grid thead th { position: relative; padding-right: calc(var(--ga-tool-size) + var(--ga-colfilter-mark) * 2); }
+.lm-grid th .lm-colfilter-open { position: absolute; top: 50%; right: var(--ga-colfilter-mark); transform: translateY(-50%);
+  display: inline-grid; place-items: center; width: var(--ga-tool-size); height: var(--ga-tool-size); padding: 0; border: 0; border-radius: var(--ga-radius-s); background: none; color: inherit; opacity: 0; cursor: pointer; }
 .lm-grid th:hover .lm-colfilter-open, .lm-grid th .lm-colfilter-open:focus-visible { opacity: .6; }
 .lm-grid th .lm-colfilter-open.is-on { opacity: 1; color: var(--ga-colfilter-on); }
 .lm-grid th .lm-colfilter-open svg { width: var(--ga-colfilter-icon); height: var(--ga-colfilter-icon); }

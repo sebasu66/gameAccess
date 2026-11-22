@@ -1,5 +1,7 @@
 /* Home (HomeScreen.tsx, docs/GUI_DESIGN.md §0b and §4.26): one column of cards, the screen's text sizes. */
-.ga-home-content { overflow: auto; padding: var(--ga-space-2) 0 var(--ga-space-3); }
+/* `both-edges`: la barra de desplazamiento se reserva de los dos lados, así lo que va centrado queda centrado de
+   verdad y no corrido los píxeles que ocupa la barra. */
+.ga-home-content { overflow: auto; scrollbar-gutter: stable both-edges; padding: var(--ga-space-2) 0 var(--ga-space-3); }
 .ga-home-card { display: grid; gap: var(--ga-space-2); padding: var(--ga-space-2) var(--ga-space-3); border-radius: var(--ga-radius-l); border: 1px solid var(--ga-line); background: var(--ga-surface); }
 .ga-home-card-title { display: flex; align-items: center; gap: var(--ga-row-gap); margin: 0; font: var(--ga-home-title-weight) var(--ga-t2-size)/var(--ga-t2-leading) var(--ga-text-family); color: var(--ga-home-title-ink); }
 .ga-home-plus { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ga-space-3); }
@@ -7,7 +9,10 @@
 .ga-home-plus.is-on { border-color: var(--ga-home-warm-line); background: var(--ga-home-warm-tint); }
 .ga-home-plus p { max-width: var(--ga-home-measure); }
 /* Subscription › Plan: the two plan cards side by side, the same width and the same height (§4.41). */
-.ga-plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ga-plan-card-min)), 1fr)); gap: var(--ga-space-4); align-items: stretch; max-width: var(--ga-plan-cards-max); }
+/* Las dos tarjetas van centradas en su zona: con el tope de ancho quedaban pegadas a la izquierda y el aire sobraba
+   todo del otro lado (Seba, 2026-11-19). Va con `justify-self` y no con márgenes automáticos: el contenedor es una
+   grilla y ahí los márgenes automáticos de un hijo estirado no reparten el sobrante. */
+.ga-plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ga-plan-card-min)), 1fr)); gap: var(--ga-space-4); align-items: stretch; width: 100%; max-width: var(--ga-plan-cards-max); justify-self: center; }
 .ga-plan-card { --ga-plan-accent: var(--ga-plan-base-accent); }
 .ga-plan-card.is-plus { --ga-plan-accent: var(--ga-plan-plus-accent); }
 .ga-plan-lead { --ga-p-size: var(--ga-plan-lead-size); color: var(--ga-plan-accent); font-weight: 700; }

@@ -2,12 +2,17 @@ import { useI18n } from "../i18n";
 import { NAVIGATION, type NavigationModeId } from "./navigationTree";
 
 const images: Record<NavigationModeId, string> = {
-  catalog: "catalogo", library: "libreria", gameAccess: "gameaccess", settings: "config",
+  explore: "catalogo", play: "libreria", manage: "config", parental: "gameaccess",
 };
 
-/** Four fixed mode buttons, with the prototype's on/off art and the existing live counts. */
-export default function SceneModeDock({ mode, badges, onOpen }: {
-  mode: NavigationModeId; badges: Partial<Record<NavigationModeId, number>>; onOpen: (mode: NavigationModeId) => void;
+/**
+ * Los cuatro botones de modo, con el dibujo encendido y apagado del prototipo.
+ *
+ * Sin contadores: lo que hay para avisar se cuenta en la columna de Actividad, que es la que existe para eso
+ * (Seba, 2026-11-19). Un numerito sobre cada botón repetía el mismo aviso en dos lugares.
+ */
+export default function SceneModeDock({ mode, onOpen }: {
+  mode: NavigationModeId; onOpen: (mode: NavigationModeId) => void;
 }) {
   const { t } = useI18n();
   return <nav className="ga-scene-dock" aria-label={t("navModesAria")}>
@@ -20,13 +25,11 @@ export default function SceneModeDock({ mode, badges, onOpen }: {
     </svg>
     {NAVIGATION.map(item => {
       const active = item.id === mode;
-      const count = badges[item.id] ?? 0;
       const name = t(item.label);
       return <button key={item.id} type="button" className="ga-scene-mode" data-target={item.id}
-        aria-current={active ? "page" : undefined} aria-label={count ? `${name} · ${count}` : name}
+        aria-current={active ? "page" : undefined} aria-label={name}
         title={name} onClick={() => { if (!active) onOpen(item.id); }}>
         <span className="ga-scene-mode-motion"><img src={`/styles/escena/btn-${images[item.id]}-${active ? "on" : "off"}.webp`} alt="" /></span>
-        {count > 0 && <em aria-hidden="true">{count}</em>}
       </button>;
     })}
   </nav>;

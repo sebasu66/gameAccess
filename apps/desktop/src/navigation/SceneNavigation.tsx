@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useGSAP } from "@gsap/react";
 import { useI18n, type TranslationKey } from "../i18n";
 import { usePlus } from "../kidMode";
-import { gsap } from "../motion/gsap";
+import { Flip, gsap } from "../motion/gsap";
 import { queueTransition } from "../motion/transitions";
 import { NAVIGATION, type NavigationModeId } from "./navigationTree";
 import { planLocked } from "./planLocks";
@@ -10,14 +10,18 @@ import { PlanLock } from "./pieces";
 import { SCENE_SECTION_ICONS } from "./sceneSectionIcons";
 import { useFigureSrc } from "./sceneLook";
 import SceneLookMenu, { type SceneMenuRequest } from "./SceneLookMenu";
+import SubmodeLens from "./SubmodeLens";
+import "./submode-lens.css";
 import { useFigureDrop } from "./useFigureDrop";
+import { setLensPlace, useLensState } from "./lensOpen";
+import { LENS_EYE } from "./lensShape";
 import { useShellLook } from "./shellLook";
 
 const scene: Record<NavigationModeId, { phrase: TranslationKey }> = {
-  catalog: { phrase: "sceneCatalogPhrase" },
-  library: { phrase: "sceneLibraryPhrase" },
-  gameAccess: { phrase: "sceneGameAccessPhrase" },
-  settings: { phrase: "sceneSettingsPhrase" },
+  explore: { phrase: "sceneCatalogPhrase" },
+  play: { phrase: "sceneLibraryPhrase" },
+  manage: { phrase: "sceneLibraryPhrase" },
+  parental: { phrase: "sceneSettingsPhrase" },
 };
 gsap.registerPlugin(useGSAP);
 
@@ -40,6 +44,10 @@ function sceneParticles(): CSSProperties[] {
 }
 const particles = sceneParticles();
 
+/** El bulbo de la lupa: cuánto crece como mucho, y cuánto se corre su centro hacia afuera del escenario. */
+/** En cuántos trozos se mide el riel: alcanza para colocar los subítems sin que se note el escalón. */
+const RAIL_SAMPLES = 240;
+
 /** Escena's mode artwork and section list. Existing navigation and plan rules remain the source of behavior. */
 export default function SceneNavigation({ mode, selected, reachable, onOpen, onLocked }: {
   mode: NavigationModeId; selected: string; reachable: (section: string) => boolean;
@@ -54,11 +62,21 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
   const frontWord = useRef<HTMLSpanElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const previousMode = useRef(mode);
+  /**
+   * La gota del menú se dibuja midiendo las filas. Mientras Flip las lleva de un lugar a otro, lo que se mide es la
+   * fila CON su transformación encima —más fina y corrida—, y si el observador de tamaños pide redibujar en ese
+   * momento, la gota queda dibujada con esas medidas falsas y así se queda (Seba, 2026-11-19).
+   * Entonces: mientras vuela no se redibuja, y se redibuja una vez al aterrizar.
+   */
+  const flying = useRef(false);
+  const redraw = useRef<(() => void) | null>(null);
   // The player's figure for this mode (Settings › Appearance) and the right-click menus (SceneLookMenu).
   const figure = useShellLook().scene.figures[mode];
   const figureSrc = useFigureSrc(mode, figure?.image);
   const figureStyle = figure ? { "--ga-scene-figure-scale": figure.scale, "--ga-scene-figure-x": `${figure.x}%`, "--ga-scene-figure-y": `${figure.y}%` } as CSSProperties : undefined;
   const [lookMenu, setLookMenu] = useState<SceneMenuRequest | null>(null);
+  // La lupa del tercer nivel (lensOpen.ts): abierta, esta misma forma se ensancha a la derecha y es su mango.
+  const lens = useLensState();
   // An image dropped on the character becomes this mode's figure, placed by itself (useFigureDrop.ts).
   const drop = useFigureDrop(mode);
   useEffect(() => {
@@ -90,7 +108,7 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
     let mounted = true;
     const cutAnimations = new Map<SVGPathElement, gsap.core.Tween>();
     const fit = () => {
-      if (!mounted) return;
+      if (!mounted || flying.current) return;
       label.style.fontSize = "";
       front.style.fontSize = "";
       const size = parseFloat(getComputedStyle(label).fontSize);
@@ -114,7 +132,10 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
         const half = rowRect.height / scale / 2;
         const head = half + 4, throat = half * .87;
         const icon = active.querySelector<HTMLElement>(".ga-scene-section-icon")!;
-        const eye = active.offsetLeft + parseFloat(getComputedStyle(active).paddingLeft) + icon.offsetWidth / 2;
+        // The icon's own middle, measured (not added up from offsets): the cavity has to be centred on it whatever
+        // the row's padding or its place in the list is (Seba, 2026-11-19).
+        const iconRect = icon.getBoundingClientRect();
+        const eye = (iconRect.left + iconRect.width / 2 - panelRect.left) / scale;
         const lip = Math.min(gap * .55, (height - middle - throat) / 2, (middle - throat - corner) / 2);
         const upper = middle - throat, lower = middle + throat;
         const shoulder = eye + head * 2.7;
@@ -208,12 +229,25 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
           opening, `V ${corner} Q ${width} 0 ${width-corner} 0 H ${corner} Q 0 0 0 ${corner} Z`].join(" ");
         // In the gutter the bridge flares until it meets the vertical stage edge tangentially.
         const stage = width + gap;
+        const topEnd = upper - gap * 1.45, lowEnd = lower + gap * 1.45;
+        const end = [`H ${stage + 2} V ${lowEnd} H ${stage}`];
         const bridge = [
           `M ${width - 3 * lip} ${lower}`, drop,
-          `H ${width - 3 * lip} C ${width + gap * .3} ${upper} ${stage} ${upper - gap * .48} ${stage} ${upper - gap * 1.45}`,
-          `H ${stage+2} V ${lower + gap * 1.45} H ${stage}`,
+          `H ${width - 3 * lip} C ${width + gap * .3} ${upper} ${stage} ${upper - gap * .48} ${stage} ${topEnd}`,
+          ...end,
           `C ${stage} ${lower + gap * .48} ${width + gap * .3} ${lower} ${width - 3 * lip} ${lower} Z`,
         ].join(" ");
+        /**
+         * La lupa no se dibuja acá: este marco es el único que sabe dónde está el ojo de la fila, así que publica la
+         * matriz que lleva el dibujo de Seba (lensShape.ts) desde su lienzo hasta la ventana, y de dibujarlo se
+         * encarga el control, en una capa propia por encima de todo (SubmodeLens).
+         */
+        const lensScale = head / LENS_EYE.r;
+        const screen = panel.querySelector<SVGSVGElement>(".ga-scene-liquid")?.getScreenCTM();
+        if (lens.open && screen) {
+          const full = screen.translate(eye - LENS_EYE.x * lensScale, middle - LENS_EYE.y * lensScale).scale(lensScale);
+          setLensPlace({ matrix: `matrix(${full.a} ${full.b} ${full.c} ${full.d} ${full.e} ${full.f})` });
+        } else setLensPlace(null);
         for (const [selector, d] of [[".ga-scene-liquid-body", body], [".ga-scene-liquid-cut", bridge]]) {
           const shape = panel.querySelector<SVGPathElement>(selector)!;
           cutAnimations.get(shape)?.kill();
@@ -222,13 +256,34 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
         }
       }
     };
+    redraw.current = fit;
     const observer = new ResizeObserver(fit);
     observer.observe(container); observer.observe(panel);
     const dock = document.querySelector<HTMLElement>(".ga-scene-dock");
     if (dock) { observer.observe(dock); dock.querySelectorAll<HTMLElement>(".ga-scene-mode").forEach(button => observer.observe(button)); }
     fit(); void document.fonts.ready.then(fit);
-    return () => { mounted = false; observer.disconnect(); cutAnimations.forEach(tween => tween.kill()); };
-  }, [mode, selected, t]);
+    return () => { mounted = false; redraw.current = null; observer.disconnect(); cutAnimations.forEach(tween => tween.kill()); };
+  }, [mode, selected, t, lens.open]);
+  /**
+   * The rows move when the choice changes: the chosen one grows and steps right, the others shrink and make room.
+   * Flip measures where everything was and takes it there, instead of the list jumping (Seba, 2026-11-19).
+   *
+   * Where it is measured matters: the «before» has to be taken in the click itself, while the old list is still on
+   * screen. Taken inside the effect it is already the new one, and the animation has nothing to travel.
+   */
+  const wasAt = useRef<Flip.FlipState | null>(null);
+  const flipRows = () => menu.current?.querySelector(".ga-scene-list")
+    ?.querySelectorAll<HTMLElement>(":scope > li, .ga-scene-section, .ga-scene-section-icon, .ga-scene-section-copy, .ga-lens");
+  const rememberRows = () => { const rows = flipRows(); if (rows) wasAt.current = Flip.getState(rows); };
+  useLayoutEffect(() => {
+    if (!wasAt.current) return;
+    flying.current = true;
+    Flip.from(wasAt.current, {
+      duration: .5, ease: "power3.inOut", scale: true, nested: true,
+      onComplete: () => { flying.current = false; redraw.current?.(); },
+    });
+    wasAt.current = null;
+  }, [selected]);
   useGSAP((_, contextSafe) => {
     if (previousMode.current === mode) return;
     const direction = NAVIGATION.findIndex(item => item.id === mode) > NAVIGATION.findIndex(item => item.id === previousMode.current) ? 1 : -1;
@@ -263,8 +318,12 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
   return <nav className="ga-scene-navigation" ref={root} aria-label={t("navSectionsAria")} data-dropping={drop.over || undefined} {...drop.handlers} onContextMenu={event => {
     event.preventDefault();
     // On the menu: its colours; anywhere above it (the figure, the word): the figure.
-    const kind = (event.target as Element).closest(".ga-scene-menu") ? "colors" : "figure";
-    setLookMenu({ kind, x: event.clientX, y: event.clientY, mode });
+    const onMenu = (event.target as Element).closest(".ga-scene-menu");
+    // El panel se abre AL LADO de lo que se va a editar, no donde cayó el clic (SceneLookMenu): se manda la caja del
+    // menú o la de la columna entera, según qué se esté tocando.
+    const area = (onMenu ?? root.current) as HTMLElement | null;
+    const box = (area ?? event.currentTarget).getBoundingClientRect();
+    setLookMenu({ kind: onMenu ? "colors" : "figure", mode, around: { left: box.left, top: box.top, right: box.right, bottom: box.bottom } });
   }}>
     <div className="ga-scene-art" aria-hidden="true">
       <span className="ga-scene-art-glow" />
@@ -277,12 +336,21 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
     <span className="ga-scene-particles" aria-hidden="true">{particles.map((style, index) => <i key={index} className={index % 3 === 0 ? "is-near" : "is-far"} style={style} />)}</span>
     <div className="ga-scene-menu" ref={menu}>
       <div className="ga-scene-figure-smoke" aria-hidden="true"><i /><b /></div>
+      {/* Detrás del bulbo: lo de atrás se difumina y se oscurece, como el menú de la grilla de juegos. Va dentro del
+          menú y por debajo de la forma, así la mitad derecha del círculo muestra esto y no el relleno. */}
+      <span className="ga-scene-lens-glass" aria-hidden="true" />
       <svg className="ga-scene-liquid" aria-hidden="true">
         <defs>
           <linearGradient id="ga-scene-panel-gradient" gradientUnits="userSpaceOnUse" x1="15%" y1="42%" x2="80%" y2="100%">
             <stop offset="0%" stopColor="var(--ga-scene-gradient-start)" />
             <stop offset="50%" stopColor="var(--ga-scene-surface)" />
             <stop offset="100%" stopColor="var(--ga-scene-gradient-end)" />
+          </linearGradient>
+          {/* El relleno de la lupa se va yendo hacia la derecha; el borde hace lo mismo (fit() mueve sus extremos). */}
+          <linearGradient id="ga-scene-lens-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="0">
+            <stop offset="0" stopColor="var(--ga-nav-stage-base)" />
+            <stop offset="0.45" stopColor="var(--ga-nav-stage-base)" />
+            <stop offset="1" stopColor="var(--ga-nav-stage-base)" stopOpacity="0" />
           </linearGradient>
           <filter id="ga-scene-liquid-filter" x="-20%" y="-20%" width="140%" height="160%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
@@ -291,17 +359,26 @@ export default function SceneNavigation({ mode, selected, reachable, onOpen, onL
         </defs>
         <path className="ga-scene-selection-shape ga-scene-liquid-cut" fill="var(--ga-nav-stage-base)" />
         <path className="ga-scene-liquid-body" fill="url(#ga-scene-panel-gradient)" />
+        {/* La lupa va sobre el panel y con el mismo trazo que la gota: es una sola pieza, no un círculo pegado
+            encima (Seba, 2026-11-19). Cerrada no dibuja nada. */}
       </svg>
       <header className="ga-scene-menu-head"><span>{number}</span><strong>{t(scene[mode].phrase)}</strong></header>
       <ul className="ga-scene-list">{current.sections.map(section => {
         const active = section.id === selected;
         const locked = planLocked(plus, section.id);
-        return <li key={section.id}><button type="button" className="ga-scene-section" aria-current={active ? "page" : undefined}
-          disabled={!locked && !reachable(section.id)} onClick={() => { if (locked) onLocked(); else if (!active) onOpen(section.id); }}>
-          <span className="ga-scene-section-icon" aria-hidden="true">{SCENE_SECTION_ICONS[section.id]}</span>
-          <span className="ga-scene-section-copy"><strong>{t(section.label)}</strong><small>{t(section.desc)}</small></span>
-          {locked && <PlanLock />}
-        </button></li>;
+        return <li key={section.id}>
+          {/* Sin subtítulo (Seba, 2026-11-19): «lo que se está bajando» debajo de Descargas no agrega nada. Lo que
+              sí aclara algo queda en el tooltip, para quien lo necesite. */}
+          <button type="button" className="ga-scene-section" aria-current={active ? "page" : undefined} title={t(section.desc)}
+            disabled={!locked && !reachable(section.id)} onClick={() => { if (locked) onLocked(); else if (!active) { rememberRows(); onOpen(section.id); } }}>
+            <span className="ga-scene-section-icon" aria-hidden="true">{SCENE_SECTION_ICONS[section.id]}</span>
+            <span className="ga-scene-section-copy"><strong>{t(section.label)}</strong></span>
+            {locked && <PlanLock />}
+          </button>
+          {/* The third level hangs off the item it belongs to (§4.53): the control at the right end of the chosen
+              row turns that row into the handle of a magnifying glass and opens its subitems in the bulb. */}
+          {active && !locked ? <SubmodeLens mode={mode} section={section.id} onLocked={onLocked} /> : null}
+        </li>;
       })}</ul>
     </div>
     <div className="ga-scene-wipe" aria-hidden="true"><div className="ga-scene-wipe-liquid"><i /><i /><i /></div></div>

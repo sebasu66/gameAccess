@@ -20,10 +20,10 @@
   /* The style's accent (Seba, 2026-11-16): the highlight of texts, titles, lines and icons. It does NOT follow the mode: a light colour that reads on the
      black surfaces. The mode's colour is for surfaces, and what goes on a surface of it is black or white, whichever contrasts more (--ga-scene-ink). */
   --ga-accent: var(--ga-orange-ink); --ga-accent-ink: var(--ga-scene-ink-dark);
-  --ga-scene-catalog-start: oklch(from var(--ga-scene-catalog) calc(l + .05) c calc(h + 14)); --ga-scene-catalog-end: oklch(from var(--ga-scene-catalog) calc(l - .1) calc(c + .02) calc(h - 34)); --ga-scene-catalog-ink: var(--ga-scene-ink-dark);
-  --ga-scene-library-start: oklch(from var(--ga-scene-library) calc(l + .05) c calc(h + 14)); --ga-scene-library-end: oklch(from var(--ga-scene-library) calc(l - .1) calc(c + .02) calc(h - 34)); --ga-scene-library-ink: var(--ga-scene-ink-dark);
-  --ga-scene-game-access-start: oklch(from var(--ga-scene-game-access) calc(l + .05) c calc(h + 14)); --ga-scene-game-access-end: oklch(from var(--ga-scene-game-access) calc(l - .1) calc(c + .02) calc(h - 34)); --ga-scene-game-access-ink: var(--ga-scene-ink-dark);
-  --ga-scene-settings-start: oklch(from var(--ga-scene-settings) calc(l + .05) c calc(h + 14)); --ga-scene-settings-end: oklch(from var(--ga-scene-settings) calc(l - .1) calc(c + .02) calc(h - 34)); --ga-scene-settings-ink: var(--ga-scene-ink-dark);
+  --ga-scene-catalog-start: oklch(from var(--ga-scene-catalog) calc(l - .05) calc(c + .02) calc(h + 14)); --ga-scene-catalog-end: oklch(from var(--ga-scene-catalog) calc(l + .05) c calc(h - 34)); --ga-scene-catalog-ink: var(--ga-scene-ink-dark); --ga-scene-catalog-ink-against: var(--ga-scene-ink-light);
+  --ga-scene-library-start: oklch(from var(--ga-scene-library) calc(l - .05) calc(c + .02) calc(h + 14)); --ga-scene-library-end: oklch(from var(--ga-scene-library) calc(l + .05) c calc(h - 34)); --ga-scene-library-ink: var(--ga-scene-ink-dark); --ga-scene-library-ink-against: var(--ga-scene-ink-light);
+  --ga-scene-game-access-start: oklch(from var(--ga-scene-game-access) calc(l - .05) calc(c + .02) calc(h + 14)); --ga-scene-game-access-end: oklch(from var(--ga-scene-game-access) calc(l + .05) c calc(h - 34)); --ga-scene-game-access-ink: var(--ga-scene-ink-dark); --ga-scene-game-access-ink-against: var(--ga-scene-ink-light);
+  --ga-scene-settings-start: oklch(from var(--ga-scene-settings) calc(l - .05) calc(c + .02) calc(h + 14)); --ga-scene-settings-end: oklch(from var(--ga-scene-settings) calc(l + .05) c calc(h - 34)); --ga-scene-settings-ink: var(--ga-scene-ink-dark); --ga-scene-settings-ink-against: var(--ga-scene-ink-light);
   --ga-scene-gradient-start: var(--ga-mode-start, var(--ga-mode)); --ga-scene-gradient-end: var(--ga-mode-end, var(--ga-mode));
   --ga-scene-surface: var(--ga-mode); --ga-scene-menu-ink: var(--ga-scene-ink); --ga-scene-word-ink: var(--ga-mode);
   --ga-scene-word-family: var(--ga-scene-display-family);
@@ -211,6 +211,25 @@
   --ga-nav-display-style: normal; --ga-nav-display-case: uppercase;
   --ga-nav-button-cut: 44px; --ga-nav-panel-corner: 26px; --ga-nav-button-radius: 0px;
   /* Submode pills: default, as Style 1: inked comic panel and a hard offset shadow. */
+  /* El icono de las secciones del menú: las que NO están elegidas van sin plato, el dibujo solo en tinta clara; la
+     elegida conserva su disco del color del modo (Seba, 2026-11-19). */
+  --ga-scene-icon-plate: var(--ga-scene-icon-black); --ga-scene-icon-ink: var(--ga-accent);
+  /* El nombre de cada sección: Rajdhani en mayúsculas —sus mayúsculas son parejas y no se estiran—, en blanco con
+     una sombra corta detrás, que es lo que lo despega del degradé (Seba, 2026-11-19). */
+  --ga-scene-name-family: "Rajdhani Escena", sans-serif; --ga-scene-name-weight: 700; --ga-scene-name-tracking: .02em;
+  --ga-scene-name-ink: var(--ga-scene-menu-ink); --ga-scene-name-shadow: 0 1px 3px color-mix(in srgb, var(--ga-scene-ink-against) 55%, transparent);
+  --ga-scene-icon-plate-on: var(--ga-mode); --ga-scene-icon-ink-on: var(--ga-scene-ink);
+  /* The third level's control inside the chosen row: it reads as part of the row, a shade quieter than its name. */
+  --ga-lens-trigger-rest: .72; --ga-lens-rule-ink: .35;
+  /* El vidrio de atrás del bulbo: el mismo aire que el menú de la grilla. */
+  --ga-scene-lens-veil: #070a0cbf; --ga-scene-lens-blur: 22px; --ga-scene-lens-saturate: 1.1;
+  /* La lupa: su relleno, el vidrio que difumina lo de atrás, el humo del centro y la guía de los subítems. */
+  --ga-lens-body: #343a42; --ga-lens-blur: 22px; --ga-lens-saturate: 1.1;
+  --ga-lens-smoke: #050709d9;
+  --ga-lens-guide-ink: #ececec59; --ga-lens-ink: #f3f6f8; --ga-lens-row-ink-on: #ffffff; --ga-lens-ink-hover: #ffffff;
+  --ga-lens-thread-ink: #f3f6f84d; --ga-lens-dot-fill: #0a0705; --ga-lens-off: .45;
+  /* The icon on a disc: black disc, light drawing, thin rim. */
+  --ga-icon-ring-fill: #0a0705; --ga-icon-ring-ink: #f3f6f8; --ga-icon-ring-line: #f3f6f8b8;
   --ga-nav-pill-radius: 10px; --ga-nav-pill-slant: 0px; --ga-nav-pill-chamfer: 0px; --ga-nav-pill-edge: 2px;
   --ga-nav-pill-line: #0a0705; --ga-nav-pill-line-on: #0a0705; --ga-nav-pill-base: #14100ce6;
   --ga-nav-pill-shadow-x: 3px; --ga-nav-pill-shadow-y: 3px; --ga-nav-pill-shadow-blur: 0px; --ga-nav-pill-shadow-tint: 0%; --ga-nav-pill-shadow-ink: #000000;

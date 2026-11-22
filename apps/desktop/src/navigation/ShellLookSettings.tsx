@@ -42,7 +42,7 @@ const optionLabel = (key: ShellParamKey, option: string) => `look_${key}_${optio
 export default function ShellLookSettings(_: { tab: "style" | "details" }) {
   const { t } = useI18n();
   const look = useShellLook();
-  const [mode, setMode] = useState<SceneMode>("catalog");
+  const [mode, setMode] = useState<SceneMode>("explore");
   return <div className="ga-rail-settings ga-shell-look ga-scene-look">
     <fieldset>
       <legend>{t("lookColors")}</legend>

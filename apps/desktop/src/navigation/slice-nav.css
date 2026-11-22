@@ -24,11 +24,13 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
   clip-path: var(--ga-nav-panel-shape); filter: brightness(var(--ga-slice-dim));
   transition: flex-grow var(--ga-slice-time), filter var(--ga-slice-time);
 }
-.ga-slice[data-slice="catalog"] { --ga-mode: var(--ga-nav-catalog); --ga-slice-image: var(--ga-nav-panel-catalog); }
-.ga-slice[data-slice="library"] { --ga-mode: var(--ga-nav-library); --ga-slice-image: var(--ga-nav-panel-library); }
-.ga-slice[data-slice="gameAccess"] { --ga-mode: var(--ga-nav-game-access); --ga-slice-image: var(--ga-nav-panel-game-access); }
-.ga-slice[data-slice="settings"] { --ga-mode: var(--ga-nav-settings); --ga-slice-image: var(--ga-nav-panel-settings); }
-.ga-slice:hover, .ga-slice:focus-visible { flex-grow: var(--ga-slice-grow); filter: none; outline: none; }
+.ga-slice[data-slice="explore"] { --ga-mode: var(--ga-nav-catalog); --ga-slice-image: var(--ga-nav-panel-catalog); }
+.ga-slice[data-slice="play"] { --ga-mode: var(--ga-nav-library); --ga-slice-image: var(--ga-nav-panel-library); }
+.ga-slice[data-slice="parental"] { --ga-mode: var(--ga-nav-game-access); --ga-slice-image: var(--ga-nav-panel-game-access); }
+.ga-slice[data-slice="manage"] { --ga-mode: var(--ga-nav-settings); --ga-slice-image: var(--ga-nav-panel-settings); }
+/* Sin estado intermedio (Seba, 2026-11-21): la tira que crecía hasta media pantalla corría a las otras y el
+   blanco se movía mientras lo apuntabas. Al pasar el puntero solo se ilumina. */
+.ga-slice:hover, .ga-slice:focus-visible { filter: none; outline: none; }
 /* El arte de la tira, abajo, desvanecido hacia arriba para que el texto se lea encima. */
 .ga-slice-art {
   position: absolute; inset: 0; background: var(--ga-slice-image) center bottom / cover no-repeat;
@@ -52,8 +54,6 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
   display: flex; flex-direction: column; gap: var(--ga-slice-gap); opacity: 0;
   transition: opacity var(--ga-slice-time); pointer-events: none;
 }
-.ga-slice:hover .ga-slice-word, .ga-slice:focus-visible .ga-slice-word { opacity: 0; }
-.ga-slice:hover .ga-slice-open, .ga-slice:focus-visible .ga-slice-open { opacity: 1; }
 .ga-slice-name { overflow-wrap: anywhere; font: var(--ga-nav-display-style) 400 var(--ga-slice-name-size)/var(--ga-nav-title-leading) var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); }
 .ga-slice-phrase { font-size: var(--ga-slice-desc-size); opacity: var(--ga-nav-desc-opacity); }
 .ga-slice-preview { display: flex; flex-direction: column; gap: var(--ga-slice-row-gap); }

@@ -5,7 +5,9 @@
 .lm-split > .lm-grid-wrap { max-height: var(--ga-lm-pane-h); overflow-y: auto; }
 @container lm-content (max-width: 900px) { .lm-split { grid-template-columns: minmax(0, 1fr); } }
 .lm-detail-pane { container-type: inline-size; position: sticky; top: 0; display: grid; gap: var(--ga-space-2); align-content: start; box-sizing: border-box;
-  max-height: var(--ga-lm-pane-h); overflow-y: auto;
+  /* `scrollbar-gutter`: el carril se reserva siempre, así la barra se ve de entrada y el contenido no salta cuando
+     aparece (Seba, 2026-11-19: «le faltan los scroll bar»). */
+  max-height: var(--ga-lm-pane-h); overflow-y: auto; scrollbar-gutter: stable;
   padding: var(--ga-space-2); border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-surface); }
 .lm-detail-pane.is-empty { align-content: center; min-height: var(--ga-lm-cover-max-h); }
 .lm-detail-many { margin: 0; color: var(--ga-orange-ink); font: var(--ga-hint-font); }
@@ -57,3 +59,20 @@
 /* El estado de una descarga en curso lleva al gestor de descargas: es un botón, pero se lee como la insignia. */
 .lm-status-link { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .lm-status-link:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-orange); outline-offset: var(--ga-switch-focus-offset); }
+
+/* La imagen apaisada (GameDetail.DetailArt): entra entera, así que no se pasea como la carta vertical. */
+.lm-detail-art img.lm-detail-wide { max-height: var(--ga-lm-wide-max-h); object-fit: cover !important; object-position: center center; animation: none; }
+
+/* Lo que le falta al juego: el aviso y su texto separados, y el texto alineado bajo sí mismo y no bajo el icono. */
+.lm-needs ul { display: grid; gap: var(--ga-space-1); margin: var(--ga-space-1) 0 0; padding: 0; list-style: none; }
+.lm-needs li { display: flex; align-items: start; gap: var(--ga-space-1); }
+.lm-needs li > svg { flex: none; margin-top: var(--ga-lm-needs-rise); }
+.lm-needs li > span { min-width: 0; }
+.lm-needs em { margin-inline-start: var(--ga-space-1); font-style: normal; opacity: var(--ga-lm-needs-size-ink); }
+
+/* Dentro del marco Escena el alto que hay no es el de la ventana sino el del panel central. Con `--ga-lm-pane-h`
+   (100vh) las dos columnas quedaban más altas que su caja: el contenido de abajo se cortaba, sin barra y sin forma
+   de bajar (Seba, 2026-11-20). Acá mandan el contenedor y el espacio que sobra después de la cabecera. */
+.lm-root.is-embedded .lm-split { flex: 1 1 auto; min-height: 0; }
+.lm-root.is-embedded .lm-split > .lm-grid-wrap,
+.lm-root.is-embedded .lm-detail-pane { max-height: 100%; }

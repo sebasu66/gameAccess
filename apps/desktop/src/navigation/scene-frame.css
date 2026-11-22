@@ -34,17 +34,11 @@
 .ga-scene-mode-motion, .ga-scene-mode img { display: block; width: 100%; height: 100%; }
 .ga-scene-mode:focus-visible { outline: var(--ga-scene-dock-focus) solid var(--ga-nav-shell-ink); outline-offset: var(--ga-scene-dock-focus); }
 .ga-scene-mode[aria-current="page"] { cursor: default; }
-.ga-scene-mode em {
-  position: absolute; top: 0; right: 0; min-width: var(--ga-scene-dock-badge); height: var(--ga-scene-dock-badge);
-  border-radius: var(--ga-scene-dock-badge); background: var(--ga-nav-shell-ink); color: var(--ga-nav-badge-ink);
-  font: 700 var(--ga-nav-caption-size)/var(--ga-scene-dock-badge) var(--ga-scene-text-family); font-style: normal; text-align: center;
-}
-
 /* The scene is one navigation piece. Its lower menu sits over the fixed-size character art. */
-.ga-nav-shell[data-mode="catalog"], html[data-ga-nav-mode="catalog"] { --ga-mode: var(--ga-scene-catalog); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-catalog-start); --ga-mode-end: var(--ga-scene-catalog-end); --ga-scene-ink: var(--ga-scene-catalog-ink); }
-.ga-nav-shell[data-mode="library"], html[data-ga-nav-mode="library"] { --ga-mode: var(--ga-scene-library); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-library-start); --ga-mode-end: var(--ga-scene-library-end); --ga-scene-ink: var(--ga-scene-library-ink); }
-.ga-nav-shell[data-mode="gameAccess"], html[data-ga-nav-mode="gameAccess"] { --ga-mode: var(--ga-scene-game-access); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-game-access-start); --ga-mode-end: var(--ga-scene-game-access-end); --ga-scene-ink: var(--ga-scene-game-access-ink); }
-.ga-nav-shell[data-mode="settings"], html[data-ga-nav-mode="settings"] { --ga-mode: var(--ga-scene-settings); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-settings-start); --ga-mode-end: var(--ga-scene-settings-end); --ga-scene-ink: var(--ga-scene-settings-ink); }
+.ga-nav-shell[data-mode="explore"], html[data-ga-nav-mode="explore"] { --ga-mode: var(--ga-scene-catalog); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-catalog-start); --ga-mode-end: var(--ga-scene-catalog-end); --ga-scene-ink: var(--ga-scene-catalog-ink); --ga-scene-ink-against: var(--ga-scene-catalog-ink-against, var(--ga-scene-ink-light)); }
+.ga-nav-shell[data-mode="play"], html[data-ga-nav-mode="play"] { --ga-mode: var(--ga-scene-library); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-library-start); --ga-mode-end: var(--ga-scene-library-end); --ga-scene-ink: var(--ga-scene-library-ink); --ga-scene-ink-against: var(--ga-scene-library-ink-against, var(--ga-scene-ink-light)); }
+.ga-nav-shell[data-mode="parental"], html[data-ga-nav-mode="parental"] { --ga-mode: var(--ga-scene-game-access); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-game-access-start); --ga-mode-end: var(--ga-scene-game-access-end); --ga-scene-ink: var(--ga-scene-game-access-ink); --ga-scene-ink-against: var(--ga-scene-game-access-ink-against, var(--ga-scene-ink-light)); }
+.ga-nav-shell[data-mode="manage"], html[data-ga-nav-mode="manage"] { --ga-mode: var(--ga-scene-settings); --ga-mode-acc: var(--ga-accent); --ga-mode-start: var(--ga-scene-settings-start); --ga-mode-end: var(--ga-scene-settings-end); --ga-scene-ink: var(--ga-scene-settings-ink); --ga-scene-ink-against: var(--ga-scene-settings-ink-against, var(--ga-scene-ink-light)); }
 html[data-ga-scene-tone="dark"] .ga-nav-shell {
   --ga-scene-surface: color-mix(in srgb, var(--ga-mode) 30%, var(--ga-scene-bg));
   /* The dark tone is derived from the mode's gradient, the player's own included. */
@@ -54,10 +48,10 @@ html[data-ga-scene-tone="dark"] .ga-nav-shell {
   --ga-scene-activity-ink: var(--ga-nav-shell-ink);
   --ga-scene-word-ink: color-mix(in srgb, var(--ga-mode) 65%, var(--ga-scene-bg));
 }
-.ga-nav-shell[data-mode="catalog"] { --ga-scene-lobe-x: var(--ga-scene-lobe-0); }
-.ga-nav-shell[data-mode="library"] { --ga-scene-lobe-x: var(--ga-scene-lobe-1); }
-.ga-nav-shell[data-mode="gameAccess"] { --ga-scene-lobe-x: var(--ga-scene-lobe-2); }
-.ga-nav-shell[data-mode="settings"] { --ga-scene-lobe-x: var(--ga-scene-lobe-3); }
+.ga-nav-shell[data-mode="explore"] { --ga-scene-lobe-x: var(--ga-scene-lobe-0); }
+.ga-nav-shell[data-mode="play"] { --ga-scene-lobe-x: var(--ga-scene-lobe-1); }
+.ga-nav-shell[data-mode="parental"] { --ga-scene-lobe-x: var(--ga-scene-lobe-2); }
+.ga-nav-shell[data-mode="manage"] { --ga-scene-lobe-x: var(--ga-scene-lobe-3); }
 .ga-nav-shell, html.ga-navigation-shell body { --ga-nav-stage-base: color-mix(in srgb, var(--ga-mode) var(--ga-scene-selection-tint), var(--ga-scene-bg)); }
 html.ga-navigation-shell body:not(.ga-pixel-field-on), html.ga-navigation-shell body.ga-pixel-field-on { background: var(--ga-scene-surround) !important; }
 html.ga-navigation-shell { background: var(--ga-scene-surround); }
@@ -144,15 +138,28 @@ html[data-ga-nav-drawer="closed"] .ga-scene-plan { right: calc(var(--ga-nav-cont
 .ga-scene-menu-head { position: relative; display: flex; align-items: center; gap: var(--ga-scene-menu-head-gap); padding: 0 var(--ga-scene-menu-head-side) var(--ga-scene-menu-head-bottom); }
 .ga-scene-menu-head::after { content: ""; position: absolute; bottom: 0; left: var(--ga-scene-rule-inset); right: var(--ga-scene-rule-inset); height: var(--ga-scene-rule-width); background: color-mix(in srgb, var(--ga-scene-menu-ink) 20%, transparent); }
 .ga-scene-menu-head span { display: grid; place-items: center; height: var(--ga-scene-lock-size); min-width: var(--ga-scene-lock-size); padding-inline: var(--ga-scene-menu-gap); border-radius: var(--ga-scene-lock-size); background: var(--ga-scene-icon-black); color: var(--ga-accent); font-weight: 800; }
-.ga-scene-menu-head strong { font-size: var(--ga-scene-menu-head-size); }
+.ga-scene-menu-head strong { font-size: var(--ga-scene-menu-head-size); text-shadow: var(--ga-scene-name-shadow); }
 .ga-scene-list { display: flex; flex-direction: column; gap: var(--ga-scene-list-gap); list-style: none; margin: var(--ga-scene-list-top) 0 0; padding: 0; }
 .ga-scene-section { width: 100%; min-height: var(--ga-scene-row-height); display: flex; align-items: center; gap: var(--ga-scene-row-gap); padding: 0 var(--ga-scene-row-pad); border: 0; border-radius: var(--ga-scene-row-height); background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit; }
-.ga-scene-section[aria-current="page"] { padding-inline-start: var(--ga-scene-menu-pad); width: calc(100% + var(--ga-scene-menu-pad)); min-height: calc(var(--ga-scene-row-height) + var(--ga-space-1)); border-radius: var(--ga-scene-row-height) 0 0 var(--ga-scene-row-height); background: transparent; color: var(--ga-nav-shell-ink); }
+.ga-scene-section[aria-current="page"] { padding-inline-start: calc(var(--ga-scene-menu-pad) + var(--ga-scene-row-shift)); width: calc(100% + var(--ga-scene-menu-pad)); min-height: calc(var(--ga-scene-row-height) * var(--ga-scene-row-grow)); border-radius: var(--ga-scene-row-height) 0 0 var(--ga-scene-row-height); background: transparent; color: var(--ga-nav-shell-ink); }
+/* Todos los iconos sobre un mismo eje (Seba, 2026-11-19): la fila elegida está corrida y su dibujo es más grande,
+   así que las demás arrancan ahí mismo, con la mitad de esa diferencia de más. */
+.ga-scene-section:not([aria-current="page"]) { padding-inline-start: calc(var(--ga-scene-menu-pad) + var(--ga-scene-row-shift) + (var(--ga-scene-selected-icon-size) - var(--ga-scene-icon-size)) / 2); }
+/* The others step back: smaller, and apart from the chosen one so their hover shadow has room. */
+.ga-scene-section:not([aria-current="page"]) { min-height: calc(var(--ga-scene-row-height) * var(--ga-scene-row-quiet)); }
+.ga-scene-list > li:has(.ga-scene-section[aria-current="page"]) { margin-block: var(--ga-scene-row-air); }
+.ga-scene-section[aria-current="page"] .ga-scene-section-copy strong { font-size: calc(var(--ga-scene-section-name) * var(--ga-scene-row-grow)); }
+/* El nombre va en la letra de los ítems (Rajdhani), en mayúsculas, blanco y con su sombra. */
+.ga-scene-section-copy strong { font-family: var(--ga-scene-name-family); font-weight: var(--ga-scene-name-weight); text-transform: uppercase; letter-spacing: var(--ga-scene-name-tracking); color: var(--ga-scene-name-ink); text-shadow: var(--ga-scene-name-shadow); }
+.ga-scene-section:not([aria-current="page"]) .ga-scene-section-copy strong { font-size: calc(var(--ga-scene-section-name) * var(--ga-scene-row-quiet)); }
 .ga-scene-section:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--ga-scene-ink) var(--ga-scene-icon-tint), transparent); }
 .ga-scene-section:focus-visible { outline: var(--ga-scene-dock-focus) solid currentColor; }
-.ga-scene-section-icon { flex: none; width: var(--ga-scene-icon-size); height: var(--ga-scene-icon-size); display: grid; place-items: center; border-radius: 50%; background: var(--ga-scene-icon-black); color: var(--ga-accent); }
-.ga-scene-section[aria-current="page"] .ga-scene-section-icon { width: var(--ga-scene-selected-icon-size); height: var(--ga-scene-selected-icon-size); --ga-scene-icon-drawing: var(--ga-scene-selected-icon-drawing); background: var(--ga-mode); color: var(--ga-scene-ink); }
+.ga-scene-section-icon { flex: none; width: var(--ga-scene-icon-size); height: var(--ga-scene-icon-size); display: grid; place-items: center; border-radius: 50%; background: var(--ga-scene-icon-plate); color: var(--ga-scene-icon-ink); }
+.ga-scene-section[aria-current="page"] .ga-scene-section-icon { width: var(--ga-scene-selected-icon-size); height: var(--ga-scene-selected-icon-size); --ga-scene-icon-drawing: var(--ga-scene-selected-icon-drawing); background: var(--ga-scene-icon-plate-on); color: var(--ga-scene-icon-ink-on); }
 .ga-scene-section-icon svg { width: var(--ga-scene-icon-drawing); height: var(--ga-scene-icon-drawing); fill: none; stroke: currentColor; stroke-width: var(--ga-scene-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+/* The drawing inside the section's disc comes from Game Access's own set (GaIcon): the disc is already here, so
+   it goes in plain and only takes its size. */
+.ga-scene-section-icon .ga-icon { --ga-icon-size: var(--ga-scene-icon-drawing); }
 .ga-scene-section-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--ga-scene-copy-gap); }
 .ga-scene-section-copy strong, .ga-scene-section-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ga-scene-section-copy strong { font-size: var(--ga-scene-section-name); line-height: 1.1; }
@@ -165,6 +172,11 @@ html[data-ga-nav-drawer="closed"] .ga-scene-plan { right: calc(var(--ga-nav-cont
 .ga-scene-title { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--ga-scene-heading-size)/1.2 var(--ga-scene-text-family); }
 .ga-scene-content-title .ga-nav-tabs { padding: 0; gap: var(--ga-scene-tabs-gap); }
 .ga-scene-content-title .ga-nav-tab { height: var(--ga-scene-tab-height); padding: 0 var(--ga-scene-tab-pad); border: var(--ga-scene-rule-width) solid var(--ga-nav-shell-line); border-radius: var(--ga-scene-tab-height); font-family: var(--ga-scene-text-family); }
+/* The glass reaches over the screen's own content while it is open, like any menu. */
+.ga-scene-content-title:has(.ga-lens[data-open]) { z-index: var(--ga-lens-layer); }
+/* The third level's control and its magnifying glass wear Escena's own pill (§4.53). */
+.ga-scene-content-title .ga-lens-trigger { height: var(--ga-scene-tab-height); padding: 0 var(--ga-scene-tab-pad); border: var(--ga-scene-rule-width) solid var(--ga-nav-shell-line); border-radius: var(--ga-scene-tab-height); font-family: var(--ga-scene-text-family); }
+.ga-scene-content-title .ga-lens-item { font-family: var(--ga-scene-text-family); }
 .ga-scene-content-title .ga-nav-tab::before, .ga-scene-content-title .ga-nav-tab::after, .ga-scene-content-title .ga-nav-tab-dot { display: none; }
 .ga-scene-content-title .ga-nav-tab[aria-current="page"] { background: var(--ga-mode); border-color: var(--ga-mode); color: var(--ga-scene-ink); }
 .ga-nav-head { left: calc(var(--ga-nav-content-left) + (100vw - var(--ga-nav-content-left) - var(--ga-nav-content-right)) * .52); }
@@ -272,3 +284,24 @@ html[data-ga-nav-activity="hidden"]:not([data-ga-nav-activity-fold]) .ga-nav-act
 html[data-ga-nav-activity-fold="closed"] .ga-nav-activity-tab:focus-visible { outline: var(--ga-scene-dock-focus) solid var(--ga-nav-shell-ink); outline-offset: var(--ga-scene-dock-focus); }
 
 html[data-ga-nav-activity-fold="closed"] .ga-nav-activity-tab svg { rotate: 180deg; } 
+
+/* La barra redonda del contenido vive DENTRO de su zona: afuera caía en el hueco hacia la columna de actividad, que
+   es más angosto que ella, y quedaba tapada a medias (Seba, 2026-11-19). */
+html.ga-navigation-shell body .ga-scroll-frame > .ga-circle-scrollbar { right: var(--ga-nav-circle-inset); }
+
+/* El vidrio de atrás del bulbo de la lupa: difumina y oscurece lo que haya detrás, como el menú de la grilla de
+   juegos, y se desvanece en su propio filo para no cortar con un borde duro. Sólo existe con la lupa abierta. */
+.ga-scene-lens-glass { position: absolute; z-index: -2; display: none; pointer-events: none;
+  left: calc(var(--ga-scene-lens-cx) - var(--ga-scene-lens-r)); top: calc(var(--ga-scene-lens-cy) - var(--ga-scene-lens-r));
+  width: calc(var(--ga-scene-lens-r) * 2); height: calc(var(--ga-scene-lens-r) * 2); border-radius: 50%;
+  background: var(--ga-scene-lens-veil);
+  backdrop-filter: blur(var(--ga-scene-lens-blur)) saturate(var(--ga-scene-lens-saturate));
+  -webkit-backdrop-filter: blur(var(--ga-scene-lens-blur)) saturate(var(--ga-scene-lens-saturate));
+  mask: radial-gradient(closest-side, var(--ga-scene-surround) var(--ga-scene-lens-veil-hold), transparent 100%);
+}
+.ga-scene-menu[data-lens="open"] .ga-scene-lens-glass { display: block; }
+/* El borde de la lupa, del grosor de las líneas del marco; su color y su desvanecido vienen del degradé. */
+.ga-scene-lens-shape { stroke-width: var(--ga-scene-lens-edge-w); }
+/* La fila elegida se dibuja por encima de la lupa: su nombre, su subítem y su icono nunca quedan tapados; todo lo
+   demás del menú sí queda debajo (Seba, 2026-11-19). */
+.ga-scene-list > li:has(.ga-scene-section[aria-current="page"]) { z-index: var(--ga-scene-lens-layer); }

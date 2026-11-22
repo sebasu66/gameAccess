@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 import { useI18n } from "../i18n";
 import { NAVIGATION, type NavigationModeId } from "./navigationTree";
-import { SubmodeTabs } from "./pieces";
 
 /** The real section and its existing tabs, above the original screen content. */
-export default function SceneContentTitle({ mode, section, onLocked }: { mode: NavigationModeId; section: string; onLocked: () => void }) {
+/** `onLocked` stays in the shape for the shell, though the title itself no longer opens the plans (§4.53). */
+export default function SceneContentTitle({ mode, section }: { mode: NavigationModeId; section: string; onLocked: () => void }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const current = NAVIGATION.find(item => item.id === mode)!;
@@ -20,6 +20,6 @@ export default function SceneContentTitle({ mode, section, onLocked }: { mode: N
   }, [mode, section]);
   return <div className="ga-scene-content-title" ref={ref}>
     <div className="ga-scene-content-heading"><span>{t(current.label)}</span><h1 className="ga-scene-title">{t(chosen.label)}</h1></div>
-    <SubmodeTabs mode={mode} section={chosen.id} onLocked={onLocked} />
+    {/* The third level is not here: it hangs off the item of the navigation menu (§4.53, SubmodeLens.tsx). */}
   </div>;
 }

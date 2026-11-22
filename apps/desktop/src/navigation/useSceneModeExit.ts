@@ -5,7 +5,7 @@ import { queueTransition } from "../motion/transitions";
 import { NAVIGATION, type NavigationModeId } from "./navigationTree";
 
 const colorRole: Record<NavigationModeId, string> = {
-  catalog: "--ga-scene-catalog", library: "--ga-scene-library", gameAccess: "--ga-scene-game-access", settings: "--ga-scene-settings",
+  explore: "--ga-scene-catalog", play: "--ga-scene-library", manage: "--ga-scene-settings", parental: "--ga-scene-game-access",
 };
 
 /** Exit first, release the queue, then request the screen. Screen changes also use that queue. */

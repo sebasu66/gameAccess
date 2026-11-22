@@ -35,6 +35,7 @@ import { PluginIndicator } from "./PluginIndicator";
 import PixelAppearance from "./PixelAppearance";
 import AmbientBackground from "./AmbientBackground";
 import GameLibraryManager from "./library-manager/GameLibraryManager";
+import IconSheet from "./components/ga/IconSheet";
 import { libraryDemo } from "./libraryScan";
 import WindowChrome from "./WindowChrome";
 import KidScreen from "./KidScreen";
@@ -172,6 +173,9 @@ void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => 
     // The adult's Game Access language (Seba, 2026-10-31), not the child's Windows one.
     if (kid.kid.language === "es" || kid.kid.language === "en") setAppLocale(kid.kid.language);
     ReactDOM.createRoot(root).render(<><KidScreen initial={kid} demo={!kid.kid.sid} /><GaNotice /></>);
+  } else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("iconDemo")) {
+    // The icon set, whole, for design work in the browser (components/ga/IconSheet.tsx).
+    ReactDOM.createRoot(root).render(<IconSheet />);
   } else if (libraryDemo()) {
     // `embedded`, as the app renders it (Seba, 2026-11-19): the Manager is a tab of Library, beside Accounts and
     // Space, so it has no title bar and no back button of its own. The standalone preview showed one and misled.
