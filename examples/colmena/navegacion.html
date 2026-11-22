@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colmena — navegación de la app (versión guardada)</title>
+<style>
+  @font-face { font-family: "Anton P"; src: url("./Anton-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Outfit P"; src: url("./Outfit-variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    --fondo: #0b0b0d;
+    --texto: #f2f2f4;
+    --camara: 1000ms;
+    --curva: cubic-bezier(.62, 0, .3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--fondo); color: var(--texto);
+    font-family: "Outfit P", system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  #escena { position: fixed; inset: 0; }
+  #escena::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(120% 90% at 50% 45%, #17171c 0%, #0b0b0d 62%, #06060a 100%);
+  }
+  #cielo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+  /* La cámara la anima GSAP, no CSS: si las dos la tocan, se pelean. */
+  #camara, #lejos { transform-origin: 0 0; will-change: transform; }
+  /* El fondo va siempre fuera de foco y apenas insinuado. */
+  #lejos { filter: blur(3.5px); opacity: .5; }
+  #lejos polygon { fill: none; stroke: #ffffff; stroke-opacity: .05; stroke-width: 2; }
+
+  /* Enfoque selectivo: al mirar un hexágono, lo que no es él ni su vecindad
+     pierde nitidez. Es lo que hace leer la escena como profundidad y no como
+     un dibujo plano que se agranda. */
+  /* La luz se apaga del centro del aro hacia los extremos: una sola variable
+     por celda, puesta al construirla. El hover y la mirada la vuelven a subir. */
+  .hex { transition: filter .55s ease, opacity .55s ease; opacity: var(--lejania, 1); }
+  .hex.es-desenfocado { filter: blur(2.4px); }
+  .hex--principal:hover, .hex--secundario:hover, .hex.es-mirado { opacity: 1; }
+
+  /* ---- El abanico: una sola pantalla con forma de flor -------------------- */
+  /* El nodo y sus seis vecinos externos se fusionan: no se reparte el contenido
+     celda por celda, se maqueta libre adentro de la silueta. */
+  /* Las piezas nacen apagadas; la timeline del clic las va encendiendo. */
+  .abanico { pointer-events: none; }
+  .ab-tapa, .ab-lineas, .pantalla { opacity: 0; }
+  /* Abierto, el grupo sí recibe clics: si se deja pointer-events:none acá, el
+     HTML de adentro tampoco los recibe por más que lo pida, y los hexágonos de
+     atrás se quedan con el clic. Lo que no debe atajarlo se apaga aparte. */
+  .abanico.esta-abierto { pointer-events: auto; }
+  .ab-tapa, .ab-lineas { pointer-events: none; }
+
+  /* Las celdas prestadas se encienden una por una. La luz es una variable que
+     anima GSAP, así el escalonado se controla desde la timeline. */
+  .hex.es-celda-flor { opacity: 1; }
+  .hex.es-celda-flor .hex-borde { stroke-opacity: calc(.85 * var(--luz-flor, 0)); }
+  .hex.es-celda-flor .hex-glow { opacity: calc(.42 * var(--luz-flor, 0)); }
+  .hex.es-celda-flor .hex-riel { stroke-opacity: calc(.18 * var(--luz-flor, 0)); }
+
+  /* Los bordes de los nodos, finitos: es lo único que queda de ellos. Detrás,
+     el relleno y la viñeta los convierten en una sola flor. */
+  .ab-lineas polygon { fill: none; stroke: #ffffff; stroke-opacity: .09; stroke-width: 1.2; }
+
+  /* La forma es una flor: el lugar con más aire está en el medio, así que el
+     contenido se centra en vez de apoyarse en un borde que no es recto. */
+  .pantalla {
+    height: 100%; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    gap: 13px; color: var(--texto);
+    font-family: "Outfit P", system-ui, sans-serif;
+  }
+  .pantalla-titulo {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 40px; letter-spacing: 1.4px; margin: 0;
+  }
+  .pantalla-info { font-size: 15px; line-height: 1.45; opacity: .66; margin: 0; max-width: 34ch; }
+  .pantalla-secciones {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .pantalla-secciones li {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 14px; letter-spacing: 1.1px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
+    padding: 7px 14px; transition: background .25s ease, border-color .25s ease;
+  }
+  .pantalla-secciones li:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
+
+  /* Las celdas prestadas dejan de dibujarse por su cuenta: ahora son la forma. */
+  .hex.es-abanico { opacity: 1; }
+  .hex.es-abanico .hex-borde { stroke-opacity: 0; }
+  .hex.es-abanico .hex-glow { opacity: 0; }
+  .hex.es-abanico .hex-riel { stroke-opacity: 0; }
+  .hex.es-abanico .t-numero { opacity: .3; }
+  /* El nodo fusionado deja de rotularse: su nombre ya está en la pantalla.
+     Lleva las tres clases a propósito: si no, le gana la regla del destacado,
+     que está más abajo en la hoja y empata en especificidad. */
+  .hex.hex--principal.es-fusionado .t-nombre,
+  .hex.hex--principal.es-fusionado .t-pie { opacity: 0; }
+  .hex.es-fusionado .hex-borde { stroke-opacity: 0; }
+  .hex.es-fusionado .hex-glow { opacity: 0; }
+  .hex.es-fusionado .hex-riel { stroke-opacity: 0; }
+
+  /* ---- El logo del centro: plano, de pantalla ----------------------------- */
+  .hex--centro .hex-hit { cursor: pointer; }
+  .hex--centro .hex-glow { opacity: .3; }
+  .hex--centro .hex-borde { stroke-opacity: .85; }
+  .logo { pointer-events: none; }
+  .logo-aro { fill: none; stroke: #ffffff; stroke-opacity: .16; stroke-width: 2; }
+  /* La chispa: un segmento corto que da la vuelta al contorno. Nada más que
+     eso se mueve, y por eso no pelea con el contenido. */
+  .logo-chispa {
+    fill: none; stroke: #ffffff; stroke-opacity: .9; stroke-width: 2.5;
+    stroke-dasharray: 46 279; stroke-linecap: butt;
+    animation: chispa 3.6s linear infinite;
+  }
+  @keyframes chispa { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -325; } }
+  .logo-palabra {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 21px; letter-spacing: 2.4px; fill: #ffffff; text-anchor: middle;
+  }
+
+  /* ---- Hexágonos ---------------------------------------------------------- */
+
+  .hex-hit { fill: #fff; fill-opacity: 0; pointer-events: all; }
+  .hex--principal .hex-hit, .hex--secundario .hex-hit { cursor: pointer; }
+
+  /* El color del trazo y del glow sale siempre de --trazo, nunca de un atributo:
+     una regla CSS le gana al atributo stroke. */
+  /* El borde encendido: segmentos cortos, como una tira de LED. El calce de
+     los segmentos con los vértices no importa; lo que se lee es el ritmo. */
+  .hex-borde { fill: none; stroke: var(--trazo, #ffffff); stroke-width: 2.5;
+               stroke-dasharray: 13 6.5; stroke-linecap: butt;
+               transition: stroke-opacity .45s ease, stroke-width .45s ease; }
+  /* El riel apagado por debajo: el sustrato de la tira, siempre tenue. */
+  .hex-riel { fill: none; stroke: var(--trazo, #ffffff); stroke-opacity: .1;
+              stroke-width: 5; stroke-linejoin: round;
+              transition: stroke-opacity .45s ease; }
+  .hex--vacio .hex-riel { stroke-opacity: .035; stroke-width: 3.5; }
+  .hex--principal:hover .hex-riel, .hex.es-mirado .hex-riel { stroke-opacity: .2; }
+  .hex.es-apagado .hex-riel { stroke-opacity: .04; }
+
+  /* El número de cada celda: para poder nombrarlas. Monoespaciada, chiquita y
+     siempre arriba, también en las vacías. */
+  .t-numero {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px; letter-spacing: .6px; fill: var(--texto); text-anchor: middle;
+    opacity: .3;
+  }
+  .hex--vacio .t-numero { opacity: .2; }
+  .hex--principal .t-numero { opacity: .45; }
+  .hex.es-apagado .t-numero { opacity: .16; }
+  .hex.es-mirado .t-numero { opacity: .8; }
+  body.en-vista .hex.es-mirado .t-numero { opacity: 0; }
+  .hex-glow  { fill: none; stroke: var(--trazo, #ffffff); stroke-width: 26;
+               filter: url(#difuso); transition: opacity .5s ease; }
+
+  /* Principales: con luz. */
+  .hex--principal .hex-borde { stroke-opacity: .6; }
+  .hex--principal .hex-glow  { opacity: .2; }
+  .hex--principal.es-destacado .hex-borde { stroke-opacity: .85; stroke-width: 3; }
+  .hex--principal.es-destacado .hex-glow  { opacity: .4; }
+
+  /* Secundarios: sin luz, pero ahí, y accesibles de una. */
+  .hex--secundario .hex-borde { stroke-opacity: .13; stroke-width: 1.5; }
+  .hex--secundario .hex-glow  { opacity: .02; }
+  .hex--secundario:hover .hex-borde { stroke-opacity: .7; }
+  .hex--secundario:hover .hex-glow  { opacity: .28; }
+
+  /* Vacíos: sólo cierran el patrón. */
+  .hex--vacio .hex-borde { stroke-opacity: .06; stroke-width: 1.4; }
+  .hex--vacio .hex-glow  { opacity: 0; }
+
+  .hex--principal:hover .hex-glow { opacity: .48; }
+  .hex--principal:hover .hex-borde { stroke-opacity: .95; }
+
+  /* El mirado manda; el resto de su colmena se corre al fondo. */
+  .hex.es-mirado .hex-borde { stroke-opacity: 1; stroke-width: 3; }
+  .hex.es-mirado .hex-glow  { opacity: .55; }
+  .hex.es-apagado .hex-borde { stroke-opacity: .14; }
+  .hex.es-apagado .hex-glow  { opacity: .05; }
+
+  /* ---- Texto dentro de los hexágonos ------------------------------------- */
+
+  .hex text { pointer-events: none; }
+
+  .t-nombre {
+    font-family: "Anton P", Impact, "Arial Narrow", sans-serif;
+    text-transform: uppercase; fill: var(--texto); text-anchor: middle;
+    transition: opacity .4s ease;
+  }
+  /* El rótulo vive chico: el ícono es lo que identifica al modo. Al apuntarlo
+     se invierte el peso —el título crece y el dibujo se achica— y ahí sí el
+     nombre manda. */
+  .hex--principal .t-nombre { font-size: 16px; letter-spacing: 1.2px; opacity: .72; }
+  .hex--principal.es-destacado .t-nombre { font-size: 18px; letter-spacing: 1.4px; opacity: .85; }
+  /* El hover sólo avisa que la celda reacciona: el texto crece un poco y se
+     tiñe. Expandir la flor es cosa del clic. */
+  .hex--principal:hover .t-nombre { font-size: 19px; letter-spacing: 1.4px; opacity: 1; fill: #ffffff; }
+  .hex--principal:hover .hex-borde { stroke-opacity: .95; }
+
+  /* El dibujo se achica cuando el título crece. fill-box para que el centro de
+     la escala sea el del propio dibujo y no el origen del lienzo. */
+  .hex-arte {
+    transform-box: fill-box; transform-origin: center;
+    transition: transform .4s var(--curva), opacity .4s ease;
+  }
+  .hex--principal:hover .hex-arte { transform: scale(.94); }
+  .hex--secundario .t-nombre { font-size: 16px; letter-spacing: 1px; opacity: .28; }
+  .hex--secundario:hover .t-nombre { opacity: .95; }
+  .hex.es-apagado .t-nombre { opacity: .2; }
+  .hex.es-mirado .t-nombre { opacity: 1; }
+
+  .t-pie {
+    font-size: 11.5px; letter-spacing: .3px; fill: var(--texto); text-anchor: middle;
+    opacity: 0; transition: opacity .35s ease;
+  }
+  .hex--principal .t-pie { opacity: 0; }
+  .hex--principal:hover .t-pie { opacity: .55; }
+  .hex--secundario:hover .t-pie { opacity: .45; }
+  .hex.es-apagado .t-pie { opacity: .12; }
+  .hex.es-mirado .t-pie { opacity: .7; }
+  /* Ya adentro, el rótulo del hexágono quedaría enorme detrás del contenido y
+     compitiendo con los títulos reales: la vista lo reemplaza, así que se va. */
+  body.en-vista .hex.es-mirado .t-nombre,
+  body.en-vista .hex.es-mirado .t-pie { opacity: 0; }
+  /* El contenido de la flor es HTML, así que no alcanza con ocultar textos del
+     SVG: adentro de la vista se apaga la pantalla entera y queda sólo el
+     relleno, que es por donde se entró. */
+  body.en-vista .pantalla { opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  body.en-vista .t-numero { opacity: 0; }
+
+  /* ---- Encima de la escena ------------------------------------------------ */
+
+  #hud {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 24px 30px;
+  }
+  #ruta {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 14px; letter-spacing: 2.2px; opacity: .5;
+  }
+  #ruta b { opacity: 1; font-weight: 400; }
+  #pista { font-size: 12px; letter-spacing: .4px; opacity: .34; }
+
+  /* El botón de volver: siempre visible, siempre en el mismo lugar. */
+  #volver {
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+    z-index: 4; opacity: 0; pointer-events: none;
+    transition: opacity .35s ease;
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 12.5px; letter-spacing: 2px;
+    background: rgba(12,12,15,.8); color: var(--texto);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+    padding: 11px 26px; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  body.hay-donde-volver #volver { opacity: 1; pointer-events: auto; }
+  #volver:hover { border-color: rgba(255,255,255,.45); }
+
+  /* ---- La ficha de la mirada ---------------------------------------------- */
+
+  #ficha {
+    position: absolute; z-index: 3; right: 42px; top: 50%;
+    width: 320px; transform: translateY(-50%) translateX(18px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .45s ease, transform .55s var(--curva);
+    background: rgba(13,13,16,.82); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 18px;
+    padding: 22px 22px 20px;
+  }
+  #ficha.esta-abierta { opacity: 1; pointer-events: auto; transform: translateY(-50%) translateX(0); }
+  #ficha-regla { height: 3px; width: 54px; border-radius: 2px; margin-bottom: 14px; }
+  #ficha-nombre {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 30px; letter-spacing: 1px; margin: 0 0 8px;
+  }
+  #ficha-resumen { font-size: 13.5px; line-height: 1.5; opacity: .62; margin: 0 0 16px; }
+  #ficha-lista { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+  #ficha-lista li {
+    font-size: 11.5px; letter-spacing: .3px; opacity: .72;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 5px 11px;
+  }
+  #ficha-entrar {
+    width: 100%; font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 13px; letter-spacing: 2px; color: #0b0b0d;
+    background: var(--texto); border: none; border-radius: 999px;
+    padding: 12px 18px; cursor: pointer;
+  }
+  #ficha-entrar:hover { opacity: .88; }
+
+  /* ---- La vista real ------------------------------------------------------ */
+
+  #contenido {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column;
+    padding: 54px 60px 86px;
+    opacity: 0; pointer-events: none; transform: scale(1.05);
+    transition: opacity .55s ease, transform .7s var(--curva);
+    background: linear-gradient(180deg, rgba(11,11,13,.6) 0%, rgba(11,11,13,.94) 40%, #0b0b0d 100%);
+  }
+  #contenido.esta-abierto { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+  #contenido-regla { height: 3px; width: 150px; border-radius: 2px; margin-bottom: 20px; }
+  #contenido-titulo {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 50px; letter-spacing: 1.4px; margin: 0 0 6px;
+  }
+  #contenido-bajada { font-size: 14px; opacity: .52; margin: 0 0 26px; max-width: 62ch; }
+
+  #tarjetas {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+    gap: 16px; overflow: auto; padding-right: 10px;
+  }
+  #tarjetas::-webkit-scrollbar { width: 8px; }
+  #tarjetas::-webkit-scrollbar-track { background: transparent; }
+  #tarjetas::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 99px; }
+  .tarjeta {
+    border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
+    background: rgba(255,255,255,.035); padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .tarjeta-arte { aspect-ratio: 16 / 10; border-radius: 9px; }
+  .tarjeta-nombre { font-size: 13.5px; }
+  .tarjeta-dato { font-size: 11.5px; opacity: .45; }
+
+  /* La esquina: el patrón no desaparece al llegar, se repliega y sigue siendo
+     navegación. Celdas hexagonales con las otras vistas de este mismo nodo. */
+  #esquina {
+    position: absolute; right: 44px; bottom: 30px; z-index: 4;
+    display: flex; align-items: center;
+    opacity: 0; pointer-events: none; transition: opacity .5s ease .25s;
+  }
+  body.en-vista #esquina { opacity: 1; pointer-events: auto; }
+  .celda {
+    width: 96px; height: 110px; margin-left: -14px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: rgba(255,255,255,.05);
+    border: none; color: var(--texto); cursor: pointer;
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 11.5px; letter-spacing: 1.2px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 12px; text-align: center;
+    box-shadow: inset 0 0 0 1.5px var(--borde, rgba(255,255,255,.2)),
+                inset 0 0 22px -4px var(--borde, rgba(255,255,255,.2));
+    opacity: .75; transition: opacity .3s ease;
+  }
+  .celda:hover, .celda.es-activa { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="escena">
+  <!-- «meet» y no «slice»: con slice el lienzo se recorta por los costados y se
+       pierden celdas del borde, que son justamente las que hay que poder nombrar. -->
+  <svg id="cielo" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <!-- El difuminado del glow. El recorte de cada hexágono lo deja hacia adentro. -->
+      <filter id="difuso" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="15"/>
+      </filter>
+    </defs>
+    <!-- La capa lejana: una colmena más grande y desenfocada que se mueve
+         menos que la de adelante. Es lo que da la sensación de cámara en un
+         espacio con fondo, sin romper el calce del patrón que sí se navega. -->
+    <g id="lejos"></g>
+    <g id="camara"></g>
+  </svg>
+
+  <div id="hud">
+    <div id="ruta"></div>
+    <div id="pista">Clic en un hexágono para mirar lo que hay adentro · Entrar lo atraviesa · Escape vuelve un paso · Home vuelve al principio</div>
+  </div>
+
+  <aside id="ficha">
+    <div id="ficha-regla"></div>
+    <h2 id="ficha-nombre"></h2>
+    <p id="ficha-resumen"></p>
+    <ul id="ficha-lista"></ul>
+    <button id="ficha-entrar" type="button">Entrar</button>
+  </aside>
+
+  <div id="contenido">
+    <div id="contenido-regla"></div>
+    <h1 id="contenido-titulo"></h1>
+    <p id="contenido-bajada"></p>
+    <div id="tarjetas"></div>
+  </div>
+
+  <div id="esquina"></div>
+  <button id="volver" type="button">Escape · volver</button>
+</div>
+
+<!-- GSAP (la misma versión que usa la app). La coreografía del clic es una
+     timeline: encadenar con transition-delay de CSS se vuelve imposible de
+     ajustar en cuanto hay tres cosas que se solapan. -->
+<script src="./gsap.min.js"></script>
+<!-- El componente de Codex: matriz de LED programable. Script clásico, antes del módulo. -->
+<script src="./icono-led.js"></script>
+<script type="module" src="./colmena-navegacion.js"></script>
+</body>
+</html>
