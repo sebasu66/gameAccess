@@ -6,9 +6,13 @@ elecciones. No necesita internet ni servidor: son archivos del disco.
 """
 from __future__ import annotations
 
+import base64
+import io
 import json
 import sys
 from pathlib import Path
+
+from PIL import Image
 
 CABEZA = """<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Prueba de vision local - referencia</title>
@@ -74,6 +78,21 @@ PIE = """
 NOMBRE_HUECO = {"colmena": "Colmena (hexagono)", "ficha": "Ficha del juego (panel apaisado)"}
 
 
+#: Las laminas van **dentro** del HTML, achicadas: asi es un solo archivo que se abre en cualquier lado y no se
+#: rompe si se mueve de carpeta.
+ALTO_EN_LA_HOJA = 240
+
+
+def _incrustada(ruta: Path) -> str:
+    img = Image.open(ruta)
+    if img.size[1] > ALTO_EN_LA_HOJA:
+        e = ALTO_EN_LA_HOJA / img.size[1]
+        img = img.resize((max(1, round(img.size[0] * e)), ALTO_EN_LA_HOJA), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.convert("RGB").save(buf, "JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def armar(laminas_dir: Path, salida: Path, conjunto: str = "todas") -> None:
     indice = json.loads((laminas_dir / "laminas.json").read_text(encoding="utf-8"))
     partes = [CABEZA]
@@ -87,10 +106,10 @@ def armar(laminas_dir: Path, salida: Path, conjunto: str = "todas") -> None:
             partes.append(f"<div class='hueco'><b>{NOMBRE_HUECO.get(hueco, hueco)}</b><div class='tira'>")
             carpeta = Path(datos["lamina"]).parent
             for i, fuente in enumerate(datos["orden"], 1):
-                ruta = (carpeta / f"{juego['app_id']}-{i}-{fuente}.png").as_posix()
+                ruta = laminas_dir / carpeta / f"{juego['app_id']}-{i}-{fuente}.png"
                 partes.append(
                     f"<label><input type='radio' name='{juego['app_id']}|{hueco}' value='{fuente}'>"
-                    f"<img src='{ruta}' alt=''><span>{i}</span></label>")
+                    f"<img src='{_incrustada(ruta)}' alt=''><span>{i}</span></label>")
             partes.append("</div></div>")
         partes.append("</section>")
     partes.append(PIE)
