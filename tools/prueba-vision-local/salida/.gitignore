@@ -1,0 +1,3 @@
+# Lo que generan los scripts no entra en el repositorio: son imagenes y modelos, no fuente.
+*
+!.gitignore
