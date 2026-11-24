@@ -58,7 +58,9 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
   opacity: var(--ga-slice-art-opacity); mask-image: linear-gradient(transparent, black var(--ga-slice-art-fade));
   pointer-events: none;
 }
-.ga-slice > * { position: relative; }
+/* El arte queda afuera: con la misma especificidad y escrita después, esta regla le pisaba el `absolute` y la
+   imagen medía 0 de alto, así que las tiras se veían sin ilustración. */
+.ga-slice > :not(.ga-slice-art) { position: relative; }
 .ga-slice-number {
   flex: none; font: var(--ga-nav-display-style) 400 var(--ga-slice-number-size)/1 var(--ga-nav-display-family);
   letter-spacing: var(--ga-nav-caption-tracking); color: var(--ga-mode);
