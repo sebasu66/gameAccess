@@ -31,6 +31,7 @@ import DigitalGameContextMenu from "./DigitalGameContextMenu";
 import CatalogGameMenu from "./CatalogGameMenu";
 import GameLibraryManager from "./library-manager/GameLibraryManager";
 import ManagerSpace from "./library-manager/ManagerSpace";
+import LibraryHive from "./library-hive/LibraryHive";
 import { useLibraryEntry, useLibraryFlag } from "./libraryScan";
 import GameStorageContextMenu from "./GameStorageContextMenu";
 import type { GameStorageContextMenuRequest } from "./GameStorageContextMenu";
@@ -522,6 +523,8 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   // The decks view of Play draws one deck per genre in place of the bento (LibraryGenreDecks.tsx); the grid's own
   // view control chooses it (Seba, 2026-11-19), not a submode of the navigation tree.
   const genreDecks = view !== "catalog" && libraryLayout === "decks";
+  // La colmena es otra forma de ver la biblioteca: el panal por géneros (library-hive/LibraryHive.tsx).
+  const hive = view !== "catalog" && libraryLayout === "colmena";
   const managerTab = managerView(navigationSelection);
   const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
   const toolbar = (
@@ -577,7 +580,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
             <GaButton variant="primary" icon={<FolderInput size={16} aria-hidden="true" />} onClick={() => { setImportOnOpen(true); toggleManager(true); }}>{t("libraryEmptyImport")}</GaButton>
             <GaButton icon={<LayoutGrid size={16} aria-hidden="true" />} onClick={() => onViewChange("catalog")}>{t("tabCatalog")}</GaButton>
           </div>
-        </section> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} downloads={props.downloads} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
+        </section> : hive ? <LibraryHive games={displaySection.games} history={props.history} onPlay={props.onPlay} onSelect={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} downloads={props.downloads} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
       </div>
       {typeof window !== "undefined" ? <CircularScrollbar key={showManager ? `manager-${managerTab}` : "grid"} targetRef={showManager ? managerScrollRef : props.gridRef} label={t("uiDesplazarJuegos")} /> : null}
       </div>

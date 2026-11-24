@@ -19,7 +19,7 @@ export const LIBRARY_ORDERS: readonly LibraryOrder[] = ["last-played", "name"];
  * another way of showing the same games, like the list and grid views of any table, so they are a control of the grid
  * and not a place to navigate to.
  */
-export type LibraryLayout = "grid" | "decks";
+export type LibraryLayout = "grid" | "decks" | "colmena";
 export type LibraryView = "library" | "catalog" | "latest" | "popular" | "top" | "installed" | "favorites";
 export interface LibrarySection { id: SectionId; title: string; description?: string; emptyMessage?: string; games: CatalogGame[]; total?: number; }
 const titleOrder = new Intl.Collator("es", { numeric: true, sensitivity: "base" });

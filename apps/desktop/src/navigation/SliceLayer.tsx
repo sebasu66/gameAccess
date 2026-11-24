@@ -18,10 +18,17 @@ const PHRASES = {
  * Las secciones que se ven adentro son una muestra, no botones: el nivel 2 se elige en la tira ya abierta (§3.4),
  * así no hay un botón adentro de otro.
  */
-export default function SliceLayer({ onOpen }: { onOpen: (mode: NavigationModeId) => void }) {
+/**
+ * `leaving` es la tira que se acaba de elegir: la capa se queda montada mientras dura el movimiento, con esa tira
+ * oculta —detrás ya está el fondo del modo, idéntico— y las otras tres animándose por encima (Seba, 2026-11-22).
+ */
+export default function SliceLayer({ onOpen, leaving }: { onOpen: (mode: NavigationModeId) => void; leaving?: NavigationModeId | null }) {
   const { t } = useI18n();
-  return <div className="ga-slices" role="group" aria-label={t("navModesAria")}>
-    {NAVIGATION.map(mode => <button key={mode.id} type="button" className="ga-slice" data-slice={mode.id}
+  return <div className="ga-slices" role="group" aria-label={t("navModesAria")} data-leaving={leaving ?? undefined} aria-hidden={leaving ? true : undefined}>
+    {NAVIGATION.map((mode, index) => <button key={mode.id} type="button" className="ga-slice" data-slice={mode.id}
+      data-chosen={mode.id === leaving ? "" : undefined} tabIndex={leaving ? -1 : undefined}
+      // Las de más al centro quedan por encima de las de los costados: son columnas de una misma tabla.
+      style={{ zIndex: NAVIGATION.length - Math.abs(index - (NAVIGATION.length - 1) / 2) }}
       aria-label={t(mode.label)} onClick={() => onOpen(mode.id)}>
       <span className="ga-slice-art" aria-hidden="true" />
       <span className="ga-slice-number" aria-hidden="true">{sliceNumber(mode.id)}</span>

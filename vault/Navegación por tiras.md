@@ -248,6 +248,55 @@ La botonera no es la única forma de navegar: las tiras y las filas de la column
 eso la barra baja hasta el bisel como siempre y se parte en dos mitades con un hueco del ancho de la botonera en el
 medio (`--ga-modes-w`, que mide el marco), así no se imprime nada detrás de ella (Seba, 2026-11-22).
 
+### Abrir un modo es un movimiento (Seba, 2026-11-22)
+
+El orden lo definió Seba y es lo que hace que se lea como **una sola pieza que se transforma**:
+
+1. **Primero el relevo, invisible.** El fondo del modo (`.ga-slice-stage`) se pone exactamente donde está la tira
+   elegida. Son el mismo dibujo —mismo degradé, mismo satinado, mismo tamaño—, así que no se nota: una se volvió la
+   otra. La capa de tiras **se queda montada** y la elegida se esconde.
+2. **Después, todo a la vez.** Las tres que no se eligieron se van: primero hacia el centro y después hacia los
+   costados hasta salir. Son columnas de una misma tabla, así que las de más al centro van **por encima** de las de
+   afuera. Al mismo tiempo el fondo del modo **se estira hasta ocupar toda la pantalla**: esa superficie pasa a ser
+   el fondo de la aplicación, y lo que lleva el título y los subítems queda donde va la primera columna.
+
+Alto no se anima: la tira y el fondo ocupan la misma franja vertical, así que solo viajan el ancho y el lugar.
+
+**Cuatro cosas que costaron, todas del mismo tipo —el cuándo, no el qué—:**
+
+1. **Flip entre las dos pantallas no sirve.** React desmonta la capa de tiras y monta la columna en el mismo paso,
+   así que a la hora de animar las tiras ya no están en el DOM: desaparecía todo de golpe.
+2. **El cambio de tira y el de pantalla no llegan en el mismo paso.** El efecto que anima corre una primera vez
+   cuando el fondo del modo todavía no existe. Si ahí se descarta la medida de la tira, el viaje se queda sin punto
+   de partida. Se espera a la vuelta siguiente, con un plazo de 1,5 s para no quedar nunca trabado.
+3. **La cola de transiciones pisa el `onComplete` de la timeline** (`transitions.ts` hace
+   `eventCallback("onComplete", …)`). Lo que haya que hacer al final va en el `.then()` de `queueTransition`, nunca
+   en la timeline.
+4. **El fondo del modo no puede vivir adentro del shell.** El shell es una capa en `z-index: 50` por encima de la
+   aplicación; ahí adentro, el fondo tapaba el contenido. Va al `body`, en `z-index: -1`, que es donde va un fondo.
+
+Y una menor: mientras la capa de tiras se queda para animarse, **su propio fondo tiene que apagarse**, o cubre la
+pantalla entera.
+
+Con el movimiento reducido no se anima nada: el cambio es instantáneo.
+
+Para que la palabra no dé un salto, **la de la columna se dibuja igual que la de la tira**: vertical, misma letra y
+mismo color, grande contra el borde izquierdo, como en la barra de Escena.
+
+### El fondo provisorio de cada tira (Seba, 2026-11-22)
+
+Hasta que esté el arte de cada modo, la tira se pinta sola: **el degradé de su propio color** —un halo arriba y una
+caída en diagonal hacia el vacío— y encima una **capa satinada**, dos barridos anchos en diagonal y un tejido apenas
+insinuado, para que no sea un plano muerto y se pueda juzgar la composición antes de tener imágenes.
+
+Dos cosas aprendidas ahí, las dos del mismo tipo:
+
+- **Un token del tema no puede nombrar adentro una variable que solo existe en el elemento.** Puse el degradé en
+  `:root` con `var(--ga-mode)` adentro y se perdió el color: esa variable se resuelve contra `:root`, donde no está,
+  y quedaron las cuatro tiras grises. El degradé se arma en `slice-nav.css`, que es donde `--ga-mode` existe.
+- **`soft-light` casi no se ve sobre un color oscuro saturado.** El satinado es luz que se suma, así que va con
+  `screen`.
+
 ### Las tiras como composición
 
 Con cuatro modos y el selector afuera, cada tira tiene espacio para mostrar **una imagen por subsección**, como un

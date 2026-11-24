@@ -1,4 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { gsap, motionOk } from "../motion/gsap";
+import { queueTransition } from "../motion/transitions";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
 import { useNews } from "../centralDialog/useAnnouncements";
@@ -6,7 +9,7 @@ import { useAppScreen, setAppScreen } from "../appScreen";
 import ActivityPanel from "../activity/ActivityPanel";
 import { openArea, openSection, useGameSection } from "../gameArea";
 import { useI18n } from "../i18n";
-import { type NavigationPlaceId } from "./navigationTree";
+import { type NavigationModeId, type NavigationPlaceId } from "./navigationTree";
 import { CATALOG_ON_HOME, getNavigationSelection, selectNavigationTab, newsDestination, selectNavigationSection, shellMode, useNavigationSelection } from "./navigationSelection";
 import { OPEN_NEWS_EVENT } from "../newDownloads";
 import { PLUGIN_SECTION_EVENT } from "../pluginNav";
@@ -129,6 +132,75 @@ export default function NavigationShell() {
     document.documentElement.dataset.gaNavMode = mode;
     return () => { delete document.documentElement.dataset.gaNavMode; };
   }, [mode]);
+  /**
+   * Abrir un modo es un movimiento, no un corte (Seba, 2026-11-22).
+   *
+   * El orden lo definió Seba y es lo que hace que se lea como **una sola pieza que se transforma**:
+   *
+   * 1. **Primero el relevo, invisible.** El fondo del modo (`.ga-slice-stage`) se pone exactamente donde está la
+   *    tira elegida. Como son el mismo dibujo —mismo degradé, mismo satinado, mismo tamaño—, el cambio no se nota:
+   *    una se volvió la otra. La capa de tiras **se queda montada**, con la elegida oculta.
+   * 2. **Después, todo a la vez.** Las tres tiras que no se eligieron se van: primero hacia el centro y después
+   *    hacia los costados hasta salir. Son columnas de una misma tabla, así que las de más al centro van por
+   *    encima de las de afuera, y todas por encima del fondo. Al mismo tiempo, el fondo del modo **se estira hasta
+   *    ocupar toda la pantalla**: esa superficie pasa a ser el fondo de la aplicación, y lo que lleva el título y
+   *    los subítems queda donde va la primera columna.
+   *
+   * Lo que **no** funciona, por si alguien lo vuelve a intentar: animar con Flip entre las dos pantallas, o hacer
+   * viajar la tira. React desmonta la capa de tiras en el mismo paso en que monta la columna, así que a la hora de
+   * animar las tiras ya no están en el DOM.
+   */
+  const fromSlice = useRef<DOMRect | null>(null);
+  const [leaving, setLeaving] = useState<NavigationModeId | null>(null);
+  const giveUp = useRef(0);
+  const openSliceWithMotion = (chosen: NavigationModeId) => {
+    const layer = shellRef.current?.querySelector<HTMLElement>(".ga-slices");
+    const pick = layer?.querySelector<HTMLElement>(`.ga-slice[data-slice="${chosen}"]`);
+    if (!motionOk() || !layer || !pick) { openSlice(chosen); openMode(chosen); return; }
+    fromSlice.current = pick.getBoundingClientRect();
+    setLeaving(chosen);
+    // Red de seguridad: pase lo que pase, la capa de tiras se va. Una animación que no sale no puede dejar la
+    // navegación trabada con las tiras congeladas encima.
+    window.clearTimeout(giveUp.current);
+    giveUp.current = window.setTimeout(() => { fromSlice.current = null; setLeaving(null); }, 1500);
+    openSlice(chosen);
+    openMode(chosen);
+  };
+  useLayoutEffect(() => {
+    // La medida no se descarta hasta que el fondo del modo existe: el cambio de tira y el de pantalla no llegan en
+    // el mismo paso, así que este efecto corre una vez antes de que esté montado.
+    // El fondo del modo cuelga del body, no del shell: se busca en el documento.
+    const stage = document.querySelector<HTMLElement>(".ga-slice-stage");
+    if (slice === null) { fromSlice.current = null; return; }
+    const from = fromSlice.current;
+    // El fondo del modo todavía puede no estar montado: el cambio de tira y el de pantalla no llegan en el mismo
+    // paso. Se espera a la vuelta siguiente sin descartar la medida; del caso que nunca llegue se ocupa el plazo.
+    if (!from || !stage) return;
+    fromSlice.current = null;
+    window.clearTimeout(giveUp.current);
+    const to = stage.getBoundingClientRect();
+    const others = [...(shellRef.current?.querySelectorAll<HTMLElement>(".ga-slice:not([data-chosen])") ?? [])];
+    const middle = to.left + to.width / 2;
+    // El fin se espera por la promesa de la cola, no por `onComplete` de la timeline: la cola le pone el suyo
+    // (`transitions.ts` hace `eventCallback("onComplete", …)`) y pisa el que uno le haya puesto.
+    void queueTransition(() => {
+      const line = gsap.timeline();
+      // El fondo del modo, desde el hueco de la tira hasta toda la pantalla.
+      line.fromTo(stage, { x: from.left - to.left, width: from.width },
+        { x: 0, width: to.width, duration: .66, ease: "expo.inOut" }, 0);
+      for (const panel of others) {
+        const box = panel.getBoundingClientRect();
+        const inward = box.left + box.width / 2 < middle ? 1 : -1;
+        line.to(panel, { x: inward * box.width * .14, duration: .2, ease: "power1.in" }, 0);
+        line.to(panel, { x: -inward * (to.width / 2 + box.width), opacity: 0, duration: .46, ease: "power2.in" }, .2);
+      }
+      // Y lo que va adentro de la columna entra sobre el final.
+      line.from(".ga-slice-column > *", { opacity: 0, x: -14, duration: .3, ease: "power2.out", stagger: .04 }, .34);
+      line.set(stage, { clearProps: "width,transform" });
+      return line;
+    }, "abrir el modo").then(() => setLeaving(null));
+  }, [slice, onSlice]);
+
   // Con la tira en la columna 1 el contenido empieza en otro lado: la hoja de las tiras lo recalcula desde acá.
   useLayoutEffect(() => {
     if (!onSlice) return;
@@ -159,8 +231,8 @@ export default function NavigationShell() {
   if (slice === null) return <div className="ga-nav-shell" ref={shellRef} data-mode={mode} {...looks}>
     <FrameTools onOpen={openTool} />
     <FrameModes mode={null} section="" canOpen={() => true}
-      onMode={chosen => { openSlice(chosen); openMode(chosen); }} onSection={() => undefined} />
-    <SliceLayer onOpen={chosen => { openSlice(chosen); openMode(chosen); }} />
+      onMode={openSliceWithMotion} onSection={() => undefined} />
+    <SliceLayer onOpen={openSliceWithMotion} />
     <StatusBar />
   </div>;
 
@@ -170,6 +242,10 @@ export default function NavigationShell() {
     <FrameModes mode={mode} section={selectedSection} canOpen={chosen => reachable(mode, chosen)}
       onMode={chosen => { openSlice(chosen); openMode(chosen); }}
       onSection={chosen => { setAsked(chosen); openExistingSection(mode, chosen); }} />
+    {/* El fondo del modo va al body y detrás de todo: adentro de la capa del shell (z-index 50) tapaba el
+        contenido de la aplicación, que es justo lo que tiene que dejar ver. */}
+    {onSlice && typeof document !== "undefined" ? createPortal(<div className="ga-slice-stage" data-slice={mode} aria-hidden="true" />, document.body) : null}
+    {leaving ? <SliceLayer onOpen={openSliceWithMotion} leaving={leaving} /> : null}
     {onSlice && hasSlice(mode) ? <ModeSlice mode={mode} selected={selectedSection} reachable={section => reachable(mode, section)}
       onOpen={section => { setAsked(section); openExistingSection(mode, section); }} onLocked={openPlans} />
       : <SceneNavigation mode={barMode} selected={selectedSection} reachable={section => reachable(mode, section)} onOpen={section => { drawer.chosen(); setAsked(section); openExistingSection(mode, section); }} onLocked={openPlans} />}

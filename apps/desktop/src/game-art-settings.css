@@ -1,0 +1,8 @@
+/* Configuración › Apariencia › arte de los juegos (GameArtSettings.tsx): solo distribución.
+   Los colores y la letra salen del sabor; las medidas, de templates/base.css. */
+
+.ga-art-settings { display: flex; flex-direction: column; gap: var(--ga-art-settings-gap); }
+.ga-art-settings-row { display: flex; align-items: center; gap: var(--ga-art-settings-gap); }
+.ga-art-settings-row .ga-field { flex: 1; min-width: 0; }
+.ga-art-settings-on { color: var(--ga-ok); font: var(--ga-label-font); }
+.ga-art-settings-bad { color: var(--ga-danger); font: var(--ga-label-font); }

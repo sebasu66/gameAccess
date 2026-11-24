@@ -26,6 +26,24 @@
 :root { --ga-tools-led:#e0a44c; --ga-tools-key-shadow:0 2px 3px #000000b3; }
 /* La tecla de Jugar enciende en verde: dice «andá» donde el rojo diría «pará» (Seba, 2026-11-21). */
 :root { --ga-modes-play-led:#7fe6a4; --ga-modes-groove-ink:#00000099; --ga-modes-rim-ink:#ffffff1f; --ga-modes-block-shadow:0 3px 7px #000000bf; }
+/* Las tiras de la pantalla de inicio: el degradé de cada modo y la capa satinada que va encima (slice-nav.css).
+   Provisorio, hasta que esté el arte de cada modo. */
+:root {
+  --ga-slice-satin:
+    linear-gradient(116deg, #ffffff00 14%, #ffffff30 38%, #ffffff00 58%),
+    linear-gradient(116deg, #ffffff00 60%, #ffffff1c 78%, #ffffff00 95%),
+    repeating-linear-gradient(116deg, #ffffff00 0 48px, #ffffff0d 48px 96px);
+  --ga-slice-satin-a: .85;
+}
+
+/* La colmena: el panal de la biblioteca (library-hive/). */
+:root { --ga-hive-grid:#ffffff14; --ga-hive-face:#161b1ecc; --ga-hive-face-hover:#1e252999; --ga-hive-face-on:#20282c;
+  --ga-hive-edge:#ffffff26; --ga-hive-on:var(--ga-orange); --ga-hive-ink:var(--ga-white); --ga-hive-art:1;
+  --ga-hive-name-ink:#d6dde4; --ga-hive-name-shadow:0 1px 3px #0b0e10;
+  --ga-hive-sym-a:.92; --ga-hive-bloom-a:.5; --ga-hive-bloom-on:.85; --ga-hive-frame-a:.55; --ga-hive-frame-on:.9;
+  --ga-hive-fog-dark:#05070ad9; --ga-hive-mask-ink:#ffffff;
+
+  --ga-hive-inner:#05070a; --ga-hive-inner-a:.16; --ga-hive-sheen:#dbeaff; --ga-hive-sheen-a:.16; }
 :root { --ga-plus-gold:#e6bf6e; --ga-plus-gold-soft:#e6bf6e59; --ga-plus-gold-faint:#e6bf6e2e; --ga-plus-gold-line:#e6bf6e4d; --ga-plus-gold-line-faint:#e6bf6e2b;
   --ga-plus-gold-tint:#e6bf6e14; --ga-plus-gold-bright:#f5dc9c; --ga-plus-gold-label:#f0d48f; --ga-plus-glow:#d9a74a66; --ga-plus-glow-strong:#d9a74acc;
   --ga-plus-cut:#000a; --ga-plus-seam:#000000b3; --ga-plus-lip:#ffffff1a; }

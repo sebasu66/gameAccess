@@ -19,11 +19,23 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
 .ga-slice {
   position: relative; flex: var(--ga-slice-rest) 1 0%; min-width: 0; overflow: hidden; cursor: pointer;
   padding: var(--ga-slice-pad); border: 0; border-top: var(--ga-slice-edge) solid var(--ga-mode);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint), var(--ga-nav-void)), var(--ga-nav-void));
+  /* El degradé se arma acá y no en el tema: usa --ga-mode, que solo existe sobre la tira. Un token de :root que
+     lo nombre adentro se resuelve contra :root, donde no está, y el color se pierde. */
+  background:
+    radial-gradient(130% 70% at 50% 0%, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint-top), transparent), transparent 72%),
+    linear-gradient(168deg, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint), var(--ga-nav-void)) 0%,
+      color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint-mid), var(--ga-nav-void)) 52%, var(--ga-nav-void) 100%);
   color: var(--ga-nav-shell-ink); display: flex; flex-direction: column; align-items: flex-start; text-align: left;
   clip-path: var(--ga-nav-panel-shape); filter: brightness(var(--ga-slice-dim));
   transition: flex-grow var(--ga-slice-time), filter var(--ga-slice-time);
 }
+/* El relevo: en cuanto el fondo del modo ocupa el lugar de la tira elegida, la tira se esconde. Son el mismo
+   dibujo —mismo degradé, mismo satinado, mismo tamaño—, así que el cambio no se nota y a partir de ahí lo que se
+   mueve es el fondo (Seba, 2026-11-22). Las otras tres siguen a la vista, animándose por encima. */
+.ga-slice[data-chosen] { visibility: hidden; }
+/* Mientras se va, la capa no tapa: su fondo es lo único que quedaba cubriendo la pantalla. */
+.ga-slices[data-leaving] { pointer-events: none; background: none; }
+
 .ga-slice[data-slice="explore"] { --ga-mode: var(--ga-nav-catalog); --ga-slice-image: var(--ga-nav-panel-catalog); }
 .ga-slice[data-slice="play"] { --ga-mode: var(--ga-nav-library); --ga-slice-image: var(--ga-nav-panel-library); }
 .ga-slice[data-slice="parental"] { --ga-mode: var(--ga-nav-game-access); --ga-slice-image: var(--ga-nav-panel-game-access); }
@@ -31,6 +43,15 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
 /* Sin estado intermedio (Seba, 2026-11-21): la tira que crecía hasta media pantalla corría a las otras y el
    blanco se movía mientras lo apuntabas. Al pasar el puntero solo se ilumina. */
 .ga-slice:hover, .ga-slice:focus-visible { filter: none; outline: none; }
+/* Mientras no esté el arte de cada modo, la tira se pinta sola: el degradé de su color y, encima, una capa
+   satinada —dos barridos anchos en diagonal y un tejido apenas insinuado— que le da materia y la saca del plano
+   muerto (Seba, 2026-11-22). Va debajo del texto, nunca encima. */
+.ga-slice::after, .ga-slice-column::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--ga-slice-satin); mix-blend-mode: screen; opacity: var(--ga-slice-satin-a);
+}
+.ga-slice > *, .ga-slice-column > * { z-index: 1; }
+
 /* El arte de la tira, abajo, desvanecido hacia arriba para que el texto se lea encima. */
 .ga-slice-art {
   position: absolute; inset: 0; background: var(--ga-slice-image) center bottom / cover no-repeat;
@@ -61,13 +82,29 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
 .ga-slice-chip i { display: grid; place-items: center; width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); color: var(--ga-mode); flex: none; }
 .ga-slice-chip svg { width: 100%; height: 100%; }
 
+/* El fondo del modo abierto: la misma materia que la tira —degradé y satinado— pero ocupando toda la pantalla.
+   Nace en el hueco de la tira elegida y se estira hasta acá (NavigationShell.tsx). Es el fondo de la aplicación,
+   así que va detrás de todo y no toma el puntero. */
+.ga-slice-stage {
+  position: fixed; left: var(--ga-nav-left); right: var(--ga-nav-right); top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
+  z-index: var(--ga-slice-stage-layer); pointer-events: none; overflow: hidden; clip-path: var(--ga-nav-panel-shape);
+  background:
+    radial-gradient(130% 70% at 50% 0%, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint-top), transparent), transparent 72%),
+    linear-gradient(168deg, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint), var(--ga-nav-void)) 0%,
+      color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint-mid), var(--ga-nav-void)) 52%, var(--ga-nav-void) 100%);
+}
+.ga-slice-stage::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--ga-slice-satin); mix-blend-mode: screen; opacity: var(--ga-slice-satin-a);
+}
+
 /* La tira abierta, columna 1 (§3.3 y §3.4) */
 .ga-slice-column {
   position: absolute; left: var(--ga-nav-left); top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
   width: var(--ga-slice-column-w); overflow: hidden; display: flex; flex-direction: column; gap: var(--ga-slice-gap);
-  padding: var(--ga-slice-pad); box-sizing: border-box; color: var(--ga-nav-shell-ink);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ga-mode) var(--ga-slice-tint), var(--ga-nav-void)), var(--ga-nav-void));
-  border-top: var(--ga-slice-edge) solid var(--ga-mode); clip-path: var(--ga-nav-panel-shape);
+  padding: var(--ga-slice-pad); box-sizing: border-box; color: var(--ga-nav-shell-ink); z-index: 1;
+  /* Sin fondo propio: la superficie la pone `.ga-slice-stage`, que es la misma tira estirada. */
+  border-top: var(--ga-slice-edge) solid var(--ga-mode);
 }
 .ga-slice-column-art {
   position: absolute; inset: 0; background: var(--ga-nav-panel-image) center bottom / cover no-repeat;
@@ -82,9 +119,18 @@ html.ga-navigation-shell[data-ga-slice="column"][data-ga-nav-drawer] {
 }
 .ga-slice-back:hover, .ga-slice-back:focus-visible { background: var(--ga-mode); color: var(--ga-nav-ink-dark); outline: none; }
 .ga-slice-back svg { width: var(--ga-slice-back-icon); height: var(--ga-slice-back-icon); }
-.ga-slice-column-head { flex: none; display: flex; align-items: baseline; gap: var(--ga-slice-back-gap); min-width: 0; }
-.ga-slice-column-number { font: var(--ga-nav-display-style) 400 var(--ga-slice-number-size)/1 var(--ga-nav-display-family); color: var(--ga-mode); letter-spacing: var(--ga-nav-caption-tracking); }
-.ga-slice-column-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--ga-nav-display-style) 400 var(--ga-slice-word-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking); }
+/* La palabra del modo vive sobre el borde izquierdo, en vertical y grande, como la barra de Escena. Es el mismo
+   dibujo que el de la tira cerrada a propósito: al abrirse, la de la tira crece y viaja hasta acá sin salto. */
+.ga-slice-column-number { position: absolute; left: var(--ga-slice-pad); top: var(--ga-slice-pad);
+  font: var(--ga-nav-display-style) 400 var(--ga-slice-number-size)/1 var(--ga-nav-display-family); color: var(--ga-mode); letter-spacing: var(--ga-nav-caption-tracking); }
+.ga-slice-column-word {
+  position: absolute; left: var(--ga-slice-pad); bottom: var(--ga-slice-pad); display: flex; align-items: flex-end;
+  writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+  font: var(--ga-nav-display-style) 400 var(--ga-slice-column-word-size)/1 var(--ga-nav-display-family);
+  text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
+}
+/* El cuerpo deja libre esa banda de la izquierda. */
+.ga-slice-levels { margin-left: var(--ga-slice-word-band); }
 /* Los dos niveles, uno al lado del otro: el riel del nivel 3 a la izquierda, las secciones del nivel 2 al lado. */
 .ga-slice-levels { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--ga-slice-rail-w) 1fr; gap: var(--ga-slice-gap); }
 .ga-slice-rail { display: flex; flex-direction: column; gap: var(--ga-slice-dot-gap); margin: 0; padding: 0; list-style: none; align-items: center; }

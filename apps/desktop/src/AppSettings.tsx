@@ -19,6 +19,7 @@ import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import ModeRailSettings from "./ModeRailSettings";
+import GameArtSettings from "./GameArtSettings";
 import ShellLookSettings from "./navigation/ShellLookSettings";
 import { sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, useNavigationSelection } from "./navigation/navigationSelection";
 const copy = {
@@ -60,7 +61,7 @@ function SettingsScreen() {
    { id: "options", label: t("navOptions"), content: options },
    // The new shell's Appearance: Escena's gradients, figures, word font and saved variations (Seba 2026-11-16).
    // Styles 2–4 and the "details" tab (mode bar, sections panel) are hidden and kept for later: ShellLookSettings.tsx.
-   { id: "style", label: t("navStyle"), content: <ShellLookSettings tab="style" /> },
+   { id: "style", label: t("navStyle"), content: <><ShellLookSettings tab="style" /><GameArtSettings /></> },
    // { id: "details", label: t("navDetails"), content: <ShellLookSettings tab="details" /> },
    { id: "legacyStyle", label: c.tabStyle, content: <>
     <fieldset><legend>{c.background}</legend><label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.field} onChange={e => { const next = { ...style, field: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.field}</label>{style.field ? (["spd", "cob", "blink"] as StyleParam[]).map(slider) : <p className="ga-style-hint">{c.fieldHint}</p>}</fieldset>

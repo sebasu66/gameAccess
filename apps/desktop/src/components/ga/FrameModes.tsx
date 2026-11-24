@@ -5,6 +5,7 @@ import { useI18n } from "../../i18n";
 import type { TranslationKey } from "../../i18n";
 import { NAVIGATION, SECONDARY, type NavigationModeId, type NavigationPlaceId } from "../../navigation/navigationTree";
 import { showSlices } from "../../navigation/sliceNav";
+import { useScreenMenu } from "../../navigation/screenMenu";
 import "./frame-tools.css";
 
 /**
@@ -46,10 +47,14 @@ export default function FrameModes({ mode, section, canOpen, onMode, onSection }
   const menuLed = useRef<LedElement>(null);
   const [open, setOpen] = useState(false);
   const big = useBigPicture();
-  const items = (mode === null ? [] : PLACES.find(place => place.id === mode)?.sections ?? []);
+  // Los ítems del menú: los de la pantalla cuando publica los suyos (screenMenu.ts), y si no, las secciones del
+  // lugar del árbol en el que estás.
+  const screen = useScreenMenu();
+  const sections = mode === null ? [] : PLACES.find(place => place.id === mode)?.sections ?? [];
+  const items = screen ? screen.items : sections.map(item => ({ id: item.id, text: t(item.label), current: item.id === section }));
   const hasMenu = items.length > 0;
   // Lo que identifica a «este menú»: si cambia, el ícono se redibuja.
-  const menuKey = items.map(item => item.id).join();
+  const menuKey = items.map(item => item.id + item.text).join();
 
   // El elemento de los LEDs solo acepta un color en un atributo, así que los tokens del marco se pasan a mano.
   useEffect(() => {
@@ -93,8 +98,9 @@ export default function FrameModes({ mode, section, canOpen, onMode, onSection }
   const panel = <div className="ga-modes-dock" ref={strip}>
     {open && hasMenu ? <ul className="ga-modes-menu" aria-label={t("navKeyMenu")}>
       {items.map(item => <li key={item.id}>
-        <button type="button" className="ga-modes-menu-item" aria-current={item.id === section ? "page" : undefined}
-          disabled={!canOpen(item.id)} onClick={() => { setOpen(false); onSection(item.id); }}>{t(item.label)}</button>
+        <button type="button" className="ga-modes-menu-item" aria-current={item.current ? "page" : undefined}
+          disabled={!screen && !canOpen(item.id)}
+          onClick={() => { setOpen(false); if (screen) screen.pick(item.id); else onSection(item.id); }}>{item.text}</button>
       </li>)}
     </ul> : null}
     <div className="ga-modes" role="group" aria-label={t("navModesAria")}>

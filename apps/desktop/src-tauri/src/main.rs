@@ -4,6 +4,7 @@ mod automation;
 mod access_activation;
 mod admin_key;
 mod ai_connection;
+mod steamgriddb;
 mod parental_lock;
 mod access_policy;
 mod launch_intent;
@@ -133,6 +134,10 @@ fn main() {
             download_queue::download_queue_request,
             access_commands::activation_installation_id,
             admin_key::admin_key_state,
+            steamgriddb::steamgrid_state,
+            steamgriddb::steamgrid_save_key,
+            steamgriddb::steamgrid_forget,
+            steamgriddb::steamgrid_art,
             ai_connection::ai_state,
             ai_connection::ai_save_key,
             ai_connection::ai_disconnect,

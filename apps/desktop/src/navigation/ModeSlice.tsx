@@ -37,10 +37,10 @@ export default function ModeSlice({ mode, selected, reachable, onOpen, onLocked 
       <ChevronLeft aria-hidden="true" />
     </button>
     <div className="ga-slice-column-art" aria-hidden="true" />
-    <header className="ga-slice-column-head">
-      <span className="ga-slice-column-number" aria-hidden="true">{sliceNumber(mode)}</span>
-      <span className="ga-slice-column-word">{t(current.label)}</span>
-    </header>
+    {/* La palabra del modo, grande y en vertical sobre el borde izquierdo, como la barra de Escena: es la misma
+        que traía la tira, y al abrirse crece y viaja hasta acá (Seba, 2026-11-22). */}
+    <span className="ga-slice-column-number" aria-hidden="true">{sliceNumber(mode)}</span>
+    <span className="ga-slice-column-word">{t(current.label)}</span>
     <div className="ga-slice-levels">
       {/* Nivel 3: el riel de botones redondos, pegado al borde izquierdo, al lado de la sección a la que pertenecen. */}
       <ul className="ga-slice-rail" aria-label={t("navSubitemsAria")}>

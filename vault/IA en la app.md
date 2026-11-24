@@ -290,3 +290,102 @@ Lo primero que se termina y se publica. El resto puede esperar.
 2. Botón mágico con IA.
 3. `ai-tools.json`, el agente de diagnóstico y las mismas herramientas en el MCP.
 4. Recomendaciones y biblioteca.
+
+## Una IA que mire las imágenes (Seba, 2026-11-22)
+
+La idea: que la IA vea las carátulas y decida cuál se ve mejor en el espacio disponible, para armar fichas que
+parezcan hechas a mano. Lo averiguado antes de opinar:
+
+- **Clef-flash existe y es lo que decía el texto**: modelo de decisión de Cloudflare, 9B, multimodal, entrenado a
+  partir de Qwen3.5-9B, a 0,038 USD por millón de tokens de entrada. Devuelve probabilidades sobre opciones tipadas
+  de un esquema, que es justo la forma de «¿cuál de estas tres se ve mejor acá?».
+- **Pero hoy no está en el catálogo de OpenRouter**: consultado en vivo contra su API, no aparece ningún modelo
+  `clef`. Usarlo sería otro proveedor, otra clave y dinero por uso.
+- **No hace falta**: OpenRouter sí tiene modelos **gratuitos que aceptan imágenes** —`google/gemma-4-31b-it:free`,
+  `nvidia/nemotron-3.5-super-vl:free`, `inclusionai/ling-3.2-flash:free`—, y la app ya tiene esa conexión hecha, con
+  su candado de que solo se usan modelos `:free`.
+
+### El reparto que propongo
+
+1. **Los píxeles, acá y al instante.** El contraste donde va el texto, el color dominante y el de los bordes, la
+   proporción, dónde está la parte cargada de la imagen. Eso se mide local, sin modelo, sin red y siempre con el
+   mismo resultado. Ya hay dos hechos así en [[Colmena]] (`edgeColours.ts`, `covers.ts`). **El acomodo lo manda
+   esto.**
+2. **El modelo, una sola vez por imagen y guardado.** Lo que los píxeles no contestan: si el arte trae el título
+   quemado, de qué lado está el personaje, si el arte es malo. Eso es una etiqueta, no una consulta en vivo.
+3. **Ordenar juegos por si le van a gustar** (lo otro que proponía el texto) es otra función y ya tiene lugar:
+   Explorar › Sugerencias y Perfil de gustos.
+
+**En el momento de dibujar, no.** El acomodo tiene que ser instantáneo, igual en cada corrida y funcionar sin red;
+un modelo que contesta distinto dos veces hace temblar la interfaz.
+
+### Dónde corre eso: ni local ni por usuario
+
+La respuesta a «¿local?»: se puede, pero **la pregunta está mal puesta**. Esas etiquetas son **por imagen, no por
+usuario**: el arte de Elden Ring se ve igual para todos. Hacer que cada PC baje un modelo de varios GB —o que cada
+usuario gaste llamadas— para llegar todos a la misma conclusión es pagar el mismo trabajo miles de veces.
+
+Lo natural es **etiquetar el arte una vez en nuestro servidor de catálogo y mandar la etiqueta con el catálogo**:
+sin modelo en la máquina del jugador, sin clave, sin costo por sesión, y el instalador no engorda. Un modelo local
+solo se justificaría para arte que el servidor no vio nunca: el que el propio jugador sube.
+
+### Corrección de Seba: el análisis va en su PC, no en el servidor (2026-11-22)
+
+El servidor de catálogo está en el plan gratuito de Render: ahí no se puede correr un modelo. Así que el análisis
+se hace **una vez, a mano, en la PC de Seba**, sobre los juegos que importan —los más jugados primero—, y lo que se
+sube al servidor es **el resultado**, no el proceso. Cada cliente después solo lee qué imagen le toca a cada juego
+en cada vista. El servidor sigue sirviendo datos, que es lo que sabe hacer gratis.
+
+**El procedimiento es el que propuso él, y es el acertado**: bajar las candidatas de SteamGridDB, **dibujarlas en la
+interfaz de verdad, al tamaño de verdad**, sacarle una foto a cada resultado y preguntarle al modelo cuál queda
+mejor. La pregunta no es «¿esta imagen es linda?» sino «¿se ve bien **acá**», y eso solo se contesta mirando el
+resultado dibujado, no la imagen suelta.
+
+Dos cosas para que el lote salga barato:
+
+1. **Preguntar solo lo que no se puede medir.** Si una candidata queda recortada en ese hueco, o no tiene contraste
+   donde va el texto, se descarta sola. El modelo entra para el empate y para «¿trae el título quemado?».
+2. **Guardar por juego y por vista**, no por juego nada más: la que gana en la colmena no es la que gana en la
+   grilla.
+
+### Personalizado no quiere decir local
+
+Lo otro que plantea Seba —colecciones propias, con plantillas, donde hay que elegir imágenes que no queden
+recortadas ni traigan título, o usar los íconos— es real y necesita esa capa. Pero **«personal» y «local» son dos
+ejes distintos**: personal es *de quién* es la respuesta; local es *dónde* corre. Las sugerencias de Explorar ya son
+personales y corren contra OpenRouter.
+
+Para las colecciones, lo que hace falta sale casi todo de dos cosas que ya no cuestan nada: la **etiqueta del
+catálogo** (que para los juegos del catálogo ya dice si el arte trae título) y la **medición de píxeles**. Queda
+personal de verdad solo el arte que sube el propio jugador y el lado del gusto.
+
+### Cuánto pesa en serio un modelo local (medido, 2026-11-22)
+
+Dije «varios gigas» dos veces sin medirlo y Seba me lo marcó. Los tamaños reales, sacados de Hugging Face, contando
+**el modelo más su proyector de visión** (`mmproj`, que hace falta sí o sí):
+
+| modelo | archivo | total |
+|---|---|---|
+| SmolVLM 256M | 328 MB (f16) + 104 MB | **~430 MB** |
+| SmolVLM 500M | 820 MB (f16) + 109 MB | **~930 MB** |
+| SmolVLM2 2.2B | 1113 MB (Q4_K_M) + 593 MB | **~1,7 GB** |
+| Qwen2.5-VL 3B | 1930 MB (Q4_K_M) + 845 MB | **~2,8 GB** |
+
+O sea: entre **0,4 y 2,8 GB** según cuál, no «varios gigas». Me equivoqué por un factor de cinco a diez en el
+extremo chico. El motor (llama.cpp) son unos megas de binario, no gigas.
+
+Lo que **no** sabemos todavía: si un modelo de 256M contesta bien «¿esta carátula trae el título dibujado?». Eso se
+prueba, no se opina, y es barato probarlo.
+
+Con eso, el argumento del peso casi no se sostiene: 430 MB como descarga opcional es razonable. Lo que sigue en pie
+es lo otro —es un motor más en el instalador y en la compilación— y sobre todo que **hoy no hace falta**: para las
+colecciones alcanzan la etiqueta del catálogo y la medición. Se revisa cuando aparezca un caso que ninguna de las
+dos conteste, y ahí la primera pregunta es si el chiquito alcanza.
+
+
+### El encargo, escrito
+
+Las instrucciones para que otro agente baje el modelo, arme el banco de prueba y lo mida están en
+[[Prueba de vision local]]: qué modelos y cuánto pesan, cómo armar las maquetas con la geometría real de cada
+hueco, qué preguntarle (comparando y sobre cosas verificables, no de gusto), cómo saber si sirve contra veinte
+juegos que Seba juzgue a ojo, y qué del repositorio conviene reusar.

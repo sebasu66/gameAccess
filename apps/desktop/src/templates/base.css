@@ -154,17 +154,32 @@
   /* El menú de la tecla del medio: mismo ancho que el bloque, apoyado encima. */
   --ga-modes-menu-gap: 8px; --ga-modes-menu-pad: 6px; --ga-modes-menu-row-gap: 2px; --ga-modes-menu-row-h: 30px;
   --ga-modes-menu-row-pad: 10px; --ga-modes-menu-size: 14px; --ga-modes-menu-bar: 3px; --ga-modes-off: .34;
+  /* La colmena (library-hive/library-hive.css): el panal de la biblioteca. El dibujo va en unidades del SVG, así
+     que acá solo están los gruesos, los cuerpos de letra y la caja de personalizar. */
+  /* Configuración › Apariencia › arte de los juegos. */
+  --ga-art-settings-gap: 12px;
+  --ga-hive-min-h: 420px; --ga-hive-grid-w: 1.5; --ga-hive-edge-w: 2.5; --ga-hive-edge-on-w: 5; --ga-hive-time: .25s;
+  /* La cámara: la vista se mira en ángulo, desde un poco más arriba que el centro. */
+  --ga-hive-bleed: 0 calc(-1 * var(--ga-space-4)) calc(-1 * var(--ga-space-4));
+  --ga-hive-perspective: 1400px; --ga-hive-eye: 32%; --ga-hive-tilt: 26deg; --ga-hive-zoom: 1.12;
+  --ga-hive-dull: .86; --ga-hive-dim: 1;
+  --ga-hive-sym-grow: 1.12; --ga-hive-bloom: 7px;
+  --ga-hive-label: 22px;
+  --ga-hive-name-side: 12px;
+  --ga-hive-label-gap: 4px; --ga-hive-label-pad: 10px;
+  --ga-hive-row-gap: 12px; --ga-hive-slot-w: 120px; --ga-hive-chip-gap: 6px; --ga-hive-chip-h: 30px;
+  --ga-hive-chip-pad: 12px; --ga-hive-chip-radius: 8px; --ga-hive-tune-pad: 24px;
   /* Navegación por tiras (navigation/slice-nav.css): la capa de las cuatro tiras y la tira semi-colapsada de la
      columna 1. Medidas y estructura acá; el color, la letra y las esquinas salen del sabor (--ga-mode,
      --ga-nav-display-family, --ga-nav-panel-corner). */
-  --ga-slice-layer: 70; --ga-slice-gap: 10px; --ga-slice-pad: clamp(16px, 2.2vh, 28px); --ga-slice-time: .42s;
+  --ga-slice-layer: 70; --ga-slice-stage-layer: -1; --ga-slice-gap: 10px; --ga-slice-pad: clamp(16px, 2.2vh, 28px); --ga-slice-time: .42s;
   /* Cuánto crece la tira enfocada y cuánto le queda a cada una de las otras tres (Stitch: 5.2 contra 1.4). */
   --ga-slice-grow: 5.2; --ga-slice-rest: 1.4;
   --ga-slice-number-size: clamp(13px, 1.5vh, 16px); --ga-slice-name-size: clamp(34px, 5.6vh, 68px);
   --ga-slice-word-size: clamp(28px, 4.2vh, 48px); --ga-slice-desc-size: clamp(12px, 1.4vh, 14px);
-  --ga-slice-edge: 3px; --ga-slice-art-fade: 38%; --ga-slice-art-opacity: .78; --ga-slice-dim: .72; --ga-slice-tint: 14%;
+  --ga-slice-edge: 3px; --ga-slice-art-fade: 38%; --ga-slice-art-opacity: .78; --ga-slice-dim: .72; --ga-slice-tint: 30%; --ga-slice-tint-mid: 13%; --ga-slice-tint-top: 38%;
   /* La tira abierta en la columna 1: su ancho, el riel de botones redondos del nivel 3 y las filas del nivel 2. */
-  --ga-slice-column-w: clamp(268px, 34vh, 348px); --ga-slice-rail-w: clamp(44px, 5.4vh, 56px);
+  --ga-slice-column-w: clamp(268px, 34vh, 348px); --ga-slice-column-word-size: clamp(34px, 5vh, 56px); --ga-slice-word-band: clamp(44px, 6vh, 68px); --ga-slice-rail-w: clamp(44px, 5.4vh, 56px);
   --ga-slice-dot: clamp(30px, 3.8vh, 40px); --ga-slice-dot-gap: 10px; --ga-slice-dot-ring: 2px; --ga-slice-dot-size: clamp(11px, 1.3vh, 13px);
   --ga-slice-row-h: clamp(40px, 5vh, 54px); --ga-slice-row-gap: 6px; --ga-slice-row-size: clamp(15px, 1.8vh, 19px); --ga-slice-row-pad: 14px; --ga-slice-row-bar: 3px;
   --ga-slice-back-h: clamp(32px, 3.8vh, 40px); --ga-slice-back-icon: 18px; --ga-slice-back-gap: 8px;

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { ArrowUpDown, LayoutGrid, Layers, Sparkles, Star, X } from "lucide-react";
+import { ArrowUpDown, Hexagon, LayoutGrid, Layers, Sparkles, Star, X } from "lucide-react";
+import type { LibraryLayout } from "./librarySections";
 import FilledIcon from "./FilledIcon";
 import { activeFilterTags, setCriterionState, type FilterTagGroup } from "./LibraryFilterDialog";
 import { usePluginReady } from "./usePluginReady";
@@ -77,10 +78,12 @@ export function AiSearchSwitch() {
  * How Play draws the list (Seba, 2026-11-19): the usual grid or one deck per genre. It was a submode of the
  * navigation tree, and it is what any table calls its list or grid view, so it belongs in this bar.
  */
-export function LayoutSwitch({ layout, onChange }: { layout: "grid" | "decks"; onChange: (layout: "grid" | "decks") => void }) {
+export function LayoutSwitch({ layout, onChange }: { layout: LibraryLayout; onChange: (layout: LibraryLayout) => void }) {
   const { t } = useI18n();
   const choices = [{ id: "grid" as const, label: t("viewGrid"), icon: <LayoutGrid size={18} aria-hidden="true" /> },
-    { id: "decks" as const, label: t("viewDecks"), icon: <Layers size={18} aria-hidden="true" /> }];
+    { id: "decks" as const, label: t("viewDecks"), icon: <Layers size={18} aria-hidden="true" /> },
+    // La colmena: los juegos por género en un panal que se extiende (library-hive/, Seba 2026-11-22).
+    { id: "colmena" as const, label: t("viewHive"), icon: <Hexagon size={18} aria-hidden="true" /> }];
   return <div className="ga-view-switch" role="group" aria-label={t("viewLayoutAria")}>{choices.map(choice =>
     <button key={choice.id} type="button" className={`ga-cube${layout === choice.id ? " is-on" : ""}`} aria-pressed={layout === choice.id}
       aria-label={choice.label} title={choice.label} onClick={() => onChange(choice.id)}>{choice.icon}<span className="ga-cube-label">{choice.label}</span></button>)}</div>;
