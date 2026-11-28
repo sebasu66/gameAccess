@@ -8,6 +8,7 @@ import { bigPictureActive, matchesSearch, useBigPicture, useBigPictureView } fro
 import GameSideMenu, { type SideMenuItem } from "./GameSideMenu";
 import { gameStateManager } from "./GameStateManager";
 import { useI18n } from "./i18n";
+import { gameKey, toggleCollectionGame, useCollectionEditor, useCollections } from "./collections/collections";
 import { steamOwnerLabel } from "./steamLibrary";
 import { useLibraryScan } from "./libraryScan";
 import { libraryMembership } from "./libraryMembership";
@@ -48,6 +49,8 @@ interface Props {
   onInstall?: (game: CatalogGame) => void | Promise<void>;
   /** Opens the library manager (advanced actions: freeze, uninstall, remove) on this game. */
   onManage?: (game: CatalogGame) => void;
+  /** Una vista curada (una colección del jugador): se muestran sus juegos y nada más. */
+  curated?: boolean;
   /** Where the "ready / not installed" counts show: the right end of the filter strip. */
   infoTarget?: HTMLElement | null;
 }
@@ -68,11 +71,12 @@ function saveCollapsed(collapsed: Set<BentoKind>) {
   try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])); } catch { /* not remembered, still works */ }
 }
 
-const BentoCard = memo(function BentoCard({ card, index, selected, onSelect, onFlip, onManage, onPlay }: { card: Card; index: number; selected: boolean; onSelect: Props["onSelect"]; onFlip: (card: Card, slot: HTMLElement) => void; onManage?: Props["onManage"]; onPlay?: Props["onPlay"] }) {
+const BentoCard = memo(function BentoCard({ card, index, selected, picking, onSelect, onFlip, onManage, onPlay }: { card: Card; index: number; selected: boolean; picking?: Picking; onSelect: Props["onSelect"]; onFlip: (card: Card, slot: HTMLElement) => void; onManage?: Props["onManage"]; onPlay?: Props["onPlay"] }) {
   const { t } = useI18n();
   const { game, kind, frozen, status } = card;
   const active = gameStateManager.resolve(status).transferActive;
   const progress = active ? downloadManager.progress(status) : 0;
+  const picked = picking?.has(game) ?? false;
   return (
     <button
       type="button"
@@ -81,12 +85,15 @@ const BentoCard = memo(function BentoCard({ card, index, selected, onSelect, onF
       data-featured={card.featured || undefined}
       data-frozen={frozen || undefined}
       data-library-game-id={game.id}
+      data-picking={picking ? "true" : undefined}
+      data-picked={picking && picked ? "true" : undefined}
+      aria-pressed={picking ? picked : undefined}
       aria-current={selected ? "true" : undefined}
       aria-label={`${game.name}${kind === "ready" && !card.attention ? t("cardAriaReady") : ""}${frozen ? ` · ${t(frozen === "deep" ? "bentoDeepFrozen" : "bentoFrozen")}` : ""}${card.attention ? ` · ${t("bentoAttention")}: ${card.attention}` : ""}`}
       onFocus={() => { if (!card.orphan) onSelect(index, false); }}
       // A folder whose game is not in the catalogue has no detail to open: it opens the library manager on it. In big
       // picture a click (or Enter) asks to play it (BigPlayConfirm).
-      onClick={() => (card.orphan ? onManage?.(game) : bigPictureActive() ? void onPlay?.(game) : onSelect(index))}
+      onClick={() => (picking ? picking.toggle(game) : card.orphan ? onManage?.(game) : bigPictureActive() ? void onPlay?.(game) : onSelect(index))}
       onContextMenu={(event: ReactMouseEvent<HTMLButtonElement>) => { event.preventDefault(); const slot = event.currentTarget.closest<HTMLElement>(".ga-bento-slot"); onSelect(index, false); if (slot) onFlip(card, slot); }}
     >
       {card.featured ? <GameWideArt game={game} className="ga-bento-feature" />
@@ -101,6 +108,9 @@ const BentoCard = memo(function BentoCard({ card, index, selected, onSelect, onF
 });
 
 const DWELL_MS = 1000;
+
+/** Mientras se cambia una colección, la tarjeta se toca para ponerla o sacarla (collections/CollectionEditor.tsx). */
+interface Picking { has: (game: CatalogGame) => boolean; toggle: (game: CatalogGame) => void }
 
 /**
  * The short menu of a library card (docs/TAREA-interfaz-nueva.md T8), in the glass side panel shared with the
@@ -134,7 +144,7 @@ function MenuDot({ shown, label, onOpen }: { shown: boolean; label: string; onOp
  * small landscape, deep-frozen ones grouped on the right with an ice veil. Removed games shrink in their place before
  * the rest move with Flip; a finished download grows from landscape to portrait.
  */
-export default function LibraryBento({ games, downloads, preferences = {}, pill, indexes, selectedId, onSelect, onPlay, onInstall, onManage, infoTarget }: Props) {
+export default function LibraryBento({ games, downloads, preferences = {}, pill, indexes, selectedId, curated = false, onSelect, onPlay, onInstall, onManage, infoTarget }: Props) {
   const { t } = useI18n();
   const scan = useLibraryScan();
   // Big picture mode: only the games ready to play, and no card menu (a controller picks a game and plays it).
@@ -152,6 +162,15 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   const rest = (key: string) => { window.clearTimeout(dwell.current); dwell.current = window.setTimeout(() => setDotFor(key), DWELL_MS); };
   const leave = (key: string) => { window.clearTimeout(dwell.current); if (menuFor?.card.key !== key) setDotFor(current => (current === key ? null : current)); };
   useEffect(() => () => window.clearTimeout(dwell.current), []);
+  // Cambiar una colección se hace tocando los juegos acá, con la columna de la barra al lado: la tarjeta deja de
+  // abrir la ficha y pasa a ponerse o sacarse (collections/CollectionEditor.tsx, Seba 2026-11-27).
+  const editingId = useCollectionEditor();
+  const collections = useCollections();
+  const editing = editingId ? collections.find(item => item.id === editingId) : undefined;
+  const picking = useMemo<Picking | undefined>(() => editing && {
+    has: (game: CatalogGame) => editing.games.includes(gameKey(game)),
+    toggle: (game: CatalogGame) => toggleCollectionGame(editing.id, gameKey(game)),
+  }, [editing]);
   const grid = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(4);
   const [rowHeight, setRowHeight] = useState(84);
@@ -184,8 +203,10 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       return rows.flatMap(entry => card(game, entry, `${game.id}:${entry.folder}`, rows.length));
     });
     // Folders the manager lists whose game is not in the library (an unknown or invented AppID, or none) and that have
-    // a problem: they show too, by their folder's name, so nothing the manager flags is missing here.
-    if (!bigPicture) {
+    // a problem: they show too, by their folder's name, so nothing the manager flags is missing here. **Not in a
+    // collection**: ahí la lista es la que armó el jugador, y una carpeta que no eligió no tiene por qué aparecer
+    // (Seba, 2026-11-27).
+    if (!bigPicture && !curated) {
       const known = new Set(libraryMembership.getGames().map(game => game.app_id ?? game.id));
       for (const [appId, rows] of folders) {
         if (appId !== null && known.has(appId)) continue;
@@ -202,7 +223,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     // Big picture: the games played most recently are shown wide (bentoLayout.featuredGames).
     const featured = featuredGames(list, card => ({ liked: preferences[card.game.id] === 1, plays: card.plays ?? 0, lastPlayed: Date.parse(card.lastPlayed ?? "") || 0 }));
     return list.map(card => (featured.has(card) ? { ...card, featured: true } : card));
-  }, [games, downloads, scan.games, pill, preferences, bigPicture, t]);
+  }, [games, downloads, scan.games, pill, preferences, bigPicture, curated, t]);
 
   // Columns and row height follow the grid width: three rows are as tall as one portrait; a game to install spans one
   // and a half portrait columns and its row is exactly as tall as its picture.
@@ -379,7 +400,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         {shown.map(item => (
           <div key={item.value.key} className="ga-bento-slot" style={{ gridColumn: gridColumn(item.kind, item.column, item.span), gridRow: `${item.row} / span ${item.rowSpan}`}}
             onPointerEnter={() => rest(item.value.key)} onPointerLeave={() => leave(item.value.key)} onFocus={() => setDotFor(item.value.key)}>
-            <BentoCard card={item.value} index={indexes.get(item.value.game.id) ?? 0} selected={item.value.game.id === selectedId} onSelect={onSelect} onFlip={openMenu} onManage={onManage} onPlay={onPlay} />
+            <BentoCard card={item.value} index={indexes.get(item.value.game.id) ?? 0} selected={item.value.game.id === selectedId} picking={picking} onSelect={onSelect} onFlip={openMenu} onManage={onManage} onPlay={onPlay} />
             <MenuDot shown={dotFor === item.value.key && !menuFor} label={t("flipMenuLabel", { name: item.value.game.name })}
               onOpen={event => { const slot = (event.currentTarget as HTMLElement).closest<HTMLElement>(".ga-bento-slot"); if (slot) openMenu(item.value, slot); }} />
           </div>

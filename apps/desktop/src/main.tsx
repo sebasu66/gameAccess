@@ -1,5 +1,6 @@
 import ActivityConsole from "./ActivityConsole";
 import GaNotice from "./notice/GaNotice";
+import AutoScrollbars from "./components/ga/AutoScrollbars";
 import { startDownloadNotifications } from "./downloadNotifications";
 import RenderProbe from "./RenderProbe";
 import React from "react";
@@ -25,6 +26,7 @@ import PremiumEntry from "./PremiumEntry";
 import { startModalStack } from "./modalStack";
 import { startSingleAccordion } from "./singleAccordion";
 import { startPlusLook } from "./plusLook";
+import { seedDemoActivity } from "./devDemo/demoActivity";
 import { trackAppVersion } from "./releaseNotes";
 import { repairShortcutIcons } from "./shortcutIcons";
 import { startSteamGuide } from "./steamGuide";
@@ -36,6 +38,7 @@ import PixelAppearance from "./PixelAppearance";
 import AmbientBackground from "./AmbientBackground";
 import GameLibraryManager from "./library-manager/GameLibraryManager";
 import IconSheet from "./components/ga/IconSheet";
+import FigureStageDemo from "./collections/FigureStageDemo";
 import { libraryDemo } from "./libraryScan";
 import WindowChrome from "./WindowChrome";
 import KidScreen from "./KidScreen";
@@ -118,17 +121,17 @@ function CatalogShell() {
   // The catalog database is in place before the library opens (the central dialog appears only if it has to be
   // installed); the news arrive afterwards, as a task of the Activity panel.
   const [prepared, setPrepared] = React.useState(false);
-  React.useEffect(() => { void runStartupPreparation().finally(() => setPrepared(true)); repairShortcutIcons(); trackAppVersion(); }, []);
+  React.useEffect(() => { void runStartupPreparation().finally(() => setPrepared(true)); repairShortcutIcons(); trackAppVersion(); seedDemoActivity(); }, []);
   useAnnouncements(prepared);
   // Home is where a new install opens, with the welcome (Settings › Appearance chooses another screen), once the
   // opening has ended: a change of mode under the logo animation would run behind it.
   const openingSettled = useOpeningSettled();
+  // La pantalla de arranque ya está puesta desde el primer cuadro (appScreen.ts): acá solo se la marca como usada,
+  // para que un remontaje no vuelva a ella, y se sale de Inicio si la aplicación abrió en Big Picture.
   React.useEffect(() => {
     if (!prepared || !openingSettled || !opensOn("home")) return;
     startScreenUsed("home");
-    // Big picture already on (the controller's button opened the app in it, or a quick F11): it stays on the games.
-    if (bigPictureActive()) return;
-    setAppScreen("home");
+    if (bigPictureActive()) setAppScreen("games");
   }, [prepared, openingSettled]);
   const changeMode = React.useCallback((next: CatalogMode) => {
     if (next === mode) return;
@@ -176,13 +179,16 @@ void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => 
   } else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("iconDemo")) {
     // The icon set, whole, for design work in the browser (components/ga/IconSheet.tsx).
     ReactDOM.createRoot(root).render(<IconSheet />);
+  } else if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("figureDemo")) {
+    // El escenario del personaje solo, rescatado de la navegación vieja (collections/FigureStage.tsx).
+    ReactDOM.createRoot(root).render(<FigureStageDemo />);
   } else if (libraryDemo()) {
     // `embedded`, as the app renders it (Seba, 2026-11-19): the Manager is a tab of Library, beside Accounts and
     // Space, so it has no title bar and no back button of its own. The standalone preview showed one and misled.
     ReactDOM.createRoot(root).render(<><GameLibraryManager embedded onClose={() => undefined} /><GaNotice /></>);
   } else ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <WindowChrome /><PixelAppearance /><AmbientBackground /><ActivityConsole /><GaNotice /><ParentKeyDialog /><CentralDialogView /><NativeAccessBoundary />
+      <WindowChrome /><PixelAppearance /><AmbientBackground /><ActivityConsole /><GaNotice /><AutoScrollbars /><ParentKeyDialog /><CentralDialogView /><NativeAccessBoundary />
       <AppCrashBoundary><UpdateGate><ActivationGate><RuntimeGate><CatalogShell /></RuntimeGate></ActivationGate></UpdateGate></AppCrashBoundary>
     </React.StrictMode>,
   );

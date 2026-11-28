@@ -1,0 +1,21 @@
+/*
+ * El camino (Breadcrumb.tsx): el nivel general, el mismo en toda la aplicación. Las medidas salen de
+ * `templates/base.css` y los colores y la letra del sabor (`--ga-crumb-*`): acá no hay ni un valor a mano.
+ */
+.ga-crumbs {
+  display: flex; align-items: center; gap: var(--ga-crumb-seg-gap); min-width: 0; isolation: isolate;
+  color: var(--ga-crumb-ink); font: var(--ga-crumb-font); letter-spacing: var(--ga-crumb-track);
+  text-transform: uppercase; white-space: nowrap;
+}
+.ga-crumbs svg { flex: none; width: var(--ga-crumb-icon); height: var(--ga-crumb-icon); margin-inline-end: var(--ga-crumb-gap); fill: currentColor; }
+/* Cada parte va en su recuadro: ya no hace falta la barra para separarlas. */
+.ga-crumbs i { display: none; }
+.ga-crumbs :is(span, b) { position: relative; box-sizing: border-box; height: var(--ga-crumb-h); line-height: var(--ga-crumb-h); padding-inline: var(--ga-crumb-pad); }
+/* El borde es una capa aparte que se inclina: los lados quedan en diagonal y las letras derechas. */
+.ga-crumbs :is(span, b)::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 var(--ga-crumb-slant-room); transform: skewX(var(--ga-crumb-slant));
+  border: var(--ga-crumb-line-w) solid var(--ga-crumb-line); background: var(--ga-crumb-fill);
+}
+.ga-crumbs span { flex: none; }
+/* Dónde estás: en blanco, y es lo único que se recorta cuando no entra. */
+.ga-crumbs b { overflow: hidden; text-overflow: ellipsis; color: var(--ga-crumb-here); font-weight: inherit; }

@@ -84,11 +84,7 @@
 
 /* The bar: where the game is, then its tools (in your Steam library, refresh, options, close). */
 .ga-sheet-bar { grid-area: bar; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ga-sheet-gap); }
-.ga-sheet-path { display: flex; align-items: center; gap: var(--ga-sheet-crumb-gap); min-width: 0; color: var(--ga-sheet-crumb-ink); font: var(--ga-sheet-crumb-font); letter-spacing: var(--ga-sheet-crumb-track); text-transform: uppercase; white-space: nowrap; }
-.ga-sheet-path svg { flex: none; width: var(--ga-sheet-crumb-icon); height: var(--ga-sheet-crumb-icon); fill: currentColor; }
-.ga-sheet-path i { font-style: normal; opacity: var(--ga-sheet-crumb-dim); }
-.ga-sheet-path span { flex: none; }
-.ga-sheet-path b { overflow: hidden; text-overflow: ellipsis; color: var(--ga-detail-wide-ink); font-weight: inherit; }
+/* El camino lo dibuja la pieza general (components/ga/crumbs.css); acá solo dónde va dentro de la ficha. */
 .ga-sheet-tools { display: flex; flex: none; align-items: center; gap: var(--ga-detail-wide-tool-gap); }
 .ga-sheet-tools button { display: grid; place-items: center; width: var(--ga-detail-wide-tool); height: var(--ga-detail-wide-tool); padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: var(--ga-detail-wide-tool-shadow); transition: background var(--ga-detail-wide-entry), color var(--ga-detail-wide-entry), scale var(--ga-detail-wide-entry); }
 .ga-sheet-tools svg { width: var(--ga-detail-wide-tool-icon); height: var(--ga-detail-wide-tool-icon); stroke-width: 2.6; }

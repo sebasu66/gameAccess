@@ -156,6 +156,25 @@ menú y la tecla del medio de la botonera lo muestra en lugar de las secciones d
 ([[Navegación por tiras]] §3d). Acá son los seis géneros y, al final, personalizar. **La tecla sigue haciendo lo
 mismo de siempre; lo único que cambia son los ítems.**
 
+## El buscador: apunta, no filtra (2026-11-27)
+
+Seba buscó «Doom» —que tiene en la biblioteca— y no lo encontró. La vista recibía la lista **ya filtrada** por el
+buscador de la barra, así que escribir rehacía el panal con los resultados: los seis géneros se calculaban sobre un
+solo juego, cinco hexágonos quedaban «Sin género» y el juego no aparecía en ninguna parte. Y aunque el panal
+quedara entero, un juego que es el once de su género tampoco se ve, porque cada hexágono muestra diez.
+
+Entonces el buscador pasó a ser **un localizador**:
+
+- La colmena recibe **toda** la biblioteca (`libraryGames`, en `LibraryRoom.tsx`: con el nombre que le puso el
+  jugador y sin los juegos que escondió, pero sin el filtro de la búsqueda). El panal no se mueve nunca.
+- Lo escrito arma una **lista de a dónde ir** al costado derecho (`hiveMatches`). Cada fila dice el juego y en qué
+  hexágono está; tocarla abre ese género, la cámara panea hasta ahí y el juego queda señalado con su nombre puesto.
+- El juego al que se fue **entra siempre, y entra primero** (`gamesOfGenre`, parámetro `pin`), aunque por antigüedad
+  quedara afuera de los diez. Si no, llegar al hexágono y no encontrarlo era el mismo problema de antes.
+- El hexágono es el de su **género principal** si está puesto; si no, el primero de los seis que incluya. El que no
+  entra en ninguno queda listado y apagado, diciendo que no está en estos seis géneros: un botón que no lleva a
+  ningún lado es peor que decir la verdad, y el camino es personalizar.
+
 ## Una fuente mejor, pendiente de permiso
 
 [[SteamGridDB]] publica arte **cuadrado** (512 × 512 y 1024 × 1024), que es lo más parecido que existe a un

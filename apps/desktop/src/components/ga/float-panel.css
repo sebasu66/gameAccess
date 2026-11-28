@@ -1,0 +1,34 @@
+/*
+ * El panel que flota y se mueve (FloatPanel.tsx): acá solo se reparte el espacio. Las medidas salen de
+ * `templates/base.css`; el vidrio, el borde y la letra, del sabor (los mismos que una tarjeta).
+ *
+ * No hay fondo oscuro detrás a propósito: este panel no tapa ni bloquea, se corre.
+ */
+
+.ga-float {
+  position: fixed; z-index: var(--ga-float-layer); box-sizing: border-box;
+  width: var(--ga-float-w); max-height: var(--ga-float-max-h);
+  display: flex; flex-direction: column; gap: var(--ga-space-2);
+  padding: var(--ga-float-pad);
+  border: var(--ga-nav-line-w) solid var(--ga-card-ring); border-radius: var(--ga-card-radius);
+  background: var(--ga-card-bg); backdrop-filter: var(--ga-card-glass); box-shadow: var(--ga-card-shadow);
+  color: var(--ga-nav-shell-ink);
+  animation: ga-float-in var(--ga-hive-time) ease-out both;
+}
+@keyframes ga-float-in { from { opacity: 0; transform: scale(.98); } }
+
+/* La barra de arriba es de donde se agarra. */
+.ga-float-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-1);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.ga-float-bar:active { cursor: grabbing; }
+.ga-float-title {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ga-white); font: var(--ga-nav-display-style) 400 var(--ga-float-title)/1.1 var(--ga-nav-display-family);
+  text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
+}
+.ga-float-lead { color: var(--ga-muted); }
+.ga-float-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--ga-space-2); }
+.ga-float-foot { display: flex; flex-direction: column; gap: var(--ga-space-1); }
+.ga-float-foot button { width: 100%; }

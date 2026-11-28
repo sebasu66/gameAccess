@@ -262,9 +262,11 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("error while running gameAccess")
         // Tauri ends the process right after its loop, so what must stop is stopped here, not after `run`.
-        .run(|_app, event| if let tauri::RunEvent::Exit = event {
+        .run(move |_app, event| if let tauri::RunEvent::Exit = event {
             // The Download Manager stops its workers without deleting anything; they resume when the app opens again.
             download_queue::shutdown();
             plugin_registry::stop_all_plugins();
+            // El botón Guía queda en manos del vigía, que mientras la aplicación estaba abierta no corría (steam_guide.rs).
+            if !test_instance { steam_guide::hand_over_to_watcher(); }
         });
 }

@@ -26,6 +26,18 @@
 .ga-bento-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1px #ffffff24; pointer-events: none; transition: box-shadow .25s; }
 .ga-bento-card:hover, .ga-bento-card:focus-visible { transform: translateY(-4px); outline: none; }
 .ga-bento-card:hover::after, .ga-bento-card:focus-visible::after, .ga-bento-card[aria-current="true"]::after { box-shadow: 0 0 0 1px #cc8333cc; }
+/* Eligiendo los juegos de una colección (collections/CollectionEditor.tsx, Seba 2026-11-27): la tarjeta se toca
+   para ponerla o sacarla, así que dice en qué está. El que no entra se ve apagado; el que entra, a color, con el
+   borde del acento y el punto lleno. */
+.ga-bento-card[data-picking] { filter: brightness(var(--ga-pick-dim)); }
+.ga-bento-card[data-picked] { filter: none; }
+.ga-bento-card[data-picked]::after { box-shadow: 0 0 0 var(--ga-pick-ring-w) var(--ga-accent); }
+.ga-bento-card[data-picking]::before {
+  content: ""; position: absolute; z-index: 3; top: var(--ga-pick-dot-gap); right: var(--ga-pick-dot-gap);
+  width: var(--ga-pick-dot); height: var(--ga-pick-dot); border-radius: 50%;
+  border: var(--ga-pick-ring-w) solid var(--ga-accent); background: var(--ga-card-bg); pointer-events: none;
+}
+.ga-bento-card[data-picked]::before { background: var(--ga-accent); }
 .ga-bento-cover, .ga-bento-cover > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The card does not clip, so the name can hang below it; its pictures and veils clip themselves. */
 .ga-bento-cover, .ga-bento-landscape, .ga-bento-ice { border-radius: 8px; overflow: hidden; }

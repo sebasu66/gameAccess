@@ -7,11 +7,21 @@
 import { useSyncExternalStore } from "react";
 import type { CatalogGame } from "./types";
 
+/**
+ * **Una imagen por forma** (Seba, 2026-11-28): cada vista pide una distinta y estirar la misma se ve mal. La
+ * vertical es la de la grilla y los mazos (600 × 900), la del hexágono es la de la colmena, que recorta en el
+ * medio, y el banner es la apaisada ancha (1920 × 620) que va de fondo en la ficha y en los avisos. La que falte
+ * cae en la vertical, y si tampoco está, en la de Steam.
+ */
 export interface GameCard {
   /** Name shown in the library instead of the store's. */
   name?: string;
-  /** Cover shown instead of Steam's: a web address or a picture on this PC. */
+  /** Vertical: la portada de la grilla y de los mazos. Una dirección web o una imagen de esta PC. */
   cover?: string;
+  /** La del hexágono de la colmena. */
+  hex?: string;
+  /** La apaisada ancha, de fondo. */
+  banner?: string;
   /** Genre concept id (genreConcepts.json) that decides the game's deck instead of the automatic one. */
   genre?: string;
   /** Not shown in Library › Play; the library manager still lists it so it can be shown again. */
@@ -25,7 +35,7 @@ type Cards = Readonly<Record<string, GameCard>>;
 function clean(value: unknown): GameCard {
   const raw = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const text = (field: unknown) => typeof field === "string" && field.trim() ? field.trim() : undefined;
-  const card: GameCard = { name: text(raw.name), cover: text(raw.cover), genre: text(raw.genre), hidden: raw.hidden === true || undefined };
+  const card: GameCard = { name: text(raw.name), cover: text(raw.cover), hex: text(raw.hex), banner: text(raw.banner), genre: text(raw.genre), hidden: raw.hidden === true || undefined };
   return Object.fromEntries(Object.entries(card).filter(([, field]) => field !== undefined)) as GameCard;
 }
 

@@ -22,6 +22,14 @@ export type WordAnimation = (typeof WORD_ANIMATIONS)[number];
 /** Fonts for the mode bar's word; "style" is the style's display font. All are packaged with the app. */
 export const WORD_FONTS = ["style", "Bebas Neue", "Teko", "Saira Condensed", "Barlow Condensed", "Audiowide", "Manrope"] as const;
 export type WordOrientation = "up" | "down" | "stacked";
+/**
+ * Cómo se pasa de una página a otra (Seba, 2026-11-28): «la navegación debe ser snappy, pero con transiciones».
+ * `push` es lo que pidió —la página nueva entra desde abajo y empuja a la de arriba, como pasa cuando hay un
+ * aviso y llega otro—; `rise` la trae desde abajo sin mover a la anterior, `fade` la funde y `none` cambia
+ * seco. Se elige en Configuración › Apariencia, igual que la animación de la palabra del riel.
+ */
+export const PAGE_MOTIONS = ["push", "rise", "fade", "none"] as const;
+export type PageMotion = (typeof PAGE_MOTIONS)[number];
 
 /** A value of the templates the player can change: its CSS variable, the screen tab it lives on, and its range or choices. */
 export type ShellParam =
@@ -74,10 +82,12 @@ export interface ShellLook {
   scene: SceneLook;
   /** Saved Escena variations, three at most. */
   variations: SceneVariation[];
+  /** Cómo entra cada página (PAGE_MOTIONS). */
+  pageMotion: PageMotion;
 }
 
 export const DEFAULT_WORD: WordPrefs = { font: "style", size: null, orientation: "up", tracking: null, align: "center", start: "letters", end: "slide", duration: null };
-export const DEFAULT_SHELL_LOOK: ShellLook = { style: 1, sceneTone: "light", values: {}, word: DEFAULT_WORD, scene: DEFAULT_SCENE, variations: [] };
+export const DEFAULT_SHELL_LOOK: ShellLook = { style: 1, sceneTone: "light", values: {}, word: DEFAULT_WORD, scene: DEFAULT_SCENE, variations: [], pageMotion: "push" };
 /** Styles 2–4 stay in the code and their stylesheets, hidden (Seba 2026-11-16): a saved one becomes Style 1. */
 export const SHOWN_STYLES: readonly ShellStyle[] = [1];
 
@@ -106,7 +116,8 @@ export function normalizeShellLook(value: unknown): ShellLook {
     duration: w.duration === null ? null : clamp(w.duration, .15, 1.5),
   };
   const sceneTone = oneOf(raw.sceneTone, ["light", "dark"] as const, "light");
-  return { style, sceneTone, values, word, scene: normalizeScene(raw.scene), variations: normalizeVariations(raw.variations) };
+  return { style, sceneTone, values, word, scene: normalizeScene(raw.scene), variations: normalizeVariations(raw.variations),
+    pageMotion: oneOf(raw.pageMotion, PAGE_MOTIONS, DEFAULT_SHELL_LOOK.pageMotion) };
 }
 
 /** The CSS each changed value becomes: variable → value with its unit. */
@@ -127,6 +138,7 @@ let applied: string[] = [];
 export function applyShellLook(look: ShellLook, root: HTMLElement = document.documentElement): void {
   setStyleFlavor(`estilo-${look.style}`);
   root.dataset.gaSceneTone = look.sceneTone;
+  root.dataset.gaPageMotion = look.pageMotion;
   const vars = shellLookVariables(look);
   for (const name of applied) if (!(name in vars)) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
@@ -139,6 +151,7 @@ export function applyShellLook(look: ShellLook, root: HTMLElement = document.doc
 /** Takes the shell's look off the root (the old interface). */
 export function clearShellLook(root: HTMLElement = document.documentElement): void {
   delete root.dataset.gaSceneTone;
+  delete root.dataset.gaPageMotion;
   for (const name of applied) root.style.removeProperty(name);
   applied = [];
   setStyleFlavor(null);

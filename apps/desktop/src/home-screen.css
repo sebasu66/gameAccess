@@ -1,7 +1,7 @@
 /* Home (HomeScreen.tsx, docs/GUI_DESIGN.md §0b and §4.26): one column of cards, the screen's text sizes. */
 /* `both-edges`: la barra de desplazamiento se reserva de los dos lados, así lo que va centrado queda centrado de
    verdad y no corrido los píxeles que ocupa la barra. */
-.ga-home-content { overflow: auto; scrollbar-gutter: stable both-edges; padding: var(--ga-space-2) 0 var(--ga-space-3); }
+.ga-home-content { overflow: auto; padding: 0 0 var(--ga-space-3); }
 .ga-home-card { display: grid; gap: var(--ga-space-2); padding: var(--ga-space-2) var(--ga-space-3); border-radius: var(--ga-radius-l); border: 1px solid var(--ga-line); background: var(--ga-surface); }
 .ga-home-card-title { display: flex; align-items: center; gap: var(--ga-row-gap); margin: 0; font: var(--ga-home-title-weight) var(--ga-t2-size)/var(--ga-t2-leading) var(--ga-text-family); color: var(--ga-home-title-ink); }
 .ga-home-plus { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ga-space-3); }

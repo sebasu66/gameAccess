@@ -1,0 +1,16 @@
+/*
+ * La pila de avisos (ActivityToasts.tsx): dónde se apila y cómo entra cada uno. La tarjeta la dibuja
+ * `activity-card.css`; acá no hay ni un color.
+ */
+
+.ga-toasts {
+  position: fixed; z-index: var(--ga-toast-layer);
+  top: calc(var(--ga-frame-offset, 0px) + var(--ga-toast-edge));
+  right: calc(var(--ga-frame-right, 0px) + var(--ga-toast-edge));
+  width: var(--ga-toast-w); max-width: calc(100vw - 2 * var(--ga-toast-edge));
+  display: flex; flex-direction: column; gap: var(--ga-note-gap-out);
+  margin: 0; padding: 0; list-style: none;
+}
+/* Entrar y salir los anima GSAP (ActivityToasts.tsx, `Slot`), como el resto de la aplicación: acá no hay
+   animación de CSS que se le cruce. */
+.ga-toasts-item { will-change: transform, opacity; }

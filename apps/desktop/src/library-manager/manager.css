@@ -351,4 +351,3 @@
 /* The room keeps 100 px free under the game grid so its last row can rise above the floating dock's search box
    (gameaccess-theme.css). The Manager has no dock over it and its own scroller ends there, so that band stayed empty
    at the foot of the screen (Seba, 2026-11-18): it goes back to the Manager. */
-html body .library-room:not(.surface-display):not(.surface-tablet) .library-room-grid:has(> .ga-manager-view) { padding-bottom: var(--ga-space-2) !important; }

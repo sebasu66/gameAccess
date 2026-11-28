@@ -6,18 +6,19 @@ import "./brand-wall.css";
 const ASPECT = 60 / (64 * 6);
 /** Clear of the top of the screen and of the bottom tabs. */
 const TOP = 98, GAP = 12;
-/** From the bezel to the word's box: none, so the letters (a few pixels inside their cell) almost touch the bezel. */
-const RIGHT_MARGIN = 0;
+/** De la barra de navegación a la caja de la palabra. */
+const RAIL_GAP = 6;
 /** Below this height the column is too narrow for the word to read as a wall drawing: it is not shown. */
 const MIN_HEIGHT = .4;
 
 /**
- * GAME / ACCESS sketched huge in the empty column right of the content (with the device frame):
- * the drawing the tab's LCD had, letter by letter on the brand turn's timing, but on the screen, against the
- * column's right side, each word centred on the window's height (ACCESS fills its six rows, GAME sits one row lower;
- * brand-wall.css), about the size of the view word on the left, and barely there: thin, semi-transparent lines.
- * Measured, because the column's width depends on the window and on the side panels; it shrinks to fit and hides
- * when there is no room.
+ * GAME / ACCESS dibujado enorme **al lado de la barra de navegación** (Seba, 2026-11-26): el dibujo que tenía el LCD
+ * de la pestaña, letra por letra con el tiempo del giro de la marca, pero sobre la pantalla, pegado a la barra, cada
+ * palabra centrada en el alto de la ventana (ACCESS llena sus seis filas y GAME va una fila más abajo;
+ * brand-wall.css), y apenas visible: líneas finas y transparentes.
+ *
+ * Antes vivía en la columna vacía de la derecha, al lado de Actividad. Se mide, porque el lugar depende de la
+ * ventana y de si la barra está abierta o cerrada; se achica para entrar y no se dibuja si no hay lugar.
  */
 export default function BrandWall() {
   const host = useRef<HTMLDivElement>(null);
@@ -25,32 +26,28 @@ export default function BrandWall() {
     let frame = 0;
     const place = () => {
       frame = 0;
-      const element = host.current, column = document.querySelector<HTMLElement>(".library-room-catalog");
+      const element = host.current, rail = document.querySelector<HTMLElement>(".ga-rail");
       if (!element) return;
-      if (!column) { element.dataset.fits = "false"; return; }
-      const box = column.getBoundingClientRect();
-      const contentRight = box.right - (parseFloat(getComputedStyle(column).paddingRight) || 0);
+      if (!rail) {
+        element.dataset.fits = "false";
+        document.documentElement.style.removeProperty("--ga-brand-wall-w");
+        return;
+      }
       const css = getComputedStyle(document.documentElement);
-      const frameRight = parseFloat(css.getPropertyValue("--ga-frame-right")) || 0;
       const frameBottom = parseFloat(css.getPropertyValue("--ga-frame-bottom")) || 0;
-      const deskRight = parseFloat(css.getPropertyValue("--ga-desk-right")) || 0;
-      // The screen starts under the app's title bar (desktop window only).
+      // La pantalla empieza debajo de la barra de título de la aplicación (solo en la ventana de escritorio).
       const offset = parseFloat(css.getPropertyValue("--ga-frame-offset")) || 0;
-      // The empty column: from the content's right edge to the bezel, or to an open right-hand side panel (which is as
-      // wide as --ga-desk-right plus the bezel's reach).
-      const right = window.innerWidth - frameRight - deskRight;
-      const space = right - contentRight;
-      // Centred on the window: as tall as fits between the top of the screen and the bottom tabs on both halves.
+      // Centrada en la ventana: tan alta como entre entre el techo de la pantalla y las pestañas de abajo.
       const half = (window.innerHeight - offset) / 2;
       const tall = 2 * Math.min(half - TOP, half - frameBottom - GAP);
-      const height = Math.min(tall, space * .8 / ASPECT);
-      const fits = height >= window.innerHeight * MIN_HEIGHT;
+      const fits = tall >= window.innerHeight * MIN_HEIGHT;
       element.dataset.fits = String(fits);
-      if (!fits) return;
-      element.style.setProperty("--wall-height", `${Math.round(height)}px`);
-      const width = height * ASPECT;
-      element.style.setProperty("--wall-left", `${Math.round(Math.max(contentRight + (space - width) / 2, right - RIGHT_MARGIN - width))}px`);
-      element.style.setProperty("--wall-top", `${Math.round(offset + half - height / 2)}px`);
+      if (!fits) { document.documentElement.style.removeProperty("--ga-brand-wall-w"); return; }
+      element.style.setProperty("--wall-height", `${Math.round(tall)}px`);
+      element.style.setProperty("--wall-left", `${Math.round(rail.getBoundingClientRect().right + RAIL_GAP)}px`);
+      element.style.setProperty("--wall-top", `${Math.round(offset + half - tall / 2)}px`);
+      // El contenido no se le encima: deja libre lo que ocupa el dibujo (nav-rail.css le suma su propio aire).
+      document.documentElement.style.setProperty("--ga-brand-wall-w", `${Math.ceil(RAIL_GAP + tall * ASPECT)}px`);
     };
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(place); };
     window.addEventListener("resize", schedule);
@@ -58,7 +55,8 @@ export default function BrandWall() {
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     let watched: Element | null = null;
     const watch = () => {
-      const column = document.querySelector(".library-room-catalog");
+      // Se vuelve a medir cuando la barra cambia de ancho (angosta o abierta).
+      const column = document.querySelector(".ga-rail");
       if (column && column !== watched) { if (watched) resize?.unobserve(watched); watched = column; resize?.observe(column); }
       schedule();
     };

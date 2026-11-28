@@ -219,8 +219,8 @@ export class DigitalProcessManager {
   async thaw(game: CatalogGame) { return this.execute("thaw", game); }
   /** After a closed app: every freeze cut short, put back in a safe state by the launcher (or still running). */
   freezeRecover() { return this.execute("freeze-recover", {id:0,name:""} as CatalogGame); }
-  /** Freeze at most one game unused for a month (Windows compression) or three (deep freeze). */
-  autoFreeze(days = 30) { return this.execute("library-autofreeze", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ freeze_days: days, deep_days: days * 3 })); }
+  /** Compress at most one game unused for the given days (Windows compression). */
+  autoFreeze(days = 30) { return this.execute("library-autofreeze", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ freeze_days: days })); }
   /** The player's own name for the game in their library; "" goes back to the download source's name. */
   setLabel(game: CatalogGame, label: string) { return this.execute("set-label", game, undefined, undefined, label); }
   /** How healthy a download source is (seeds and peers of a torrent, or whether a direct link answers). Checked locally. */

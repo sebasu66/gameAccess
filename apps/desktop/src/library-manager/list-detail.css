@@ -11,12 +11,22 @@
   padding: var(--ga-space-2); border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-surface); }
 .lm-detail-pane.is-empty { align-content: center; min-height: var(--ga-lm-cover-max-h); }
 .lm-detail-many { margin: 0; color: var(--ga-orange-ink); font: var(--ga-hint-font); }
-/* La portada ocupa todo el ancho del detalle, pegada a sus bordes, con la cabecera debajo. */
+/*
+ * La imagen ocupa todo el ancho del detalle, pegada a sus bordes, con la cabecera debajo, y **tiene su lugar
+ * guardado**: la caja lleva la proporción de la apaisada de Steam (Seba, 2026-11-28), así que mide lo mismo con
+ * imagen, mientras baja o sin ninguna, y la ficha no salta.
+ */
 .lm-detail-art { margin: calc(var(--ga-space-2) * -1) calc(var(--ga-space-2) * -1) 0; overflow: hidden;
+  /* El lugar se guarda con el relleno de arriba en porcentaje, que se mide contra el ancho: la fila de la
+     grilla lo cuenta siempre, cosa que con `aspect-ratio` no pasaba y la fila quedaba en cero. */
+  height: 0; padding-top: var(--ga-lm-wide-pad);
   border-radius: calc(var(--ga-radius-l) - var(--ga-nav-line-w)) calc(var(--ga-radius-l) - var(--ga-nav-line-w)) 0 0; background: var(--ga-surface-2); }
-.lm-detail-art > * { display: block; width: 100%; }
+/* La caja lleva la proporción y lo de adentro la llena, colocado: así el alto sale de la proporción y no de lo
+   que haya adentro. Con la proporción en el hijo, la fila de la grilla se medía en cero y la imagen se salía por
+   abajo, encima del nombre; con el hijo en el flujo normal, pasaba lo mismo al revés. */
+.lm-detail-art > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 /* `!important` porque SteamCover fija `object-fit` en el atributo style: acá la portada recorta para llenar el ancho. */
-.lm-detail-art img { display: block; width: 100%; max-height: var(--ga-lm-cover-max-h); object-fit: cover !important; object-position: center top; }
+.lm-detail-art img { display: block; width: 100%; height: 100%; object-fit: cover !important; object-position: center top; }
 .lm-detail-head { display: grid; gap: var(--ga-space-1); }
 .lm-detail-name { --ga-heading-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
 .lm-detail-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); margin: 0; }
@@ -61,7 +71,7 @@
 .lm-status-link:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-orange); outline-offset: var(--ga-switch-focus-offset); }
 
 /* La imagen apaisada (GameDetail.DetailArt): entra entera, así que no se pasea como la carta vertical. */
-.lm-detail-art img.lm-detail-wide { max-height: var(--ga-lm-wide-max-h); object-fit: cover !important; object-position: center center; animation: none; }
+.lm-detail-art img.lm-detail-wide { object-fit: cover !important; object-position: center center; animation: none; }
 
 /* Lo que le falta al juego: el aviso y su texto separados, y el texto alineado bajo sí mismo y no bajo el icono. */
 .lm-needs ul { display: grid; gap: var(--ga-space-1); margin: var(--ga-space-1) 0 0; padding: 0; list-style: none; }

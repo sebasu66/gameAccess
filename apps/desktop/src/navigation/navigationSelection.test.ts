@@ -23,8 +23,10 @@ describe("selección del nuevo panel", () => {
     expect(shellMode("home", undefined, getNavigationSelection().homeMode)).toBe("gameAccess");
   });
 
-  it("el lugar sale de la pantalla: los chicos son Control parental, y en los juegos manda el área y su sección", () => {
-    expect(shellMode("kids", undefined, "gameAccess")).toBe("parental");
+  it("el lugar sale de la pantalla: los chicos son Configuración › Control parental, y en los juegos manda el área y su sección", () => {
+    // Control parental dejó de ser un modo: es una sección de Configuración, y su pantalla es la del chico
+    // (navigationTree.ts, Seba 2026-11-26).
+    expect(shellMode("kids", undefined, "gameAccess")).toBe("settings");
     expect(shellMode("settings", undefined, "explore")).toBe("settings");
     expect(shellMode("downloads", "library", "gameAccess")).toBe("manage");
     expect(shellMode("games", "library", "gameAccess", "manager")).toBe("manage");

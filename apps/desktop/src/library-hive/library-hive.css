@@ -112,8 +112,37 @@
   font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase;
   text-shadow: var(--ga-hive-name-shadow);
 }
-/* Vista inmersiva (Seba, 2026-11-22): acá no van los controles de la grilla. Quedan la búsqueda, que filtra los
-   juegos que entran al panal y por eso sí sirve, y el selector de vista, que es por donde se sale. */
+/* El juego al que llevó el buscador queda señalado: a color, con el borde encendido y su nombre puesto, hasta que se
+   escriba otra cosa. Sin esto, llegar al hexágono y no saber cuál era no servía de nada (Seba, 2026-11-27). */
+.ga-hive-game.is-found { filter: none; }
+.ga-hive-game.is-found .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
+
+/* La lista de a dónde ir: apoyada al costado derecho de la vista, por encima del panal. */
+.ga-hive-find {
+  position: absolute; top: var(--ga-hive-find-top); right: var(--ga-hive-find-side); z-index: 1;
+  display: flex; flex-direction: column; gap: var(--ga-hive-find-gap);
+  width: var(--ga-hive-find-w); max-height: var(--ga-hive-find-max-h); overflow: auto;
+  padding: var(--ga-hive-find-pad); box-sizing: border-box;
+  border: var(--ga-nav-line-w) solid var(--ga-card-ring); border-radius: var(--ga-card-radius);
+  background: var(--ga-card-bg); backdrop-filter: var(--ga-card-glass); box-shadow: var(--ga-card-shadow);
+}
+.ga-hive-find-head { margin: 0; padding: 0 var(--ga-hive-find-pad); color: var(--ga-muted); font: var(--ga-label-font); }
+.ga-hive-find-list { display: flex; flex-direction: column; gap: var(--ga-hive-find-gap); margin: 0; padding: 0; list-style: none; }
+.ga-hive-find-go {
+  display: flex; flex-direction: column; gap: var(--ga-hive-find-gap); width: 100%;
+  padding: var(--ga-hive-find-row-pad); cursor: pointer; text-align: left;
+  border: 0; border-radius: var(--ga-hive-chip-radius); background: transparent;
+  transition: background var(--ga-hive-time), color var(--ga-hive-time);
+}
+.ga-hive-find-go:hover, .ga-hive-find-go:focus-visible { background: var(--ga-hive-face-hover); outline: none; }
+.ga-hive-find-go[aria-current="true"] { background: var(--ga-hive-face-on); }
+.ga-hive-find-go:disabled { cursor: default; opacity: var(--ga-hive-dull); }
+.ga-hive-find-name { color: var(--ga-white); font: var(--ga-label-font); }
+.ga-hive-find-where { color: var(--ga-muted); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; }
+.ga-hive-find-go[aria-current="true"] .ga-hive-find-where { color: var(--ga-accent); }
+
+/* Vista inmersiva (Seba, 2026-11-22): acá no van los controles de la grilla. Queda la búsqueda —que no filtra el
+   panal: muestra a dónde ir (`.ga-hive-find`)— y el selector de vista, que es por donde se sale. */
 body.ga-hive-on .ga-library-pills,
 body.ga-hive-on .ga-strip-info,
-body.ga-hive-on .library-catalog-filter-actions > :not(.ga-view-switch) { display: none !important; }
+body.ga-hive-on .library-catalog-filter-actions { display: none !important; }

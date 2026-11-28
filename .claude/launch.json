@@ -95,6 +95,20 @@
         "--strictPort"
       ],
       "port": 8793
+    },
+    {
+      "name": "pocketdm-nav",
+      "runtimeExecutable": "apps/api/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8794",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "examples/pocketdm-navegacion"
+      ],
+      "port": 8794
     }
   ]
 }

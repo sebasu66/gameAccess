@@ -9,6 +9,7 @@
  * It replaces the row that unfolded (§4.20b): the log lives here, so the grid is only a list.
  */
 import { useEffect, useRef, useState } from "react";
+import { heroArt } from "../activity/activityFeed";
 import { AlertTriangle, ScrollText } from "lucide-react";
 import { EyeSlash } from "@phosphor-icons/react";
 import { useI18n } from "../i18n";
@@ -19,7 +20,7 @@ import { GaButton } from "../components/ga/Buttons";
 import type { RowAction } from "./RowExpand";
 import { ArtworkFallback } from "../GameArt";
 import { digitalProcessManager, type LibraryGame } from "../catalog/DigitalProcessManager";
-import { isHiddenGame, useGameCards } from "../gameCard";
+import { getGameCard, isHiddenGame, useGameCards } from "../gameCard";
 import { libraryDemo } from "../libraryScan";
 import { isSteamOwned } from "../steamLibrary";
 import { uiDemo } from "../devDemo/uiDemo";
@@ -52,8 +53,19 @@ function GameLog({ game, c }: { game: LibraryGame; c: LibraryCopy }) {
  * casi entera o se achica hasta no leerse. Steam trae las dos; acá va la horizontal, que es la que entra. Si el juego
  * no la tiene, cae en la carta de siempre.
  */
+/**
+ * El arte del juego, **la imagen ancha** (Seba, 2026-11-28): la apaisada grande que publica Steam
+ * (`library_hero.jpg`, 1920 × 620), que es la que está hecha para ponerse de fondo detrás de algo. La del
+ * catálogo (`header.jpg`, 460 × 215) trae el título quemado y queda de reserva.
+ *
+ * El lugar lo guarda la caja (`.lm-detail-art`, con su proporción fija), así que la ficha no pega un salto
+ * cuando la imagen termina de bajar ni se encoge cuando el juego no tiene ninguna.
+ */
 function DetailArt({ game, name }: { game: CatalogGameType; name: string }) {
-  const wide = game.header_image ?? game.capsule_image ?? null;
+  const appId = game.app_id ?? null;
+  // La del jugador manda sobre la de Steam (gameCard.ts).
+  const own = getGameCard(game).banner;
+  const wide = own ?? game.hero_image ?? (appId ? heroArt(appId) : null) ?? game.header_image ?? game.capsule_image ?? null;
   if (wide) return <img className="lm-detail-wide" src={wide} alt="" draggable={false} />;
   return game.app_id || game.id ? <SteamCover game={game} /> : <ArtworkFallback name={name} />;
 }

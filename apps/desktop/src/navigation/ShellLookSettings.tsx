@@ -14,7 +14,7 @@ import { GaButton } from "../components/ga/Buttons";
 import { Field, Seg, Slider } from "../ModeRailSettings";
 import { useI18n, type TranslationKey } from "../i18n";
 import {
-  DEFAULT_WORD, SHELL_PARAMS, WORD_ANIMATIONS, WORD_FONTS, currentCssValue, saveShellLook, useShellLook,
+  DEFAULT_WORD, PAGE_MOTIONS, SHELL_PARAMS, WORD_ANIMATIONS, WORD_FONTS, currentCssValue, saveShellLook, useShellLook,
   type ShellLook, type ShellParamKey, type ShellStyle, type WordPrefs,
 } from "./shellLook";
 import { FigureControl, GradientControl, ModeChoice, PaletteControl, VariationsControl, WordFontControl } from "./SceneLookControls";
@@ -108,6 +108,12 @@ export function LegacyShellLookSettings({ tab }: { tab: "style" | "details" }) {
         <Seg label={t("lookStyle")} value={String(look.style)} onChange={value => save({ style: Number(value) as ShellStyle })}
           options={([1, 2, 3, 4] as const).map(n => [String(n), t("lookStyleN", { n })] as [string, string])} />
         <p className="ga-style-hint">{t("lookStyleHint")}</p>
+      </Field>
+      {/* Cómo se pasa de una página a otra: la navegación es rápida, pero el cambio se ve (shellLook.ts). */}
+      <Field label={t("lookPageMotion")} wide>
+        <Seg label={t("lookPageMotion")} value={look.pageMotion} onChange={value => save({ pageMotion: value as ShellLook["pageMotion"] })}
+          options={PAGE_MOTIONS.map(name => [name, t(`lookPage_${name}` as TranslationKey)] as [typeof name, string])} />
+        <p className="ga-style-hint">{t("lookPageMotionHint")}</p>
       </Field>
     </fieldset>}
     <fieldset>

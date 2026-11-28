@@ -9,12 +9,22 @@
 import { useSyncExternalStore } from "react";
 import { dur, gsap } from "./motion/gsap";
 import { nextFrame, queueTransition } from "./motion/transitions";
+import { opensOn } from "./startupPreferences";
 
 export type AppScreen = "games" | "home" | "kids" | "settings" | "downloads";
 
-let screen: AppScreen = "games";
+/**
+ * **La aplicación abre donde tiene que abrir, de una** (Seba, 2026-11-28). Antes empezaba siempre en los juegos y,
+ * una vez lista, se iba a la pantalla elegida con su animación: se veía Explorar y enseguida un salto a Novedades.
+ * La pantalla de arranque se decide acá, antes de dibujar nada, así que el primer cuadro ya es el bueno.
+ */
+const first: AppScreen = opensOn("home") ? "home" : "games";
+/** La pantalla de arranque se dibuja visible: no hay cambio de modo que la traiga (GaScreen la nace escondida). */
+export const bornVisible = (mode: AppScreen) => mode === first && screen === first && target === first;
+let screen: AppScreen = first;
 // The last mode asked for (queued changes run in order; asking again for it adds nothing).
-let target: AppScreen = "games";
+let target: AppScreen = first;
+if (typeof document !== "undefined" && first !== "games") document.documentElement.classList.add("ga-screen-on");
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
@@ -37,6 +47,12 @@ function apply(next: AppScreen) {
   screen = next;
   if (typeof document !== "undefined") document.documentElement.classList.toggle("ga-screen-on", next !== "games");
   for (const listener of listeners) listener();
+}
+
+/** Deja la aplicación en una pantalla sin animarla, como si acabara de abrir ahí (tests). */
+export function resetAppScreen(next: AppScreen = first): void {
+  target = next;
+  apply(next);
 }
 
 export function setAppScreen(next: AppScreen) {

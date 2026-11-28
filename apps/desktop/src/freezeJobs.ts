@@ -306,7 +306,7 @@ export async function recoverFreezes(): Promise<void> {
         { label: translate("freezeCutResume"), kind: "frost", run: () => { hideNotice(); startFreezeJob(game, "freeze"); } });
     } else if (item.outcome === "discarded") {
       text = translate("freezeCutDiscarded", { percent });
-      actions.push({ label: translate("freezeCutAgain"), kind: "frost", run: () => { hideNotice(); startFreezeJob(game, "deep"); } });
+      actions.push({ label: translate("freezeCutAgain"), kind: "frost", run: () => { hideNotice(); startFreezeJob(game, "freeze"); } });
     } else if (item.action === "move") {
       if (item.outcome === "resumable") {
         text = translate("moveCutResumable", { percent });

@@ -125,8 +125,8 @@ def test_automatic_freezing_follows_the_days_without_play(tmp_path):
     assert auto.auto() == [{"app_id": 1, "ok": True, "level": "freeze"}]
     assert auto.auto() == []                                   # already at that level
     clock["now"] = played + 100 * DAY
-    assert auto.auto() == [{"app_id": 1, "ok": True, "level": "deep"}]
-    assert auto.record(1)["level"] == "deep"
+    assert auto.auto() == []                                   # there is no second level
+    assert auto.record(1)["level"] == "freeze"
 
 
 def test_runner_freezes_thaws_and_forgets_on_uninstall(tmp_path):
@@ -134,7 +134,7 @@ def test_runner_freezes_thaws_and_forgets_on_uninstall(tmp_path):
     runner = DigitalProcessRunner(storage)
     # The runner builds its own freezer; in the test no game is running.
     with patch.object(GameFreezer, "_target", lambda self, app_id, name: storage.folder(app_id, name)):
-        assert runner.run("deep-freeze", 1, "Alpha")["frozen"]["level"] == "deep"
+        assert runner.run("deep-freeze", 1, "Alpha")["frozen"]["level"] == "freeze"
         assert runner.run("thaw", 1, "Alpha")["thawed"] is True
         assert runner.run("freeze", 1, "Alpha")["frozen"]["level"] == "freeze"
         assert runner.run("uninstall", 1, "Alpha")["ok"]

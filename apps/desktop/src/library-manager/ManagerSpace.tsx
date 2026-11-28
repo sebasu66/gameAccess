@@ -6,10 +6,10 @@
  *     is on; with more than one disk for installing, that disk is a dropdown that moves the game;
  *   - the moves going on, under the grid (this is where a move belongs; Activity links here);
  *   - beside them, the disks one above the other, each with what it may be used for (install, downloads).
- * The whole section scrolls with the app's round scrollbar (`scrollRef`).
+ * Wide, only the games scroll (their own bar, with the search above); the words and the disks stay put.
  */
-import { useEffect, useMemo, useState, type CSSProperties, type RefObject } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, RefreshCw, Snowflake } from "lucide-react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, HardDrive, RefreshCw } from "lucide-react";
 import { useI18n, type TranslationKey } from "../i18n";
 import { scanLibrary, useLibraryScan } from "../libraryScan";
 import type { DriveRole, LibraryDrive, LibraryGame } from "../catalog/DigitalProcessManager";
@@ -42,7 +42,7 @@ function DriveMark({ letter, title }: { letter: string; title?: string }) {
   return <span className="lm-drive-mark" title={title} style={{ "--lm-drive": driveColor(letter) } as CSSProperties}><i aria-hidden="true" />{letter}</span>;
 }
 
-/** The column of words: how it works, the policy as it stands, and the two actions at the foot. */
+/** The column of words, in two panels: how it works on top; the policy as it stands and the actions at the foot. */
 function SpaceAside({ drives }: { drives: LibraryDrive[] }) {
   const { t } = useI18n();
   const { rescanning } = useLibraryDrives();
@@ -55,24 +55,30 @@ function SpaceAside({ drives }: { drives: LibraryDrive[] }) {
   };
   const order = (role: DriveRole) => policyOrder(drives, role).map(drive => drive.letter);
 
+  const uses: Array<[DriveRole, string]> = [["install", t("spaceRoleInstall")], ["download", t("spaceRoleDownload")]];
+
   return <aside className="lm-space-aside">
-    <section className="lm-space-part">
+    <section className="lm-space-card is-about">
       <h3 className="ga-heading">{t("spaceAsideTitle")}</h3>
       <p className="lm-space-lead">{t("spaceDrivesLead")} {t("spacePolicyHint")} {t("spaceReserveHint")}</p>
     </section>
-    <section className="lm-space-part">
+    <section className="lm-space-card">
       <span className="ga-label">{t("spacePolicyNow")}</span>
-      <dl className="lm-space-order">
-        <dt>{t("spaceRoleInstall")}</dt><dd>{order("install").length ? order("install").map(letter => <DriveMark key={letter} letter={letter} />) : "—"}</dd>
-        <dt>{t("spaceRoleDownload")}</dt><dd>{order("download").length ? order("download").map(letter => <DriveMark key={letter} letter={letter} />) : "—"}</dd>
-      </dl>
-    </section>
-    <section className="lm-space-part lm-space-actions" role="group" aria-label={t("spaceActionsLabel")}>
-      <GaButton icon={<RefreshCw size={16} aria-hidden="true" className={rescanning ? "spin" : undefined} />} disabled={rescanning} onClick={() => void rescan()}>
-        {rescanning ? t("spaceRescanBusy") : t("spaceRescan")}
-      </GaButton>
-      <GaButton disabled={Boolean(job && !job.finished)} onClick={() => setFreeing(true)}>{t("spaceFreeOpen")}</GaButton>
-      <GaButton onClick={() => setAutoZip(true)}>{t("autoZipOpen")}</GaButton>
+      <table className="lm-grid lm-space-policy">
+        <thead><tr><th scope="col">{t("spacePolicyUse")}</th><th scope="col">{t("spacePolicyDisks")}</th></tr></thead>
+        <tbody>{uses.map(([role, label]) => <tr key={role}>
+          <th scope="row">{label}</th>
+          <td><span className="lm-space-policy-disks">{order(role).length ? order(role).map(letter => <DriveMark key={letter} letter={letter} />) : "—"}</span></td>
+        </tr>)}</tbody>
+      </table>
+      {/* The same buttons as the game's panel (GameDetail.DetailActions): the main one first, all full width. */}
+      <div className="ga-actions lm-detail-acts" role="group" aria-label={t("spaceActionsLabel")}>
+        <GaButton variant="primary" icon={<HardDrive size={16} aria-hidden="true" />} disabled={Boolean(job && !job.finished)} onClick={() => setFreeing(true)}>{t("spaceFreeOpen")}</GaButton>
+        <GaButton icon={<RefreshCw size={16} aria-hidden="true" className={rescanning ? "spin" : undefined} />} disabled={rescanning} onClick={() => void rescan()}>
+          {rescanning ? t("spaceRescanBusy") : t("spaceRescan")}
+        </GaButton>
+        <GaButton icon={<Archive size={16} aria-hidden="true" />} onClick={() => setAutoZip(true)}>{t("autoZipOpen")}</GaButton>
+      </div>
     </section>
     {/* Freeing a disk takes the whole window: while it moves games nothing else can be done (§4.45). */}
     {freeing || (job && !job.finished) ? <FreeDiskWizard drives={drives} onClose={() => setFreeing(false)} /> : null}
@@ -100,13 +106,14 @@ const playedTip = (game: LibraryGame, t: (key: TranslationKey, values?: Record<s
 /** One grid of Game Access's own games with the disk each is on; the disk moves it (with more than one install disk). */
 function SpaceGames({ games, drives, moving, onZip }: { games: LibraryGame[]; drives: LibraryDrive[]; moving: boolean; onZip: (game: LibraryGame, mode: FreezeMode) => void }) {
   const { t } = useI18n();
+  const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "size", dir: -1 });
   const installs = drives.filter(drive => drive.roles?.install);
-  const rows = useMemo(() => [...games].sort((a, b) => {
+  const rows = useMemo(() => games.filter(game => game.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).sort((a, b) => {
     const by = sort.key === "name" ? a.name.localeCompare(b.name) : sort.key === "size" ? (a.size_bytes ?? 0) - (b.size_bytes ?? 0)
       : sort.key === "played" ? (idleDays(b) ?? Number.MAX_SAFE_INTEGER) - (idleDays(a) ?? Number.MAX_SAFE_INTEGER) : driveOf(a.folder).localeCompare(driveOf(b.folder));
     return by * sort.dir || a.name.localeCompare(b.name);
-  }), [games, sort]);
+  }), [games, sort, query]);
   const header = (key: SortKey, label: string) => {
     const active = sort.key === key;
     const Icon = !active ? ArrowUpDown : sort.dir === 1 ? ArrowUp : ArrowDown;
@@ -115,7 +122,13 @@ function SpaceGames({ games, drives, moving, onZip }: { games: LibraryGame[]; dr
         {label}<Icon size={14} aria-hidden="true" /></button></th>;
   };
   if (!games.length) return <p className="ga-hint">{t("spaceGamesNone")}</p>;
-  return <div className="lm-grid-wrap lm-space-grid">
+  return <>
+  <label className="ga-path-control">
+    <span>{t("spaceSearch")}</span>
+    <input type="search" value={query} placeholder={t("spaceSearchHint")} onChange={event => setQuery(event.target.value)} />
+  </label>
+  {rows.length ? null : <p role="status" className="ga-hint">{t("spaceSearchNone")}</p>}
+  <div className="lm-grid-wrap lm-space-grid">
     <table className="lm-grid">
       <thead><tr>{header("name", t("lmColName"))}{header("size", t("lmColSize"))}{header("played", t("spaceColPlayed"))}{header("drive", t("spaceColDrive"))}<th aria-label={t("lmColActions")} /></tr></thead>
       <tbody>{rows.map(game => {
@@ -135,15 +148,16 @@ function SpaceGames({ games, drives, moving, onZip }: { games: LibraryGame[]; dr
           </td>
           {/* Compressing a game is freezing it: the same question and the same job as the Library Manager's menu. */}
           <td className="lm-space-zip">
-            {game.frozen === "deep" ? <span className="lm-space-zip-state" role="img" aria-label={t("spaceDeepFrozen")} title={t("spaceZipDeep")}><Snowflake aria-hidden="true" /></span>
-              : zippable(game) ? <GaButton className={game.frozen ? "is-frozen" : undefined} aria-label={game.frozen ? t("spaceUnzip") : t("spaceZip")}
-                title={game.frozen ? t("spaceUnzipTip") : t("spaceZipTip")} disabled={moving} onClick={() => onZip(game, game.frozen ? "thaw" : "freeze")}
-                icon={game.frozen ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />} /> : null}
+            {/* One level of compression. A game left in the old deep archive offers the same way back. */}
+            {zippable(game) || game.frozen === "deep" ? <GaButton className={game.frozen ? "is-frozen" : undefined}
+              title={game.frozen ? t("spaceUnzipTip") : t("spaceZipTip")} disabled={moving} onClick={() => onZip(game, game.frozen ? "thaw" : "freeze")}
+              icon={game.frozen ? <ArchiveRestore size={16} aria-hidden="true" /> : <Archive size={16} aria-hidden="true" />}>{game.frozen ? t("spaceUnzip") : t("spaceZip")}</GaButton> : null}
           </td>
         </tr>;
       })}</tbody>
     </table>
-  </div>;
+  </div>
+  </>;
 }
 
 /** The moves going on (and the one just ended), with their bar and cancel; while shown here they are not repeated in
@@ -218,14 +232,14 @@ function SpaceDisk({ drive, activity }: { drive: LibraryDrive; activity: DiskAct
     </div>
     {/* The second band: what the disk holds, and the warning when it is under its reserve. */}
     <div className="lm-bay-count">
-      <span>{t("spaceDriveGames", { count: drive.games })}</span>
+      {roles.install || roles.download ? <span>{t("spaceDriveGames", { count: drive.games })}</span> : null}
       {drive.too_full ? <span className="lm-disk-tag is-warn" title={t("spaceTooFullTip", { size: formatBytes(drive.reserve_bytes ?? 0) })}>{t("spaceTooFull")}</span> : null}
     </div>
     {tip ? <p role="status" className="ga-status is-warn lm-bay-tip">{tip}</p> : null}
   </article>;
 }
 
-export default function ManagerSpace({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement> }) {
+export default function ManagerSpace() {
   const { locale, t } = useI18n(); const c = copy[locale] ?? copy.es;
   const { games, summary, scanning } = useLibraryScan();
   const { drives, loading } = useLibraryDrives();
@@ -245,7 +259,7 @@ export default function ManagerSpace({ scrollRef }: { scrollRef?: RefObject<HTML
   // Only the games Game Access downloaded and manages: not linked folders, not Steam's or other accounts', whole.
   const ours = games.filter(game => game.app_id != null && !game.linked && !isSteamOwned(game) && !game.library && !game.partial && game.folder && (game.size_bytes ?? 0) > 0);
 
-  return <section ref={scrollRef} className="lm-space">
+  return <section className="lm-space">
     {!drives ? <p role="status" className="ga-hint">{loading || scanning ? c.scanning : t("spaceDrivesNone")}</p> : <>
       <div className="lm-space-cols">
         {/* Wide enough, the words are a column of their own beside the games and the rack; narrow, they go on top. */}

@@ -127,3 +127,16 @@ html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .glass-action:is(
 .ga-detail-dl-facts dd { margin: var(--ga-detail-wide-ring) 0 0; overflow-wrap: anywhere; color: var(--ga-text-ink); font: var(--ga-field-font); }
 /* Grown over the new detail, the controls stay at the bottom right (the old detail's rule lifts them beside its close). */
 html body .ga-game-detail.ga-game-detail-wide .library-detail-media.is-expanded .library-room-media-controls { top: auto !important; right: var(--ga-space-3) !important; bottom: var(--ga-space-3) !important; }
+
+/* El video grande no se traba (Seba, 2026-11-24). Mientras la imagen ocupa todo el detalle, cada cuadro del video
+   obligaba a rehacer los vidrios esmerilados que tiene encima y detrás (el diálogo, el velo del fondo y la pastilla
+   de controles), y además se seguían componiendo la captura y el velo que quedan abajo. Nada de eso se ve con el
+   video arriba, así que se apaga mientras dura. */
+.ga-detail-overlay:has(.library-detail-media.is-expanded)::before,
+.ga-game-detail.ga-game-detail-wide:has(.library-detail-media.is-expanded),
+html body .ga-game-detail.ga-game-detail-wide .library-detail-media.is-expanded .library-room-media-controls {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ga-wide-media .library-detail-media.is-expanded .library-room-feature-shade { display: none; }
+.ga-wide-media .library-room-feature-media:has(.library-room-video.is-ready) .library-room-hero-layer { visibility: hidden; }

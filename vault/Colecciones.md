@@ -17,6 +17,120 @@ actualizado: 2026-11-19
 5. **Pertenencia en dos capas.** El paquete trae la plantilla, el arte y *opcionalmente* qué juegos (por app id de Steam o por concepto de género); la asignación local del usuario suma y resta encima. Así sirve igual un paquete que viene con juegos y uno vacío que el usuario llena desde el Manager.
 6. **El importador valida antes de guardar.** Una colección existe en la aplicación solo después de pasar la validación.
 
+## Cada colección es una página de Jugar (2026-11-27)
+
+> «La aplicación siempre está en una página y el menú tiene que coincidir con eso» (Seba). Las vistas de Jugar
+> —grilla, mazos, colmena— ya eran páginas hermanas; las colecciones y el asistente que las crea entran al mismo
+> nivel. Esto corrige lo que decía el árbol el 26: las colecciones **no** son nivel 3.
+
+Cómo quedó:
+
+- `collections/collections.ts` es el almacén de la **capa local** (la del punto 5 de las decisiones): nombre y
+  juegos asignados a mano, guardado en el navegador. El paquete importado —plantilla, arte, sus propios juegos—
+  todavía no existe; cuando llegue, se guarda al lado y una colección pasa a tener, además, de dónde salió.
+- `navigationTree.ts` deja de ser del todo estático: `placeSections(place, collections)` devuelve las secciones
+  escritas más una por colección (`col:<id>`), y «+ Colección» queda siempre al final. La barra, el título del
+  contenido y la selección usan esa función, no el árbol pelado.
+- `CollectionWizard.tsx` es «+ Colección»: el asistente de la casa (`components/ga/Wizard.tsx`) con dos pasos
+  —el nombre y los juegos—. Al crearla, la aplicación se va a la colección nueva, que ya es otra página.
+- Mirar una colección es la grilla con sus juegos nada más (`LibraryRoom.tsx`). En una colección el bento **no**
+  agrega las carpetas sueltas que el Manager marca con problemas: ahí la lista es la que armó el jugador.
+- Crear una colección pide PLUS (`planLocks.ts`), como dice el encabezado de esta nota; mirar una ya creada, no.
+
+## Cambiar una colección: un panel que flota (2026-11-27)
+
+Primero se probó en **una segunda columna pegada a la barra** de navegación (la columna 2 del prototipo
+`examples/GA Arbol de Navegacion`). Seba la vio y la bajó: *«se mete en el medio»*. Quedó, en su lugar,
+`components/ga/FloatPanel.tsx`: **un panel chico que flota y se puede mover**, sin humo, sin fondo oscuro y sin
+atrapar el foco, que se agarra de su barra y se corre a donde no moleste. Es la pieza para cualquier trabajo que se
+haga **sobre** el contenido, no en vez de él; dónde lo dejaron se recuerda por panel.
+
+Con el panel abierto, la página de la colección muestra **toda la biblioteca** con los suyos encendidos: los juegos
+se ponen y se sacan **tocándolos en la grilla**. Se guarda al toque; no hay botón de guardar. El panel tiene el
+nombre, la distribución, el panel del costado y su imagen, y abajo borrar la colección, que pregunta antes.
+
+De paso se sacó el dibujo enorme de GAME / ACCESS al costado del contenido (`BrandWall.tsx`): se comía una columna
+y quedaba en el medio (Seba, 2026-11-27).
+
+## La distribución y el panel del costado
+
+Las cinco distribuciones son **las maquetas que ya están en el repositorio**, `examples/colecciones` (el Encargo 2
+de esta nota, que estaba hecho): mosaico, barras diagonales, fila horizontal, mazos y estante. El modelo ya las
+nombra y el panel ya las ofrece; **todavía se dibujan todas como el mosaico**, y traerlas de esas maquetas —con su
+banner, su paginado y su selección— es el trabajo que sigue.
+
+Aparte de la distribución, una colección puede mostrar **el panel vertical de la izquierda**, el que antes usaba la
+navegación de escena (`collections/CollectionScene.tsx`): la imagen que el jugador le ponga, el humo y el
+resplandor de la escena —los mismos tokens, no valores nuevos— y el nombre escrito de abajo hacia arriba. La imagen
+se guarda adentro de la colección, en el navegador, así que tiene tope (900 KB) y, si no entra, se avisa.
+
+## La página de una colección es del jugador (2026-11-27)
+
+- **El panel del costado ocupa su propio lugar.** La página pasa a dos columnas mientras está puesto —el panel y el
+  resto— y corre los juegos hacia la derecha; antes flotaba encima con posición absoluta y le pasaba por arriba a
+  la primera columna de carátulas.
+- **Abre siempre con alguien.** Los personajes que vienen con la aplicación van en
+  **`apps/desktop/src/assets/personajes/`**: lo que esté ahí aparece solo, sin lista que mantener (el empaquetador
+  los recoge con `import.meta.glob`, les pone su huella y los mete en el instalador). Sirven `.webp`, `.png`,
+  `.jpg` y `.avif`, mejor verticales y recortados. Mientras la carpeta esté vacía se usan las cuatro figuras de la
+  escena que ya trae la aplicación. En el panel flotante hay una fila de caritas para elegir, y además se puede
+  poner una imagen propia, que le gana al personaje.
+- **No se muestra arriba ni el camino ni el título**: la columna de la izquierda ya dice cuál es la colección, y
+  acá el lienzo es del jugador, así que no se lo invade con interfaz genérica (Seba). De la barra de siempre queda
+  **la lupa**: el campo aparece solo si la tocás, y al lado está el lápiz para cambiar la colección.
+- En el resto de la aplicación, ese encabezado —el lugar y la sección— quedó **chico y en una línea**, pegado
+  arriba, a la altura de la barra de búsqueda.
+
+## La primera distribución: barras diagonales
+
+`collections/CollectionRace.tsx`, traída de `examples/colecciones/carreras.html`: cinco barras inclinadas y
+pegadas, con la carátula adentro; la que está bajo el puntero se ensancha, muestra su nombre grande y saca sus dos
+botones, jugar y la ficha. Las flechas pasan de a cinco. El ángulo (−14°), cuántas entran y cuánto se ensancha la
+elegida son los parámetros de la maqueta y viven en `templates/base.css`.
+
+## Una sexta distribución, anotada: el «domo» (2026-11-27)
+
+Seba encontró un componente de React —una galería en domo— y preguntó si es fácil de integrar. **La mitad sí, y es
+la mitad buena.** Queda anotado para cuando le toque; sería una distribución más de colección, nunca la grilla de
+la biblioteca.
+
+Qué es: una pared infinita de carátulas sobre un campo de alturas —un cuenco cóncavo, así se mira *hacia adentro*
+del domo— con una lupa gaussiana bajo el puntero que levanta esa zona hacia el jugador. Se arrastra, tiene inercia,
+las baldosas se reciclan al dar la vuelta y cada una se inclina según la pendiente del campo.
+
+**Lo que hay que tirar de ese paquete:**
+
+- `components.json`, el registro de AlignUI/shadcn y su `src/index.css`: reemplaza nuestros tokens de color, los
+  radios, la tipografía (Geist) y las escalas de texto. Es lo contrario de los tres niveles.
+- Sus clases: están escritas para **Tailwind v4** (`@import "tailwindcss"`, `@theme inline`, `size-full`,
+  `bg-linear-to-t`, variantes `data-dragging:`) y acá hay **3.4.19**; varias no existen.
+- Usa `ref` como prop común, que es **React 19**; estamos en **18.3.1**, así que todo eso va con `forwardRef`.
+- `project-modal*`: duplica la ficha del juego y la confirmación de Big Picture, que ya tenemos.
+
+**Lo que sí vale y no hay que reescribir:**
+
+- `lib/dome.ts`: matemática pura, sin dependencias —el cuenco, la lupa, la escala por perspectiva, el envolvimiento
+  infinito y el descarte de lo que sale de pantalla—. Unas 150 líneas.
+- `use-infinite-drag`, `use-pointer-focus`, `use-viewport`: no re-renderizan, mutan un ref y avanzan desde un solo
+  ticker, que es como ya trabajamos con GSAP.
+- `dome-tile`: baldosas recicladas a las que se les cambia el contenido por fuera de React.
+- GSAP y lucide ya están: no suma ninguna dependencia.
+
+**Trabajo**: portar cuatro archivos, `Project` → `CatalogGame`, su `<img>` → nuestro `SteamCover`, las clases a un
+`collection-dome.css` con nuestros tokens, los `forwardRef`, y que el clic abra la confirmación de siempre. Medio
+día.
+
+**Lo que hay que resolver antes de darlo por bueno:**
+
+1. **La grilla es infinita y repite.** Con 12 juegos el mismo aparece cuatro veces en pantalla. Para una colección
+   de 10 a 30 eso miente: o se acepta como «pared», o se le toca la matemática para que no repita y rebote.
+2. **Costo**: carátulas grandes con transformaciones 3D, encima de nuestro fondo, humo y marco. Hay que medirlo.
+3. Se come la rueda y el arrastre de su área, así que va a pantalla completa, no conviviendo con la barra de
+   filtros.
+
+Lo que falta: las otras cuatro distribuciones (mosaico, fila horizontal, mazos y estante), asignar juegos desde el
+Manager y desde el clic derecho de la grilla, y el orden de las colecciones entre ellas.
+
 ## Orden de implementación
 
 | # | Qué | Quién |

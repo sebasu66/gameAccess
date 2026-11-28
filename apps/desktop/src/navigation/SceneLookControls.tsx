@@ -22,7 +22,14 @@ import {
 import { useFigureDrop } from "./useFigureDrop";
 import "./scene-look.css";
 
-export const modeLabel = (mode: SceneMode) => NAVIGATION.find(item => item.id === mode)!.label;
+/**
+ * El nombre de un modo de Escena. Control parental dejó de ser un modo del árbol (pasó a ser una sección de
+ * Configuración, 2026-11-26) pero sigue en `SCENE_MODES`, que es del modelo viejo: sin esta salida, buscarlo en
+ * `NAVIGATION` devolvía nada y la pantalla de Apariencia se caía entera al abrirse.
+ */
+const LEGACY_MODE_LABELS: Record<string, TranslationKey> = { parental: "navModeParental" };
+export const modeLabel = (mode: SceneMode): TranslationKey =>
+  NAVIGATION.find(item => item.id === mode)?.label ?? LEGACY_MODE_LABELS[mode] ?? "navModeExplore";
 const swatch = (gradient: SceneGradient) => ({ "--ga-scene-swatch-from": gradient.from, "--ga-scene-swatch-to": gradient.to }) as CSSProperties;
 const same = (a: SceneGradient | undefined, b: SceneGradient) => Boolean(a) && a!.from === b.from && a!.to === b.to;
 

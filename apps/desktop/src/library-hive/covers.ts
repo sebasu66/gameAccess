@@ -83,7 +83,8 @@ export function useCovers(games: readonly CatalogGame[]): (game: CatalogGame) =>
     }
     return () => { alive = false; };
   }, [ids, grid.connected]);
-  return game => getGameCard(game).cover
+  // La del hexágono si la hay; si no, la vertical de siempre (gameCard.ts).
+  return game => getGameCard(game).hex || getGameCard(game).cover
     || (game.app_id ? fromGrid.get(game.app_id) : undefined)
     || (game.app_id ? known.get(game.app_id) : undefined)
     || catalogCover(game);

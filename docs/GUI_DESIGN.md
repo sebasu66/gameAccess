@@ -582,9 +582,9 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - Es para una columna de propiedades que se leen de a un grupo (el detalle del Manager, §4.49), no para lo que hay que comparar lado a lado.
 
 ### 4.51 Barras de desplazamiento (Seba, 2026-11-19)
-- **Toda la aplicación, no cada pantalla.** `components/ga/scrollbars.css` se carga una sola vez desde `main.tsx`, con el resto de la plantilla general: cualquier zona que se desplace tiene la barra de la app sin montar nada —línea finita y perilla redonda que toma el ámbar bajo el cursor— (`::-webkit-scrollbar*` y `scrollbar-color`). Antes solo se veía bien donde alguien montaba el componente, y lo demás salía con la barra gris del navegador.
-- **La perilla redonda grande** (`CircularScrollbar.tsx` + `circle-scrollbar.css`) sigue siendo la de las superficies grandes de lectura (catálogo, Manager, paneles del escritorio): línea fina con un círculo con aro que crece al pasar el cursor, al arrastrarlo o mientras el contenido se desplaza. Su CSS ahora se carga también con la plantilla general, además de con el componente, así sus clases existen siempre; sus medidas son `--ga-circle-*` (base) y sus colores, del sabor.
-- Donde la perilla está montada, su elemento tapa la barra nativa; donde no, se ve la general. Nada queda con la barra del navegador.
+- **Una sola barra en toda la aplicación** (Seba, 2026-11-28): la línea fina con la perilla redonda (`CircularScrollbar.tsx` + `circle-scrollbar.css`; medidas `--ga-circle-*`, colores del sabor).
+- **No hay que montarla.** `components/ga/AutoScrollbars.tsx`, montado una vez en `main.tsx`, se la pone a toda zona que se desplace hacia abajo y oculta la barra nativa de esa zona. Ninguna pantalla declara su propia barra ni su `scrollbar-width`.
+- Donde ya hay una `CircularScrollbar` puesta a mano (catálogo, Manager, paneles) queda ésa. Las barras horizontales siguen la general fina de `components/ga/scrollbars.css`.
 
 ### 4.52 Los discos en la barra de estado (Seba, 2026-11-19)
 - No un disco: **todos los que el jugador activó para juegos**. Cada uno es su **letra, su nombre** y lo que le queda libre («C: Sistema 3 %»; `navDiskNamedFree`, o solo la letra si Windows no le da nombre), **el que peor está primero**, y el resto se lee entero en el tooltip. Un nombre largo se corta con puntos suspensivos (`--ga-nav-status-disk-max`) para que la barra no se corra. Un clic abre Manager › Espacio.
@@ -596,6 +596,16 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - **Un submodo es un lugar al que se va.** Las **colecciones del jugador** lo son: conjuntos armados a mano, con su propia manera de mostrarse. Eso cuelga de Jugar y se elige con la lupa (§4.53).
 - **No son submodos** el orden ni los filtros: «Última partida» y «A–Z» son **criterios de orden** y viven en el control de orden de la grilla; «Favoritos» es un **filtro** y vive con los filtros; «Por género» (los mazos) es **otra forma de ver la misma lista**, como la vista de lista o de grilla de cualquier tabla, y vive en el control de vista de la grilla. Jugar se quedó sin submodos hasta que haya colecciones instaladas.
 - En la práctica: `LIBRARY_ORDERS` y `LibraryLayout` en `librarySections.ts`, los tres controles en `CatalogFilterToolbar.tsx` (orden, `FavoritesSwitch`, `LayoutSwitch`), y nada de esto en `navigationTree.ts`.
+
+### 4.55 El camino y el margen del contenido (Seba, 2026-11-28)
+- El camino (`GaBreadcrumb`) pone cada parte en su recuadro: borde fino, fondo apenas teñido y los lados inclinados (`--ga-crumb-slant`), con las letras derechas. No lleva barras entre partes.
+- El contenido, el banner, la barra de la grilla y el camino empiezan en el mismo borde: `--ga-content-air` desde el menú de navegación.
+- La barra de la grilla va debajo del camino (en la tienda, debajo del banner). Solo en las vistas inmersivas de Jugar (mazos, colmena) comparte su renglón, con el mismo alto, la misma altura y un margen entre los dos.
+- **Un solo contenedor** (`GaContent`) para todo lo que no es una vista de juegos: pantallas y Manager. Da el aire lateral; la caja que lo contiene da la altura, debajo del camino. Ninguna pantalla suma relleno propio arriba ni a los costados.
+
+### 4.56 Un solo nivel de compresión (Seba, 2026-11-28)
+- Solo existe la compresión de Windows: el juego se sigue jugando comprimido. El congelado profundo no se ofrece ni se aplica solo; **donde §4 todavía lo nombra, manda esto**. Un juego que ya estaba en profundo se puede descomprimir.
+- En Espacio, el botón dice «Comprimir» o «Descomprimir», y el selector de disco va pintado entero del color de su disco.
 
 ## 5. Reglas de uso
 

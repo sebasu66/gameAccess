@@ -5,7 +5,23 @@
  * it to end before the next one starts. Continuous motion (hover, magnetic buttons, the ambient background) is not a
  * transition and does not go through the queue.
  */
+import { debugLoggingEnabled } from "../debugLog";
+import { narrate } from "../narrationLog";
 import { gsap } from "./gsap";
+
+/**
+ * Los pasos de una animación, al registro, cuando el diagnóstico está prendido (Ctrl+Shift+L, `?debug_log=1`).
+ * Seba, 2026-11-28: sin esto no hay forma de ver por qué una animación hace pasos de más —al cambiar de un mazo a
+ * otro se encadenan dos transiciones enteras— y hay que adivinar mirándola.
+ */
+export function motionLog(step: string, detail?: Record<string, unknown>): void {
+  if (!debugLoggingEnabled()) return;
+  const extra = detail ? " " + Object.entries(detail).map(([key, value]) => `${key}=${String(value)}`).join(" ") : "";
+  const line = `[MOTION] ${Math.round(performance.now())}ms ${step}${extra}`;
+  // Queda en la consola del navegador además del registro, que en la vista previa no tiene a dónde ir.
+  if (import.meta.env.DEV && typeof console !== "undefined") console.debug(line);
+  void narrate(line, { area: "DEBUG" });
+}
 
 /** What a step returns: its timeline (or tween), any promise to wait for, or nothing when it had nothing to animate. */
 type Step = () => gsap.core.Animation | Promise<unknown> | void;
@@ -30,7 +46,8 @@ export function queueTransition(step: Step, label = "transition"): Promise<void>
   const run = chain.then(() => new Promise<void>(resolve => {
     let finished = false;
     const logged = devLog(label);
-    const done = () => { if (finished) return; finished = true; pending -= 1; logged(); resolve(); };
+    const done = () => { if (finished) return; finished = true; pending -= 1; logged(); motionLog(`cola · termina ${label}`); resolve(); };
+    motionLog(`cola · empieza ${label}`, { enEspera: pending - 1 });
     let result: ReturnType<Step>;
     try { result = step(); } catch { done(); return; }
     if (!result) { done(); return; }

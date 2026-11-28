@@ -21,6 +21,9 @@
   border-radius: var(--ga-radius-s); background: var(--lm-led);
   box-shadow: 0 0 var(--ga-rack-led-glow) var(--lm-led), 0 0 var(--ga-rack-led-halo) var(--lm-led); }
 
+/* A disk that is not used has its light off. */
+.lm-bay.is-off .lm-bay-led { background: var(--ga-rack-led-off); box-shadow: none; }
+
 /* The two engraved bands of the tray: the switches in the first, what the disk holds in the second. */
 .lm-bay-shelf, .lm-bay-count { position: absolute; display: flex; align-items: center; gap: var(--ga-space-1) var(--ga-space-3);
   padding-inline: var(--ga-rack-band-pad-x); overflow: hidden; }
@@ -31,8 +34,8 @@
   --ga-control-h: var(--ga-rack-band-control-h); --ga-switch-w: var(--ga-rack-switch-w); --ga-switch-h: var(--ga-rack-switch-h);
   --ga-switch-thumb: var(--ga-rack-switch-thumb); --ga-switch-inset: var(--ga-rack-switch-inset); --ga-switch-gap: var(--ga-rack-switch-gap); --ga-switch-font: var(--ga-rack-switch-font); }
 .lm-bay-shelf .ga-switch { padding: 0; }
-.lm-bay-count { left: var(--ga-rack-band2-x); width: var(--ga-rack-band2-w); top: var(--ga-rack-band2-y); height: var(--ga-rack-band2-h); gap: var(--ga-space-2);
-  color: var(--ga-rack-print); font: var(--ga-rack-print-font); letter-spacing: var(--ga-rack-print-track); text-transform: uppercase; }
+.lm-bay-count { left: var(--ga-rack-band2-x); width: var(--ga-rack-band2-w); top: calc(var(--ga-rack-band2-y) + var(--ga-rack-count-nudge)); height: var(--ga-rack-band2-h); gap: var(--ga-space-2);
+  color: var(--ga-rack-print); font: var(--ga-rack-count-font); letter-spacing: var(--ga-rack-print-track); text-transform: uppercase; }
 .lm-bay-role { display: inline-flex; align-items: center; gap: var(--ga-rack-switch-gap); }
 /* How well the disk suits that use, as three lights: one lit, or all three when it is the recommended disk. */
 .lm-bay-score { display: inline-flex; align-items: center; gap: var(--ga-rack-score-gap); font: var(--ga-switch-font); }

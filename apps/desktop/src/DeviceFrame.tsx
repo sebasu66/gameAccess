@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { FRAME_MEASURE_EVENT } from "./motion/bigPictureMotion";
 import { createPortal } from "react-dom";
-import BrandWall from "./BrandWall";
 import { FRAME, frameFillPath, frameInnerPath, frameOuterPath, tabAround, tabMerge, type FrameMetrics, type FrameTab } from "./frameGeometry";
 import "./device-frame.css";
 
@@ -9,9 +8,10 @@ import "./device-frame.css";
  * The app as the screen of a device: a thin bezel around the window (below the app's own title bar, when there is
  * one) with a double line and cut corners, and tabs that come out of it where controls live on the edge: the status
  * and the footer buttons at the bottom, and a thin one at the middle of the top edge with GAME ACCESS lit in it.
- * Everything else is the screen under the bezel: the new-games banner, the big
- * view word on the left and, in the empty column on the right, the word
- * GAME / ACCESS sketched huge (BrandWall).
+ * Everything else is the screen under the bezel: el aviso de los juegos nuevos y la palabra grande de la vista.
+ *
+ * El dibujo enorme de GAME / ACCESS al costado del contenido (BrandWall.tsx) se sacó (Seba, 2026-11-27): se comía
+ * una columna entera y, con la segunda columna de la barra puesta, quedaba justo en el medio.
  *
  * Two layers over the screen: the metal body (with its shadow on the screen) and the engraved lines; the controls
  * mounted on it sit above both, and neither layer takes the pointer. Geometry in frameGeometry.ts.
@@ -229,7 +229,6 @@ export default function DeviceFrame() {
       )}
       {/* The device's name, lit in a thin tab at the middle of the top edge. */}
       {createPortal(<span className="ga-frame-name" aria-hidden="true">GAME ACCESS</span>, document.body)}
-      <BrandWall />
     </>
   );
 }

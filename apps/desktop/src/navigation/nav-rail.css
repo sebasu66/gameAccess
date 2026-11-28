@@ -1,0 +1,150 @@
+/*
+ * La barra de navegación (NavRail.tsx): el árbol entero contra el borde izquierdo.
+ *
+ * **Angosta es como está normalmente**: una tira de dibujos del ancho de un ícono, y el lugar desplegado muestra los
+ * suyos debajo. Ancha —la tecla de abajo— agrega los nombres y nada más: es el mismo menú, no otro.
+ *
+ * Tercer nivel de estilo: acá solo se reparte el espacio. Las medidas salen de `templates/base.css`; el color de
+ * cada lugar, de los tokens que ya tenía cada modo.
+ */
+
+/* La barra ocupa el borde izquierdo entero, y el contenido —y la barra de estado— empiezan donde ella termina. */
+html.ga-navigation-shell[data-ga-rail="narrow"] { --ga-rail-span: var(--ga-rail-narrow-w); }
+/* Abierta mide lo que necesite la fila más ancha: NavRail mide cada una entera —dibujo, separación, márgenes y el
+   nombre sin recortar— y deja el resultado en `--ga-rail-measured`. El clamp es solo el piso y el techo. */
+html.ga-navigation-shell[data-ga-rail="wide"] {
+  --ga-rail-span: clamp(var(--ga-rail-w), var(--ga-rail-measured, var(--ga-rail-w)), var(--ga-rail-w-max));
+}
+html.ga-navigation-shell[data-ga-rail] {
+  --ga-nav-mode-w: 0px; --ga-nav-sections-w: 0px;
+  /* El contenido arranca después de la barra y del dibujo de la marca que va a su lado (`--ga-brand-wall-w`, que
+     publica BrandWall al medirse), más un respiro del 3% del ancho de la ventana (Seba, 2026-11-26). */
+  /* El contenido arranca **pegado al riel** (Seba, 2026-11-28): el fondo del modo tiene que llegar hasta la columna
+     de navegación, no quedarse a un palmo con el fondo de la aplicación asomando. El aire que había acá no se
+     pierde: pasa a ser relleno adentro del contenido, así que los controles no se corren contra el borde. */
+  --ga-nav-content-left: calc(var(--ga-frame-left, 0px) + var(--ga-rail-edge) + var(--ga-rail-span));
+}
+
+.ga-rail {
+  /* Adentro de la caja de la aplicación, sin invadir nada: casi tocando el marco a la izquierda, desde donde
+     empiezan las demás columnas hasta donde terminan, arriba de la barra de estado. La tira de teclas del marco ya
+     no está, así que puede arrancar arriba de todo (Seba, 2026-11-26). */
+  position: fixed; left: calc(var(--ga-frame-left, 0px) + var(--ga-rail-edge));
+  top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
+  width: calc(var(--ga-rail-span) + 2 * var(--ga-rail-pad)); z-index: 8; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: visible;
+  /* Su propio fondo: gris oscuro liso, apenas mas ancho que una fila, con un filo que marca el limite. */
+  padding-inline: var(--ga-rail-pad);
+  background: var(--ga-rail-bg); border-radius: var(--ga-rail-radius);
+  border: var(--ga-nav-line-w) solid var(--ga-rail-line);
+  color: var(--ga-nav-shell-ink);
+}
+.ga-rail-places { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+/*
+ * Si aun con dos lugares abiertos las filas no entran —una ventana baja—, la lista se desliza en vez de encimarse
+ * con las teclas del pie (Seba, 2026-11-27). **Solo entonces**: una caja que se desliza recorta lo que sobresale, y
+ * el globo con el nombre sale hacia la derecha, así que mientras entren las filas no se recorta nada. Quién pone
+ * `data-tight` es la propia barra, que se mide (NavRail.tsx).
+ */
+.ga-rail-places[data-tight] { overflow-y: auto; scrollbar-width: none; }
+.ga-rail-places[data-tight]::-webkit-scrollbar { display: none; }
+/*
+ * Abrir y cerrar un lugar se anima, y arranca en el mismo cuadro en que se toca: la lista está siempre puesta y lo
+ * que cambia es el alto de su contenedor, de 0fr a 1fr. No hay que medir nada ni esperar a que monte, así que no
+ * hay salto ni demora. Cerrada se esconde entera, para que sus filas tampoco queden en el recorrido del tabulador.
+ */
+.ga-rail-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--ga-rail-fold-time) var(--ga-rail-fold-ease), visibility var(--ga-rail-fold-time); }
+.ga-rail-group[data-open] > .ga-rail-fold { grid-template-rows: 1fr; visibility: visible; }
+.ga-rail-sections { display: flex; flex-direction: column; min-height: 0; overflow: hidden; margin: 0; padding: 0; list-style: none; }
+/* Abierta deja de recortar, porque si no el globo con el nombre de una seccion —que sale hacia la derecha— queda
+   cortado y parece que las filas de adentro no tuvieran (Seba, 2026-11-27). */
+.ga-rail-group[data-open] > .ga-rail-fold > .ga-rail-sections { overflow: visible; }
+
+/* Una fila: un dibujo centrado, del alto de una tecla. El nombre existe siempre, pero angosta no lo muestra. */
+.ga-rail-item { position: relative;
+  width: 100%; height: var(--ga-rail-row-h); display: flex; align-items: center; justify-content: center;
+  gap: var(--ga-rail-row-gap); padding: 0; border: 0; cursor: pointer; background: transparent; color: inherit;
+  text-align: left; border-radius: 0;
+  /* Redonda y en caja normal, como el menú de los perfiles de personaje: `--ga-scene-text-family` (Outfit). */
+  font: 400 var(--ga-rail-size)/1.2 var(--ga-scene-text-family);
+  text-transform: none; letter-spacing: 0;
+  transition: background var(--ga-nav-hover-time), color var(--ga-nav-hover-time), box-shadow var(--ga-nav-hover-time);
+}
+.ga-rail-item:disabled { opacity: var(--ga-nav-tab-off-text); cursor: default; }
+/* En reposo el dibujo no lleva color: gris casi blanco. Al pasar por encima, el mismo gris un poco más fuerte. */
+.ga-rail-icon { color: var(--ga-rail-ink); }
+.ga-rail-item:hover:not(:disabled) .ga-rail-icon, .ga-rail-item:focus-visible .ga-rail-icon { color: var(--ga-rail-ink-over); }
+.ga-rail-item:hover:not(:disabled), .ga-rail-item:focus-visible { background: color-mix(in srgb, var(--ga-nav-shell-ink) var(--ga-nav-tab-tint), transparent); }
+.ga-rail-item:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-mode); outline-offset: calc(-1 * var(--ga-nav-focus-w)); }
+.ga-rail-icon {
+  flex: none; display: grid; place-items: center; width: var(--ga-rail-icon); height: var(--ga-rail-icon);
+  --ga-icon-size: var(--ga-rail-icon); --ga-icon-ink: currentColor;
+}
+/* Los dibujos de línea vienen con su medida puesta en el SVG: la caja manda. */
+.ga-rail-icon > svg { width: 100%; height: 100%; }
+.ga-rail-label { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Los de adentro del lugar desplegado son un escalón más chicos: así se lee a qué pertenecen sin leer el nombre. */
+.ga-rail-section { height: var(--ga-rail-sub-h); }
+.ga-rail-toggle { height: var(--ga-rail-toggle-h); }
+.ga-rail-section .ga-rail-icon { width: var(--ga-rail-sub-icon); height: var(--ga-rail-sub-icon); --ga-icon-size: var(--ga-rail-sub-icon); }
+
+/* Desplegado: contorno. Pertenencia: la franja del costado. Elegido: el relleno, y lo lleva una sola fila. */
+.ga-rail-group[data-open] > .ga-rail-place { box-shadow: inset 0 0 0 var(--ga-nav-line-w) var(--ga-rail-group); color: var(--ga-rail-group); }
+.ga-rail-group[data-open] > .ga-rail-place .ga-rail-icon { color: var(--ga-rail-group); }
+/* Los de adentro: la franja recta del color del lugar, y nada más. */
+.ga-rail-group[data-open] .ga-rail-section { border-left: var(--ga-rail-bar) solid var(--ga-rail-group); }
+.ga-rail-item[aria-current="page"], .ga-rail-item[aria-current="page"]:hover, .ga-rail-item[aria-current="page"]:focus-visible {
+  background: var(--ga-rail-group); color: var(--ga-nav-ink-dark); box-shadow: none; opacity: 1;
+}
+.ga-rail-item[aria-current="page"] .ga-rail-icon { color: inherit; }
+
+/* Jugar va aparte, abajo de todo y separado del resto: es a donde el jugador vuelve siempre, y su verde queda
+   puesto siempre, elegido o no (Seba, 2026-11-26). */
+/* Jugar: último de la lista, separado apenas de los demás, y con su verde puesto esté elegido o no. */
+.ga-rail-group[data-place="play"] { margin-top: var(--ga-rail-apart); }
+.ga-rail-group[data-place="play"] > .ga-rail-place .ga-rail-icon { color: var(--ga-rail-group); }
+.ga-rail-toggle { flex: none; margin-top: auto; }
+
+/* Ancha: aparecen los nombres y las filas se alinean a la izquierda. Es lo único que cambia. */
+html[data-ga-rail="wide"] .ga-rail-label { display: block; }
+html[data-ga-rail="wide"] .ga-rail-item { justify-content: flex-start; padding-inline: var(--ga-rail-row-pad); }
+/* Abierta, los de adentro arrancan un poco más adentro que su lugar, como en el original (25 contra 16). */
+html[data-ga-rail="wide"] .ga-rail-section { padding-left: var(--ga-rail-sub-pad); }
+/* Sin tabulación: los de adentro arrancan en el mismo borde que su lugar. Lo que dice de quién son es la barra. */
+
+/* La chapa del plan no cabe sobre una columna del ancho de un ícono: se va al borde derecho del contenido. */
+html.ga-navigation-shell .ga-scene-plan { right: calc(var(--ga-nav-content-right) + var(--ga-scene-inner)); }
+
+/* El color de cada lugar lo pone NavRail desde la paleta (`paletteLook.ts`): acá no hay tabla de colores. */
+
+/*
+ * El globo con el nombre, como en el original: angosta no hay lugar para el texto, así que el nombre aparece al lado
+ * al pasar por encima, con su flechita y el borde del color del lugar. Abierta no se dibuja, porque el nombre ya está.
+ */
+.ga-rail-tip {
+  position: absolute; top: 50%; left: calc(100% + var(--ga-rail-tip-gap)); z-index: 10;
+  transform: translate(calc(-1 * var(--ga-rail-tip-slide)), -50%);
+  padding: var(--ga-rail-tip-pad); border-radius: var(--ga-rail-tip-radius);
+  border: var(--ga-nav-line-w) solid var(--ga-rail-group, var(--ga-rail-tip-line));
+  background: var(--ga-rail-tip-bg); color: var(--ga-nav-shell-ink); box-shadow: var(--ga-rail-tip-shadow);
+  font: 400 var(--ga-rail-tip-size)/1.3 var(--ga-scene-text-family); white-space: nowrap; text-transform: none;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--ga-rail-tip-time), transform var(--ga-rail-tip-time), visibility var(--ga-rail-tip-time);
+}
+.ga-rail-tip::before {
+  content: ""; position: absolute; left: calc(-1 * var(--ga-rail-tip-arrow) / 2 - var(--ga-nav-line-w)); top: 50%;
+  width: var(--ga-rail-tip-arrow); height: var(--ga-rail-tip-arrow); background: var(--ga-rail-tip-bg);
+  border-left: var(--ga-nav-line-w) solid var(--ga-rail-group, var(--ga-rail-tip-line));
+  border-bottom: var(--ga-nav-line-w) solid var(--ga-rail-group, var(--ga-rail-tip-line));
+  transform: translateY(-50%) rotate(45deg);
+}
+.ga-rail-item:hover > .ga-rail-tip, .ga-rail-item:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+html[data-ga-rail="wide"] .ga-rail-tip { display: none; }
+
+/* El triangulito de la esquina: dice que ese lugar se despliega. Girado, que está desplegado. */
+.ga-rail-corner {
+  position: absolute; right: 2px; bottom: 2px; width: var(--ga-rail-corner); height: var(--ga-rail-corner);
+  background: currentColor; clip-path: polygon(100% 0, 100% 100%, 0 100%); opacity: .65;
+  transition: transform var(--ga-nav-hover-time);
+}
+.ga-rail-group[data-open] > .ga-rail-place .ga-rail-corner { transform: rotate(180deg); }

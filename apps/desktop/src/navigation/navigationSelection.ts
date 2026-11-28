@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { AppScreen } from "../appScreen";
 import type { GameArea, GameSection } from "../gameArea";
-import { NAVIGATION, SECONDARY, type NavigationModeId, type NavigationPlaceId } from "./navigationTree";
+import { NAVIGATION, SECONDARY, placeSections, type NavigationModeId, type NavigationPlaceId } from "./navigationTree";
+import { collectionOfSection } from "../collections/collections";
 
 /**
  * The section chosen in each mode of the new shell (RN2), and which mode the Home screen hosts: Game Access (news,
@@ -26,7 +27,9 @@ export const useNavigationSelection = () => useSyncExternalStore(subscribe, getN
 
 /** Chooses a section of a mode; a section shown on Home also makes Home host its mode. False if the mode has no such section. */
 export function selectNavigationSection(mode: NavigationPlaceId, section: string): boolean {
-  if (!PLACES.find(item => item.id === mode)?.sections.some(item => item.id === section)) return false;
+  // `placeSections` y no el árbol pelado: las colecciones del jugador son secciones de Jugar aunque no estén
+  // escritas ahí (navigationTree.ts, Seba 2026-11-27).
+  if (!placeSections(mode).some(item => item.id === section)) return false;
   const homeMode: HomeMode = mode === "gameAccess" ? "gameAccess" : mode === "explore" && onHome(section) ? "explore" : selection.homeMode;
   if (selection[mode] === section && selection.homeMode === homeMode) return true;
   selection = { ...selection, [mode]: section, homeMode };
@@ -77,6 +80,21 @@ export const useSectionTab = (section: string) => sectionTab(section, useNavigat
  * esto leía la pestaña de una sección llamada «manager», que con el árbol nuevo ya no existe: por eso Espacio abría
  * el Manager y se quedaba en el inventario (Seba, 2026-11-22).
  */
+/**
+ * Qué vista de la biblioteca corresponde: **la manda el árbol**, no la pantalla. Las vistas de Jugar —la grilla,
+ * los mazos y la colmena— son páginas hermanas, cada una con su lugar en el menú, porque la aplicación siempre
+ * está en una página y el menú tiene que coincidir con eso (Seba, 2026-11-27).
+ */
+export type PlayLayout = "grid" | "decks" | "colmena";
+const PLAY_LAYOUT: Readonly<Record<string, PlayLayout>> = { all: "grid", decks: "decks", hive: "colmena" };
+/** Una colección se mira en la grilla: lo que cambia es qué juegos entran, no cómo se dibujan. */
+export const playLayout = (chosen: Selection = selection): PlayLayout => PLAY_LAYOUT[chosen.play] ?? "grid";
+/** La colección que se está mirando, si la página de Jugar es una de ellas. */
+export const playCollection = (chosen: Selection = selection): string | null => collectionOfSection(chosen.play);
+/** La sección que corresponde a una vista, para cuando se elige desde la barra de la grilla. */
+export const playSectionOf = (layout: PlayLayout): string =>
+  (Object.keys(PLAY_LAYOUT) as string[]).find(id => PLAY_LAYOUT[id] === layout) ?? "all";
+
 export type ManagerView = "games" | "accounts" | "space";
 export function managerView(chosen: Selection = selection): ManagerView {
   if (chosen.manage === "space") return "space";
@@ -96,7 +114,7 @@ export function resetNavigationSelection(): void {
  */
 export function shellMode(screen: AppScreen, area: GameArea | undefined, homeMode: HomeMode, section?: GameSection): NavigationPlaceId {
   if (screen === "home") return homeMode;
-  if (screen === "kids") return "parental";
+  if (screen === "kids") return "settings";
   if (screen === "settings") return "settings";
   if (screen === "downloads") return "manage";
   if (area === "library") return section === "downloads" || section === "manager" ? "manage" : "play";

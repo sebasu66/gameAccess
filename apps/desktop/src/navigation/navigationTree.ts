@@ -1,4 +1,5 @@
 import type { AppScreen } from "../appScreen";
+import { collectionSectionId, getCollections, type Collection } from "../collections/collections";
 import type { GameSection } from "../gameArea";
 import type { TranslationKey } from "../i18n";
 
@@ -11,27 +12,33 @@ import type { TranslationKey } from "../i18n";
  * Manager pasan a Administrar), el perfil de gustos quedó en Explorar junto a las sugerencias, y Control parental
  * subió a primer nivel porque es argumento de venta y enterrado no se encontraba.
  */
+/** Donde abre la aplicación y a donde vuelve la tecla de inicio: la librería (Seba, 2026-11-26). */
+export const HOME_PLACE = "play" as const;
+
 export const NAVIGATION = [
+  {
+    id: "play", label: "navModePlay", sections: [
+      { id: "all", label: "navPlayGrid", desc: "navDescPlayAll", tabs: [] },
+      // «Vistas» se abrió en las dos que hay: los mazos y la colmena (árbol editado por Seba, 2026-11-26).
+      { id: "decks", label: "navPlayDecks", desc: "navDescPlayViews", tabs: [] },
+      { id: "hive", label: "navPlayHive", desc: "navDescPlayViews", tabs: [] },
+      // Crear una colección es otra página de Jugar, la última, y **cada colección creada queda a este mismo
+      // nivel**, entre la colmena y ésta (`playSections`): la aplicación siempre está en una página y el menú tiene
+      // que coincidir con eso (Seba, 2026-11-27).
+      { id: "collections", label: "navPlayNew", desc: "navDescPlayCollections", tabs: [] },
+    ],
+  },
   {
     id: "explore", label: "navModeExplore", sections: [
       { id: "catalog", label: "navExplore", desc: "navDescExplore", tabs: [] },
       { id: "smartSearch", label: "navSmartSearch", desc: "navDescSmartSearch", tabs: [] },
-      { id: "aiSuggestions", label: "navAiSuggestions", desc: "navDescAiSuggestions", tabs: [] },
+      { id: "aiSuggestions", label: "navAiSuggestions", desc: "navDescAiSuggestions", tabs: [
+        { id: "tasteProfile", label: "navTasteProfile" },
+      ] },
       { id: "newGames", label: "navNewGames", desc: "navDescNewGames", tabs: [
         { id: "catalog", label: "navInCatalog" },
         { id: "downloadable", label: "navReadyToDownload" },
       ] },
-      // El perfil de gustos es la materia prima de las sugerencias: sin guía configurada no significa nada, así que
-      // va al lado de ellas y no en la cuenta (Seba, 2026-11-21).
-      { id: "tasteProfile", label: "navTasteProfile", desc: "navDescTasteProfile", tabs: [] },
-    ],
-  },
-  {
-    id: "play", label: "navModePlay", sections: [
-      { id: "all", label: "navPlayAll", desc: "navDescPlayAll", tabs: [] },
-      { id: "views", label: "navPlayViews", desc: "navDescPlayViews", tabs: [] },
-      // Las colecciones son paquetes de vista (vault/Colecciones.md): una forma de mirar los juegos, no un modo.
-      { id: "collections", label: "navPlayCollections", desc: "navDescPlayCollections", tabs: [] },
     ],
   },
   {
@@ -39,21 +46,13 @@ export const NAVIGATION = [
       { id: "inventory", label: "navInventory", desc: "navDescManager", tabs: [
         { id: "games", label: "navInventory" },
         { id: "accounts", label: "navAccounts" },
-        { id: "freeze", label: "navFreeze" },
       ] },
       { id: "downloads", label: "navDownloads", desc: "navDescDownloads", tabs: [
         { id: "active", label: "navActive" },
         { id: "queued", label: "navQueued" },
         { id: "completed", label: "navCompleted" },
       ] },
-      { id: "space", label: "navSpace", desc: "navDescSpace", tabs: [] },
-    ],
-  },
-  {
-    id: "parental", label: "navModeParental", sections: [
-      { id: "kidsGames", label: "navGames", desc: "navDescKidsGames", tabs: [] },
-      { id: "kidsTime", label: "navTime", desc: "navDescKidsTime", tabs: [] },
-      { id: "kidsFilter", label: "navFilter", desc: "navDescKidsFilter", tabs: [] },
+      { id: "space", label: "navSpaceFreeze", desc: "navDescSpace", tabs: [] },
     ],
   },
 ] as const satisfies readonly {
@@ -98,6 +97,13 @@ export const SECONDARY = [
       { id: "appearance", label: "navAppearance", desc: "navDescAppearance", tabs: [
         { id: "style", label: "navStyle" },
       ] },
+      // Control parental es una configuración, no un modo de uso: vive acá, con sus tres pantallas como pestañas
+      // (Seba, 2026-11-26, vault/Navegación por tiras.md §3d).
+      { id: "parental", label: "navParental", desc: "navDescKidsGames", tabs: [
+        { id: "kidsGames", label: "navGames" },
+        { id: "kidsTime", label: "navTime" },
+        { id: "kidsFilter", label: "navFilter" },
+      ] },
       { id: "plugins", label: "navPlugins", desc: "navDescPlugins", tabs: [] },
     ],
   },
@@ -108,6 +114,37 @@ export const SECONDARY = [
 }[];
 
 export type SecondaryId = (typeof SECONDARY)[number]["id"];
+
+/**
+ * Una sección del árbol como la dibuja la barra. Casi todas están escritas acá arriba y su nombre es una clave de
+ * traducción; las colecciones del jugador no, y por eso llevan el nombre puesto en `text`.
+ */
+export interface NavSection {
+  id: string;
+  label: TranslationKey;
+  desc: TranslationKey;
+  tabs: readonly { id: string; label: TranslationKey }[];
+  /** El nombre tal cual, cuando no sale de un texto traducido (una colección). */
+  text?: string;
+}
+
+/** La página por la que se crea una colección: la última de Jugar. */
+export const NEW_COLLECTION_SECTION = "collections";
+
+/**
+ * Las secciones de un lugar **con las que no están escritas en el árbol**: las colecciones del jugador son páginas
+ * hermanas de la grilla, los mazos y la colmena, y se cuelan antes de «+ colección», que queda siempre al final.
+ */
+export function placeSections(place: NavigationPlaceId, collections: readonly Collection[] = getCollections()): readonly NavSection[] {
+  const base = [...NAVIGATION, ...SECONDARY].find(item => item.id === place)?.sections as readonly NavSection[] | undefined;
+  if (!base) return [];
+  if (place !== "play") return base;
+  const made: NavSection[] = collections.map(collection => ({
+    id: collectionSectionId(collection.id), label: "navPlayCollections", desc: "navDescPlayCollections", tabs: [], text: collection.name,
+  }));
+  const last = base.filter(item => item.id === NEW_COLLECTION_SECTION);
+  return [...base.filter(item => item.id !== NEW_COLLECTION_SECTION), ...made, ...last];
+}
 /** Un lugar del árbol: un modo con tira, o uno de los secundarios de la botonera. */
 export type NavigationPlaceId = NavigationModeId | SecondaryId;
 
@@ -119,10 +156,9 @@ export type LegacyDestination = GameSection | Exclude<AppScreen, "games">;
  * has one (checked by the type: a missing section or a destination that does not exist does not compile).
  */
 export const LEGACY_DESTINATIONS = {
-  explore: { catalog: "catalog", smartSearch: "catalog", aiSuggestions: "home", newGames: "home", tasteProfile: "catalog" },
-  play: { all: "play", views: "play", collections: "play" },
+  explore: { catalog: "catalog", smartSearch: "catalog", aiSuggestions: "home", newGames: "home" },
+  play: { all: "play", decks: "play", hive: "play", collections: "play" },
   manage: { inventory: "manager", downloads: "downloads", space: "manager" },
-  parental: { kidsGames: "kids", kidsTime: "kids", kidsFilter: "kids" },
   gameAccess: { news: "home", support: "home", subscription: "home" },
-  settings: { general: "settings", appearance: "settings", plugins: "settings" },
+  settings: { general: "settings", appearance: "settings", parental: "kids", plugins: "settings" },
 } as const satisfies { [M in (typeof NAVIGATION)[number] | (typeof SECONDARY)[number] as M["id"]]: Record<M["sections"][number]["id"], LegacyDestination> };

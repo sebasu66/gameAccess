@@ -8,7 +8,7 @@ const EVERY_MS = 30 * 60_000;        // one game per check: each one can take mi
 
 /**
  * While the app is open and the player turned it on (Settings > Games), freeze one game at a time:
- * a month without play gets Windows compression, three months the deep freeze. Never during a download.
+ * a month without play gets Windows compression, the only level. Never during a download.
  */
 export function startAutoFreeze(): () => void {
   if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return () => undefined;

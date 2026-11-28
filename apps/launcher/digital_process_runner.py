@@ -515,7 +515,7 @@ class DigitalProcessRunner:
                     return {**result, "ok": True, "results": library.import_games(json.loads(command)["items"])}
                 if action == "library-autofreeze":
                     request = json.loads(command or "{}")
-                    return {**result, "ok": True, "results": library.freezer.auto(int(request.get("freeze_days", 30)), int(request.get("deep_days", 90)))}
+                    return {**result, "ok": True, "results": library.freezer.auto(int(request.get("freeze_days", 30)))}
                 raise ValueError(f"Unknown action '{action}'")
             if action == "probe-source":
                 from game_download_manager.source_probe import probe_source
@@ -529,7 +529,8 @@ class DigitalProcessRunner:
                 try:
                     if action == "thaw":
                         return {**result, "ok": True, **freezer.thaw(app_id, name)}
-                    return {**result, "ok": True, "frozen": (freezer.deep_freeze if action == "deep-freeze" else freezer.freeze)(app_id, name)}
+                    # "deep-freeze" from an older caller gets the one level there is.
+                    return {**result, "ok": True, "frozen": freezer.freeze(app_id, name)}
                 except FreezeCancelled as cancelled:
                     return {**result, "ok": True, "cancelled": True, "message": str(cancelled)}
             # While a game is being frozen or thawed, nothing else touches it (play, uninstall, repair...).

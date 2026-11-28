@@ -304,7 +304,10 @@
       const visible = entries[entries.length - 1].isIntersecting;
       if (this.#visible !== visible) {
         this.#visible = visible;
-        this.#queue();
+        // Game Access: si el dibujo no llegó a cargarse (arranque con la ventana atrás), se vuelve a pedir al
+        // aparecer en pantalla, en vez de quedarse con la matriz apagada.
+        if (visible && !this.#image && this.getAttribute('src')) this.#load();
+        else this.#queue();
       }
     });
     replay() {
@@ -397,7 +400,13 @@
         const img = new Image();
         if (/^https?:$/.test(url.protocol) && url.origin !== location.origin) img.crossOrigin = 'anonymous';
         img.src = url.href;
-        await img.decode();
+        // Game Access: con la ventana todavía sin mostrar, `decode()` se queda colgado y el botón se dibujaba con
+        // todos los LED apagados para siempre. Si falla o tarda, alcanza con que la imagen haya cargado.
+        await img.decode().catch(() => new Promise((done, fail) => {
+          if (img.complete && img.naturalWidth) done();
+          else { img.addEventListener('load', () => done(), {once:true}); img.addEventListener('error', fail, {once:true}); }
+        }));
+        if (!img.naturalWidth) throw new Error('icono-led: ' + url.href + ' sin tamaño');
         if (ticket !== this.#ticket) return;
         this.#image = img;
         this.#draw(true);

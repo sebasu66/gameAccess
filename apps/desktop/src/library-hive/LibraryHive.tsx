@@ -6,7 +6,7 @@ import { setScreenMenu, clearScreenMenu } from "../navigation/screenMenu";
 import type { CatalogGame } from "../types";
 import { useCovers } from "./covers";
 import { useEdgeColours } from "./edgeColours";
-import { MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveGenres, setHiveGenre, useHiveGenres, type Slot } from "./hive";
+import { MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveGenres, hiveMatches, setHiveGenre, slotOfGame, useHiveGenres, type Slot } from "./hive";
 import { GaSmoke } from "../components/ga/GaSmoke";
 import "./library-hive.css";
 
@@ -94,7 +94,14 @@ const symbolOf = (genre: string) => {
 };
 
 export interface LibraryHiveProps {
+  /**
+   * **Toda** la biblioteca, sin el filtro del buscador: el panal son los seis géneros de lo que el jugador tiene, y
+   * si el buscador lo rehiciera con los resultados, buscar «Doom» dejaba un panal de un hexágono y el juego no
+   * aparecía en ninguna parte (Seba, 2026-11-27).
+   */
   games: readonly CatalogGame[];
+  /** Lo que se escribió en el buscador de la barra. Acá no filtra: arma la lista de a dónde ir. */
+  query?: string;
   history?: Record<number, number>;
   onSelect?: (game: CatalogGame) => void;
   onPlay?: (game: CatalogGame) => void | Promise<void>;
@@ -102,20 +109,39 @@ export interface LibraryHiveProps {
 
 
 
-export default function LibraryHive({ games, history = {}, onSelect, onPlay }: LibraryHiveProps) {
+export default function LibraryHive({ games, query = "", history = {}, onSelect, onPlay }: LibraryHiveProps) {
   const { t } = useI18n();
   const picked = useHiveGenres();
   const genres = useMemo(() => hiveGenres(games, picked), [games, picked]);
   const all = useMemo(() => genresBySize(games), [games]);
   const [open, setOpen] = useState<Slot | null>(null);
   const [tuning, setTuning] = useState(false);
+  // El último género que se abrió: lo que el menú marca cuando no hay ninguno abierto.
+  const [lastOpen, setLastOpen] = useState<Slot>(0);
   // La pregunta antes de jugar.
   const [asking, setAsking] = useState<CatalogGame | null>(null);
   const [lit, setLit] = useState<CatalogGame | null>(null);
+  /**
+   * El juego al que llevó el buscador: entra a su hexágono aunque no estuviera entre los diez, y queda señalado
+   * hasta que se escribe otra cosa. Es lo que hace que buscar sirva para encontrar y no para filtrar.
+   */
+  const [found, setFound] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const box = useRef({ x: 0, y: 0, w: 0, h: 0 });
 
-  const shown = open === null ? [] : gamesOfGenre(games, genres[open], history, MAX_PER_GENRE);
+  const shown = open === null ? [] : gamesOfGenre(games, genres[open], history, MAX_PER_GENRE, found ?? undefined);
+  // Lo que encontró el buscador y en qué hexágono se puede mostrar cada uno (hive.ts).
+  const matches = useMemo(() => hiveMatches(games, query), [games, query]);
+  const searching = query.trim().length >= 2;
+  const marked = useMemo(() => shown.find(game => game.id === found) ?? null, [shown, found]);
+  const named = lit ?? marked;
+  /** Ir a un juego: se abre su hexágono, la cámara panea hasta ahí y el juego queda señalado con su nombre. */
+  const goTo = (game: CatalogGame) => {
+    const slot = slotOfGame(game, genres);
+    if (slot === null) return;
+    setFound(game.id);
+    setOpen(slot);
+  };
   // La imagen de cada juego (covers.ts: la más cuadrada que tenga) y el color de sus bordes, con el que se rellena
   // lo que queda alrededor.
   const cover = useCovers(shown);
@@ -154,6 +180,10 @@ export default function LibraryHive({ games, history = {}, onSelect, onPlay }: L
     return () => document.body.classList.remove("ga-hive-on");
   }, []);
 
+  useEffect(() => { if (open !== null) setLastOpen(open); }, [open]);
+  // Al cambiar lo que se busca, lo señalado deja de tener sentido.
+  useEffect(() => { setFound(null); }, [query]);
+
   // Escape vuelve al centro, como tocar el centro.
   useEffect(() => {
     if (open === null) return;
@@ -168,12 +198,14 @@ export default function LibraryHive({ games, history = {}, onSelect, onPlay }: L
    */
   useEffect(() => {
     setScreenMenu({
-      items: [...genres.map((genre, slot) => ({ id: String(slot), text: genre || t("hiveNoGenre"), current: open === slot })),
+      // Siempre hay uno marcado, por definición del menú: con el abanico cerrado queda el último que se abrió
+      // (Seba, 2026-11-27). «Personalizar» no se marca nunca: es una acción, no un lugar.
+      items: [...genres.map((genre, slot) => ({ id: String(slot), text: genre || t("hiveNoGenre"), current: (open ?? lastOpen) === slot })),
         { id: "tune", text: t("hiveCustomise") }],
       pick: id => { if (id === "tune") setTuning(true); else setOpen(Number(id) as Slot); },
     });
     return clearScreenMenu;
-  }, [genres, open, t]);
+  }, [genres, open, lastOpen, t]);
 
   /** La caja cuadrada de una imagen dentro de una celda, como fracción del hexágono. */
   const boxOf = (cell: Cell, part: number) => {
@@ -296,7 +328,7 @@ export default function LibraryHive({ games, history = {}, onSelect, onPlay }: L
         const cell = fan[index];
         if (!cell) return null;
         const c = centre(cell.q, cell.r);
-        return <g key={game.id} className="ga-hive-game">
+        return <g key={game.id} className={`ga-hive-game${game.id === found ? " is-found" : ""}`}>
           <polygon className="ga-hive-game-back" points={corners(cell.q, cell.r)}
             fill={edges.get(cover(game)) ? `url(#ga-hive-edge-${index})` : undefined} />
           {cover(game) ? <g clipPath={`url(#ga-hive-clip-${index})`}>
@@ -314,20 +346,42 @@ export default function LibraryHive({ games, history = {}, onSelect, onPlay }: L
       {/* El nombre, al final de todo: así queda encima de los demás hexágonos y no atrás. Va **debajo** del suyo,
           no encima: muchas carátulas ya traen su título dibujado y otro arriba competía con él. Acá es información,
           no composición (Seba, 2026-11-22). */}
-      {lit && fan[shown.indexOf(lit)] ? (() => {
-        const cell = fan[shown.indexOf(lit)];
+      {named && fan[shown.indexOf(named)] ? (() => {
+        const cell = fan[shown.indexOf(named)];
         const c = centre(cell.q, cell.r);
         return <g className="ga-hive-caption">
           <g mask="url(#ga-hive-fog)">
             <rect className="ga-hive-fog-ink" x={c.x - S * 1.3} y={c.y + W * .4} width={2.6 * S} height={W * .54} />
           </g>
           <foreignObject x={c.x - S * 1.3} y={c.y + W * .5} width={2.6 * S} height={W * .4}>
-            <div className="ga-hive-name"><span>{lit.name}</span></div>
+            <div className="ga-hive-name"><span>{named.name}</span></div>
           </foreignObject>
         </g>;
       })() : null}
     </svg>
     </div>
+
+    {/* El buscador de la barra no filtra el panal: muestra a dónde ir. Cada resultado dice en qué hexágono está y
+        lleva hasta él; el que no entra en ninguno de los seis géneros queda listado y apagado, porque mentirle al
+        jugador con un botón que no lleva a ningún lado es peor (Seba, 2026-11-27). */}
+    {searching ? <aside className="ga-hive-find">
+      <p className="ga-hive-find-head">{matches.length ? t("hiveFindCount", { n: matches.length }) : t("hiveFindNone")}</p>
+      <ul className="ga-hive-find-list">
+        {matches.map(game => {
+          const slot = slotOfGame(game, genres);
+          const where = slot === null ? t("hiveFindOutside") : genres[slot] || t("hiveNoGenre");
+          return <li key={game.id}>
+            <button type="button" className="ga-hive-find-go" disabled={slot === null}
+              aria-current={game.id === found ? "true" : undefined}
+              title={slot === null ? t("hiveFindOutside") : t("hiveFindGo", { genre: where })}
+              onClick={() => goTo(game)}>
+              <span className="ga-hive-find-name">{game.name}</span>
+              <span className="ga-hive-find-where">{where}</span>
+            </button>
+          </li>;
+        })}
+      </ul>
+    </aside> : null}
 
     {/* Un clic pregunta antes de jugar, igual que en Big Picture: es la misma pieza. */}
     {asking ? <BigPlayConfirm game={asking} onBack={() => setAsking(null)}

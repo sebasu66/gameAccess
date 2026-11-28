@@ -45,7 +45,7 @@ html body:not(.ga-pixel-field-on) .library-catalog-tabs > button.ga-led-button >
 /* The filter strip above the grid: filters, active tags, sort and the game counts on one line, closed above and below
    by thin lines that fade out toward the sides. Its buttons are flat outlines at rest, and stand out (the footer's
    raised look) and unfold their label on hover or focus. */
-.ga-grid-toolbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 26px 14px 0; padding: 10px 0; min-height: 40px; }
+.ga-grid-toolbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 var(--ga-content-air) 14px; padding: 10px 0; min-height: 40px; }
 .ga-grid-toolbar::before, .ga-grid-toolbar::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, #ffffff30 14%, #ffffff30 86%, transparent); }
 .ga-grid-toolbar::before { top: 0; }
 .ga-grid-toolbar::after { bottom: 0; }
@@ -117,19 +117,11 @@ html body:not(.ga-pixel-field-on) .library-catalog-toolbar .global-search-box:no
 html body:not(.ga-pixel-field-on) .library-catalog-toolbar .global-search:not(#_) { border-color: #59636a !important; }
 html body:not(.ga-pixel-field-on) .library-catalog-toolbar .global-search:not(#_):focus-within { border-color: var(--ga-orange) !important; }
 html body:not(.ga-pixel-field-on) .library-catalog-toolbar .global-search:not(#_):not(:hover):not(:focus-within):has(input:placeholder-shown) { background: #20282c73; box-shadow: none; }
-/* The library manager in the grid's place: it spans the whole row of covers and keeps the desk panel's heading. */
-.library-room-grid > .ga-manager-view { grid-column: 1 / -1; min-width: 0; width: 100%; font-family: var(--ga-text-family); }
+/* The library manager takes the grid's place inside the app's content container (components/ga/Content.tsx), which
+   gives it the side air; it fills the height and only its own rows scroll, driven by the round scrollbar. */
+.ga-manager-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ga-manager-view { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; font-family: var(--ga-text-family); }
 .ga-manager-view > .ga-desk-head { padding: 8px 0 20px; }
-/* The manager is not held to the covers' width: the central frame (the box that holds the catalog, the library or the
-   manager, with the round scrollbar on its right edge) takes a bit of the free margins, most of the right one and a
-   little of the left one, which keeps clear of the rail word. The scrollbar moves out with the frame's edge; the search
-   dock is centred on the panel around the frame, so it stays put. */
-html:not(.ga-desk-right-open) .library-room:not(.surface-display):not(.surface-tablet) .ga-scroll-frame:has(> .library-room-grid > .ga-manager-view) {
-  margin-left: -24px; margin-right: calc(var(--ga-rail-clear, 0px) * -.75); }
-/* Only the manager's game rows scroll (its own box, driven by the round scrollbar): the grid keeps still and the
-   manager fills its height, leaving the grid's bottom padding free for the search dock. */
-.library-room-grid:has(> .ga-manager-view) { overflow: hidden !important; }
-.library-room-grid > .ga-manager-view { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .ga-manager-view > .lm-root { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ga-manager-view > .lm-root > .lm-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ga-manager-view .lm-content > :not(.lm-grid-wrap) { flex: none; }

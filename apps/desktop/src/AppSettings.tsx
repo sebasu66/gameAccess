@@ -21,6 +21,7 @@ import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import ModeRailSettings from "./ModeRailSettings";
 import GameArtSettings from "./GameArtSettings";
 import ShellLookSettings from "./navigation/ShellLookSettings";
+import PaletteSettings from "./navigation/PaletteSettings";
 import { sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, useNavigationSelection } from "./navigation/navigationSelection";
 const copy = {
  es: { title: "Configuración", tabGames: "Juegos", tabStyle: "Apariencia", style: "Estilo de la aplicación", subtitle: "Juegos, descargas y apariencia", background: "Fondo", field: "Fondo de píxeles animado", fieldHint: "Apagado: fondo gris que toma el color del juego bajo el puntero.", buttons: "Botones principales", animation: "Animación de píxeles y logo", reset: "Restablecer estilo", replay: "Repetir apertura", saved: "Los cambios se guardan automáticamente.", spd: "Velocidad", cob: "Cobalto", blink: "Parpadeo", ovar: "Variación", oled: "Titileo", glass: "Vidrio", close: "Cerrar" },
@@ -61,7 +62,7 @@ function SettingsScreen() {
    { id: "options", label: t("navOptions"), content: options },
    // The new shell's Appearance: Escena's gradients, figures, word font and saved variations (Seba 2026-11-16).
    // Styles 2–4 and the "details" tab (mode bar, sections panel) are hidden and kept for later: ShellLookSettings.tsx.
-   { id: "style", label: t("navStyle"), content: <><ShellLookSettings tab="style" /><GameArtSettings /></> },
+   { id: "style", label: t("navStyle"), content: <><PaletteSettings /><ShellLookSettings tab="style" /><GameArtSettings /></> },
    // { id: "details", label: t("navDetails"), content: <ShellLookSettings tab="details" /> },
    { id: "legacyStyle", label: c.tabStyle, content: <>
     <fieldset><legend>{c.background}</legend><label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.field} onChange={e => { const next = { ...style, field: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.field}</label>{style.field ? (["spd", "cob", "blink"] as StyleParam[]).map(slider) : <p className="ga-style-hint">{c.fieldHint}</p>}</fieldset>

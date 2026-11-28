@@ -26,7 +26,9 @@ export function useSteamTrailer(videoRef: RefObject<HTMLVideoElement>, source: s
     else void import("hls.js").then(({ default: HlsPlayer }) => {
       if (disposed) return;
       if (!HlsPlayer.isSupported()) { fail(); return; }
-      hls = new HlsPlayer({ enableWorker: true, capLevelToPlayerSize: true });
+      // Maximizado pide la calidad más alta y al rato el video se traba (Seba, 2026-11-24): si el equipo empieza a
+      // perder cuadros, baja solo de calidad, y el buffer queda acotado para que la memoria no crezca sin freno.
+      hls = new HlsPlayer({ enableWorker: true, capLevelToPlayerSize: true, capLevelOnFPSDrop: true, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 30 });
       hls.on(HlsPlayer.Events.ERROR, (_event, data) => {
         if (data.fatal) {
           void narrate(`Steam trailer failed for AppID ${appId}: ${data.details}.`, { area: "MEDIA", level: "WARN" });

@@ -18,6 +18,15 @@
   --ga-dialog-bg:linear-gradient(160deg, rgba(38, 33, 27, .95) 0%, rgba(28, 25, 21, .96) 55%, rgba(20, 17, 14, .97) 100%);
   --ga-dialog-glass:blur(28px) saturate(1.25);
   --ga-dialog-ring:linear-gradient(135deg, #ffffff85 0%, #ffffff4d 25%, #ffffff14 65%, #ffffff02 100%);
+  /* El aviso (activity/activity-card.css): el borde es un hilo con la luz pegándole en la esquina de abajo, que
+     se va apagando hacia los costados; el relleno es vidrio y apenas deja una sombra detrás (Seba, 2026-11-28). */
+  --ga-note-ring:radial-gradient(135% 180% at 10% 112%, #ffffffb3 0%, #ffffff52 22%, #ffffff17 48%, #ffffff05 78%, #ffffff02 100%);
+  --ga-note-bg:#15110cc9; --ga-note-shadow:0 10px 26px #00000073, 0 2px 6px #0000004d;
+  /* Las chapas del plan en la barra de estado: PLUS dorada con un brillo que recorre despacio, BASE plateada. */
+  --ga-plan-plus-ink:#f6d58a; --ga-plan-plus-line:#c9962f8c;
+  --ga-plan-plus-wash:linear-gradient(100deg, #7a5a1a1a 0%, #c9962f3d 18%, #f6d58a4d 30%, #c9962f3d 42%, #7a5a1a1a 60%, #7a5a1a1a 100%);
+  --ga-plan-base-ink:#d7dde3; --ga-plan-base-line:#aab4bd59; --ga-plan-base-wash:linear-gradient(180deg, #ffffff14, #ffffff05);
+  --ga-nav-cell-off:#ffffff1f;
   --ga-dialog-radius:12px; --ga-dialog-shadow:0 24px 60px #0008;
 }
 /* The PLUS look's gold (plus-look.css): lines, glows and the PLUS mark, only while PLUS is on. */
@@ -51,7 +60,7 @@
 /* Colour and content tokens (docs/GUI_DESIGN.md §1 and §4.25): the content layer (components/ga/content.css) reads only these. */
 :root {
   --ga-orange-hover:#d69959; --ga-panel:rgba(21,25,29,.94);
-  --ga-danger:#be4750; --ga-danger-hover:#d65c65; --ga-danger-ink:#e1898f; --ga-success:#a0d2b4;
+  --ga-danger:#b05148; --ga-danger-hover:#c4625a; --ga-danger-ink:#d9938c; --ga-success:#93b79b;
   --ga-ok:var(--ga-success); --ga-warn:var(--ga-orange); --ga-error:var(--ga-danger-hover);
   --ga-label-ink:#d79d5d; --ga-orange-ink:#ffd0a0; --ga-orange-tint:#cc83331a; --ga-orange-line:#d79e6066;
   --ga-violet:#b99ad8; --ga-shade:#000; --ga-shade-soft:#000000aa; --ga-surface:#ffffff08; --ga-surface-2:#ffffff12; --ga-field-bg:#0d1114;
@@ -331,6 +340,14 @@ body:has(.surface-tablet) .topbar-actions,body:has(.surface-display) .topbar-act
    to their left, on the same line. */
 html body .ga-detail-dialog .library-detail-media.is-expanded .library-room-media-controls { top:12px!important; right:118px!important; bottom:auto!important; }
 .ga-media-play:hover { box-shadow:0 0 24px #cc833360; filter:brightness(1.12); }
+/* The screenshots move one by one with an arrow at each side (and with ← →): the picture is a slider, not a film,
+   so on an image these take the place of the trailer's controls (Seba 2026-11-24). */
+.ga-media-arrow { position:absolute; top:50%; z-index:6; translate:0 -50%; display:grid; place-items:center; width:var(--ga-media-arrow-size); height:var(--ga-media-arrow-size); padding:0; border:0; border-radius:50%; background:var(--ga-detail-wide-glass); box-shadow:var(--ga-detail-wide-tool-shadow); color:var(--ga-detail-wide-ink); cursor:pointer; }
+.ga-media-arrow.is-prev { left:var(--ga-media-arrow-inset); }
+.ga-media-arrow.is-next { right:var(--ga-media-arrow-inset); }
+.ga-media-arrow:hover { background:var(--ga-detail-wide-fill-hover); }
+.ga-media-arrow:focus-visible { outline:var(--ga-nav-focus-w) solid var(--ga-detail-wide-accent); outline-offset:var(--ga-detail-wide-ring); }
+.ga-media-arrow svg { width:var(--ga-media-arrow-icon); height:var(--ga-media-arrow-icon); }
 .library-room:not(.surface-display):not(.surface-tablet) .ga-game-detail .library-detail-extended { background:transparent!important; padding:0!important; }
 
 /* Game options: React supplies position only; appearance stays with the theme. */

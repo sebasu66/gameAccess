@@ -535,7 +535,7 @@ class GameLibraryManager:
         return result
 
     def freeze(self, app_id: int, name: str, level: str = "freeze"):
-        return (self.freezer.deep_freeze if level == "deep" else self.freezer.freeze)(app_id, name)
+        return self.freezer.freeze(app_id, name)  # one level: Windows compression, whatever `level` says
 
     def thaw(self, app_id: int, name: str):
         return self.freezer.thaw(app_id, name)

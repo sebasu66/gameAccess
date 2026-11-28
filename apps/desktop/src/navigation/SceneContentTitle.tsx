@@ -1,25 +1,49 @@
 import { useLayoutEffect, useRef } from "react";
-import { useI18n } from "../i18n";
-import { NAVIGATION, type NavigationModeId } from "./navigationTree";
+import GaBreadcrumb from "../components/ga/Breadcrumb";
+import { useI18n, type TranslationKey } from "../i18n";
+import { NAVIGATION, SECONDARY, placeSections, type NavigationPlaceId } from "./navigationTree";
+import { useCollections } from "../collections/collections";
+
+/** Los dos árboles juntos: el título del contenido nombra igual un modo con tira y uno de los secundarios. */
+const PLACES = [...NAVIGATION, ...SECONDARY] as readonly {
+  id: NavigationPlaceId; label: TranslationKey;
+  sections: readonly { id: string; label: TranslationKey }[];
+}[];
 
 /** The real section and its existing tabs, above the original screen content. */
 /** `onLocked` stays in the shape for the shell, though the title itself no longer opens the plans (§4.53). */
-export default function SceneContentTitle({ mode, section }: { mode: NavigationModeId; section: string; onLocked: () => void }) {
+export default function SceneContentTitle({ mode, section }: { mode: NavigationPlaceId; section: string; onLocked: () => void }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
-  const current = NAVIGATION.find(item => item.id === mode)!;
-  const chosen = current.sections.find(item => item.id === section) ?? current.sections[0];
+  const current = PLACES.find(item => item.id === mode)!;
+  // Con las colecciones del jugador, que son secciones de Jugar aunque no estén escritas en el árbol.
+  const sections = placeSections(mode, useCollections());
+  const chosen = sections.find(item => item.id === section) ?? sections[0];
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => document.documentElement.style.setProperty("--ga-scene-content-top", `${Math.ceil(el.getBoundingClientRect().bottom)}px`);
+    const update = () => {
+      const root = document.documentElement;
+      root.style.setProperty("--ga-scene-content-top", `${Math.ceil(el.getBoundingClientRect().bottom)}px`);
+      // Cuánto lugar ocupa el encabezado a la izquierda: la barra de la grilla empieza después, porque los dos
+      // comparten renglón desde que el título se hizo chico (Seba, 2026-11-27/28).
+      const head = el.querySelector(".ga-scene-content-heading");
+      root.style.setProperty("--ga-scene-title-w", head ? `${Math.ceil(head.getBoundingClientRect().width)}px` : "0px");
+    };
     const observer = new ResizeObserver(update);
     observer.observe(el);
     update();
-    return () => { observer.disconnect(); document.documentElement.style.removeProperty("--ga-scene-content-top"); };
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--ga-scene-content-top");
+      document.documentElement.style.removeProperty("--ga-scene-title-w");
+    };
   }, [mode, section]);
+  // Dónde estás, en el camino de siempre (components/ga/Breadcrumb.tsx): el mismo de la ficha del juego, para
+  // que la aplicación tenga un solo formato (Seba, 2026-11-28).
   return <div className="ga-scene-content-title" ref={ref}>
-    <div className="ga-scene-content-heading"><span>{t(current.label)}</span><h1 className="ga-scene-title">{t(chosen.label)}</h1></div>
+    <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
+      trail={[t(current.label)]} current={chosen.text ?? t(chosen.label)} />
     {/* The third level is not here: it hangs off the item of the navigation menu (§4.53, SubmodeLens.tsx). */}
   </div>;
 }

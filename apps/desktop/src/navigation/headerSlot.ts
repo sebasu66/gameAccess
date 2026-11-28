@@ -1,11 +1,16 @@
-/** What the content header (§4.3) shows in each section: nothing in the game sections (their search sits with the
- *  filters, DownloadCatalogPanel), a search over what is on screen, or a summary. */
+/**
+ * Qué muestra el encabezado del contenido (§4.3): nada en las secciones de juegos (su búsqueda va con los filtros,
+ * DownloadCatalogPanel) y una búsqueda sobre lo que hay en pantalla donde sirve.
+ *
+ * **El resumen de dos o tres datos se fue** (Seba, 2026-11-27): «Sin leer 0» no le decía nada a nadie y se comía
+ * una franja del alto de un encabezado arriba de todo. Lo que importa de esos números está en su propia pantalla.
+ */
 export const GAME_SEARCH_SECTIONS: readonly string[] = ["catalog", "newGames", "all", "inventory"];
 export const PAGE_SEARCH_SECTIONS: readonly string[] = ["support"];
 export const SETTINGS_SECTIONS: readonly string[] = ["general", "appearance", "plugins", "parental"];
-export type HeaderKind = "games" | "page" | "summary" | "none";
+export type HeaderKind = "games" | "page" | "none";
 export const headerKind = (section: string): HeaderKind =>
-  GAME_SEARCH_SECTIONS.includes(section) ? "games" : PAGE_SEARCH_SECTIONS.includes(section) ? "page" : SETTINGS_SECTIONS.includes(section) ? "none" : "summary";
+  GAME_SEARCH_SECTIONS.includes(section) ? "games" : PAGE_SEARCH_SECTIONS.includes(section) ? "page" : "none";
 
 /** Blocks a search over the screen can hide: settings groups and fields, help topics. */
 export const PAGE_SEARCH_BLOCKS = ".ga-settings-group, fieldset, .ga-rail-field, .ga-help-topic";

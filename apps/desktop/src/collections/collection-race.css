@@ -1,0 +1,71 @@
+/*
+ * Barras diagonales (CollectionRace.tsx), de la maqueta `examples/colecciones/carreras.html`: acá solo la
+ * distribución y el movimiento. El ángulo, el alto y cuánto se ensancha la elegida salen de `templates/base.css`;
+ * el color, el borde y la letra, del sabor.
+ */
+
+.ga-race { display: flex; flex-direction: column; gap: var(--ga-space-1); min-width: 0; }
+.ga-race-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
+.ga-race-count { color: var(--ga-muted); font: var(--ga-label-font); font-variant-numeric: tabular-nums; }
+.ga-race-paging { display: flex; gap: var(--ga-space-1); }
+.ga-race-arrow {
+  display: grid; place-items: center; width: var(--ga-control-h); height: var(--ga-control-h); cursor: pointer;
+  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-m);
+  background: transparent; color: var(--ga-muted); transition: color var(--ga-hive-time), border-color var(--ga-hive-time);
+}
+.ga-race-arrow:hover:not(:disabled), .ga-race-arrow:focus-visible { color: var(--ga-white); border-color: var(--ga-accent); outline: none; }
+.ga-race-arrow:disabled { opacity: var(--ga-nav-tab-off-text); cursor: default; }
+
+/* El tablero: las barras pegadas, cada una inclinada; los bordes se comen el sobrante de la inclinación. */
+.ga-race-board {
+  display: flex; gap: var(--ga-race-gap); height: var(--ga-race-h);
+  margin-inline: var(--ga-race-bleed); padding-inline: var(--ga-race-bleed); overflow: hidden;
+}
+.ga-race-slice {
+  position: relative; flex: 1; min-width: 0; overflow: hidden;
+  transform: skewX(var(--ga-race-angle));
+  transition: flex-grow var(--ga-race-time) ease-out;
+}
+.ga-race-slice[data-on] { flex-grow: var(--ga-race-grow); }
+
+.ga-race-game {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: pointer; text-align: left;
+  border: 0; background: var(--ga-hive-face); overflow: hidden;
+}
+.ga-race-game:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-accent); outline-offset: calc(-1 * var(--ga-nav-focus-w)); }
+/* La imagen va enderezada: la barra está inclinada, la carátula no, y por eso se ensancha para que no queden
+   triángulos vacíos en las puntas. */
+.ga-race-art {
+  position: absolute; inset: 0 var(--ga-race-art-bleed);
+  transform: skewX(calc(-1 * var(--ga-race-angle)));
+  filter: brightness(var(--ga-race-dim)); transition: filter var(--ga-race-time);
+}
+.ga-race-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-race-art img { width: 100%; height: 100%; object-fit: cover; }
+.ga-race-slice[data-on] .ga-race-art { filter: none; }
+
+.ga-race-name {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: var(--ga-race-name-pad);
+  transform: skewX(calc(-1 * var(--ga-race-angle)));
+  background: linear-gradient(transparent, var(--ga-hive-fog-dark) 68%);
+  color: var(--ga-white); font: var(--ga-nav-display-style) 400 var(--ga-race-name-size)/1.05 var(--ga-nav-display-family);
+  text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
+  overflow-wrap: anywhere;
+}
+.ga-race-slice[data-on] .ga-race-name { bottom: var(--ga-race-name-lift); background: none; text-shadow: var(--ga-hive-name-shadow); font-size: var(--ga-race-name-on); }
+
+/* Los botones de la elegida, adentro de su barra y enderezados. */
+.ga-race-actions {
+  position: absolute; left: var(--ga-race-action-x); bottom: var(--ga-race-action-y); z-index: 2;
+  display: flex; gap: var(--ga-space-1); transform: skewX(calc(-1 * var(--ga-race-angle)));
+}
+.ga-race-action {
+  display: flex; align-items: center; gap: var(--ga-space-1); height: var(--ga-hive-chip-h);
+  padding: 0 var(--ga-hive-chip-pad); cursor: pointer;
+  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-hive-chip-radius);
+  background: var(--ga-card-bg); color: var(--ga-white); font: var(--ga-label-font);
+}
+.ga-race-action.is-main { background: var(--ga-accent); border-color: var(--ga-accent); color: var(--ga-accent-ink); }
+.ga-race-action:hover, .ga-race-action:focus-visible { border-color: var(--ga-accent); outline: none; }
+
+.ga-race-empty { color: var(--ga-muted); }

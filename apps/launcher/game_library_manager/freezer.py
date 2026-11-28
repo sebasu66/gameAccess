@@ -759,8 +759,8 @@ class GameFreezer:
         except ValueError:
             return folder.stat().st_ctime
 
-    def auto(self, freeze_days: int = FREEZE_DAYS, deep_days: int = DEEP_DAYS, limit: int = 1) -> list[dict]:
-        """Freeze the games unused for `freeze_days` and deep-freeze those unused for `deep_days`, at most
+    def auto(self, freeze_days: int = FREEZE_DAYS, limit: int = 1) -> list[dict]:
+        """Compress the games unused for `freeze_days` (Windows compression, the only level), at most
         `limit` per call (each one can take minutes). Games in use or linked are left alone."""
         done: list[dict] = []
         for root in self.storage.roots:
@@ -774,14 +774,14 @@ class GameFreezer:
                     continue
                 idle_days = (self.now() - self.last_use(folder)) / 86400
                 level = (self.record(app_id) or {}).get("level")
-                wanted = "deep" if idle_days >= deep_days else "freeze" if idle_days >= freeze_days else None
-                if wanted is None or level == "deep" or level == wanted:
+                # A game already compressed either way (an old deep freeze included) is left as it is.
+                if idle_days < freeze_days or level:
                     continue
                 try:
-                    (self.deep_freeze if wanted == "deep" else self.freeze)(app_id, title)
-                    done.append({"app_id": app_id, "ok": True, "level": wanted})
+                    self.freeze(app_id, title)
+                    done.append({"app_id": app_id, "ok": True, "level": "freeze"})
                 except FreezeBusy:
                     return done        # another freeze or thaw is going on: next time
                 except (OSError, ValueError, RuntimeError) as error:
-                    done.append({"app_id": app_id, "ok": False, "level": wanted, "error": str(error)})
+                    done.append({"app_id": app_id, "ok": False, "level": "freeze", "error": str(error)})
         return done

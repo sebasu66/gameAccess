@@ -4,7 +4,7 @@ import { requestBigPicture, useBigPicture } from "../../bigPicture";
 import { useI18n } from "../../i18n";
 import type { TranslationKey } from "../../i18n";
 import { NAVIGATION, SECONDARY, type NavigationModeId, type NavigationPlaceId } from "../../navigation/navigationTree";
-import { showSlices } from "../../navigation/sliceNav";
+import { HOME_PLACE } from "../../navigation/navigationTree";
 import { useScreenMenu } from "../../navigation/screenMenu";
 import "./frame-tools.css";
 
@@ -51,7 +51,12 @@ export default function FrameModes({ mode, section, canOpen, onMode, onSection }
   // lugar del árbol en el que estás.
   const screen = useScreenMenu();
   const sections = mode === null ? [] : PLACES.find(place => place.id === mode)?.sections ?? [];
-  const items = screen ? screen.items : sections.map(item => ({ id: item.id, text: t(item.label), current: item.id === section }));
+  const listed = screen ? screen.items : sections.map(item => ({ id: item.id, text: t(item.label), current: item.id === section }));
+  // **Siempre hay un ítem marcado, por definición** (Seba, 2026-11-27): un menú de navegación dice dónde estás, y
+  // «en ningún lado» no es una respuesta. Si la pantalla no marcó ninguno, queda el primero.
+  const items = listed.length && !listed.some(item => item.current)
+    ? listed.map((item, index) => (index === 0 ? { ...item, current: true } : item))
+    : listed;
   const hasMenu = items.length > 0;
   // Lo que identifica a «este menú»: si cambia, el ícono se redibuja.
   const menuKey = items.map(item => item.id + item.text).join();
@@ -104,8 +109,8 @@ export default function FrameModes({ mode, section, canOpen, onMode, onSection }
       </li>)}
     </ul> : null}
     <div className="ga-modes" role="group" aria-label={t("navModesAria")}>
-      <button type="button" className="ga-mode-key" aria-pressed={mode === null} aria-label={t("navKeyHome")} title={t("navKeyHome")}
-        onClick={() => press(0, showSlices)}>
+      <button type="button" className="ga-mode-key" aria-pressed={mode === HOME_PLACE} aria-label={t("navKeyHome")} title={t("navKeyHome")}
+        onClick={() => press(0, () => onMode(HOME_PLACE))}>
         <icono-led src="/ga/botonera/casa.svg" density="16" brightness="2" color-mode="mono" reveal-ms="0" />
       </button>
       <button type="button" className="ga-mode-key" aria-pressed={mode === "play"} aria-label={t("navModePlay")} title={t("navModePlay")}

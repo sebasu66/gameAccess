@@ -144,28 +144,25 @@ export const actionTools: McpTool[] = [
   {
     name: "freeze_game",
     title: "Freeze a game",
-    description: "Make room without uninstalling. level \"freeze\": Windows compression, the game stays playable as it is (no question asked). level \"deep\": one archive, much smaller, thawed automatically before it is played (takes minutes; the player is asked). Works in the background: library_list shows it as working until it ends, then frozen.",
+    description: "Make room without uninstalling: Windows compression, the game stays playable as it is (no question asked). Works in the background: library_list shows it as working until it ends, then frozen.",
     inputSchema: {
       type: "object",
-      properties: { app_id: idArg, level: { type: "string", enum: ["freeze", "deep"] }, reason: reasonArg },
-      required: ["app_id", "level"], additionalProperties: false,
+      properties: { app_id: idArg },
+      required: ["app_id"], additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false },
     run: async args => {
       const appId = appIdOf(args);
-      const level = str(args, "level");
-      if (level !== "freeze" && level !== "deep") throw new ToolError('"level" must be freeze or deep');
       const { entry, game } = await installedGame(appId);
-      if (entry.frozen === level) throw new ToolError(`${game.name} is already ${level === "deep" ? "deep " : ""}frozen.`);
-      if (level === "deep") await askPlayer(game, "mcpActDeepFreeze", str(args, "reason"), "frost");
-      else logAction(`congelar ${game.name}`);
-      const job = startFreezeJob(game, level);
+      if (entry.frozen) throw new ToolError(`${game.name} is already frozen.`);
+      logAction(`congelar ${game.name}`);
+      const job = startFreezeJob(game, "freeze");
       const outcome = await briefly(job.done);
       if (outcome && !outcome.ok) throw new ToolError(`Freezing ${game.name} failed: ${outcome.detail}`);
       if (outcome) await scanLibrary();
       const now = libraryScanState().games.find(row => row.app_id === appId);
       return {
-        app_id: appId, name: game.name, level, finished: Boolean(outcome),
+        app_id: appId, name: game.name, finished: Boolean(outcome),
         saved_gb: outcome && now?.original_bytes && now.frozen_bytes != null ? gb(now.original_bytes - now.frozen_bytes) : null,
         note: outcome ? null : "Still working in the background; library_list will show it frozen.",
       };

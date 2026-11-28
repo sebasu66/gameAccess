@@ -68,12 +68,42 @@ export function hiveGenres(games: readonly CatalogGame[], picked: readonly strin
  * género principal, el primero que trae la ficha), y después el resto de los que lo incluyen; dentro de cada montón,
  * los jugados hace menos tiempo primero, que es el criterio que pidió Seba para cuando hay más de diez.
  */
-export function gamesOfGenre(games: readonly CatalogGame[], genre: string, history: Record<number, number> = {}, max = MAX_PER_GENRE): CatalogGame[] {
+export function gamesOfGenre(games: readonly CatalogGame[], genre: string, history: Record<number, number> = {}, max = MAX_PER_GENRE, pin?: number): CatalogGame[] {
   if (!genre) return [];
   const played = (game: CatalogGame) => history[game.app_id ?? 0] || 0;
   const rank = (game: CatalogGame) => ((game.genres ?? [])[0] === genre ? 0 : 1);
-  return games
+  const ordered = games
     .filter(game => (game.genres ?? []).includes(genre))
-    .sort((a, b) => rank(a) - rank(b) || played(b) - played(a) || a.name.localeCompare(b.name, "es"))
-    .slice(0, max);
+    .sort((a, b) => rank(a) - rank(b) || played(b) - played(a) || a.name.localeCompare(b.name, "es"));
+  // El juego al que se fue desde el buscador entra siempre, y entra primero: si no, el que quedaba afuera por ser
+  // el once no aparecía en ningún lado y la búsqueda no servía para encontrarlo (Seba, 2026-11-27).
+  const pinned = pin === undefined ? undefined : ordered.find(game => game.id === pin);
+  return (pinned ? [pinned, ...ordered.filter(game => game.id !== pin)] : ordered).slice(0, max);
+}
+
+/** Cómo se comparan los nombres: sin acentos y sin mayúsculas, que es como se escribe al buscar apurado. */
+const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/**
+ * Lo que encontró el buscador de la colmena. **No filtra el panal**: los seis géneros son los de toda la biblioteca
+ * y siguen en su lugar; esto es una lista de a dónde ir (Seba, 2026-11-27). Primero los que empiezan con lo escrito.
+ */
+export function hiveMatches(games: readonly CatalogGame[], query: string, max = 8): CatalogGame[] {
+  const needle = plain(query.trim());
+  if (needle.length < 2) return [];
+  const found = games.filter(game => plain(game.name).includes(needle));
+  const starts = (game: CatalogGame) => (plain(game.name).startsWith(needle) ? 0 : 1);
+  return found.sort((a, b) => starts(a) - starts(b) || a.name.localeCompare(b.name, "es")).slice(0, max);
+}
+
+/**
+ * En qué hexágono se puede mostrar un juego: el de su género principal si está puesto, y si no, el primero de los
+ * seis que ese juego incluya. `null` quiere decir que con estos seis géneros no hay dónde mostrarlo.
+ */
+export function slotOfGame(game: CatalogGame, genres: readonly string[]): Slot | null {
+  const own = game.genres ?? [];
+  const main = own[0] ? genres.indexOf(own[0]) : -1;
+  if (main >= 0) return main as Slot;
+  const any = genres.findIndex(genre => Boolean(genre) && own.includes(genre));
+  return any >= 0 ? (any as Slot) : null;
 }

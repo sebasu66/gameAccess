@@ -24,7 +24,7 @@ import { selectSteamTrailer, steamTrailerSource } from "./steamTrailer";
 import { useSteamTrailer } from "./useSteamTrailer";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { Check, Clock, Cpu, FileText, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, Sparkles, Tags, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock, Cpu, FileText, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, Sparkles, Tags, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
 import { hasTauriRuntime } from "./native";
 import { gameMatchesLibraryFeature, normalizeSearchText, type LibraryFeatureKey } from "./librarySearch";
 
@@ -35,6 +35,7 @@ import {
   disableDetailVideo,
   normalizeDetailImages,
   removeFailedDetailImage,
+  stepDetailImage,
   type DetailMediaSequenceState,
 } from "./detailMediaSequence";
 import { downloadManager } from "./downloadManager";
@@ -51,6 +52,7 @@ import { DetailEditorial } from "./DetailEditorial";
 import { GameLogo, SheetPanel, SheetRows, SheetScore, AskDetailAi, useDetailAiReady, useMoreLikeThis, RelatedGames } from "./DetailSheet";
 
 import GaTabs from "./GaTabs";
+import GaBreadcrumb from "./components/ga/Breadcrumb";
 import { GaButton } from "./components/ga/Buttons";
 
 const SCREENSHOT_HOLD_MS = 8_000;
@@ -395,10 +397,13 @@ function MediaControls({ model, expanded, onExpand }: { model: MediaController; 
     if (model.paused && model.reducedMotion && model.videoSrc) model.setState((current) => ({ ...current, phase: "video", videoAvailable: true }));
     model.setPaused((current) => !current);
   };
+  // A screenshot is not a film: on an image only the maximize button stays, and the picture is moved with the
+  // arrows at each side (Seba 2026-11-24).
+  const playing = model.state.phase === "video" && model.state.videoAvailable;
   return (
     <div className="library-room-media-controls">
-      <button type="button" onClick={toggle} aria-label={model.paused ? t("mediaResume") : t("mediaPause")} title={model.paused ? t("mediaResume") : t("mediaPause")}>{model.paused ? <Play size={16} /> : <Pause size={16} />}</button>
-      {model.videoSrc ? <><button type="button" onClick={() => model.setMuted((current) => !current)} aria-label={model.muted ? t("mediaUnmute") : t("mediaMute")} title={model.muted ? t("mediaUnmute") : t("mediaMute")}>{model.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button><input aria-label={t("uiVolumenDelVideo")} type="range" min="0" max="1" step="0.02" value={model.muted ? 0 : model.volume} onChange={(event) => { const next = Number(event.currentTarget.value); model.setVolume(next); model.setMuted(next <= 0); }} /></> : null}
+      {playing ? <button type="button" onClick={toggle} aria-label={model.paused ? t("mediaResume") : t("mediaPause")} title={model.paused ? t("mediaResume") : t("mediaPause")}>{model.paused ? <Play size={16} /> : <Pause size={16} />}</button> : null}
+      {playing && model.videoSrc ? <><button type="button" onClick={() => model.setMuted((current) => !current)} aria-label={model.muted ? t("mediaUnmute") : t("mediaMute")} title={model.muted ? t("mediaUnmute") : t("mediaMute")}>{model.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button><input aria-label={t("uiVolumenDelVideo")} type="range" min="0" max="1" step="0.02" value={model.muted ? 0 : model.volume} onChange={(event) => { const next = Number(event.currentTarget.value); model.setVolume(next); model.setMuted(next <= 0); }} /></> : null}
       {onExpand ? <button type="button" className="ga-media-expand" onClick={onExpand} aria-pressed={expanded} aria-label={expanded ? t("mediaRestore") : t("mediaMaximize")} title={expanded ? t("mediaRestore") : t("mediaMaximize")}>{expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button> : null}
     </div>
   );
@@ -457,16 +462,40 @@ function DesktopDetailMedia({ game, details, shots = 4 }: { game: CatalogGame; d
   const { t } = useI18n();
   const model = useDesktopMedia(game, details);
   const { expanded, toggle } = useExpandedMedia();
+  // The screenshots are a slider: an arrow at each side and the ← → keys move them one by one, and moving one by
+  // hand stops the round that changes them alone (Seba 2026-11-24).
+  const slider = model.state.phase === "image" && model.state.images.length > 1;
+  const step = (delta: number) => { model.setPaused(true); model.setState(current => stepDetailImage(current, delta)); };
+  const arrowKey = (key: string): number => (key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0);
+  useEffect(() => {
+    // Filling the screen, the picture owns the arrows: nothing else in the detail answers them while it is there.
+    if (!expanded || !slider) return;
+    const onKey = (event: KeyboardEvent) => {
+      const delta = arrowKey(event.key);
+      if (!delta) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      step(delta);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [expanded, slider]);
   return (
     <div className={`library-detail-media${expanded ? " is-expanded" : ""}`}>
       <div className="library-room-feature-ambient" aria-hidden="true">{model.artwork.layers.map((source, index) => source ? <img key={`ambient-${index}-${source}`} className={index === model.artwork.activeLayer ? "is-active" : ""} src={source} alt="" draggable={false} /> : null)}</div>
-      <div className="library-room-feature-media" onDoubleClick={toggle} onClick={event => { if (model.state.phase === "image" && !expanded && !(event.target as HTMLElement).closest("button")) toggle(); }}>
+      <div className="library-room-feature-media" tabIndex={-1} onDoubleClick={toggle}
+        onKeyDown={event => { const delta = slider ? arrowKey(event.key) : 0; if (!delta) return; event.preventDefault(); step(delta); }}
+        onClick={event => { if (model.state.phase === "image" && !expanded && !(event.target as HTMLElement).closest("button")) toggle(); }}>
         {model.artwork.layers.map((source, index) => source ? <img key={`detail-${index}-${source}`} className={`library-room-hero-layer ${index === model.artwork.activeLayer ? "is-active" : ""}`} src={source} alt="" draggable={false} onError={() => model.setState((current) => removeFailedDetailImage(current, source))} /> : null)}
         {model.videoSrc && model.state.phase === "video" && model.state.videoAvailable ? <video key={`${game.id}-${model.videoSrc}`} ref={model.videoRef} className={`library-room-video ${model.readyVideo ? "is-ready" : ""}`} poster={model.fallback} autoPlay={!model.paused} muted={model.muted} playsInline preload="metadata" onCanPlay={() => { model.setReadyVideo(true); if (!model.paused) void model.videoRef.current?.play().catch(() => undefined); }} onEnded={() => model.setState((current) => afterDetailVideo(current))} onError={() => model.setState((current) => disableDetailVideo(current))} /> : null}
         <div className="library-room-feature-shade" />
         {model.videoSrc && (model.paused || model.state.phase !== "video") ? <button type="button" className="ga-media-play" aria-label={t("uiReproducirTrailer")} onClick={() => { model.setState(current => ({ ...current, phase: "video", videoAvailable: true })); model.setPaused(false); }}><Play size={48} fill="currentColor" strokeWidth={0} /></button> : null}
         <span className="ga-media-badge">{t("uiTrailerYCapturas")}</span>
         <span className="ga-media-caption"><ImageIcon aria-hidden="true" />{model.state.phase === "video" ? t("mediaTrailerCaption") : t("mediaShotsCaption")}</span>
+        {slider ? <>
+          <button type="button" className="ga-media-arrow is-prev" aria-label={t("mediaShotPrev")} title={t("mediaShotPrev")} onClick={event => { event.stopPropagation(); step(-1); }}><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" className="ga-media-arrow is-next" aria-label={t("mediaShotNext")} title={t("mediaShotNext")} onClick={event => { event.stopPropagation(); step(1); }}><ChevronRight aria-hidden="true" /></button>
+        </> : null}
         <MediaControls model={model} expanded={expanded} onExpand={toggle} />
       </div>
       <div className="ga-media-thumbnails">{model.state.images.slice(0, shots).map((source, index) => <button type="button" key={source} aria-label={t("mediaShotView", { n: index + 1 })} aria-pressed={model.state.phase === "image" && model.state.imageIndex === index} onClick={() => { model.setPaused(true); model.setState(current => ({ ...current, phase: "image", imageIndex: index })); if (!expanded) toggle(); }}><img src={source} alt="" /></button>)}</div>
@@ -748,11 +777,9 @@ function WideDetail(props: FeaturePanelProps) {
     <div className="ga-sheet-main">
       <div className="ga-sheet-stage" aria-hidden="true"><SteamHeaderArtwork game={props.game} details={details} /><div className="ga-sheet-shade" /><DetailEditorial /></div>
       <div className="ga-sheet-bar">
-        <nav className="ga-sheet-path" aria-label={t("detailSheetPath")}>
-          <Play aria-hidden="true" /><span>{entry ? t("navModeLibrary") : t("navModeCatalog")}</span>
-          {genres[0] ? <><i aria-hidden="true">/</i><span>{genres[0]}</span></> : null}
-          <i aria-hidden="true">/</i><b>{props.game.name}</b>
-        </nav>
+        <GaBreadcrumb className="ga-sheet-path" label={t("detailSheetPath")}
+          trail={[entry ? t("navModeLibrary") : t("navModeCatalog"), ...(genres[0] ? [genres[0]] : [])]}
+          current={props.game.name} />
         <div className="ga-sheet-tools">
           {hasTauriRuntime() && props.game.app_id ? <button className="ga-steam-refresh" type="button" title={t("uiActualizarDatosDeSteam")} aria-label={t("uiActualizarDatosDeSteam")} disabled={!details || detailState.refreshingSteam} onClick={() => void detailState.refreshSteam()}><RotateCw className={detailState.refreshingSteam ? "is-refreshing" : undefined} aria-hidden="true" /></button> : null}
           {props.onMore ? <button type="button" className="ga-wide-more" aria-label={t("moreOptionsForAria", { name: props.game.name })} aria-haspopup="menu" aria-expanded={Boolean(props.moreOpen)} onClick={event => props.onMore?.(event.currentTarget.getBoundingClientRect())}><MoreHorizontal aria-hidden="true" /></button> : null}

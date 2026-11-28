@@ -8,7 +8,16 @@
   /* Margins. */
   --ga-home-form-w: 560px;
   /* Genre decks (LibraryGenreDecks.tsx): the grid, the card, and where the fan's four cards sit closed and on hover. */
-  --ga-deck-w: 340px; --ga-deck-pad: 16px; --ga-deck-plate-radius: 2px; --ga-deck-word-col: 78px; --ga-deck-ring-size: 40px; --ga-deck-hold-time: .28s; --ga-deck-hold-lift: -14px; --ga-deck-hold-scale: 1.08; --ga-deck-hold-tilt: -1.2deg; --ga-deck-stone-size: 420px; --ga-deck-word-size: 120px; --ga-deck-word-h: 300px;  --ga-deck-gap-x: 26px; --ga-deck-gap-y: 30px; --ga-deck-card-w: 150px; --ga-deck-card-radius: 14px; --ga-deck-stack-h: 262px; --ga-deck-glow-h: 34px;
+  /* La mesa de los mazos (library-decks.css): una sola, con su relleno y su esquina. La palabra del mazo va en la
+     letra que más pesa de la casa. */
+  /* El aire del contenido, uno solo para toda la aplicación (Seba, 2026-11-28). */
+  --ga-content-air: clamp(32px, 2.5vw, 48px);
+  /* El hueco que deja el mazo abierto: lo que mide un mazo cerrado. */
+  --ga-deck-slot-h: calc(var(--ga-deck-stack-h) + 2 * var(--ga-deck-pad));
+  /* El cambio de página: corto, para que navegar siga siendo rápido (Seba, 2026-11-28). */
+  --ga-page-time: .3s; --ga-page-ease: cubic-bezier(.22, 1, .36, 1); --ga-page-rise: 22px;
+  --ga-deck-word-family: "Archivo Black", "Arial Black", sans-serif; --ga-deck-word-track: .005em;
+  --ga-deck-w: 340px; --ga-deck-pad: 16px; --ga-deck-plate-radius: 2px; --ga-deck-word-col: 78px; --ga-deck-hold-time: .28s; --ga-deck-hold-lift: -14px; --ga-deck-hold-scale: 1.08; --ga-deck-hold-tilt: -1.2deg; --ga-deck-stone-size: 420px; --ga-deck-word-size: 104px; --ga-deck-word-h: 300px;  --ga-deck-gap-x: 26px; --ga-deck-gap-y: 30px; --ga-deck-card-w: 150px; --ga-deck-card-radius: 14px; --ga-deck-stack-h: 262px; --ga-deck-glow-h: 34px;
   --ga-deck-paper-pad: 7px; --ga-deck-paper-radius: 16px; --ga-deck-face-radius: 10px; --ga-deck-scratch-size: 360px; --ga-deck-glare-size: 62%; --ga-deck-name-size: 26px; --ga-deck-meta-size: 11px;
   --ga-deck-fan-0: translate(14px, 16px) rotate(-8deg); --ga-deck-fan-1: translate(24px, 8px) rotate(-3deg); --ga-deck-fan-2: translate(34px, 2px) rotate(4deg); --ga-deck-fan-3: translate(44px, -2px) rotate(9deg);
   --ga-deck-hover-0: translate(-8px, 8px) rotate(-14deg) scale(.98); --ga-deck-hover-1: translate(30px, -4px) rotate(-5deg); --ga-deck-hover-2: translate(74px, -12px) rotate(4deg) scale(1.03); --ga-deck-hover-3: translate(118px, -6px) rotate(12deg) scale(1.05); --ga-home-measure: 80ch; --ga-space-1: 8px; --ga-space-2: 16px; --ga-space-3: 24px; --ga-space-4: 32px; --ga-row-gap: 10px;
@@ -67,7 +76,9 @@
   --ga-scene-neck-width: 72px; --ga-scene-neck-overlap: 12px; --ga-scene-lobe-center: 66px;
   --ga-scene-liquid-time: .7s; --ga-scene-liquid-ease: cubic-bezier(.65, 0, .25, 1.12);
   --ga-scene-wipe-size: 2600px; --ga-scene-wipe-size-two: 2400px; --ga-scene-wipe-size-three: 2500px; --ga-scene-wipe-offset: 120px; --ga-scene-wipe-x: 50%;
-  --ga-scene-heading-size: clamp(30px, 4vh, 46px); --ga-scene-heading-label: 14px; --ga-scene-section-name: 19.5px; --ga-scene-section-desc: 13px;
+  /* El encabezado del contenido (donde estas) va chico y arriba, en la misma linea que la barra de busqueda:
+     es una referencia, no un cartel (Seba, 2026-11-27). */
+  --ga-scene-heading-size: clamp(17px, 2.3vh, 24px); --ga-scene-heading-h: clamp(26px, 3.2vh, 36px); --ga-scene-heading-label: 12px; --ga-scene-section-name: 19.5px; --ga-scene-section-desc: 13px;
   --ga-scene-activity-pad: 16px; --ga-scene-activity-gap: 12px; --ga-scene-activity-icon: 18px; --ga-scene-activity-filter: 34px; --ga-scene-activity-radius: 12px;
   --ga-scene-activity-w: clamp(220px, 24vw, 336px); --ga-scene-activity-title-size: 34px; --ga-scene-activity-section-size: 17px; --ga-scene-activity-card-radius: 18px; --ga-scene-activity-filter-radius: 26px;
   --ga-scene-activity-head-icon: 26px; --ga-scene-activity-entry-inset: 47px; --ga-scene-activity-head-x: 14px; --ga-scene-activity-head-y: 11px;
@@ -95,6 +106,22 @@
   --ga-nav-deck-size: 16px; --ga-nav-log-size: 11px;
   --ga-nav-mode-switch-h: 56px; --ga-nav-brand-h: 104px; --ga-nav-section-button-h: 64px;
   --ga-nav-caption-size: 12px; --ga-nav-status-gap: 16px;
+  --ga-nav-status-disks-gap: 14px; --ga-nav-status-backend-max: 180px;
+  --ga-nav-cell-w: 5px; --ga-nav-cell-h: 10px; --ga-nav-cell-gap: 2px; --ga-nav-cell-radius: 1px; --ga-plan-shine-time: 7s; --ga-nav-plan-pad: 10px; --ga-nav-plan-radius: 6px; --ga-nav-plan-size: 11px;
+  --ga-nav-status-clear: 2px;
+  /* Los avisos (activity/activity-card.css, toasts.css, activity-center.css): la tarjeta es una grilla de dos
+     columnas —el estado y el contenido—, y es la misma arriba a la derecha y en el centro de la campanita. */
+  --ga-toast-layer: 65; --ga-toast-w: 380px; --ga-toast-edge: 14px; --ga-toast-slide: 24px; --ga-toast-in-time: .28s;
+  --ga-note-gap-out: 10px; --ga-note-pad: 12px 14px 12px 10px; --ga-note-gap: 12px; --ga-note-row-gap: 2px;
+  --ga-note-state-col: 40px; --ga-note-state: 34px; --ga-note-spin-time: 1.1s;
+  /* Cuántos renglones del texto se ven: tres en la pila que pasa, todos en el centro de la campanita. */
+  --ga-note-lines: 3;
+  --ga-note-air: 3px; --ga-note-ring-w: 1px; --ga-note-glass: blur(18px) saturate(1.1); --ga-note-in: .34s; --ga-note-out: .26s;
+  --ga-note-title: 17px; --ga-note-time: 12px; --ga-note-text: 14px;
+  /* La proporción de la imagen más ancha de Steam (`library_hero.jpg`, 1920 × 620): ni recorte ni deformación. */
+  --ga-note-art-ratio: 1920 / 620; --ga-note-close: 22px; --ga-note-close-rest: .45;
+  --ga-center-w: 380px; --ga-center-layer: 9; --ga-center-edge: 14px; --ga-center-scroll-pad: 22px;
+  --ga-nav-bell: 19px; --ga-nav-bell-beat: 2.6s; --ga-nav-bell-count: 12px; --ga-float-history-w: 420px;
   --ga-nav-section-title-size: clamp(38px, 5.6vh, 64px); --ga-nav-title-overhang: 0px;
   --ga-nav-panel-shade-start: 8%; --ga-nav-panel-shade-end: 70%;
   /* The shell's lines, focus ring and leadings of its big words; the status bar's parts and a mode button's count. */
@@ -169,6 +196,28 @@
   --ga-hive-label-gap: 4px; --ga-hive-label-pad: 10px;
   --ga-hive-row-gap: 12px; --ga-hive-slot-w: 120px; --ga-hive-chip-gap: 6px; --ga-hive-chip-h: 30px;
   --ga-hive-chip-pad: 12px; --ga-hive-chip-radius: 8px; --ga-hive-tune-pad: 24px;
+  /* El buscador de la colmena: la lista de a dónde ir, apoyada al costado derecho de la vista. */
+  --ga-hive-find-w: 270px; --ga-hive-find-top: var(--ga-space-4); --ga-hive-find-side: var(--ga-space-4);
+  --ga-hive-find-pad: 10px; --ga-hive-find-gap: 4px; --ga-hive-find-row-pad: 8px 10px; --ga-hive-find-max-h: 62%;
+  /* Crear una colección (collections/collection-wizard.css). */
+  --ga-col-wiz-field-w: 420px; --ga-col-wiz-col-w: 220px; --ga-col-wiz-gap: 8px; --ga-col-wiz-list-h: 46vh;
+  /* El panel que flota y se mueve (components/ga/float-panel.css). */
+  --ga-float-layer: 60; --ga-float-w: 300px; --ga-float-max-h: 72vh; --ga-float-pad: var(--ga-space-2);
+  --ga-float-title: clamp(18px, 2.2vh, 24px);
+  --ga-col-edit-art-h: 150px; --ga-col-edit-face: 54px;
+  /* Eligiendo los juegos de una colección en la grilla (library-bento.css). */
+  --ga-pick-dim: .55; --ga-pick-ring-w: 2px; --ga-pick-dot: 16px; --ga-pick-dot-gap: 8px;
+  /* El panel vertical de una colección (collections/collection-scene.css). */
+  --ga-col-scene-w: clamp(190px, 18vw, 280px); --ga-col-scene-gap: var(--ga-space-3); --ga-col-scene-art-h: 76%;
+  /* Barras diagonales (collections/collection-race.css): los parámetros de la maqueta —el ángulo y cuántas
+     entran— y cuánto se ensancha la elegida. */
+  --ga-race-angle: -14deg; --ga-race-grow: 3.2; --ga-race-time: .18s; --ga-race-gap: 5px;
+  --ga-race-h: clamp(200px, 40vh, 360px); --ga-race-bleed: 2%; --ga-race-art-bleed: -18%; --ga-race-dim: .72;
+  --ga-race-name-pad: 18px 10px 10px 16px; --ga-race-name-size: clamp(13px, 1.5vw, 20px);
+  --ga-race-name-on: clamp(17px, 2.4vw, 32px); --ga-race-name-lift: 46px;
+  --ga-race-action-x: 10%; --ga-race-action-y: 12px;
+  --ga-col-search-w: clamp(180px, 22vw, 320px);
+  --ga-col-scene-word-size: clamp(34px, 6vh, 64px);
   /* Navegación por tiras (navigation/slice-nav.css): la capa de las cuatro tiras y la tira semi-colapsada de la
      columna 1. Medidas y estructura acá; el color, la letra y las esquinas salen del sabor (--ga-mode,
      --ga-nav-display-family, --ga-nav-panel-corner). */
@@ -183,8 +232,31 @@
   --ga-slice-dot: clamp(30px, 3.8vh, 40px); --ga-slice-dot-gap: 10px; --ga-slice-dot-ring: 2px; --ga-slice-dot-size: clamp(11px, 1.3vh, 13px);
   --ga-slice-row-h: clamp(40px, 5vh, 54px); --ga-slice-row-gap: 6px; --ga-slice-row-size: clamp(15px, 1.8vh, 19px); --ga-slice-row-pad: 14px; --ga-slice-row-bar: 3px;
   --ga-slice-back-h: clamp(32px, 3.8vh, 40px); --ga-slice-back-icon: 18px; --ga-slice-back-gap: 8px;
+  /* La barra de navegación (NavRail): dos anchos, uno por estado. El resto son las medidas de sus filas. */
+  /* El ancho abierto lo mide la barra misma, por el nombre más largo (NavRail.tsx); esto es el piso y el techo. */
+  /* Medidas fijas, las del diseño original (Seba, 2026-11-26): nada de fracciones ni de clamp, los números que son. */
+  --ga-rail-w: 132px; --ga-rail-w-max: 300px; --ga-rail-narrow-w: 56px;
+  /* Lo que separa a Jugar de la tecla de abajo. */
+  --ga-rail-apart: 16px;
+  --ga-rail-pad: 0px;
+  /* Lo que la separa del marco: casi tocándolo (22px desde el borde de la ventana con el marco de hoy). */
+  /* La barra se pega al marco y su fondo es apenas mas ancho que una fila: esos pocos pixeles son los que dicen
+     donde termina la pieza. Y el contenido arranca cerca, sin el respiro grande de antes (Seba, 2026-11-27). */
+  --ga-rail-edge: 4px; --ga-rail-pad: 3px; --ga-rail-radius: 14px; --ga-rail-gap: clamp(14px, 1.4vw, 28px);
+  --ga-rail-row-h: 52px; --ga-rail-row-pad: 16px; --ga-rail-row-gap: 12px;
+  --ga-rail-size: 16px; --ga-rail-icon: 22px; --ga-rail-bar: 4px;
+  --ga-rail-sub-h: 52px; --ga-rail-sub-icon: 22px; --ga-rail-sub-pad: 25px; --ga-rail-toggle-h: 52px;
+  /* El globo del nombre y el triangulito de la esquina que marca que un lugar se despliega (los dos del original). */
+  --ga-rail-tip-gap: 12px; --ga-rail-tip-pad: 9px 14px; --ga-rail-tip-radius: 5px; --ga-rail-tip-size: 14px;
+  --ga-rail-tip-arrow: 10px; --ga-rail-tip-slide: 5px; --ga-rail-tip-time: .13s; --ga-rail-corner: 11px;
+  /* La paleta en Apariencia. */
+  --ga-palette-swatch: 32px; --ga-palette-chip-w: 64px;
+  /* Lo que tarda un lugar en abrirse o cerrarse en la barra. */
+  --ga-rail-fold-time: .22s; --ga-rail-fold-ease: cubic-bezier(.4, 0, .2, 1);
   /* A list of the files inside a download (Settings › Plugins): how tall it grows before it scrolls, and one row. */
   /* El detalle del Manager: cuánto alto toma la imagen apaisada y cuánto baja el triangulito de aviso. */
+  /* La apaisada de Steam, que es la proporción del lugar que se le guarda a la imagen del juego. */
+  --ga-lm-wide-ratio: 1920 / 620; --ga-lm-wide-pad: calc(100% * 620 / 1920);
   --ga-lm-wide-max-h: 150px; --ga-lm-needs-rise: 2px; --ga-lm-needs-size-ink: .7;
   --ga-files-max-h: 320px; --ga-files-row-h: 32px;
   /* Games of a news item past its covers, as links: the least width of one column. */
@@ -215,7 +287,11 @@
   --ga-sheet-art-solid-x: 88%; --ga-sheet-art-solid-y: 78%; --ga-sheet-art-focus: 50% 30%;
   --ga-sheet-glow-size: 50% 45%; --ga-sheet-glow-at: 0 0; --ga-sheet-shade-y: 45%; --ga-sheet-shade-top: 22%; --ga-sheet-shade-right: 26%; --ga-sheet-shots: 4; --ga-sheet-shots-wide: 6;
   --ga-sheet-radius: 16px; --ga-sheet-radius-s: 8px; --ga-sheet-line-w: 1px; --ga-sheet-active-ring: 2px;
-  --ga-sheet-crumb-gap: 8px; --ga-sheet-crumb-icon: 14px; --ga-sheet-chip-pad: 16px; --ga-sheet-maker-pad: 6px 12px;
+  /* El camino (components/ga/crumbs.css), uno solo para toda la aplicación. */
+  --ga-crumb-gap: 8px; --ga-crumb-icon: 14px;
+  /* Cada parte del camino es un recuadro de lados inclinados (Seba, 2026-11-28). */
+  --ga-crumb-h: 32px; --ga-crumb-pad: 18px; --ga-crumb-seg-gap: 2px; --ga-crumb-slant: -18deg; --ga-crumb-slant-room: 6px; --ga-crumb-line-w: 1px;
+  --ga-sheet-crumb-gap: var(--ga-crumb-gap); --ga-sheet-crumb-icon: var(--ga-crumb-icon); --ga-sheet-chip-pad: 16px; --ga-sheet-maker-pad: 6px 12px;
   --ga-sheet-logo-h: clamp(80px, 12vh, 184px); --ga-sheet-logo-ref-aspect: 2.6; --ga-sheet-fold: 24px; --ga-sheet-dl-cube: 40px; --ga-sheet-panels-open-h: 50vh; --ga-sheet-score-w: 420px; --ga-sheet-score-min: 260px; --ga-sheet-score-row-gap: 6px; --ga-sheet-score-bar-h: 14px; --ga-sheet-score-seg-gap: 4px; --ga-sheet-score-seg-round: 2px; --ga-sheet-art-narrow-h: clamp(160px, 30vh, 320px); --ga-sheet-side-head-pad: 10px 14px; --ga-sheet-side-head-icon: 18px; --ga-sheet-pick-cover: 44px; --ga-sheet-pick-pad: 8px; --ga-sheet-lead-lines: 3; --ga-sheet-media-min: 96px; --ga-sheet-panels-min: 150px;
   --ga-sheet-stat-icon: 18px; --ga-sheet-ai-h: 40px;
   --ga-sheet-head-gap: 10px; --ga-sheet-head-pad: 7px 16px; --ga-sheet-head-icon: 20px; --ga-sheet-body-pad: 14px 18px;
@@ -231,6 +307,8 @@
   --ga-detail-wide-art-full: 62%; --ga-detail-wide-shade-mid: 30%; --ga-detail-wide-shade-x: 60%; --ga-detail-wide-shade-foot: 16%; --ga-detail-wide-shade-y: 44%;
   --ga-detail-wide-measure: 72ch; --ga-detail-wide-measure-lead: 58ch; --ga-detail-wide-summary-gap: 18px;
   --ga-detail-wide-media-gap: 14px; --ga-detail-wide-media-btn: 36px; --ga-detail-wide-media-icon: 18px; --ga-detail-wide-controls-pad: 4px 8px; --ga-detail-wide-controls-blur: 14px; --ga-detail-wide-volume-w: 92px;
+  /* The arrows that move the screenshots one by one, at each side of the picture (Seba 2026-11-24). */
+  --ga-media-arrow-size: 48px; --ga-media-arrow-icon: 26px; --ga-media-arrow-inset: 12px;
   /* Library manager: the filter of a grid column (library-manager/ColumnFilter.tsx). */
   /* A one-time process over the whole window (components/ga/Wizard.tsx, §4.37): its layer, margin to the window, width, padding and step marks. */
   --ga-wizard-layer: 12000; --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
@@ -242,7 +320,7 @@
   --ga-hdd-min-w: 520px; --ga-hdd-aspect: 1126 / 415; --ga-hdd-list-h: 260px; --ga-hdd-off-opacity: .55;
   --ga-hdd-row-fill-min: 2%;
   /* Manager › Space (§4.38): the actions on top, the disks column, a disk's colour mark and the move bars. */
-  --ga-space-action-min-w: 240px; --ga-space-select-min-w: 160px; --ga-space-aside-w: 330px; --ga-space-drive-w: 88px; --ga-space-zip-w: 56px; --ga-space-zip-icon: 17px; --ga-space-disks-min-w: 460px; --ga-space-disks-w: 580px; --ga-drive-dot: 10px; --ga-drive-edge-w: 3px; --ga-space-move-bar-h: 6px;
+  --ga-space-action-min-w: 240px; --ga-space-select-min-w: 160px; --ga-space-aside-w: 330px; --ga-space-drive-w: 88px; --ga-space-zip-w: 170px; --ga-rack-count-nudge: 2px; --ga-space-zip-icon: 17px; --ga-space-disks-min-w: 460px; --ga-space-disks-w: 580px; --ga-drive-dot: 10px; --ga-drive-edge-w: 3px; --ga-space-move-bar-h: 6px;
   /* The disks' rack (library-manager/rack.css, §4.45): the spine on the right, the rails of each bay, the lit
      moulding with the disk's colour, the empty bays at the foot and the cable that shows a move. */
   --ga-rack-gap: 0px; --ga-rack-aspect: 1257 / 542; --ga-rack-ratio: 2.3192;
@@ -269,7 +347,7 @@
   --ga-accordion-head-h: 44px; --ga-accordion-head-h-open: 54px; --ga-accordion-pad: var(--ga-space-2); --ga-accordion-gap: var(--ga-space-2); --ga-accordion-mark: 7px;
   --ga-accordion-head-gap: var(--ga-sheet-head-gap); --ga-accordion-icon: var(--ga-sheet-head-icon);
   /* Every scrollbar of the app (components/ga/scrollbars.css, §4.51): a hairline track and a round knob. */
-  --ga-scroll-w: 12px; --ga-scroll-pad: 3px;
+  --ga-scroll-w: 12px; --ga-scroll-pad: 3px; --ga-scroll-layer: 2000;
   /* The round overlay handle (circle-scrollbar.css, §4.51) for the big reading surfaces. */
   --ga-circle-w: 28px; --ga-circle-range-w: 2px; --ga-circle-knob: 20px; --ga-circle-grow: 1.35; --ga-circle-ring-w: 2px; --ga-circle-halo-w: 3.5px;
   /* The padlock over what BASE does not include (components/ga/plus-lock.css, §4.48): the navigation's own measures,

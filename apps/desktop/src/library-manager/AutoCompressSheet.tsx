@@ -5,7 +5,7 @@
  * It is Windows' own compression, applied **to each game**, not to the disk: a game nobody has played for a while is
  * compressed where it is, keeps playing exactly the same (it does not have to be unpacked first) and takes up less
  * room. Here the player chooses after how long it happens — 30, 60 or 90 days without playing — or turns it off.
- * Three times that, a game that is still untouched goes to deep freeze (freezer.py).
+ * It is the only level of compression there is (freezer.py).
  */
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
@@ -58,7 +58,7 @@ export default function AutoCompressSheet({ onClose }: { onClose: () => void }) 
         {CHOICES.map(days => <button key={days} type="button" role="radio" aria-checked={choice === days} disabled={saving || choice === null}
           onClick={() => void save(days)}>{days ? t("autoZipDays", { days }) : t("autoZipOff")}</button>)}
       </div>
-      <p className="ga-hint">{choice ? t("autoZipDeep", { days: choice * 3 }) : t("autoZipOffHint")}</p>
+      {choice ? null : <p className="ga-hint">{t("autoZipOffHint")}</p>}
     </div>
   </GaSheet>;
 }

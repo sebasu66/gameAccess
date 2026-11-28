@@ -17,6 +17,12 @@
 //! sign-in (HKCU Run, RUN_VALUE) only to read the button; a press starts the app with `--big-picture`. It sees the
 //! choice is gone (the Run value) on the next press and leaves; the installer stops it before replacing the program.
 //!
+//! **Uno a la vez** (Seba, 2026-11-25). El vigía y la aplicación son el mismo programa y se ven los dos en el
+//! Administrador de tareas, pero mientras la aplicación está abierta el vigía no hace nada: ella lee el botón. Así que
+//! se turnan. El vigía se va en cuanto ve la aplicación abierta, y la aplicación, al cerrarse, lo vuelve a dejar
+//! andando si la opción sigue puesta (`hand_over_to_watcher`, llamada en `RunEvent::Exit` de main.rs). Lo que sí
+//! queda sin vigía hasta el próximo inicio de sesión es que a la aplicación la maten: ahí no hay cierre que avise.
+//!
 //! Until Steam has been restarted once, or on an account signing in for the first time, Steam may still open its Big
 //! Picture over ours. When that window shows up after a press it is closed with Steam's own link,
 //! `steam://close/bigpicture`, and Game Access comes back to the front. While a game is running the button is left
@@ -314,16 +320,29 @@ fn installer_value() -> Option<String> { None }
 #[cfg(windows)]
 fn resident_on() -> bool { quiet_reg(&["query", RUN_KEY, "/v", RUN_VALUE]).is_some_and(|output| output.status.success()) }
 
-/// The sign-in entry, and the watcher now so it works before the next sign-in.
+/// La entrada del inicio de sesión, nada más: el vigía lo deja andando el cierre de la aplicación. Lanzarlo acá
+/// dejaba dos procesos del mismo nombre a la vista mientras la aplicación —que ya lee el botón— estaba abierta, y
+/// apagar la opción no mataba al que ya estaba corriendo. Con la posta en el cierre, ninguna de las dos pasa: cuando
+/// se toca esta opción la aplicación está abierta, así que no hay vigía al que matar.
 #[cfg(windows)]
 fn set_resident(on: bool) {
-    use std::os::windows::process::CommandExt;
     if !on { quiet_reg(&["delete", RUN_KEY, "/v", RUN_VALUE, "/f"]); return; }
     let Ok(exe) = std::env::current_exe() else { return };
     let command = format!("\"{}\" --guide-watch", exe.display());
     quiet_reg(&["add", RUN_KEY, "/v", RUN_VALUE, "/t", "REG_SZ", "/d", &command, "/f"]);
+}
+
+/// La posta, al cerrarse la aplicación: si la opción sigue puesta, el vigía queda leyendo el botón.
+#[cfg(windows)]
+pub fn hand_over_to_watcher() {
+    use std::os::windows::process::CommandExt;
+    // Una compilación de desarrollo no deja vigías dando vueltas, igual que no toca la entrada del inicio de sesión.
+    if cfg!(debug_assertions) || !resident_on() { return; }
+    let Ok(exe) = std::env::current_exe() else { return };
     let _ = std::process::Command::new(exe).arg("--guide-watch").creation_flags(0x0800_0000).spawn();
 }
+#[cfg(not(windows))]
+pub fn hand_over_to_watcher() {}
 #[cfg(not(windows))]
 fn set_resident(_on: bool) {}
 
@@ -364,7 +383,18 @@ fn watch_with_the_app_closed() {
     let Ok(exe) = std::env::current_exe() else { return };
     let path = exe.to_string_lossy().into_owned();
     let mut held = [false; 4];
+    // Nace mientras la aplicación se está cerrando (hand_over_to_watcher): le da tiempo a irse antes de mirar.
+    for _ in 0..40 {
+        if !app_open(&path) { break; }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+    let mut looked = std::time::Instant::now();
     loop {
+        // La aplicación abierta lee el botón ella misma: entonces el vigía se va y queda un solo proceso a la vista.
+        if looked.elapsed() >= std::time::Duration::from_secs(2) {
+            looked = std::time::Instant::now();
+            if app_open(&path) { return; }
+        }
         let mut connected = false;
         for slot in 0..4usize {
             let Some(pressed) = guide_pressed(slot as u32) else { held[slot] = false; continue };

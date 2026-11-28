@@ -6,6 +6,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { resetAppScreen } from "./appScreen";
 import ModeRail from "./ModeRail";
 import ModeRailSettings from "./ModeRailSettings";
 import { setAppLocale } from "./i18n";
@@ -18,6 +19,8 @@ let host: HTMLElement | null = null;
 
 beforeEach(() => {
   localStorage.clear();
+  // La aplicación abre en la pantalla elegida (appScreen.ts); acá se prueba el riel sobre los juegos.
+  resetAppScreen("games");
   setAppLocale("es");
   host = document.createElement("div");
   document.body.appendChild(host);
