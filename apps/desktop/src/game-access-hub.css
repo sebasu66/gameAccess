@@ -1,27 +1,17 @@
 /*
- * El centro de información (GameAccessHub.tsx): solo distribución. Las medidas salen de `templates/base.css`; los
- * colores y las letras, del sabor. Como el menú de un juego: entra entero, sin desplazarse. La grilla toma el alto que
- * queda y de ahí su ancho, con tope, pegada a la izquierda; en un monitor muy ancho lo que sobra es de la ilustración.
+ * La página de Game Access (GameAccessHub.tsx): solo distribución. La portada es components/ga/SlantIndex.tsx; las
+ * medidas salen de `templates/base.css` y los colores y las letras, del sabor.
  */
 
-.ga-hub { position: relative; display: flex; flex-direction: column; gap: var(--ga-space-3); height: 100%; min-height: 0; width: 100%; }
-/* Tres columnas por dos filas de fichas de 3:2: la grilla es 9:4. */
-.ga-hub-art { position: absolute; top: 0; right: 0; width: var(--ga-hub-art-w); height: 100%; object-fit: cover; object-position: right top; pointer-events: none; }
-.ga-hub-head { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-1); }
-.ga-hub-lead { max-width: var(--ga-hub-lead-w); }
+.ga-hub { height: 100%; min-height: 0; width: 100%; }
+.ga-hub-logo { width: var(--ga-hub-logo-w); height: auto; }
 .ga-hub-title, .ga-hub-lead { margin: 0; }
-.ga-hub-area { position: relative; flex: 1 1 auto; min-height: 0; container-type: size; }
-.ga-hub-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--ga-hub-gap);
-  width: min(100cqw, 225cqh, var(--ga-hub-max)); aspect-ratio: 9 / 4; margin: 0; padding: 0; list-style: none;
-}
-.ga-hub-grid > li { min-width: 0; min-height: 0; }
-/* Dentro de una ficha abierta: sin recuadros propios ni el título repetido, y los formularios al medio. */
-.ga-article :is(.ga-help-contact, .ga-home-welcome-body) { width: 100%; max-width: none; margin-inline: 0; }
+.ga-hub-lead { padding-top: var(--ga-space-3); }
+/* Dentro de una sección abierta: sin recuadros propios ni el título repetido, y los formularios al medio. */
+.ga-slant-content :is(.ga-help-contact, .ga-home-welcome-body) { width: 100%; max-width: none; margin-inline: 0; }
 .ga-account-id { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ga-space-3); align-items: center; }
 .ga-account-avatar { display: grid; place-items: center; width: var(--ga-avatar-size); height: var(--ga-avatar-size); }
-/* Las tarjetas de plan con su texto antes y después: la ficha usa todo el alto de la ventana para que entren. */
-.ga-article:has(.ga-plan-cards) { --ga-article-h: 100%; }
-.ga-article .ga-nav-head-search { width: 100%; }
-.ga-home-content:has(> .ga-hub) { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
-.ga-screen-body:has(> .ga-home-content > .ga-hub) { overflow: hidden; }
+.ga-slant-content .ga-nav-head-search { width: 100%; }
+.ga-home-content:has(> .ga-hub) { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; padding: 0; }
+/* La portada llega a los bordes: es una pieza entera, no un contenido con margen. */
+.ga-screen-body:has(> .ga-home-content > .ga-hub) { overflow: hidden; padding: 0; }

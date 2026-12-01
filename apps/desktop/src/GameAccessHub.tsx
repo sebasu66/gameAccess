@@ -1,7 +1,7 @@
 /**
  * La página de Game Access (docs/GUI_DESIGN.md §4.59, Seba 2026-11-30): una sola página para todo el
- * modo, con una grilla de fichas. La grilla navega y no muestra contenido; cada ficha se abre entera encima, sobre el
- * humo. Las ilustraciones van en `assets/revista/` (featureArt.ts).
+ * modo, una portada de franjas diagonales (SlantIndex.tsx). La franja elegida se ensancha y muestra su sección ahí
+ * mismo: no hay ventanas encima. Las fotos van en `assets/revista/` (featureArt.ts).
  */
 import type { ReactNode } from "react";
 import { BookOpen, Check, Crown, Headset, Megaphone, MessageCircleQuestion, Sparkles, UserRound } from "lucide-react";
@@ -13,8 +13,8 @@ import { GaArticleActions } from "./components/ga/ArticleActions";
 import { GaButton } from "./components/ga/Buttons";
 import { featureArt, type FeatureArtName } from "./components/ga/featureArt";
 import { GaRelease } from "./components/ga/Changelog";
-import { GaArticle, GaPoints, type GaArticleSize } from "./components/ga/Magazine";
-import { GaNavCard, type GaNavCardTone } from "./components/ga/NavCard";
+import { GaPoints, type GaArticleSize } from "./components/ga/Magazine";
+import { GaSlantIndex } from "./components/ga/SlantIndex";
 import { GaSliceCard, type SliceArt } from "./components/ga/SliceCard";
 import { useI18n, type TranslationKey } from "./i18n";
 import { PageSearch } from "./navigation/ContentHeader";
@@ -36,14 +36,14 @@ const PLAN_ART: Record<"base" | "basic" | "plus", SliceArt> = { base: { head: ba
 
 const CHANGE_LABELS: Record<ChangeKind, TranslationKey> = { new: "changeNew", improved: "changeImproved", fixed: "changeFixed" };
 
-/** Cómo se ve cada ficha en la grilla; el orden es el de `GAME_ACCESS_CARDS`. */
-const CARDS: Record<GameAccessCard, { title: TranslationKey; text: TranslationKey; tone: GaNavCardTone; art: FeatureArtName; icon: ReactNode; size: GaArticleSize }> = {
-  faq: { title: "navFaq", text: "hubFaqText", tone: "amber", art: "faq", icon: <MessageCircleQuestion />, size: "regular" },
-  news: { title: "navNews", text: "hubNewsText", tone: "rose", art: "novedades", icon: <Megaphone />, size: "regular" },
-  support: { title: "navSupport", text: "hubSupportText", tone: "teal", art: "soporte", icon: <Headset />, size: "narrow" },
-  account: { title: "navMyAccount", text: "hubAccountText", tone: "teal", art: "cuenta", icon: <UserRound />, size: "narrow" },
-  plan: { title: "navSubscription", text: "hubPlanText", tone: "amber", art: "suscripcion", icon: <Crown />, size: "wide" },
-  help: { title: "hubHelpTitle", text: "hubHelpText", tone: "rose", art: "ayuda", icon: <BookOpen />, size: "regular" },
+/** Cómo se ve cada sección; el orden en la portada es el de `GAME_ACCESS_CARDS`. */
+const CARDS: Record<GameAccessCard, { title: TranslationKey; text: TranslationKey; art: FeatureArtName; icon: ReactNode; size: GaArticleSize }> = {
+  faq: { title: "navFaq", text: "hubFaqText", art: "faq", icon: <MessageCircleQuestion />, size: "regular" },
+  news: { title: "navNews", text: "hubNewsText", art: "novedades", icon: <Megaphone />, size: "regular" },
+  support: { title: "navSupport", text: "hubSupportText", art: "soporte", icon: <Headset />, size: "narrow" },
+  account: { title: "navMyAccount", text: "hubAccountText", art: "cuenta", icon: <UserRound />, size: "narrow" },
+  plan: { title: "navSubscription", text: "hubPlanText", art: "suscripcion", icon: <Crown />, size: "wide" },
+  help: { title: "hubHelpTitle", text: "hubHelpText", art: "ayuda", icon: <BookOpen />, size: "regular" },
 };
 
 /**
@@ -119,27 +119,14 @@ export default function GameAccessHub() {
   const { t } = useI18n();
   const open = useGameAccessCard();
   const name = useAccount()?.name.trim();
-  const art = featureArt("centro");
-  const card = open ? CARDS[open] : null;
-  const cardArt = card ? featureArt(card.art) : undefined;
   return <div className="ga-hub">
-    {art ? <img className="ga-hub-art" src={art} alt="" draggable={false} /> : null}
-    <header className="ga-hub-head">
+    <GaSlantIndex open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} intro={<>
+      <img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />
       <h2 className="ga-hub-title">{name ? t("hubTitleNamed", { name }) : t("hubTitle")}</h2>
       <p className="ga-hub-lead">{t("hubLead")}</p>
-    </header>
-    <div className="ga-hub-area">
-      <ul className="ga-hub-grid">
-        {GAME_ACCESS_CARDS.map(id => <li key={id} data-card={id}>
-          <GaNavCard tone={CARDS[id].tone} icon={CARDS[id].icon} title={t(CARDS[id].title)} text={t(CARDS[id].text)} art={featureArt(CARDS[id].art)}
-            onOpen={() => showGameAccessCard(id)} />
-        </li>)}
-      </ul>
-    </div>
-    {/* De fondo, la misma ilustración de la ficha, agrandada hacia la esquina; sin ella, su dibujo. */}
-    {open && card ? <GaArticle key={open} title={t(card.title)} size={card.size} onClose={() => showGameAccessCard(null)}
-      backdrop={cardArt ? <img src={cardArt} alt="" draggable={false} /> : <span className="ga-article-mark" data-tone={card.tone}>{card.icon}</span>}>
-      <CardBody card={open} />
-    </GaArticle> : null}
+    </>} items={GAME_ACCESS_CARDS.map(id => ({
+      id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), size: CARDS[id].size,
+      content: <CardBody card={id} />,
+    }))} />
   </div>;
 }

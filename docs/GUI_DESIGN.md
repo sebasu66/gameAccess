@@ -620,17 +620,18 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - «Personalizar», abajo a la derecha de la colmena, abre sus opciones sobre el humo.
 - «En cada juego»: **Carátula** (por defecto) o **Logo de Steam** (`logo.png`, transparente), centrado sobre la cara del hexágono. El juego sin logo sigue con la carátula; la imagen que el jugador puso para el hexágono (§4.57) manda sobre las dos. MCP: `hive_art`.
 
-### 4.59 Página de Game Access: grilla de fichas `GaNavCard` (Seba, 2026-11-30)
-El título saluda: «Bienvenido a Game Access», con el nombre de la cuenta cuando se entró con una.
+### 4.59 Página de Game Access: portada de franjas diagonales `GaSlantIndex` (Seba, 2026-11-30)
 
-Game Access es **una sola página** (`GameAccessHub.tsx`): título, entrada y una grilla de 3 × 2 fichas. En la barra se entra de una, sin desplegar secciones, y no lleva camino arriba.
+Game Access es **una sola página** (`GameAccessHub.tsx`). En la barra se entra de una, sin desplegar secciones, y no lleva camino arriba. La referencia de Seba es una portada de franjas diagonales numeradas.
 
-- **La grilla navega, no muestra contenido.** Cada ficha (`components/ga/NavCard.tsx`) tiene ilustración, dibujo, un título y una línea; toda ella es el botón. La letra se mide con la ficha (`cqw`), así nunca la desborda.
-- **Entra entera, sin desplazarse**: toma el alto que queda y de ahí su ancho (9:4), con tope `--ga-hub-max`, pegada a la izquierda. En un monitor muy ancho lo que sobra es de la ilustración `centro`.
-- **Cada ficha se abre sobre el humo** (`GaArticle`), **sin panel ni borde**: el contenido va directo sobre el humo, sobre **una columna centrada que lo alinea todo**: título y contenido en su borde izquierdo; el cerrar (al borde de la columna, no de la ventana) y los botones del pie (`GaArticleActions`, la principal a la derecha) en el derecho; una raya separa el encabezado y otra el pie; el alto es fijo para que nada cambie de lugar. Tres anchos: `narrow` (formularios), `regular` (texto) y `wide` (cosas lado a lado). De fondo, la ilustración de la ficha agrandada y apenas sugerida (deja ver el fondo difuminado): su esquina coincide con la del contenido —la del cerrar, no la de la pantalla— y se funde hacia abajo a la izquierda. `GaSmoke` se dibuja sobre toda la ventana. Los accesos de otras partes (campana, chapa del plan, candados) piden su ficha en `navigation/gameAccessCard.ts`.
-- Dentro de una ficha, **una columna**: notas cortas con `GaPoints` (el número en su margen), datos con `GaFacts` (nombre y valor) y una elección entre dos con `.ga-segmented`.
-- **Cada ficha responde a su estado**: «Mi cuenta» muestra la cuenta cuando existe (quién, plan, esta PC, llave) y si no, entrar o crearla; «Suscripción» presenta PLUS como la experiencia completa y BASE como una muestra gratis y limitada; muestra las dos tarjetas de plan con su explicación antes y, después, el botón que abre la ventana de PLUS (con el enlace a la web y la llave). La ventana de activación está en una capa más baja: antes de abrirla se cierra la ficha.
-- Tonos de ficha: `amber`, `rose`, `teal`; los colores son del sabor. Ilustraciones en `assets/revista/` (ver su LEEME).
+- **Portada** (`components/ga/SlantIndex.tsx`): papel plateado; arriba a la izquierda el logo, el saludo («Bienvenido a Game Access», con el nombre de la cuenta si hay sesión) y la entrada; cruzándolo, una franja por sección con su número, su nombre y, al señalarla, su línea.
+- **Capas:** cada franja pisa apenas a la que sigue (`--ga-slant-over`) y le deja una sombra suave; cada una tiene su filo claro (`--ga-slant-edge-w`), naranja al señalarla, para que se lean como paneles que se tocan. El número, el nombre y la línea son **parte de su capa**: entran en lo que se ve de la franja, siguiendo la diagonal, y se recortan con ella. Al abrirla, número y nombre pasan **abajo a la derecha** como título de la sección, en una banda que el contenido deja libre (`--ga-slant-foot`).
+- **Color:** las fotos van **a medio color** (no en grises) y toman todo el color al señalarlas, con un velo naranja abajo. El naranja es solo de la señalada.
+- **Sin ventanas encima:** la franja elegida **se ensancha y muestra su contenido adentro**; las demás quedan angostas a los lados (número al pie, nombre en vertical) y sirven para pasar de una a otra. Se cierra con `ga-close` o Escape; el foco va al contenido al abrir y vuelve a su franja al cerrar.
+- El contenido tiene tres anchos de columna: `narrow` (formularios), `regular` (texto) y `wide` (cosas lado a lado); se desplaza por su cuenta. Los botones de una pieza (`GaArticleActions`) quedan donde están.
+- Los accesos de otras partes (campana, chapa del plan, candados) piden su sección en `navigation/gameAccessCard.ts`.
+- **Cada sección responde a su estado**: «Mi cuenta» muestra la cuenta cuando existe y si no, entrar o crearla; «Suscripción» presenta PLUS como la experiencia completa y BASE como una muestra, con las dos tarjetas de plan y el botón que abre la ventana de PLUS.
+- Fotos en `assets/revista/` (ver `IMAGENES-GAME-ACCESS.md`). Sin foto, la franja muestra su dibujo.
 
 ### 4.60 Reglas de la ventana (Seba, 2026-11-30)
 

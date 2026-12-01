@@ -10,8 +10,18 @@
   /* La nota sobre el humo y sus notas cortas (components/ga/magazine.css). */
   --ga-magazine-title-size: clamp(28px, 2.2vw, 40px); --ga-magazine-number-size: clamp(26px, 2vw, 36px); --ga-release-label-w: 130px; --ga-point-number-w: 56px; --ga-facts-label-w: 190px; --ga-avatar-size: 64px; --ga-article-h: clamp(640px, 88vh, 1040px); --ga-article-clear-top: calc(var(--ga-frame-offset, var(--window-chrome-height, 34px)) + var(--ga-frame-top, 0px) + var(--ga-space-3)); --ga-article-clear-bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-space-3)); --ga-article-w-narrow: 640px; --ga-article-w-regular: 880px; --ga-article-w-wide: 1100px; --ga-article-art-w: 75%; --ga-article-art-tall: 72%;
   /* El centro de información (game-access-hub.css) y sus fichas (components/ga/nav-card.css). */
-  --ga-hub-max: 1900px; --ga-hub-gap: clamp(16px, 1.4vw, 32px); --ga-hub-lead-w: 74ch; --ga-hub-art-w: 70%;
-  --ga-navcard-line: 2px; --ga-navcard-cut: clamp(14px, 1.4vw, 26px); --ga-navcard-icon: clamp(30px, 10cqw, 60px); --ga-navcard-go: clamp(32px, 9cqw, 52px);
+  /* La portada de franjas diagonales (components/ga/slant-index.css): cuánto suben, dónde arrancan y cuánto queda
+     libre a la derecha; todo contra el tamaño de la propia portada. */
+  --ga-slant-rise: 58cqh; --ga-slant-run: 30cqw; --ga-slant-start: 11cqw; --ga-slant-end: 1.5cqw; --ga-slant-over: clamp(10px, 1cqw, 22px); --ga-slant-edge-w: 3px;
+  --ga-slant-icon-k: .055; --ga-slant-time: .35s; --ga-hub-logo-w: clamp(72px, 6cqw, 128px);
+  /* Con una franja abierta: el ancho de las demás, cuánto queda de diagonal y las columnas del contenido. */
+  --ga-slant-tab: clamp(60px, 5.4cqw, 120px); --ga-slant-open-lean: 8cqh; --ga-slant-grow-time: .5s; --ga-slant-mark-w: 30cqh;
+  --ga-slant-read: 900px; --ga-slant-read-narrow: 640px; --ga-slant-read-wide: 1100px;
+  /* Los rótulos: la altura de cada renglón y esa misma altura como fracción (`at`), con la que se sigue la diagonal. */
+  --ga-slant-number-top: 60cqh; --ga-slant-number-at: .6; --ga-slant-title-top: 73cqh; --ga-slant-title-at: .73; --ga-slant-note-top: 83cqh; --ga-slant-note-at: .83;
+  /* En las angostas, y en la abierta: abajo a la derecha, en la banda que el contenido deja libre. */
+  --ga-slant-tab-foot: 72px; --ga-slant-tab-title-top: 50cqh; --ga-slant-tab-title-at: .5;
+  --ga-slant-foot: 16cqh; --ga-slant-sign-w: 34cqw; --ga-slant-sign-number-top: 84cqh; --ga-slant-sign-title-top: 93cqh;
   --ga-stage-art-w: 58%; --ga-stage-content-w: 54%; --ga-stage-art-faint: .35;
   --ga-settings-col-w: 440px; --ga-settings-help-min: 340px;
   --ga-taste-ring: clamp(300px, min(54vh, 26vw), 760px); --ga-taste-list-w: clamp(170px, 13vw, 300px);

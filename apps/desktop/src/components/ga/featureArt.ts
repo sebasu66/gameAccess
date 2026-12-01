@@ -5,7 +5,7 @@
  */
 const files = import.meta.glob("../../assets/revista/*.{webp,png,jpg,jpeg,avif}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
-export type FeatureArtName = "control-parental" | "perfil-gustos" | "centro" | "faq" | "novedades" | "soporte" | "cuenta" | "suscripcion" | "ayuda";
+export type FeatureArtName = "control-parental" | "perfil-gustos" | "faq" | "novedades" | "soporte" | "cuenta" | "suscripcion" | "ayuda";
 
 export const featureArt = (name: FeatureArtName): string | undefined =>
   Object.entries(files).find(([path]) => path.split("/").pop()!.replace(/\.\w+$/, "") === name)?.[1];
