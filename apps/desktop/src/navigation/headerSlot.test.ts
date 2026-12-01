@@ -11,7 +11,7 @@ describe("cabecera del contenido (§4.3)", () => {
     expect(headerKind("appearance")).toBe("none");
     // El resumen de dos o tres datos se fue (Seba, 2026-11-27): sin buscador, no hay encabezado.
     expect(headerKind("downloads")).toBe("none");
-    expect(headerKind("support")).toBe("page");
+    expect(headerKind("support")).toBe("none");
     const settings = SECONDARY.find(mode => mode.id === "settings")!.sections.map(section => section.id as string);
     for (const id of settings) expect(headerKind(id)).toBe("none");
   });

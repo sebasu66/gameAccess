@@ -1,4 +1,4 @@
-import {
+import { Heart,
   Baby, Binoculars, Crown, Download, Folder, HardDrive, Hexagon, Info, Layers, LayoutGrid, Library, List,
   Megaphone, Palette, Play, Plug, Plus, Settings, SlidersHorizontal, Sparkles, Star, Store, Wand2,
 } from "lucide-react";
@@ -29,6 +29,7 @@ export const NAV_RAIL_ICONS: Record<string, ReactNode> = {
   catalog: <Store />,
   smartSearch: <Wand2 />,
   aiSuggestions: <Sparkles />,
+  tasteProfile: <Heart />,
   newGames: <Star />,
   // Administrar
   inventory: <List />,

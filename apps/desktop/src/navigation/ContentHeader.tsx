@@ -8,14 +8,15 @@ import { Search, X } from "lucide-react";
 import { useI18n } from "../i18n";
 import { filterBlocks, headerKind } from "./headerSlot";
 
-/** A search over the blocks of the screen on show (settings groups, help topics): it filters while typing. */
-function PageSearch({ section }: { section: string }) {
+/** A search over the blocks of the screen on show (settings groups, help topics): it filters while typing. A screen
+ *  whose blocks are only one part of it puts it there (Game Access › Support, over its questions). */
+export function PageSearch({ section }: { section: string }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState<number | null>(null);
   useEffect(() => setQuery(""), [section]);
   useEffect(() => {
-    const screens = () => [...document.querySelectorAll<HTMLElement>(".ga-screen")].filter(screen => screen.offsetParent || getComputedStyle(screen).position === "fixed");
+    const screens = () => [...document.querySelectorAll<HTMLElement>(".ga-screen, [data-ga-search-root]")].filter(screen => screen.offsetParent || getComputedStyle(screen).position === "fixed");
     const apply = () => { let count = 0; for (const screen of screens()) count += filterBlocks(screen, query); setShown(query.trim() ? count : null); };
     apply();
     // A new tab or a block that loads later is filtered too.

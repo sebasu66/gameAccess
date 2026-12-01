@@ -73,6 +73,8 @@
 .ga-hive-game:hover .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
 .ga-hive-game image { opacity: var(--ga-hive-art); }
 
+.ga-hive-open-tune { position: absolute; right: var(--ga-space-3); bottom: var(--ga-space-3); z-index: 1; }
+
 /* Personalizar: una fila por hexágono y los géneros como fichas (GaSmoke, que es para esto: corto y finito). */
 /* La caja se dibuja a sí misma: son muchas fichas como para dejarlas sueltas sobre el humo. */
 .ga-hive-tune .ga-smoke-body {
@@ -81,7 +83,8 @@
   background: var(--ga-card-bg); box-shadow: var(--ga-card-shadow);
 }
 .ga-hive-slots { display: flex; flex-direction: column; gap: var(--ga-hive-row-gap); margin: 0; padding: 0; list-style: none; }
-.ga-hive-slots > li { display: flex; align-items: baseline; gap: var(--ga-hive-row-gap); }
+.ga-hive-slots > li, .ga-hive-art-choice { display: flex; align-items: baseline; gap: var(--ga-hive-row-gap); }
+.ga-hive-art-choice { margin-bottom: var(--ga-hive-row-gap); }
 .ga-hive-slot-name { flex: none; width: var(--ga-hive-slot-w); color: var(--ga-muted); font: var(--ga-label-font); }
 .ga-hive-slot-choices { display: flex; flex-wrap: wrap; gap: var(--ga-hive-chip-gap); }
 .ga-hive-chip {

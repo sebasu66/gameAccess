@@ -522,7 +522,10 @@ class DigitalGameStorage:
             for record in self.registry.glob("*.json"):
                 game = games_by_id.get(record.stem)
                 if game is not None:
-                    folder = self.folder(int(record.stem), game["name"])
+                    try:
+                        folder = self.folder(int(record.stem), game["name"])
+                    except ValueError:
+                        continue  # two folders for this game: told below, for it alone
                     registered.setdefault(str(folder), set()).add(record.stem)
         statuses = {}
         for record in self.linked.all():
@@ -545,7 +548,11 @@ class DigitalGameStorage:
             for app_id in app_ids:
                 game = games_by_id.get(app_id)
                 if game is not None and app_id not in statuses:
-                    statuses[app_id] = self.status(int(app_id), game["name"])
+                    try:
+                        statuses[app_id] = self.status(int(app_id), game["name"])
+                    except ValueError as error:
+                        # One game that cannot be told apart (two folders) never hides the others.
+                        statuses[app_id] = {"folder": str(folder), "installed": False, "state": None, "needs_repair": True, "error": str(error)}
         return statuses
 
     def uninstall(self, app_id: int, name: str) -> Path:
@@ -631,7 +638,10 @@ class DigitalGameStorage:
                 if not record.stem.isdigit():
                     continue
                 data = json.loads(record.read_text(encoding="utf-8"))
-                self.folder(int(record.stem), data.get("name", "game"))
+                try:
+                    self.folder(int(record.stem), data.get("name", "game"))
+                except ValueError:
+                    continue  # two folders for this game: the folders below still list it
                 found[int(record.stem)] = {"id": int(record.stem), "name": data.get("name", "game")}
         for record in self.linked.all():
             found[record["app_id"]] = {"id": record["app_id"], "name": record["name"]}

@@ -6,8 +6,9 @@ import { setScreenMenu, clearScreenMenu } from "../navigation/screenMenu";
 import type { CatalogGame } from "../types";
 import { useCovers } from "./covers";
 import { useEdgeColours } from "./edgeColours";
-import { MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveGenres, hiveMatches, setHiveGenre, slotOfGame, useHiveGenres, type Slot } from "./hive";
+import { HIVE_ART, MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveGenres, hiveMatches, setHiveArt, setHiveGenre, slotOfGame, useHiveArt, useHiveGenres, type Slot } from "./hive";
 import { GaSmoke } from "../components/ga/GaSmoke";
+import { GaButton } from "../components/ga/Buttons";
 import "./library-hive.css";
 
 /**
@@ -144,8 +145,10 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
   };
   // La imagen de cada juego (covers.ts: la más cuadrada que tenga) y el color de sus bordes, con el que se rellena
   // lo que queda alrededor.
-  const cover = useCovers(shown);
-  const edges = useEdgeColours(shown.map(cover));
+  const art = useHiveArt();
+  const cover = useCovers(shown, art);
+  // Un logo es transparente: no tiene un color de borde con el que rellenar.
+  const edges = useEdgeColours(shown.filter(game => !cover.isLogo(game)).map(cover));
   const fan = useMemo(() => (open === null ? [] : fanCells(open, shown.length)), [open, shown.length]);
 
   // El relleno del panal: las celdas vacías alrededor, para que el patrón cierre y se vea de dónde puede salir más.
@@ -331,9 +334,13 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
         return <g key={game.id} className={`ga-hive-game${game.id === found ? " is-found" : ""}`}>
           <polygon className="ga-hive-game-back" points={corners(cell.q, cell.r)}
             fill={edges.get(cover(game)) ? `url(#ga-hive-edge-${index})` : undefined} />
-          {cover(game) ? <g clipPath={`url(#ga-hive-clip-${index})`}>
+          {cover.isLogo(game) ? <g clipPath={`url(#ga-hive-clip-${index})`}>
+            {/* El logo, al medio de la celda y sobre su cara: sin el apagado de los costados, que le comía letras. */}
+            <image className="ga-hive-logo" href={cover(game)} preserveAspectRatio={cover.aspect(game)}
+              x={c.x - S * .66} y={c.y - W * .28} width={1.32 * S} height={W * .56} />
+          </g> : cover(game) ? <g clipPath={`url(#ga-hive-clip-${index})`}>
             {/* Adelante, la carátula entera: así se lee el título que viene dibujado en ella. */}
-            <image className="ga-hive-art" mask="url(#ga-hive-art-edges)" href={cover(game)} preserveAspectRatio="xMidYMin meet"
+            <image className="ga-hive-art" mask="url(#ga-hive-art-edges)" href={cover(game)} preserveAspectRatio={cover.aspect(game)}
               x={c.x - S * .7} y={c.y - W / 2 + W * .12} width={1.4 * S} height={W * .84} />
           </g> : null}
           <polygon className="ga-hive-game-inner" points={corners(cell.q, cell.r)} fill="url(#ga-hive-inner)" />
@@ -383,6 +390,9 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
       </ul>
     </aside> : null}
 
+    {/* «Personalizar» a la vista: el menú de la tecla del marco, que lo abría, está apagado. */}
+    <GaButton className="ga-hive-open-tune" onClick={() => setTuning(true)}>{t("hiveCustomise")}</GaButton>
+
     {/* Un clic pregunta antes de jugar, igual que en Big Picture: es la misma pieza. */}
     {asking ? <BigPlayConfirm game={asking} onBack={() => setAsking(null)}
       onPlay={() => { const game = asking; setAsking(null); if (onPlay) void onPlay(game); else onSelect?.(game); }} /> : null}
@@ -390,6 +400,13 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
     {tuning ? <GaSmoke label={t("hiveCustomise")} onClose={() => setTuning(false)} className="ga-hive-tune">
       <h2>{t("hiveCustomise")}</h2>
       <p>{t("hiveCustomiseHint", { max: MAX_PER_GENRE })}</p>
+      <div className="ga-hive-art-choice">
+        <span className="ga-hive-slot-name">{t("hiveArt")}</span>
+        <div className="ga-hive-slot-choices">
+          {HIVE_ART.map(option => <button key={option} type="button" className="ga-hive-chip" aria-pressed={option === art}
+            onClick={() => setHiveArt(option)}>{t(option === "logo" ? "hiveArtLogo" : "hiveArtCover")}</button>)}
+        </div>
+      </div>
       <ol className="ga-hive-slots">
         {genres.map((genre, slot) => <li key={slot}>
           <span className="ga-hive-slot-name">{t("hiveSlot", { n: slot + 1 })}</span>

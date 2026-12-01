@@ -1,4 +1,5 @@
 import { translate, type TranslationKey } from "../i18n";
+import { openNews } from "../newDownloads";
 import { activityCategory, activitySeverity, type ActivityCategory, type ActivityEntry, type ActivitySeverity } from "./activity";
 
 /**
@@ -76,6 +77,8 @@ export function noticesOf(entries: readonly ActivityEntry[]): Notice[] {
         running: sorted.some(entry => entry.state === "running"),
         image: last.appId ? heroArt(last.appId) : last.image ?? undefined,
         at: when(last),
+        // Una noticia lleva a su lugar.
+        actions: last.news ? [{ label: translate("newDownloadsMore"), run: () => openNews(last.news!) }] : undefined,
       } satisfies Notice;
     })
     .sort((left, right) => right.at - left.at);

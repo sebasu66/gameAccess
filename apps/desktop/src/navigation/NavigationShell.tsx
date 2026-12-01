@@ -1,3 +1,4 @@
+import PlusGate, { askForPlus } from "../components/ga/PlusGate";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
 import { useNews } from "../centralDialog/useAnnouncements";
@@ -7,7 +8,8 @@ import { openArea, openSection, useGameSection } from "../gameArea";
 import { translate, useI18n } from "../i18n";
 import { NEW_COLLECTION_SECTION, type NavigationPlaceId } from "./navigationTree";
 import { collectionSectionId, createCollection, getCollections, openCollectionEditor } from "../collections/collections";
-import { CATALOG_ON_HOME, getNavigationSelection, playCollection, selectNavigationTab, newsDestination, selectNavigationSection, shellMode, useNavigationSelection } from "./navigationSelection";
+import { CATALOG_ON_HOME, getNavigationSelection, playCollection, newsDestination, selectNavigationSection, shellMode, useNavigationSelection } from "./navigationSelection";
+import { showGameAccessCard } from "./gameAccessCard";
 import { OPEN_NEWS_EVENT } from "../newDownloads";
 import { PLUGIN_SECTION_EVENT } from "../pluginNav";
 import { withPageTransition } from "./pageTransition";
@@ -20,6 +22,7 @@ import { applyShellLook, clearShellLook, currentCssValue, useShellLook } from ".
 import "./navigation-shell.css";
 import "../templates/scene-fonts.css";
 import "./scene-frame.css";
+import { useBigPicture } from "../bigPicture";
 
 /**
  * Abrir un lugar del árbol: los cuatro modos por verbo (§3d) y los dos secundarios de la botonera. Cada uno lleva a
@@ -68,10 +71,10 @@ function openSectionNow(place: NavigationPlaceId, asked: string) {
  * navegación —información, soporte, cuenta y configuración son lugares suyos—, y dos menús para lo mismo sobraba.
  */
 
-/** Something outside the plan was asked for: Game Access › Subscription › Plan. */
+/** Something outside the plan was asked for: Game Access, with the subscription card open. */
 export function openPlans() {
   openExistingSection("gameAccess", "subscription");
-  selectNavigationTab("gameAccess", "subscription", "plan");
+  showGameAccessCard("plan");
 }
 
 /** Las secciones que ya tienen a dónde ir: las de Explorar que no dibuja Home todavía son las únicas que faltan. */
@@ -125,20 +128,23 @@ export default function NavigationShell() {
     for (const [name, value] of Object.entries(written)) root.style.setProperty(name, value);
     return () => { for (const name of Object.keys(written)) root.style.removeProperty(name); };
   }, [palette, scope]);
+  const bigPicture = useBigPicture();
   // The content zone is outside the shell's layer: the mode goes on the page so the zone takes its colour too (§4.3).
   // Set and removed in the same effect: with two, a remount (hot reload) could run the removal after the setting and
   // leave the content zone without its mode colour (the running stage of a download lost its fill).
   useLayoutEffect(() => {
-    document.documentElement.dataset.gaNavMode = mode;
+    // Big Screen se ve siempre igual: no hereda el color ni el material de la página desde la que se entró.
+    document.documentElement.dataset.gaNavMode = bigPicture ? "play" : mode;
     // Y en qué página está: cada vista de Jugar puede traer su propio material de mesa (Seba, 2026-11-28).
-    document.documentElement.dataset.gaNavSection = selectedSection;
+    document.documentElement.dataset.gaNavSection = bigPicture ? "all" : selectedSection;
     return () => { delete document.documentElement.dataset.gaNavMode; delete document.documentElement.dataset.gaNavSection; };
-  }, [mode, selectedSection]);
+  }, [mode, selectedSection, bigPicture]);
   // Las tiras y su animación de apertura se fueron con ellas (Seba, 2026-11-26): el lugar se elige en la barra, que
   // está siempre a la vista, así que ya no hay una pantalla que se transforme en otra ni nada que animar entre las dos.
 
 
-  useEffect(() => {
+  // Antes de pintar: la disposición de toda la ventana depende de esta clase.
+  useLayoutEffect(() => {
     document.documentElement.classList.add("ga-navigation-shell");
     const updateTier = () => setTier(getActivationTier());
     window.addEventListener(ACTIVATION_CHANGED_EVENT, updateTier);
@@ -151,7 +157,7 @@ export default function NavigationShell() {
   useEffect(() => {
     const showPlugins = () => selectNavigationSection("settings", "plugins");
     // A notice or an Activity entry opens a news item (newDownloads.ts goes to Home): new downloads are Catalog's.
-    const showNews = (event: Event) => { const to = newsDestination(String((event as CustomEvent<string>).detail ?? "")); selectNavigationSection(to.mode, to.section); };
+    const showNews = (event: Event) => { const to = newsDestination(String((event as CustomEvent<string>).detail ?? "")); selectNavigationSection(to.mode, to.section); if (to.mode === "gameAccess") showGameAccessCard("news"); };
     window.addEventListener(PLUGIN_SECTION_EVENT, showPlugins);
     window.addEventListener(OPEN_NEWS_EVENT, showNews);
     return () => { window.removeEventListener(PLUGIN_SECTION_EVENT, showPlugins); window.removeEventListener(OPEN_NEWS_EVENT, showNews); };
@@ -165,14 +171,15 @@ export default function NavigationShell() {
     {/* La barra: el árbol entero, niveles 1 y 2 siempre a la vista, y el 3 colgando de la sección elegida. */}
     <NavRail place={mode} section={selectedSection} reachable={reachable}
       onSection={(chosen, section) => { if (chosen === mode) setAsked(section); openExistingSection(chosen, section); }}
-      onLocked={openPlans} />
+      onLocked={askForPlus} />
+    <PlusGate onSeePlans={openPlans} />
     {/* The plan, always in sight: at the first column's top right, or at the content's when that column is folded away. */}
     {/* La chapa del plan se mudó a la barra de estado (StatusBar.tsx, Seba 2026-11-27): acá arriba era lo único que
         quedaba en una franja que igual se comía el alto de un encabezado entero. */}
     <ContentHeader section={selectedSection} />
     {/* En una colección no va: la columna de la izquierda ya dice cuál es, y la página es del jugador —no se la
         invade con interfaz genérica— (Seba, 2026-11-27). */}
-    {mode === "play" && playCollection(navigationSelection) ? null : <SceneContentTitle mode={mode} section={selectedSection} onLocked={openPlans} />}
+    {mode === "play" && playCollection(navigationSelection) ? null : <SceneContentTitle mode={mode} section={selectedSection} onLocked={askForPlus} />}
     {/* La columna de la derecha se fue (Seba, 2026-11-27): reservar todo ese ancho para avisos era demasiado. Lo
         que pasa se cuenta arriba a la derecha, como toast apilables que se van solos, y el historial completo sigue
         en Game Access. */}

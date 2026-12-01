@@ -8,7 +8,7 @@ import { translate } from "./i18n";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { SOURCES_CHANGED_EVENT, sourceAvailability } from "./catalog/PluginSources";
-import { Download, Flame, FolderOpen, Play, Snowflake, Trash2 } from "lucide-react";
+import { Download, ArchiveRestore, FolderOpen, Play, Archive, Trash2 } from "lucide-react";
 
 import { confirmNotice, hideNotice, showNotice } from "./notice/notice";
 import { noticeGame } from "./notice/noticeGame";
@@ -202,9 +202,9 @@ export default function DigitalGameContextMenu({
           <button type="button" role="menuitem" disabled={!entry || libraryBusy} onClick={() => setRenaming(true)}>{t("renameMenu")}</button>
           {request.status?.needs_repair ? <button type="button" role="menuitem" disabled={!canManage} onClick={() => { void repairGame(request.game); onClose(); }}>⚠ {locale === "es" ? "Reparar juego" : "Repair game"}</button> : null}
           <button type="button" role="menuitem" disabled={!appId || !state.canOpenInstallFolder && !state.installed && !state.prepared} onClick={() => setShowingLog(true)}>{locale === "es" ? "Ver registro" : "View log"}</button>
-          {freezeWork && freezeWork.mode !== "move" ? <button type="button" role="menuitem" onClick={() => setFreezing(freezeWork.mode as FreezeMode)}><Snowflake size={16} /> {t(freezeWork.mode === "thaw" ? "thawRunning" : "freezeRunning")}</button> : null}
-          {canFreeze && !freezeWork && !entry?.frozen ? <button type="button" role="menuitem" onClick={() => setFreezing("freeze")}><Snowflake size={16} /> {t("freezeMenu")}</button> : null}
-          {canFreeze && !freezeWork && entry?.frozen ? <button type="button" role="menuitem" onClick={() => setFreezing("thaw")}><Flame size={16} /> {t("thawMenu")}</button> : null}
+          {freezeWork && freezeWork.mode !== "move" ? <button type="button" role="menuitem" onClick={() => setFreezing(freezeWork.mode as FreezeMode)}><Archive size={16} /> {t(freezeWork.mode === "thaw" ? "thawRunning" : "freezeRunning")}</button> : null}
+          {canFreeze && !freezeWork && !entry?.frozen ? <button type="button" role="menuitem" onClick={() => setFreezing("freeze")}><Archive size={16} /> {t("freezeMenu")}</button> : null}
+          {canFreeze && !freezeWork && entry?.frozen ? <button type="button" role="menuitem" onClick={() => setFreezing("thaw")}><ArchiveRestore size={16} /> {t("thawMenu")}</button> : null}
           {inLibrary ? <button type="button" role="menuitem" className="ga-danger-option" disabled={!canManage} onClick={removeSelected}>{label.remove}</button>
             : <button type="button" role="menuitem" disabled={libraryBusy} onClick={() => { try { libraryMembership.add(request.game); notify(translate("toastLibraryAdded", { name: request.game.name }), { tone: "success" }); } catch (error) { notify(translate("toastActionFailed", { error: error instanceof Error ? error.message : String(error) }), { tone: "error" }); } onClose(); }}>{label.add}</button>}
           {linked ? null : <button

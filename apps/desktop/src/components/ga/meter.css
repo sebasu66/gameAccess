@@ -1,0 +1,3 @@
+/* El nivel en celdas (Meter.tsx): forma y distribución; los colores, del sabor. */
+.ga-meter { display: inline-flex; flex: none; align-items: center; gap: var(--ga-meter-gap); }
+.ga-meter > i { width: var(--ga-meter-cell-w); height: var(--ga-meter-cell-h); transform: skewX(var(--ga-meter-slant)); }

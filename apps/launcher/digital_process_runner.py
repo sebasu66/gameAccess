@@ -536,7 +536,7 @@ class DigitalProcessRunner:
             # While a game is being frozen or thawed, nothing else touches it (play, uninstall, repair...).
             owner = freeze_holder(freezer.records)
             if owner and int(owner.get("app_id", -1)) == int(app_id) and action not in ("status", "snapshot", "game-log", "open-folder", "game-options", "launch-diagnose"):
-                raise ValueError("Se está congelando o descongelando este juego: esperá a que termine o cancelalo.")
+                raise ValueError("Se está comprimiendo o descomprimiendo este juego: esperá a que termine o cancelalo.")
             linked_record = self.storage.linked.get(app_id)
             if action == "kid-entry":
                 chosen = str(json.loads(command or "{}").get("folder") or "")
@@ -810,7 +810,7 @@ JOURNALED = {"play": "play", "save-game-options": "opciones", "repair-language":
              "game-repair": "reparación", "game-analyze": "analisis", "freeze": "freeze", "deep-freeze": "freeze", "thaw": "freeze",
              "kid-entry": "modo niño"}
 
-SKIPPED = {"freezing": "no se probó: se está congelando o descongelando", "frozen": "no se probó: está congelado profundo",
+SKIPPED = {"freezing": "no se probó: se está comprimiendo o descomprimiendo", "frozen": "no se probó: tiene compresión profunda",
            "running": "no se probó: el juego ya está abierto"}
 
 def verify_line(outcome: dict) -> str:

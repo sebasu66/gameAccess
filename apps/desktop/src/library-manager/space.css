@@ -6,10 +6,8 @@
 /* A size container: the columns ask it for the height they can take (100cqh), not the one the table grows to. */
 .lm-space { container: lm-space / size; }
 
-/* The column of words: two panels with the frame of the game's panel (§4.49). */
-.lm-space-card { container-type: inline-size; display: grid; gap: var(--ga-space-2); align-content: start; min-width: 0; padding: var(--ga-space-3);
-  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-surface); }
-.lm-space-card > .ga-heading, .lm-space-card > .ga-label { margin: 0; }
+/* The column of words: two plates of the rack's own kind (components/ga/Plate.tsx). */
+.lm-space-card { container-type: inline-size; align-content: start; }
 .lm-space-lead { margin: 0; text-align: justify; text-wrap: pretty; hyphens: auto; }
 .lm-space-free { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ga-space-2); }
 .lm-space-step { display: grid; gap: var(--ga-space-1); min-width: 0; color: var(--ga-muted); font: var(--ga-label-font); }
@@ -22,14 +20,18 @@
 
 /* Games and moves on the left, the rack with the disks on the right; the words on top until there is room for them
    as a column of their own (the wide layout, at the end of this file). */
-.lm-space-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--ga-space-disks-min-w), var(--ga-space-disks-w)); gap: var(--ga-space-4); align-items: start; padding-bottom: var(--ga-space-2); }
+.lm-space-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--ga-space-disks-min-w), var(--ga-space-disks-w)); gap: var(--ga-space-2); align-items: start; padding-bottom: var(--ga-space-2); }
 .lm-space-aside { grid-column: 1 / -1; display: grid; gap: var(--ga-space-2); min-width: 0; }
-.lm-space-main { display: grid; gap: var(--ga-space-3); min-width: 0; }
+.lm-space-main { min-width: 0; }
 .lm-space .lm-grid-wrap.lm-space-grid { overflow: visible; }
 .lm-space-grid .lm-grid { width: 100%; min-width: 0; }
 /* The game's name is the one thing to read here, so it is bigger and its rows have more air. */
 .lm-space-grid .lm-grid td { padding-block: var(--ga-space-2); }
 .lm-space-grid .lm-name { font: var(--ga-space-name-font); }
+/* El tamaño: el número a un lado y las celdas al otro. Sin ancho para las dos cosas, quedan el número solo. */
+.lm-space-size { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
+.lm-space-size > .ga-meter { display: none; }
+@container (min-width: 880px) { .lm-space-size > .ga-meter { display: inline-flex; } .lm-space-size { min-width: var(--ga-space-size-w); } }
 /* Compressing a game: one button at the end of the row, with its word (Seba, 2026-11-28: the icon alone did not
    say what it was). As tall as the disk's dropdown beside it. */
 .lm-space-zip { width: var(--ga-space-zip-w); text-align: right; white-space: nowrap; }
@@ -78,7 +80,7 @@
     height: 100cqh; align-items: stretch; padding-bottom: 0; }
   .lm-space-aside { grid-column: auto; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
   .lm-space-card.is-about { flex: 1 0 auto; }
-  .lm-space-main { display: flex; flex-direction: column; min-height: 0; }
+  .lm-space-main { min-height: 0; }
   .lm-space .lm-grid-wrap.lm-space-grid { flex: 1; min-height: 0; overflow: auto; }
-  .lm-space-cols > .lm-rack { align-self: start; max-height: 100%; overflow-y: auto; scrollbar-width: none; }
+  .lm-space-cols > .lm-rack-column { min-height: 0; }
 }

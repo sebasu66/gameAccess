@@ -95,6 +95,14 @@
 .ga-disclosure > :where(:not(summary)) { margin: var(--ga-space-1) 0 0; }
 
 
+/* A card that is picked (one of several pictures, say): a button with its surface; the picked one is ringed in orange. */
+.ga-pick { display: grid; gap: var(--ga-space-1); align-content: end; justify-items: center; min-width: 0; margin: 0; padding: var(--ga-space-1); cursor: pointer;
+  border: 2px solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-surface); color: var(--ga-white); }
+.ga-pick:hover:not(:disabled) { border-color: var(--ga-muted); }
+.ga-pick[aria-pressed="true"] { border-color: var(--ga-orange); }
+.ga-pick:focus-visible { outline: 2px solid var(--ga-orange); outline-offset: 2px; }
+.ga-pick:disabled { cursor: default; opacity: .6; }
+
 /* Field: its name above and its control below, both the same width, 8 px apart (§4.25). It is the general layout of
    every form of the app; a screen only changes measures through the tokens, never the shape. */
 .ga-path-control { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ga-field-gap); min-width: 0; margin: 0; }

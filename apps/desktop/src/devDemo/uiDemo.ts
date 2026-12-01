@@ -64,6 +64,9 @@ const sample: Array<[number, string, string[], number, number]> = [
   [252950, "Rocket League", ["Deportes", "Carreras"], 86, 3900], [1811260, "EA SPORTS FC 24", ["Deportes"], 58, 780],
   // Dos sin género: el catálogo real los tiene, y así se ve qué pasa con el montón del final.
   [70, "Half-Life", [], 97, 9000], [570, "Dota 2", [], 81, 5000],
+  // Al final, para no mover el reparto de arriba: el de la temporada 2026, para la colección de carreras.
+  [3059520, "F1 25: 2026 Season Pack", ["Carreras", "Deportes"], 80, 300],
+  [2483190, "Forza Horizon 6", ["Carreras", "Simulación"], 90, 190], [1849250, "EA SPORTS WRC", ["Carreras", "Deportes"], 78, 1100],
 ];
 const game = ([appId, name, genres, score, released]: (typeof sample)[number], index: number): CatalogGame => ({
   id: appId, app_id: appId, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name,
@@ -93,7 +96,7 @@ export const demoFeaturedAppIds = [553850, 999999, 1245620, 1086940, 2215430, 10
  */
 export const demoLibraryMembers = (): CatalogGame[] => {
   const asked = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("demoLibrary");
-  const members = demoCatalogSize() ? demoCatalog.slice(0, 80) : demoCatalog.filter((_, index) => index % 3 !== 2);
+  const members = demoCatalogSize() ? demoCatalog.slice(0, 80) : demoCatalog.filter((entry, index) => index % 3 !== 2 || [3059520, 2483190, 1849250].includes(entry.app_id as number));
   const size = Number(asked);
   return asked !== null && Number.isInteger(size) && size >= 0 ? members.slice(0, size) : members;
 };

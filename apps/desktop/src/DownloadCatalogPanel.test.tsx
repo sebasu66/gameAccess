@@ -42,7 +42,7 @@ describe("DownloadCatalogPanel grid contract", () => {
       />,
     );
     expect(markup).not.toContain("ga-card-installed");
-    expect(markup).not.toContain("congelado");
+    expect(markup).not.toContain("omprimid");
   });
 
   it("uses local file readiness even when no shared copy is available", () => {

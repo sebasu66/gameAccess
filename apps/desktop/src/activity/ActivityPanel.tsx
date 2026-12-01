@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Activity, AlertOctagon, AlertTriangle, Check, ChevronDown, ChevronRight, CircleCheck, Download, HardDrive, Heart, Info, Library, List, RefreshCw, ShieldCheck, Snowflake, Sparkles, Trash2, X, type LucideIcon } from "lucide-react";
+import { Activity, AlertOctagon, AlertTriangle, Check, ChevronDown, ChevronRight, CircleCheck, Download, HardDrive, Heart, Info, Library, List, RefreshCw, ShieldCheck, Archive, Sparkles, Trash2, X, type LucideIcon } from "lucide-react";
 import { isDownloadHistory } from "../catalog/DigitalDownloadService";
 import { centralDialog, type TaskView } from "../centralDialog/centralDialog";
 import { activeDownloadService } from "../downloads/activeService";
@@ -72,7 +72,7 @@ function downloadSizeText(game: CatalogGame, snapshot: DownloadProgressSnapshot,
 }
 
 /** The kinds of entries, each with its icon; its colour and gradient are in activity.css (`data-kind`). */
-const KIND_ICON: Record<string, LucideIcon> = { news: Sparkles, taste: Heart, verify: ShieldCheck, download: Download, freeze: Snowflake, task: RefreshCw, failed: AlertTriangle, done: Check, info: Info };
+const KIND_ICON: Record<string, LucideIcon> = { news: Sparkles, taste: Heart, verify: ShieldCheck, download: Download, freeze: Archive, task: RefreshCw, failed: AlertTriangle, done: Check, info: Info };
 
 /** The groups of the panel, each with its icon; its colour is in activity.css (`data-kind`). */
 const CATEGORY_ICON: Record<ActivityCategory, LucideIcon> = { news: Sparkles, catalog: Library, downloads: Download, library: HardDrive, app: RefreshCw, taste: Heart, other: Info };

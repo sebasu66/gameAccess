@@ -697,7 +697,7 @@ class GameLibraryManager:
         for app_id in dict.fromkeys(int(i) for i in app_ids):
             name = names.get(app_id)
             if app_id == busy:
-                results.append({"app_id": app_id, "ok": False, "error": "Se está congelando o descongelando: esperá a que termine o cancelalo."})
+                results.append({"app_id": app_id, "ok": False, "error": "Se está comprimiendo o descomprimiendo: esperá a que termine o cancelalo."})
                 continue
             if action == "steam_uninstall":
                 results.append({"app_id": app_id, **self._steam_uninstall(app_id)})
@@ -728,7 +728,7 @@ class GameLibraryManager:
                     results.append({"app_id": app_id, "ok": False, "error": "El juego no está en la biblioteca."})
                 continue
             if action in ("adopt", "repair", "analyze") and self.freezer.is_deep(app_id):
-                results.append({"app_id": app_id, "ok": False, "error": "Está en congelado profundo: descongelalo antes."})
+                results.append({"app_id": app_id, "ok": False, "error": "Tiene compresión profunda: descomprimilo antes."})
                 continue
             if action == "manual_fixed":
                 results.append({"app_id": app_id, **self._manual_fixed(app_id, name)})

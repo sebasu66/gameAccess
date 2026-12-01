@@ -20,10 +20,10 @@ export function startAutoFreeze(): () => void {
       const settings = (await digitalProcessManager.settings()).settings;
       if (!settings?.auto_freeze) return;
       const results = (await digitalProcessManager.autoFreeze(settings.auto_freeze_days ?? 30)).results ?? [];
-      for (const result of results) void narrate(`AppID ${result.app_id} · automatic freeze: ${result.ok ? "done" : result.error}`, { area: "LIBRARY" });
+      for (const result of results) void narrate(`AppID ${result.app_id} · automatic compression: ${result.ok ? "done" : result.error}`, { area: "LIBRARY" });
       if (results.length) await scanLibrary();
     } catch (error) {
-      void narrate(`Automatic freeze: ${error instanceof Error ? error.message : String(error)}`, { area: "LIBRARY", level: "ERROR" });
+      void narrate(`Automatic compression: ${error instanceof Error ? error.message : String(error)}`, { area: "LIBRARY", level: "ERROR" });
     } finally {
       busy = false;
     }

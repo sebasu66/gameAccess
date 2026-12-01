@@ -41,13 +41,13 @@ describe("freezing asks and answers in the app's notice", () => {
     mount();
     expect(getNotice()?.tone).toBe("frost");
     expect(getNotice()?.title).toContain("BeamNG.drive");
-    await press("Congelar");
+    await press("Comprimir");
     expect(freeze).toHaveBeenCalledTimes(1);
     expect(closed).toHaveBeenCalled();
     unmount();                                         // the game menu closed meanwhile: the job goes on
     await act(async () => { settle.resolve({ ok: true, frozen: { stored_bytes: 22.5 * GB, original_bytes: 53.7 * GB } }); });
     const result = getNotice()!;
-    expect(result.title).toBe("Congelado completado");
+    expect(result.title).toBe("Compresión completada");
     expect(result.text).toContain(formatBytes(22.5 * GB));
     expect(result.timer).toBe(true);
     expect(result.actions.map(action => action.label)).toEqual(["Aceptar"]);
@@ -65,7 +65,7 @@ describe("freezing asks and answers in the app's notice", () => {
 
   it("a failure waits in the notice, and the game can be frozen again", async () => {
     mount();
-    await press("Congelar");
+    await press("Comprimir");
     unmount();
     await act(async () => { settle.reject(new Error("La compresión de Windows terminó con código 1")); });
     expect(getNotice()?.tone).toBe("error");
@@ -73,7 +73,7 @@ describe("freezing asks and answers in the app's notice", () => {
     expect(getNotice()?.text).toContain("código 1");
     await press("Aceptar");
     mount();
-    await press("Congelar");
+    await press("Comprimir");
     expect(freeze).toHaveBeenCalledTimes(2);
     await act(async () => { settle.resolve({ ok: true }); });
     await press("Aceptar");
@@ -81,7 +81,7 @@ describe("freezing asks and answers in the app's notice", () => {
 
   it("asked again during the work, it brings up the same job instead of asking", async () => {
     mount();
-    await press("Congelar");
+    await press("Comprimir");
     unmount();
     mount();
     // No second question: the corner keeps the job's own notice, with its bar (docs/GUI_DESIGN.md §4.9, Activity).

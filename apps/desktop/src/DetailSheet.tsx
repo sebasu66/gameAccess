@@ -4,6 +4,7 @@
  * "more like this". LibraryDetailPanel (WideDetail) lays them out; sizes --ga-sheet-* in templates/base.css, colours
  * and type in the flavor.
  */
+import { askForPlus } from "./components/ga/PlusGate";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "./i18n";
@@ -12,8 +13,6 @@ import { AiPickTile, AiSearchAnswer } from "./AiPicks";
 import type { CatalogGame } from "./types";
 import "./detail-sheet.css";
 
-/** The plans page, loaded when asked: the shell is not imported up front (the detail also runs without it). */
-const openPlans = () => void import("./navigation/NavigationShell").then(shell => shell.openPlans());
 
 type Logo = { src: string; aspect: number } | "none";
 const logos = new Map<string, Promise<Logo>>();
@@ -23,7 +22,7 @@ const logos = new Map<string, Promise<Logo>>();
  * 2026-11-17). The transparent margin is cut off once per logo (Steam's CDN allows it); when it cannot be read, the
  * picture is used as it comes.
  */
-function trimmedLogo(url: string): Promise<Logo> {
+export function trimmedLogo(url: string): Promise<Logo> {
   let pending = logos.get(url);
   if (!pending) {
     pending = new Promise<Logo>(resolve => {
@@ -122,7 +121,7 @@ export function useMoreLikeThis(game: CatalogGame) {
   const asked = useRef(0);
   useEffect(() => { asked.current++; setState(null); }, [game.id]);
   const ask = () => {
-    if (!plus) { openPlans(); return; }
+    if (!plus) { askForPlus(); return; }
     const request = ++asked.current;
     setState({ reply: "", picks: [], error: null, busy: true });
     aiAsk(t("detailMoreLikeQuery", { name: game.name }), signals)
@@ -165,7 +164,7 @@ export function AiCompare({ game }: { game: CatalogGame }) {
   const asked = useRef(0);
   useEffect(() => { asked.current++; setAnswer(null); }, [game.id]);
   const ask = () => {
-    if (!plus) { openPlans(); return; }
+    if (!plus) { askForPlus(); return; }
     const request = ++asked.current;
     setAnswer({ text: "", error: null, busy: true });
     aiCompare(game, signals)

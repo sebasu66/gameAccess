@@ -6,9 +6,15 @@ import { useOpeningSettled } from "./openingSettled";
 import "./central-dialog.css";
 
 /** Paragraphs, "## " headings, "- " bullets and **bold**: the only formatting announcements use (no HTML). */
+const inline = (line: string): ReactNode[] => line.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+  part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2, -2)}</strong> : <Fragment key={index}>{part}</Fragment>);
+
+/** Una sola línea con sus **negritas**, sin párrafo propio: para ponerla dentro de un renglón de una lista. */
+export function AnnouncementLine({ text }: { text: string }) {
+  return <>{inline(text)}</>;
+}
+
 export function AnnouncementBody({ text }: { text: string }) {
-  const inline = (line: string): ReactNode[] => line.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
-    part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2, -2)}</strong> : <Fragment key={index}>{part}</Fragment>);
   return <>{text.split(/\n\s*\n/).map((block, index) => {
     const lines = block.split("\n").filter(Boolean);
     if (lines.length && lines.every(line => line.startsWith("- "))) return <ul key={index}>{lines.map((line, i) => <li key={i}>{inline(line.slice(2))}</li>)}</ul>;

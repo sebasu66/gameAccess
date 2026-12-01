@@ -143,7 +143,7 @@ export const actionTools: McpTool[] = [
   },
   {
     name: "freeze_game",
-    title: "Freeze a game",
+    title: "Compress a game",
     description: "Make room without uninstalling: Windows compression, the game stays playable as it is (no question asked). Works in the background: library_list shows it as working until it ends, then frozen.",
     inputSchema: {
       type: "object",
@@ -154,33 +154,33 @@ export const actionTools: McpTool[] = [
     run: async args => {
       const appId = appIdOf(args);
       const { entry, game } = await installedGame(appId);
-      if (entry.frozen) throw new ToolError(`${game.name} is already frozen.`);
-      logAction(`congelar ${game.name}`);
+      if (entry.frozen) throw new ToolError(`${game.name} is already compressed.`);
+      logAction(`comprimir ${game.name}`);
       const job = startFreezeJob(game, "freeze");
       const outcome = await briefly(job.done);
-      if (outcome && !outcome.ok) throw new ToolError(`Freezing ${game.name} failed: ${outcome.detail}`);
+      if (outcome && !outcome.ok) throw new ToolError(`Compressing ${game.name} failed: ${outcome.detail}`);
       if (outcome) await scanLibrary();
       const now = libraryScanState().games.find(row => row.app_id === appId);
       return {
         app_id: appId, name: game.name, finished: Boolean(outcome),
         saved_gb: outcome && now?.original_bytes && now.frozen_bytes != null ? gb(now.original_bytes - now.frozen_bytes) : null,
-        note: outcome ? null : "Still working in the background; library_list will show it frozen.",
+        note: outcome ? null : "Still working in the background; library_list will show it compressed.",
       };
     },
   },
   {
     name: "thaw_game",
-    title: "Thaw a game",
-    description: "Undo a freeze: the game goes back to its full size. Not needed to play: a frozen game plays as it is and a deep-frozen one is thawed by Play.",
+    title: "Uncompress a game",
+    description: "Undo a compression: the game goes back to its full size. Not needed to play: a compressed game plays as it is and a deep-compressed one is uncompressed by Play.",
     inputSchema: { type: "object", properties: { app_id: idArg }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false },
     run: async args => {
       const appId = appIdOf(args);
       const { entry, game } = await installedGame(appId);
-      if (!entry.frozen) throw new ToolError(`${game.name} is not frozen.`);
-      logAction(`descongelar ${game.name}`);
+      if (!entry.frozen) throw new ToolError(`${game.name} is not compressed.`);
+      logAction(`descomprimir ${game.name}`);
       const outcome = await briefly(startFreezeJob(game, "thaw").done);
-      if (outcome && !outcome.ok) throw new ToolError(`Thawing ${game.name} failed: ${outcome.detail}`);
+      if (outcome && !outcome.ok) throw new ToolError(`Uncompressing ${game.name} failed: ${outcome.detail}`);
       if (outcome) await scanLibrary();
       return { app_id: appId, name: game.name, finished: Boolean(outcome), note: outcome ? null : "Still working in the background." };
     },
@@ -188,7 +188,7 @@ export const actionTools: McpTool[] = [
   {
     name: "play_game",
     title: "Play a game",
-    description: "Launch an installed game as the Play button does (a deep-frozen one is thawed first). Answers once it is launching.",
+    description: "Launch an installed game as the Play button does (a deep-compressed one is uncompressed first). Answers once it is launching.",
     inputSchema: { type: "object", properties: { app_id: idArg }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     run: async args => {

@@ -126,3 +126,9 @@ apps/api/users-demo-*.log
 /bugs.txt
 /area_title_column.png
 /logo.png
+
+# Imagenes de prueba solo para la vista previa
+apps/desktop/preview-art/
+
+# Capturas del recorrido automatico: muestran juegos y cuentas reales
+recorrido-capturas/

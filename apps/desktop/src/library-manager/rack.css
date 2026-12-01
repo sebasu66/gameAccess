@@ -2,6 +2,13 @@
    (`hdd/rack-bay.webp`) at its own proportions; every place on it comes from the fractions measured on the drawing
    (--ga-rack-* in templates/base.css), colours in the flavor. */
 
+/* La columna del rack: el cabezal toma lo que sobra de alto y las bahías quedan abajo; si no entran, son ellas las que
+   se desplazan y el cabezal baja a su mínimo. */
+.lm-rack-column { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lm-rack-crown { position: relative; flex: 1 0 var(--ga-rack-crown-min); min-width: 0; }
+.lm-rack-crown > svg { position: absolute; inset: 0; display: block; }
+.lm-rack-column > .lm-rack { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+
 .lm-rack { position: relative; display: grid; gap: var(--ga-rack-gap); align-content: start; min-width: 0; }
 /* With empty bays at the foot, the rack fades out downwards instead of ending in a cut. */
 .lm-rack:has(.is-ghost) { mask-image: linear-gradient(to bottom, black calc(100% - var(--ga-rack-fade)), transparent); }

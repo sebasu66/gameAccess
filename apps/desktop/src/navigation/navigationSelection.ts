@@ -14,7 +14,7 @@ const PLACES = [...NAVIGATION, ...SECONDARY] as readonly { id: NavigationPlaceId
 export type HomeMode = "gameAccess" | "explore";
 
 /** Catalog sections drawn by the Home screen until they get screens of their own (AiPicks, NewsPanel). */
-export const CATALOG_ON_HOME = ["aiSuggestions", "newGames"] as const;
+export const CATALOG_ON_HOME = ["aiSuggestions", "tasteProfile", "newGames"] as const;
 const onHome = (section: string) => (CATALOG_ON_HOME as readonly string[]).includes(section);
 
 const initial = (): Selection => ({ ...(Object.fromEntries(PLACES.map(place => [place.id, place.sections[0].id])) as Record<NavigationPlaceId, string>), homeMode: "gameAccess", tabs: {} });

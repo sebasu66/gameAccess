@@ -73,7 +73,8 @@ export default function GaFloat({ id, title, lead, children, foot, className, on
   }, []);
 
   const start = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || !panel.current) return;
+    // El botón de cerrar vive en la barra: si la barra captura el puntero, el clic nunca le llega.
+    if (event.button !== 0 || !panel.current || (event.target as Element).closest("button")) return;
     const box = panel.current.getBoundingClientRect();
     grab.current = { x: event.clientX - box.left, y: event.clientY - box.top };
     event.currentTarget.setPointerCapture(event.pointerId);

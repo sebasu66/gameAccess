@@ -9,28 +9,35 @@
  * Wide, only the games scroll (their own bar, with the search above); the words and the disks stay put.
  */
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, HardDrive, RefreshCw } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Filter as Funnel, HardDrive, RefreshCw } from "lucide-react";
 import { useI18n, type TranslationKey } from "../i18n";
 import { scanLibrary, useLibraryScan } from "../libraryScan";
 import type { DriveRole, LibraryDrive, LibraryGame } from "../catalog/DigitalProcessManager";
 import type { CatalogGame } from "../types";
 import { GaButton } from "../components/ga/Buttons";
+import { GaPlate } from "../components/ga/Plate";
+import { GaMeter } from "../components/ga/Meter";
 import { GaSwitch } from "../components/ga/Switch";
 import { notify } from "../toasts";
 import { cancelFreezeJob, hostFreezeJob, useFreezeConsole, type FreezeJob } from "../freezeJobs";
 import { isSteamOwned } from "../steamLibrary";
 import DiskCard, { type DiskActivity } from "./DiskCard";
 import DiskRack, { RACK_SHELVES } from "./DiskRack";
+import RackCrown from "./RackCrown";
 import AutoCompressSheet from "./AutoCompressSheet";
 import FreezeDialog, { type FreezeMode } from "../FreezeDialog";
 import { idleDays } from "./GameLibraryManager";
 import { copy } from "./copy";
-import { formatBytes } from "./format";
+import ColumnFilter, { filterActive, type ColumnFilterValue, type FilterColumn, type ListFilter } from "./ColumnFilter";
+import { normalizeSearchText } from "../libraryText";
+import { formatBytes, sizeLevel } from "./format";
 import { askMoveToDrive, driveColor, driveOf, ledColor, loadDrives, rescanDrives, movableToDrive, policyOrder, setDriveRole, useDiskBatch, useLibraryDrives } from "./libraryDrives";
 import FreeDiskWizard from "./FreeDiskWizard";
 import "./manager.css";
 import "./space.css";
 
+/** Los cinco niveles de tamaño, del 1 al 5 (format.ts). */
+const SIZE_KEYS: TranslationKey[] = ["sizeSmall", "sizeMedium", "sizeLarge", "sizeHuge", "sizeGiant"];
 const KIND_KEYS: Record<NonNullable<LibraryDrive["kind"]>, TranslationKey> = { nvme: "spaceKindNvme", ssd: "spaceKindSsd", hdd: "spaceKindHdd", unknown: "spaceKindUnknown" };
 /** What the disk is, written on its own panel: what Windows calls it, the same word in every language. */
 const KIND_TAG: Record<NonNullable<LibraryDrive["kind"]>, string> = { nvme: "NVMe", ssd: "SSD", hdd: "HDD", unknown: "" };
@@ -58,12 +65,10 @@ function SpaceAside({ drives }: { drives: LibraryDrive[] }) {
   const uses: Array<[DriveRole, string]> = [["install", t("spaceRoleInstall")], ["download", t("spaceRoleDownload")]];
 
   return <aside className="lm-space-aside">
-    <section className="lm-space-card is-about">
-      <h3 className="ga-heading">{t("spaceAsideTitle")}</h3>
+    <GaPlate className="lm-space-card is-about" title={t("spaceAsideTitle")}>
       <p className="lm-space-lead">{t("spaceDrivesLead")} {t("spacePolicyHint")} {t("spaceReserveHint")}</p>
-    </section>
-    <section className="lm-space-card">
-      <span className="ga-label">{t("spacePolicyNow")}</span>
+    </GaPlate>
+    <GaPlate className="lm-space-card" title={t("spacePolicyNow")}>
       <table className="lm-grid lm-space-policy">
         <thead><tr><th scope="col">{t("spacePolicyUse")}</th><th scope="col">{t("spacePolicyDisks")}</th></tr></thead>
         <tbody>{uses.map(([role, label]) => <tr key={role}>
@@ -79,7 +84,7 @@ function SpaceAside({ drives }: { drives: LibraryDrive[] }) {
         </GaButton>
         <GaButton icon={<Archive size={16} aria-hidden="true" />} onClick={() => setAutoZip(true)}>{t("autoZipOpen")}</GaButton>
       </div>
-    </section>
+    </GaPlate>
     {/* Freeing a disk takes the whole window: while it moves games nothing else can be done (§4.45). */}
     {freeing || (job && !job.finished) ? <FreeDiskWizard drives={drives} onClose={() => setFreeing(false)} /> : null}
     {autoZip ? <AutoCompressSheet onClose={() => setAutoZip(false)} /> : null}
@@ -104,30 +109,38 @@ const playedTip = (game: LibraryGame, t: (key: TranslationKey, values?: Record<s
 };
 
 /** One grid of Game Access's own games with the disk each is on; the disk moves it (with more than one install disk). */
-function SpaceGames({ games, drives, moving, onZip }: { games: LibraryGame[]; drives: LibraryDrive[]; moving: boolean; onZip: (game: LibraryGame, mode: FreezeMode) => void }) {
+function SpaceGames({ games, drives, moving, reading, onZip }: { games: LibraryGame[]; drives: LibraryDrive[]; moving: boolean; reading: string; onZip: (game: LibraryGame, mode: FreezeMode) => void }) {
   const { t } = useI18n();
-  const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "size", dir: -1 });
+  // El nombre se filtra desde su columna, con el mismo filtro que el inventario (embudo o clic derecho).
+  const [filter, setFilter] = useState<ColumnFilterValue | undefined>(undefined);
+  const [filterAt, setFilterAt] = useState<DOMRect | null>(null);
+  const nameColumn: FilterColumn<LibraryGame> = {
+    getFilterValue: () => filter, getFacetedUniqueValues: () => new Map(), getFacetedMinMaxValues: () => undefined,
+    setFilterValue: next => setFilter(next as ColumnFilterValue | undefined),
+  };
+  const words = normalizeSearchText(((filter as ListFilter | undefined)?.text ?? "").trim()).split(/\s+/).filter(Boolean);
   const installs = drives.filter(drive => drive.roles?.install);
-  const rows = useMemo(() => games.filter(game => game.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).sort((a, b) => {
+  const rows = useMemo(() => games.filter(game => words.every(word => normalizeSearchText(game.name).includes(word))).sort((a, b) => {
     const by = sort.key === "name" ? a.name.localeCompare(b.name) : sort.key === "size" ? (a.size_bytes ?? 0) - (b.size_bytes ?? 0)
       : sort.key === "played" ? (idleDays(b) ?? Number.MAX_SAFE_INTEGER) - (idleDays(a) ?? Number.MAX_SAFE_INTEGER) : driveOf(a.folder).localeCompare(driveOf(b.folder));
     return by * sort.dir || a.name.localeCompare(b.name);
-  }), [games, sort, query]);
+  }), [games, sort, words.join(" ")]); // eslint-disable-line react-hooks/exhaustive-deps
   const header = (key: SortKey, label: string) => {
     const active = sort.key === key;
     const Icon = !active ? ArrowUpDown : sort.dir === 1 ? ArrowUp : ArrowDown;
-    return <th aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
+    const filtered = key === "name" && filterActive(filter);
+    return <th aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : "none"}
+      onContextMenu={key === "name" ? event => { event.preventDefault(); setFilterAt(event.currentTarget.getBoundingClientRect()); } : undefined}>
       <button type="button" className={`lm-sort${active ? " is-active" : ""}`} onClick={() => setSort(active ? { key, dir: sort.dir === 1 ? -1 : 1 } : { key, dir: key === "size" ? -1 : 1 })}>
-        {label}<Icon size={14} aria-hidden="true" /></button></th>;
+        {label}<Icon size={14} aria-hidden="true" /></button>
+      {key === "name" ? <button type="button" className={`lm-colfilter-open${filtered ? " is-on" : ""}`} aria-label={t("lmFilterOpen", { column: label })} title={t("lmFilterOpen", { column: label })}
+        aria-pressed={filtered} onClick={event => setFilterAt((event.currentTarget.closest("th") ?? event.currentTarget).getBoundingClientRect())}><Funnel aria-hidden="true" /></button> : null}
+    </th>;
   };
-  if (!games.length) return <p className="ga-hint">{t("spaceGamesNone")}</p>;
+  // Mientras se lee la biblioteca no se dice que no hay juegos.
+  if (!games.length) return <p role="status" className="ga-hint">{reading || t("spaceGamesNone")}</p>;
   return <>
-  <label className="ga-path-control">
-    <span>{t("spaceSearch")}</span>
-    <input type="search" value={query} placeholder={t("spaceSearchHint")} onChange={event => setQuery(event.target.value)} />
-  </label>
-  {rows.length ? null : <p role="status" className="ga-hint">{t("spaceSearchNone")}</p>}
   <div className="lm-grid-wrap lm-space-grid">
     <table className="lm-grid">
       <thead><tr>{header("name", t("lmColName"))}{header("size", t("lmColSize"))}{header("played", t("spaceColPlayed"))}{header("drive", t("spaceColDrive"))}<th aria-label={t("lmColActions")} /></tr></thead>
@@ -136,7 +149,9 @@ function SpaceGames({ games, drives, moving, onZip }: { games: LibraryGame[]; dr
         const choices = movableToDrive(game) ? installs.filter(drive => drive.letter !== letter) : [];
         return <tr key={`${game.app_id}|${game.folder}`} className="lm-row">
           <td className="lm-cell-name"><div className="lm-name" title={game.name}>{game.name}</div></td>
-          <td className="lm-cell-num">{formatBytes(game.size_bytes ?? 0)}</td>
+          {/* El número y, al otro lado de la celda, cuánto es en celdas (si la grilla tiene ancho para las dos cosas). */}
+          <td className="lm-cell-num"><span className="lm-space-size">{formatBytes(game.size_bytes ?? 0)}
+            <GaMeter level={sizeLevel(game.size_bytes ?? 0)} label={t(SIZE_KEYS[sizeLevel(game.size_bytes ?? 0) - 1])} /></span></td>
           <td className="lm-cell-num" title={playedTip(game, t)}>{playedText(game, t)}</td>
           <td className="lm-space-drive" style={{ "--lm-drive": driveColor(letter) } as CSSProperties}>
             {choices.length ? <select className="ga-settings-select lm-drive-select" aria-label={t("spaceMoveTo", { name: game.name })} value={letter} disabled={moving}
@@ -156,7 +171,9 @@ function SpaceGames({ games, drives, moving, onZip }: { games: LibraryGame[]; dr
         </tr>;
       })}</tbody>
     </table>
+    {rows.length ? null : <p role="status" className="ga-hint">{t("spaceSearchNone")}</p>}
   </div>
+  {filterAt ? <ColumnFilter column={nameColumn} kind="text" label={t("lmColName")} anchor={filterAt} onClose={() => setFilterAt(null)} /> : null}
   </>;
 }
 
@@ -264,14 +281,17 @@ export default function ManagerSpace() {
       <div className="lm-space-cols">
         {/* Wide enough, the words are a column of their own beside the games and the rack; narrow, they go on top. */}
         <SpaceAside drives={drives} />
-        <div className="lm-space-main">
-          <SpaceGames games={ours} drives={drives} moving={Boolean(busy)} onZip={(game, mode) => setZipping({ game, mode })} />
+        <GaPlate className="lm-space-main" title={t("spaceGamesTitle")}>
+          <SpaceGames games={ours} drives={drives} moving={Boolean(busy)} reading={scanning ? c.scanning : ""} onZip={(game, mode) => setZipping({ game, mode })} />
           <SpaceTransfers jobs={jobs} games={games} />
+        </GaPlate>
+        <div className="lm-rack-column">
+          <RackCrown drives={drives} busy={Boolean(busy)} />
+          <DiskRack letters={drives.map(drive => drive.letter)} transfer={busy?.drive && busyFrom ? { from: busyFrom, to: busy.drive.letter } : null}
+            ghosts={Math.max(0, RACK_SHELVES - drives.length)}>
+            {drives.map(drive => <SpaceDisk key={drive.letter} drive={drive} activity={activity(drive)} />)}
+          </DiskRack>
         </div>
-        <DiskRack letters={drives.map(drive => drive.letter)} transfer={busy?.drive && busyFrom ? { from: busyFrom, to: busy.drive.letter } : null}
-          ghosts={Math.max(0, RACK_SHELVES - drives.length)}>
-          {drives.map(drive => <SpaceDisk key={drive.letter} drive={drive} activity={activity(drive)} />)}
-        </DiskRack>
       </div>
       {zipping ? <FreezeDialog game={asCatalogGame(zipping.game)} mode={zipping.mode} onClose={() => setZipping(null)} /> : null}
     </>}

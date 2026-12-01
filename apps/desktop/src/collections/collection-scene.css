@@ -21,6 +21,8 @@
   position: relative; min-width: 0; overflow: hidden; pointer-events: none;
   border-radius: var(--ga-scene-radius);
 }
+.ga-col-scene[data-adorned] { pointer-events: auto; }
+.ga-col-scene[data-adorned] .ga-col-scene-word { z-index: 101; pointer-events: none; }
 /* El resplandor del color del modo, detrás de todo. */
 .ga-col-scene-glow {
   position: absolute; left: var(--ga-scene-glow-left); top: 4%; width: 86%; aspect-ratio: 1; border-radius: 50%;

@@ -43,7 +43,7 @@ export function eventText(event: FreezeEvent, job: FreezeJob, t: Translate): str
   }
 }
 
-/** The picture of the work: files slide into a press and come out as a block of ice that fills up with the progress
+/** The picture of the work: files slide into a press and come out as a packed block that fills up with the progress
  *  (a strapped crate for the deep freeze). A thaw runs the other way. Stands still when done or with reduced motion. */
 export function FreezeArt({ mode, percent, state }: { mode: FreezeJob["mode"]; percent: number; state: "working" | "done" | "failed" }) {
   const fill = mode === "thaw" ? 100 - percent : percent;
@@ -76,9 +76,6 @@ export function FreezeArt({ mode, percent, state }: { mode: FreezeJob["mode"]; p
           </g>
           <path className="gfc-cube-edge" d="M200 30 L238 16 L276 30 L238 44 Z M200 30 V78 L238 94 L276 78 V30 M238 44 V94" />
           {mode === "deep" ? <path className="gfc-strap" d="M219 37 V86 M257 37 V86 M200 54 L238 68 L276 54" /> : null}
-          {[[214, 24], [262, 22], [282, 52], [192, 50], [250, 100]].map(([x, y], index) => (
-            <path key={index} className="gfc-spark" style={{ animationDelay: `${index * 0.37}s` }} d={`M${x} ${y - 5} V${y + 5} M${x - 5} ${y} H${x + 5} M${x - 3.5} ${y - 3.5} L${x + 3.5} ${y + 3.5} M${x + 3.5} ${y - 3.5} L${x - 3.5} ${y + 3.5}`} />
-          ))}
         </g>
       </g>
     </svg>

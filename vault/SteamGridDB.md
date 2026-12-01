@@ -70,6 +70,16 @@ Seba eligió el camino de **la clave de cada usuario**.
 **Lo que falta verificar**, y no se puede desde el navegador: el panel de Configuración no se alcanza en la maqueta
 del navegador, y los comandos de Tauri no existen ahí. Hay que probarlo en la app de verdad, con una clave puesta.
 
+## El selector de imágenes por juego (2026-11-28)
+
+Personalización › «Elegir imagen…» (`GameImagesOverlay.tsx`, GUI_DESIGN §4.57). Con la clave puesta, ofrece lo que
+publica SteamGridDB para cada forma (comando `steamgrid_list`: portada y apaisada de `grids`, colmena de los grids
+cuadrados, banner de `heroes`). Se pide recién cuando el jugador mira esa forma y una vez por sesión. Herramientas
+MCP: `game_art_options` y `game_card_set`.
+
+La ventana solo cargaba imágenes de Steam (CSP), así que las direcciones de SteamGridDB no se veían en la app: se
+agregó `https://*.steamgriddb.com` a `img-src`. **Falta probar en la app con una clave real.**
+
 ## Cómo se pensó antes de hacerlo
 
 1. Opcional y apagado por defecto, con la clave del usuario en Configuración, como la de OpenRouter.

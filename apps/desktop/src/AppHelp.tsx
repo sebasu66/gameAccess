@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { CircleHelp, Copy, Send } from "lucide-react";
 import { useI18n } from "./i18n";
 import { useDialogFocus } from "./dialogFocus";
+import { GaArticleActions } from "./components/ga/ArticleActions";
 import { GaButton, GaClose, GaIconButton } from "./components/ga/Buttons";
 import { sendSupportMessage, type SupportResult } from "./supportMessage";
 
@@ -25,6 +26,7 @@ function ContactForm() {
  const [attachLog, setAttachLog] = useState(true);
  const [sending, setSending] = useState(false);
  const [result, setResult] = useState<SupportResult | null>(null);
+ const formId = useId();
  const ready = subject.trim() !== "" && message.trim() !== "" && !sending;
  const submit = async (event: FormEvent) => {
   event.preventDefault();
@@ -34,7 +36,7 @@ function ContactForm() {
   setSending(false); setResult(outcome);
   if (outcome === "sent") { setSubject(""); setMessage(""); }
  };
- return <form className="ga-help-form ga-stack" data-no-autofocus onSubmit={submit}>
+ return <form id={formId} className="ga-help-form ga-stack" data-no-autofocus onSubmit={submit}>
   <label className="ga-field"><span>{t("contactSubject")}</span>
    <input value={subject} maxLength={120} placeholder={t("contactSubjectPlaceholder")} onChange={event => setSubject(event.target.value)} /></label>
   <label className="ga-field"><span>{t("contactMessage")}</span>
@@ -42,9 +44,9 @@ function ContactForm() {
   <label className="ga-field"><span>{t("contactEmail")}</span>
    <input type="email" value={email} maxLength={254} autoComplete="email" onChange={event => setEmail(event.target.value)} /></label>
   <label className="ga-help-check"><input type="checkbox" tabIndex={-1} checked={attachLog} onChange={event => setAttachLog(event.target.checked)} />{t("contactAttachLog")}</label>
-  <div className="ga-actions">
-   <GaButton type="submit" variant="primary" icon={<Send size={16} aria-hidden="true" />} disabled={!ready}>{t(sending ? "contactSending" : "contactSend")}</GaButton>
-  </div>
+  <GaArticleActions>
+   <GaButton type="submit" form={formId} variant="primary" icon={<Send size={16} aria-hidden="true" />} disabled={!ready}>{t(sending ? "contactSending" : "contactSend")}</GaButton>
+  </GaArticleActions>
   {result ? <p className={result === "sent" ? "ga-status is-ok" : "ga-status is-error"} role="status">{t(RESULT_TEXT[result])}</p> : null}
  </form>;
 }
@@ -87,13 +89,13 @@ export function HelpContent({ part }: { part?: "faq" | "contact" } = {}) {
    <summary>{topic.title}</summary>
    <ol>{topic.steps.map(step => <li key={step}>{step}</li>)}</ol>
   </details>)}
-  {part === "faq" ? null : <div className="ga-help-contact" aria-labelledby="ga-help-contact-title">
-   <h3 id="ga-help-contact-title" className="ga-home-card-title">{c.contact}</h3>
+  {part === "faq" ? null : <div className="ga-help-contact" aria-labelledby={part ? undefined : "ga-help-contact-title"}>
+   {part ? null : <h3 id="ga-help-contact-title" className="ga-home-card-title">{c.contact}</h3>}
    <p>{c.contactText}</p>
    <ContactForm />
    <div className="ga-help-actions">
     <span className="ga-hint">{t("contactOrMail", { email })}</span>
-    <GaButton icon={<Copy size={16} aria-hidden="true" />} onClick={copyMail}>{copied ? c.copied : c.copyMail}</GaButton>
+    <GaArticleActions><GaButton icon={<Copy size={16} aria-hidden="true" />} onClick={copyMail}>{copied ? c.copied : c.copyMail}</GaButton></GaArticleActions>
    </div>
   </div>}
  </>;

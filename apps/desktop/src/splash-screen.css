@@ -55,8 +55,7 @@
 .gs-hazard::after{content:"";position:absolute;left:0;right:0;top:calc(var(--gs-lock) + 160px);height:80px;background:inherit}
 .gs-leaf.is-left .gs-hazard{right:36px}.gs-leaf.is-right .gs-hazard{left:36px}
 /* The brand across the cover (GateWord): GAME on the left leaf, ACCESS on the right, large in the band between the
-   leaf's frame and the padlock or lock, on the engraved middle line. Barely legible, like the word in the right column
-   of the main screen (brand-wall.css): a 1 px line at low opacity, drawn letter by letter before the lock turns, and
+   leaf's frame and the padlock or lock, on the engraved middle line. Barely legible: a 1 px line at low opacity, drawn letter by letter before the lock turns, and
    an almost invisible fill. The vents step down under it. (Seba, 2026-11-04: larger, but just as faint.) */
 .gs-word-slot{position:absolute;z-index:1;top:50%;height:calc(var(--gs-lock) * .4);display:flex;justify-content:center;transform:translateY(-50%);pointer-events:none}
 .gs-leaf.is-left .gs-word-slot{left:52px;right:calc(var(--gs-lock)/2 + 84px)}

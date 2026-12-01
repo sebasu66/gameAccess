@@ -1,3 +1,4 @@
+import { GaSettingRow, GaSettingsGroup, GaSettingsTable } from "./components/ga/SettingsTable";
 import DigitalStorageSettings from "./DigitalStorageSettings";
 import SteamSettings from "./SteamSettings";
 import LanguageSwitch from "./LanguageSwitch";
@@ -18,7 +19,6 @@ import { aiTabRequested, clearAiTabRequest } from "./aiConnection";
 import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
-import ModeRailSettings from "./ModeRailSettings";
 import GameArtSettings from "./GameArtSettings";
 import ShellLookSettings from "./navigation/ShellLookSettings";
 import PaletteSettings from "./navigation/PaletteSettings";
@@ -52,7 +52,7 @@ function SettingsScreen() {
  }, []);
  const update = (key: StyleParam, value: number) => { const next = { ...style, [key]: value }; setStyle(next); savePixelStyle(next); };
  const slider = (key: StyleParam) => <label className="ga-style-control" key={key} htmlFor={`ga-style-${key}`}><span>{c[key]}</span><output htmlFor={`ga-style-${key}`}>{style[key]}</output><input id={`ga-style-${key}`} type="range" tabIndex={-1} min={STYLE_RANGES[key][0]} max={STYLE_RANGES[key][1]} step={STYLE_RANGES[key][2]} value={style[key]} onChange={e => update(key, Number(e.target.value))} /></label>;
- const options = <><fieldset><legend>{t("language")}</legend><LanguageSwitch /></fieldset><StartupSettings /></>;
+ const options = <><GaSettingRow label={t("language")}><LanguageSwitch /></GaSettingRow><StartupSettings /></>;
  const tabs = [
    { id: "games", label: c.tabGames, content: <DigitalStorageSettings /> },
    { id: "steam", label: t("steamTitle"), content: <SteamSettings /> },
@@ -67,7 +67,6 @@ function SettingsScreen() {
    { id: "legacyStyle", label: c.tabStyle, content: <>
     <fieldset><legend>{c.background}</legend><label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.field} onChange={e => { const next = { ...style, field: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.field}</label>{style.field ? (["spd", "cob", "blink"] as StyleParam[]).map(slider) : <p className="ga-style-hint">{c.fieldHint}</p>}</fieldset>
     <fieldset><legend>{c.buttons}</legend>{(["ovar", "oled", "glass"] as StyleParam[]).map(slider)}</fieldset>
-    <ModeRailSettings />
     <label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.animate} onChange={e => { const next = { ...style, animate: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.animation}</label>
     <div className="ga-settings-screen-actions"><p>{c.saved}</p><div>
      <GaButton icon={<RotateCcw size={16} />} onClick={() => { const next = { ...DEFAULT_PIXEL_STYLE }; setStyle(next); savePixelStyle(next); }}>{c.reset}</GaButton>
@@ -78,10 +77,15 @@ function SettingsScreen() {
   ];
  const shown = settingsTabIds(selectedSection);
  const visibleTabs = tabs.filter(tab => shown.includes(tab.id));
+  const wanted = selectedSection === "plugins" ? "plugins" : sectionTab(selectedSection, navigation.tabs);
+ // Un enlace a una parte (IA, Steam…) la trae a la vista.
+ useEffect(() => { if (wanted) document.querySelector(`.ga-settings-table [data-panel="${wanted}"]`)?.scrollIntoView?.({ block: "nearest" }); }, [wanted]);
  return <GaScreen id="ga-settings" mode="settings" title={c.title} subtitle={c.subtitle} className="ga-settings-screen">
   <div className="ga-scroll-frame ga-settings-frame">
    <div ref={scrollRef} className="ga-settings-content ga-settings-screen-content">
-    {visibleTabs.find(tab => tab.id === (selectedSection === "plugins" ? "plugins" : sectionTab(selectedSection, navigation.tabs)))?.content ?? null}
+    {selectedSection === "plugins" ? visibleTabs.map(tab => <div key={tab.id}>{tab.content}</div>) : <GaSettingsTable>
+     {visibleTabs.map(tab => <GaSettingsGroup key={tab.id} id={tab.id} title={tab.label}>{tab.content}</GaSettingsGroup>)}
+    </GaSettingsTable>}
     <BuildStamp />
    </div>
    <CircularScrollbar targetRef={scrollRef} label={c.title} />

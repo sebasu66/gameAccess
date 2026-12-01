@@ -155,7 +155,7 @@ Cada componente tiene una sola definición. Si una pantalla necesita una variant
 
 ### 4.9 Aviso único `ga-notice` (componente `GaNotice`; reemplaza al toast y a los diálogos de resultado y confirmación simple)
 - Uno solo a la vez, **abajo a la derecha** (16 px sobre el pie, 20 px del borde; si hay panel derecho abierto, a la izquierda del panel), 380 px de ancho. Si llega otro, el mismo aviso cambia su contenido: no se apilan.
-- Fondo que se desvanece hacia arriba (`rgba(20,24,28,.97)` abajo → transparente arriba) sin apagar el contenido; línea de 2 px abajo con el color del tono: verde (`ok`), celeste (`frost`), rojo (`danger`/`error`), naranja (`info`).
+- **Un solo lugar, arriba a la derecha** (Seba, 2026-11-30): es una tarjeta de la columna de avisos (`ActivityToasts`), con su mismo vidrio. Lo que solo cuenta algo (un resultado, una novedad) **no dibuja tarjeta propia**: ya lo dicen los avisos desde el historial (`toldByToasts`). Quedan en tarjeta las preguntas, el avance, los pasos, el registro de un error y lo que pide una acción; mientras está, el historial no lo repite. Uno solo a la vez, 380 px de ancho.
 - Padding 48/22/22 px, separación 16 px. Portada del juego (46 × 69 px) a la izquierda si hay juego; si no, ícono del tono en un círculo.
 - **Temporizador:** si salió bien y no tiene botones propios, círculo de 30 px arriba a la derecha que se completa en **8 s** y cierra el aviso (Seba, 2026-10-31: 3 s no alcanzaba para leerlo) (se pausa con el mouse encima; tocarlo cierra). También lo lleva "Listo para jugar", que tiene solo el botón Jugar, y "Nuevas descargas" (juegos que pasaron a tener descarga), con Aceptar y Más: Más abre Novedades, donde la noticia queda en la campana hasta abrirla.
 - **Error:** nunca se cierra solo; muestra sus botones (p. ej. "Ver registro" y "Reintentar").
@@ -374,11 +374,8 @@ Seba, 2026-10-29: los párrafos de todos los diálogos tienen el mismo estilo po
 - Encendido: sin filtros, sin orden y sin destacado. Arriba, la sección «La IA te responde» con su mensaje (o **Conectar IA**, que lleva a Configuración › IA, si no hay clave). Debajo solo los juegos de la IA, en su orden.
 - Cada resultado ocupa dos celdas: la tarjeta y, pegado a ella, el motivo sobre una sombra sutil en semicírculo centrada en la carátula, como la del menú contextual (`ga-ai-result-why`): sin línea ni bordes rectos. Al abrir el menú contextual de ese juego, el motivo se oculta hasta que el menú se cierra. Vista previa: `?uiDemo=1&uiDemoPlus`, con `gameaccess:ai-search` en `true`.
 
-### 4.33 Barra de modo `ga-mode-rail` (componente `ModeRail`, Seba 2026-11-06)
-
-Primera columna de los cinco modos básicos (Home, Juegos, Library Manager, Control parental, Ajustes): fina, a todo el alto de la ventana dentro del marco, con un margen. No está en Big Picture ni en la pantalla del chico. Es una sola barra, que cambia su contenido al cambiar de modo, con una animación por cambio. Medidas en `templates/base.css` (`--ga-mode-rail-w`, `--ga-rail-inset`, `--ga-rail-gutter`); disposición en `mode-rail.css`.
-
-Sus estilos internos van en hojas construidas (`adoptedStyleSheets`): la política de seguridad de la app bloquea los `<style>` creados en ejecución, y eso solo se ve en la app compilada, no en la vista previa de Vite. Lo mismo vale para cualquier componente nuevo con Shadow DOM: probalo en la ventana real.
+### 4.33 Barra de modo (retirada, 2026-11-30)
+La primera navegación (columna con el nombre del modo en letras grandes), la palabra lateral de Catálogo/Librería y el dibujo de la marca se borraron: manda la navegación de la barra lateral. La clase `ga-navigation-shell` se pone antes de pintar.
 
 ### 4.26 Jerarquía y espacios de un diálogo grande (Seba, 2026-10-31)
 Criterios generales, no solo del modo niño. Se aplican a todo diálogo grande y a las pantallas: confirmaciones formales,
@@ -536,6 +533,10 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - **En el disco** no se repite la letra (ya está en su cuerpo) y **el tipo va en la esquina superior derecha de su panel**: `NVMe`, `SSD`, `HDD`, con `USB` al lado cuando cuelga de un puerto USB. Es la palabra de Windows, igual en los dos idiomas; el nombre largo, el modelo y el aviso de USB van en su tooltip.
 - **El cable**: está dibujado siempre (es parte de la pieza). Mientras un juego se mueve de un disco a otro, por el tramo entre los dos viajan puntos de luz verdes (`--ga-rack-flow`, trazo discontinuo animado con GSAP) **en el sentido en que van los datos**.
 - La capa de pantalla (`rack.css`) es solo distribución: lo controla `templates/flavor.test.ts`.
+- **Pantalla temática** (Seba, 2026-11-30): Espacio no es un conjunto de recuadros de página web, es un mismo equipo. Fondo de metal gris; la columna de palabras y la de juegos van en **placas** (`GaPlate`, `components/ga/Plate.tsx`) con las molduras de la bahía (esquinas cortadas, línea grabada, aleta rosa y cable verde en la franja de título); botones y campos cortados igual, plata para la acción principal; Bahnschrift para títulos y nombres, monoespaciada para columnas y datos. Los colores de disco se mantienen: dicen dónde está cada juego.
+- **Tamaño en celdas** (`GaMeter`): al lado del número, alineadas al otro borde de la celda, cinco celdas dicen si el juego es pequeño (< 5 GB), mediano, grande (≥ 20), muy grande (≥ 50) o inmenso (≥ 100, en rosa); el nombre va en el tooltip. Con la grilla angosta quedan ocultas.
+- **Sus ventanas** (`ga-sys`: liberar un disco, autocompresión) y los avisos que se piden desde Espacio (comprimir, mudar un juego) usan el mismo estilo; las ventanas siguen sobre el humo, sin caja. Mudar un juego es acción principal, no de peligro.
+- **El cabezal «HDD RACK»** (`RackCrown.tsx`) va sobre la primera bahía y toma todo el alto que sobra, así la columna llega de punta a punta en cualquier ventana. Es un SVG dibujado a su medida: según el alto entran el nombre, el resumen, la capacidad, la barra por disco y las rejillas. Si los discos no entran, baja a `--ga-rack-crown-min` y se desplazan las bahías.
 
 ### 4.46 Hoja centrada `GaSheet` y la autocompresión de juegos (Seba, 2026-11-18)
 - `components/ga/Sheet.tsx` (`sheet.css`): el mismo overlay del asistente (§4.37) —la ventana se oscurece detrás y el humo la toma igual, sin marco propio— pero con el contenido **centrado** (sus clases y variables son `ga-midsheet-*`, para no chocar con la ficha de juego §4.43, que usa `ga-sheet-*`) en vez de ocupar el alto. Crece hacia los costados y hacia arriba con su contenido y nunca pasa la ventana. Un `ga-close` y Escape. Es para lo que se dice una vez y se contesta una vez.
@@ -607,6 +608,38 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - Solo existe la compresión de Windows: el juego se sigue jugando comprimido. El congelado profundo no se ofrece ni se aplica solo; **donde §4 todavía lo nombra, manda esto**. Un juego que ya estaba en profundo se puede descomprimir.
 - En Espacio, el botón dice «Comprimir» o «Descomprimir», y el selector de disco va pintado entero del color de su disco.
 
+### 4.57 Imágenes de un juego `GameImagesOverlay` (2026-11-28)
+- Se abre desde Personalización › «Elegir imagen…». Es un diálogo sobre el humo (§4.34) con `ga-close`; como junta muchas piezas chicas, usa la variante con tarjeta `GaSmoke className="… is-card"`.
+- Muestra las cuatro formas que dibuja la biblioteca, cada una con su proporción y tal como se ve hoy: **portada** (2:3, grilla y mazos), **colmena** (1:1), **apaisada** (460 × 215, listas y juegos sin instalar) y **banner ancho** (1920 × 620, fondo de la ficha).
+- Para cada forma: archivo de esta PC, dirección web o, con la clave del jugador, una de SteamGridDB; además «Usarla en todas», volver a Steam y el **encuadre** (llenar centrada, desde un borde, o entera). La imagen nunca se deforma: se recorta o se muestra entera.
+- Los cambios se aplican al momento; no dependen de «Guardar opciones».
+- Una tarjeta elegible (imagen que se marca) es la pieza general `ga-pick` (`components/ga/content.css`), con `aria-pressed`.
+- Probar en el navegador: `?uiDemo=1&uiDemoPlus=1` (SteamGridDB con arte de muestra; `&demoGrid=0`, sin clave).
+
+### 4.58 La colmena: carátula o logo (Seba, 2026-11-28)
+- «Personalizar», abajo a la derecha de la colmena, abre sus opciones sobre el humo.
+- «En cada juego»: **Carátula** (por defecto) o **Logo de Steam** (`logo.png`, transparente), centrado sobre la cara del hexágono. El juego sin logo sigue con la carátula; la imagen que el jugador puso para el hexágono (§4.57) manda sobre las dos. MCP: `hive_art`.
+
+### 4.59 Página de Game Access: grilla de fichas `GaNavCard` (Seba, 2026-11-30)
+El título saluda: «Bienvenido a Game Access», con el nombre de la cuenta cuando se entró con una.
+
+Game Access es **una sola página** (`GameAccessHub.tsx`): título, entrada y una grilla de 3 × 2 fichas. En la barra se entra de una, sin desplegar secciones, y no lleva camino arriba.
+
+- **La grilla navega, no muestra contenido.** Cada ficha (`components/ga/NavCard.tsx`) tiene ilustración, dibujo, un título y una línea; toda ella es el botón. La letra se mide con la ficha (`cqw`), así nunca la desborda.
+- **Entra entera, sin desplazarse**: toma el alto que queda y de ahí su ancho (9:4), con tope `--ga-hub-max`, pegada a la izquierda. En un monitor muy ancho lo que sobra es de la ilustración `centro`.
+- **Cada ficha se abre sobre el humo** (`GaArticle`), **sin panel ni borde**: el contenido va directo sobre el humo, sobre **una columna centrada que lo alinea todo**: título y contenido en su borde izquierdo; el cerrar (al borde de la columna, no de la ventana) y los botones del pie (`GaArticleActions`, la principal a la derecha) en el derecho; una raya separa el encabezado y otra el pie; el alto es fijo para que nada cambie de lugar. Tres anchos: `narrow` (formularios), `regular` (texto) y `wide` (cosas lado a lado). De fondo, la ilustración de la ficha agrandada y apenas sugerida (deja ver el fondo difuminado): su esquina coincide con la del contenido —la del cerrar, no la de la pantalla— y se funde hacia abajo a la izquierda. `GaSmoke` se dibuja sobre toda la ventana. Los accesos de otras partes (campana, chapa del plan, candados) piden su ficha en `navigation/gameAccessCard.ts`.
+- Dentro de una ficha, **una columna**: notas cortas con `GaPoints` (el número en su margen), datos con `GaFacts` (nombre y valor) y una elección entre dos con `.ga-segmented`.
+- **Cada ficha responde a su estado**: «Mi cuenta» muestra la cuenta cuando existe (quién, plan, esta PC, llave) y si no, entrar o crearla; «Suscripción» presenta PLUS como la experiencia completa y BASE como una muestra gratis y limitada; muestra las dos tarjetas de plan con su explicación antes y, después, el botón que abre la ventana de PLUS (con el enlace a la web y la llave). La ventana de activación está en una capa más baja: antes de abrirla se cierra la ficha.
+- Tonos de ficha: `amber`, `rose`, `teal`; los colores son del sabor. Ilustraciones en `assets/revista/` (ver su LEEME).
+
+### 4.60 Reglas de la ventana (Seba, 2026-11-30)
+
+La interfaz se diseña como la de un juego, no para cualquier ventana (`src-tauri/src/window_rules.rs`).
+
+- La ventana no se achica a menos de **1200 × 660**.
+- Se usan enteras las proporciones **de 3:2 a 3,8:1**. Una ventana más alta o más ancha deja la interfaz centrada en la más cercana, con el fondo alrededor.
+- Con menos de **1280 × 720** para la interfaz, se achica entera (zoom) en vez de reacomodarse.
+
 ## 5. Reglas de uso
 
 1. Un diálogo tiene exactamente un botón de cierre `ga-close` (overlay) o un botón `ga-back` (pantalla completa), y como mucho una acción principal naranja. Escape lo activa en ambos casos.
@@ -667,3 +700,11 @@ Pendiente de verificar en la app (no se pudo ver renderizado):
 ### Actualización de la ficha de juego (2026-11-18)
 
 El diseño de §4.43 se actualiza con pestañas Detalles / Co-Optimus y Requisitos / Relacionados, según los datos disponibles. App ID se muestra en Detalles. La descripción contiene solo el texto largo. El botón Consultar IA abre el panel lateral con las preguntas existentes. Cuando no hay descargas ni está abierto ese panel, el arte y la información comparten el ancho. El fondo oscuro se funde por los cuatro bordes. El paralaje del arte responde al mouse e ignora la preferencia de movimiento reducido del sistema.
+
+### 4.61 Registro de cambios `GaRelease` (Seba, 2026-11-30)
+Novedades es un registro de cambios que crece: de la versión instalada hacia atrás. Cada versión lleva título y fecha en la misma línea, un texto de presentación arriba (opcional) y los cambios agrupados en **Nuevo**, **Mejorado** y **Arreglado**: el tipo en su columna y sus líneas al lado (una columna cuando es angosto). Los datos están en `public/changelog.json`: un objeto por cambio, con su tipo y los dos idiomas. Los anuncios del proyecto aparecen arriba solo cuando hay.
+
+### 4.62 Big Screen y «Jugar» (Seba, 2026-11-30)
+- **Big Screen tiene su propia vista**: siempre la grilla de lo que se puede jugar, sin la distribución (Mazos, Colmena), la colección, la búsqueda, los filtros, los favoritos ni la respuesta de la IA que estuvieran puestos, y sin el color ni el material de la página desde la que se entró. El control parental sigue mandando. Al salir, todo vuelve como estaba.
+- **Jugar un juego que no está instalado no intenta abrirlo** (`playGuard.ts`): avisa y ofrece su ficha; si se está instalando, lo dice. El diálogo de errores de arranque es solo para juegos que están.
+- **«Jugar» muestra solo juegos instalados** (`playableGames.ts`): grilla, Mazos, Colmena y colecciones. Lo que no está instalado —o se está descargando— se ve en el gestor de librería y en Descargas. Sin nada instalado, la página lo dice y lleva a importar, al gestor o al catálogo.

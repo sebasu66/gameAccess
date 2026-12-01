@@ -131,6 +131,31 @@ día.
 Lo que falta: las otras cuatro distribuciones (mosaico, fila horizontal, mazos y estante), asignar juegos desde el
 Manager y desde el clic derecho de la grilla, y el orden de las colecciones entre ellas.
 
+## Las barras de carreras, como plantilla (2026-11-29)
+
+Seba pasó una imagen de referencia y dos fotos de rally (`examples/colecciones/carreras-arte/`). `CollectionRace.tsx`
+ahora dibuja: banner ancho con emblema, de 6 a 8 barras inclinadas sobre fondo oscuro con reflejo, clic para abrir
+(nombre, descripción, marca de Steam, Jugar y ficha), color y dibujo por barra. Lo editable (`raceTemplate.ts`, panel
+`RaceTemplatePanel.tsx`): banner, cantidad de barras y, por juego, imagen, color y dibujo; se guarda con la colección.
+Sin banner propio se usa la ilustración de Steam del juego abierto. La marca de Steam es un dibujo propio, no el
+archivo oficial. Falta: la foto del banner (la pasa Seba) y probarlo en la app compilada.
+
+## El editor de la plantilla (2026-11-30)
+
+Pedido de Seba: crear una colección como la de carreras sin tocar nada por fuera. «Editar plantilla» (en el banner, o
+desde el lápiz de la colección) abre un diálogo (`collections/studio/CollectionStudio.tsx`) con la muestra a la
+izquierda y tres partes: **Franjas** (primero la categoría, que filtra los juegos instalados; un juego por franja; logo
+y descripción automáticos; imagen del juego, de las incluidas o de un archivo; color, número, texto), **Banner**
+(fondo, recortes, posición, profundidad, movimiento, humo, parallax) y **Ajustes** (nombre, inclinación, alto del
+banner, qué se muestra). Se trabaja sobre un borrador y se guarda con «Guardar». Reemplaza a `RaceTemplatePanel.tsx`.
+
+- **Diseños de plantilla:** `collections/templates.ts`. Hoy hay uno, `carreras`; otro género es una entrada nueva y su
+  carpeta de imágenes. Falta elegir entre diseños en el editor (hoy usa siempre el primero).
+- **Imágenes incluidas:** `src/assets/colecciones/<diseño>/{fondos,recortes,juegos}/`; entran en el instalador y se
+  guardan como referencia `gallery:…` (`collections/gallery.ts`).
+- Los recortes tienen que venir con transparencia: la aplicación no recorta.
+- Falta: guardar un diseño propio como plantilla y probarlo en la app compilada.
+
 ## Orden de implementación
 
 | # | Qué | Quién |

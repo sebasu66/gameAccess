@@ -7,6 +7,9 @@ import * as DigitalCatalog from "./catalog/DigitalCatalog";
 import * as DigitalDownloadService from "./catalog/DigitalDownloadService";
 import * as DigitalProcessManager from "./catalog/DigitalProcessManager";
 import * as activation from "./activation";
+import * as adorn from "./adorn/adorn";
+import * as collections from "./collections/collections";
+import * as libraryMembership from "./libraryMembership";
 import * as catalogCache from "./catalogCache";
 import * as catalogFilterParams from "./catalogFilterParams";
 import * as freezeJobs from "./freezeJobs";
@@ -21,6 +24,9 @@ import * as tasteProfile from "./tasteProfile";
     "catalog/DigitalDownloadService.ts": DigitalDownloadService,
     "catalog/DigitalProcessManager.ts": DigitalProcessManager,
     "activation.ts": activation,
+    "adorn/adorn.ts": adorn,
+    "collections/collections.ts": collections,
+    "libraryMembership.ts": libraryMembership,
     "catalogCache.ts": catalogCache,
     "catalogFilterParams.ts": catalogFilterParams,
     "freezeJobs.ts": freezeJobs,

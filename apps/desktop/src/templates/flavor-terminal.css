@@ -8,6 +8,10 @@
   --ga-nav-library: #dc9a17; --ga-nav-library-acc: #f2b33d;
   --ga-nav-game-access: #c4472d; --ga-nav-game-access-acc: #ff8466;
   --ga-nav-settings: #2f7fb8; --ga-nav-settings-acc: #7cc4ff;
+  /* Las barras diagonales de una colección (collections/collection-race.css): el escenario oscuro y los tonos. */
+  --ga-race-stage: #08080b; --ga-race-hot: #ff9a1f; --ga-race-signal: #d5231f; --ga-race-ink: #f4f4f2;
+  --ga-race-floor: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--ga-race-hot) 22%, transparent), transparent 70%);
+  --ga-race-red: #d93442; --ga-race-blue: #2f83c9; --ga-race-amber: #f0a021; --ga-race-graphite: #8b97a8; --ga-race-green: #5f9e4c; --ga-race-violet: #9b45c4;
   --ga-nav-shell-bg: #090e12; --ga-nav-shell-surface: #10191f; --ga-nav-shell-surface-raised: #16232b;
   --ga-scene-frame-fade: 20%; --ga-scene-frame-end: 40%; --ga-scene-status-tint: 11%; --ga-scene-status-line: 40%;
   --ga-scene-text-family: "Outfit Escena", sans-serif; --ga-scene-display-family: "Anton Escena", sans-serif;
@@ -337,3 +341,235 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
   --ga-play-table-sheen: var(--ga-play-deck-sheen);
   --ga-play-table-grain: var(--ga-play-deck-grain);
 }
+
+/* El tono de cada barra (la plantilla lo nombra, el sabor lo pinta). */
+[data-tone="rojo"] { --ga-race-tone: var(--ga-race-red); }
+[data-tone="azul"] { --ga-race-tone: var(--ga-race-blue); }
+[data-tone="ambar"] { --ga-race-tone: var(--ga-race-amber); }
+[data-tone="grafito"] { --ga-race-tone: var(--ga-race-graphite); }
+[data-tone="verde"] { --ga-race-tone: var(--ga-race-green); }
+[data-tone="violeta"] { --ga-race-tone: var(--ga-race-violet); }
+.ga-race { background: var(--ga-race-stage); color: var(--ga-race-ink); }
+.ga-race-banner::after { background: linear-gradient(90deg, var(--ga-race-stage) 8%, transparent 52%), linear-gradient(transparent 55%, var(--ga-race-stage)); }
+.ga-race-slash { background: linear-gradient(var(--ga-race-signal), color-mix(in srgb, var(--ga-race-signal) 30%, transparent)); }
+.ga-race-plate { border-block: 1px solid color-mix(in srgb, var(--ga-race-ink) 45%, transparent); text-shadow: var(--ga-hive-name-shadow); }
+.ga-race-board { -webkit-box-reflect: below 2px linear-gradient(transparent 72%, #0007); }
+.ga-race-floor { background: var(--ga-race-floor); }
+.ga-race[data-reflect="off"] .ga-race-board { -webkit-box-reflect: unset; }
+.ga-race-slice { border: 1px solid color-mix(in srgb, var(--ga-race-tone) 55%, transparent); background: var(--ga-race-stage); }
+.ga-race-slice[data-on] { border: 2px solid var(--ga-race-hot); box-shadow: 0 0 24px color-mix(in srgb, var(--ga-race-hot) 65%, transparent), inset 0 0 18px color-mix(in srgb, var(--ga-race-hot) 35%, transparent); }
+.ga-race-shade { pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--ga-race-tone) 22%, transparent), transparent 30%, color-mix(in srgb, var(--ga-race-tone) 30%, var(--ga-race-stage)) 96%); }
+.ga-race-slice[data-on] .ga-race-shade { background: linear-gradient(80deg, color-mix(in srgb, var(--ga-race-stage) 82%, transparent) 18%, transparent 55%), linear-gradient(transparent 70%, var(--ga-race-stage)); }
+.ga-race-store, .ga-race-name img { filter: drop-shadow(0 2px 4px #000c); }
+.ga-race-number, .ga-race-label { font-family: var(--ga-nav-display-family); font-weight: 400; text-transform: uppercase; text-shadow: var(--ga-hive-name-shadow); }
+.ga-race-number { font-size: var(--ga-race-number-size); font-style: italic; line-height: .9; }
+.ga-race-label { font-size: var(--ga-race-label-size); line-height: .95; letter-spacing: .02em; }
+.ga-race-stripes { background: repeating-linear-gradient(115deg, var(--ga-race-hot) 0 22px, transparent 22px 32px); }
+.ga-race-name { font: var(--ga-nav-display-style) 400 var(--ga-race-name-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); text-shadow: var(--ga-hive-name-shadow); }
+.ga-race-text { color: color-mix(in srgb, var(--ga-race-ink) 86%, transparent); text-shadow: var(--ga-hive-name-shadow); }
+.ga-race-swatch { background: var(--ga-race-tone); }
+/* El entorno de la colección entera queda oscuro, no solo el escenario. */
+.library-room-catalog:has(.ga-race) { background: var(--ga-race-stage); border-radius: var(--ga-radius-l); }
+/* La muestra se ve de su color aunque esté elegida; la elegida lleva un aro. */
+.ga-studio .ga-race-swatch.ga-race-swatch { background: var(--ga-race-tone); }
+.ga-studio .ga-race-swatch[aria-pressed="true"] { outline: 2px solid var(--ga-race-ink); outline-offset: 2px; }
+/* El editor de la plantilla: la muestra sobre lo oscuro, las franjas vacías punteadas, la lista y las miniaturas. */
+.ga-midsheet-root.ga-studio-root, .ga-studio-root .ga-midsheet-panel.ga-overlay-dialog { background: var(--ga-race-stage) !important; }
+.ga-studio-preview { background: var(--ga-race-stage); border-radius: var(--ga-radius-l); }
+.ga-race-slice[data-empty], .ga-studio-tab[data-empty] { border-style: dashed; }
+.ga-studio-game, .ga-studio-picture { border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-field-bg); color: var(--ga-field-ink); font: var(--ga-field-font); }
+.ga-studio-game:hover, .ga-studio-game:focus-visible, .ga-studio-picture:hover, .ga-studio-picture:focus-visible { border-color: var(--ga-accent); outline: none; }
+.ga-studio-game[aria-pressed="true"], .ga-studio-picture[aria-pressed="true"] { border-color: var(--ga-accent); box-shadow: 0 0 0 var(--ga-pick-ring-w) var(--ga-accent); }
+.ga-studio-cover { border-radius: var(--ga-radius-s); }
+.ga-studio-game-at { color: var(--ga-muted); font: var(--ga-label-font); }
+/* Un logo con partes negras se perdería sobre lo oscuro: un filo claro lo despega. */
+.ga-race-name img { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ga-race-ink) 70%, transparent)) drop-shadow(0 2px 6px #000c); }
+.ga-race-banner::after { background: linear-gradient(90deg, var(--ga-race-stage) 6%, transparent 40%), linear-gradient(transparent 65%, var(--ga-race-stage)); }
+/* El adorno animado: la letra de su texto, el tinte y el humo (el mismo dibujo de la escena). */
+.ga-adorn-text { color: var(--ga-adorn-color); font-family: var(--ga-nav-display-family); font-style: var(--ga-nav-display-style); text-transform: var(--ga-nav-display-case); line-height: 1; text-shadow: var(--ga-hive-name-shadow); }
+.ga-adorn-tint { background: var(--ga-adorn-color); mix-blend-mode: color; }
+.ga-adorn-smoke { mask-image: radial-gradient(50% 50% at 50% 55%, var(--ga-white) 20%, transparent 100%); }
+.ga-adorn-smoke i { background: var(--ga-adorn-color); mask: var(--ga-scene-smoke-image) 0 0 / 420px 420px; }
+.ga-adorn-smoke b { background: var(--ga-adorn-color); mask: var(--ga-scene-smoke-image) 0 0 / 560px 560px; opacity: .6; }
+.ga-adorn.is-editing .ga-adorn-layer[data-selected] { outline: 1px dashed var(--ga-accent); outline-offset: 2px; }
+/* Con un adorno armado manda lo que puso el jugador: sin la sombra de abajo, que le taparía las ruedas. */
+.ga-race-banner:has(.ga-adorn)::after { background: linear-gradient(90deg, var(--ga-race-stage) 6%, transparent 34%); }
+/* El domo: el fondo del escenario, la baldosa, su nombre y la sombra que deja fuera de la lupa. */
+.ga-dome { background: var(--ga-race-stage); border-radius: var(--ga-radius-l); }
+.ga-dome-stage:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-accent); outline-offset: calc(-1 * var(--ga-nav-focus-w)); }
+.ga-dome-tile { background: var(--ga-hive-face); border-radius: var(--ga-radius-m); color: var(--ga-race-ink); }
+.ga-dome-name { background: linear-gradient(transparent, #000a); font: var(--ga-label-font); text-shadow: var(--ga-hive-name-shadow); }
+.ga-dome-shade { background: var(--ga-race-stage); }
+.library-room-catalog:has(.ga-dome) { background: var(--ga-race-stage); border-radius: var(--ga-radius-l); }
+/* La nota sobre el humo: el titular condensado, y cada nota corta con su línea y su número. */
+.ga-magazine-title { font: 400 var(--ga-magazine-title-size)/1.05 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking); color: var(--ga-home-title-ink); }
+.ga-magazine-point { border-bottom: 1px solid var(--ga-line); color: var(--ga-text-ink); }
+.ga-facts > div { border-bottom: 1px solid var(--ga-line); }
+.ga-facts dt { font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; color: var(--ga-accent); }
+.ga-facts dd { font: 700 var(--ga-text-size)/1.5 var(--ga-text-family); color: var(--ga-white); }
+.ga-segmented > button { border: 1px solid var(--ga-field-line); border-radius: var(--ga-radius-m); background: none; color: var(--ga-field-ink); font: var(--ga-field-font); }
+.ga-segmented > button:hover { border-color: var(--ga-orange-line); }
+.ga-segmented > button[aria-pressed="true"] { border-color: var(--ga-orange); background: var(--ga-orange-tint); color: var(--ga-orange-ink); }
+.ga-segmented > button:focus-visible { outline: 2px solid var(--ga-orange); outline-offset: 2px; }
+.ga-article-body { scrollbar-width: thin; scrollbar-color: var(--ga-orange-line) transparent; }
+.ga-account-avatar { border-radius: 50%; background: var(--ga-orange-tint); border: 2px solid var(--ga-orange); color: var(--ga-orange-ink); font: 800 28px/1 var(--ga-text-family); }
+/* Dentro de la ficha las tarjetas van más compactas. */
+.ga-article .ga-plan-card { --ga-plan-item-font: 400 14px/1.35 var(--ga-text-family); --ga-plan-lead-size: 17px; --ga-slice-body-pad: 10px 36px 14px; }
+.ga-magazine-number { font: 400 var(--ga-magazine-number-size)/1 var(--ga-nav-display-family); color: var(--ga-accent); }
+/* Sin panel: un velo leve, que deja ver el fondo difuminado, y la ilustración apenas sugerida, fundida desde su
+   esquina hacia abajo y a la izquierda, con los bordes de arriba y de la derecha suavizados. */
+.ga-smoke.ga-article::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--ga-app-edge) 32%, transparent); pointer-events: none; }
+.ga-article-art { opacity: .2; -webkit-mask-image: radial-gradient(115% 115% at 100% 0%, #000 0%, #000a 35%, transparent 72%), linear-gradient(to left, transparent, #000 5%), linear-gradient(to bottom, transparent, #000 5%); -webkit-mask-composite: source-in; mask-image: radial-gradient(115% 115% at 100% 0%, #000 0%, #000a 35%, transparent 72%), linear-gradient(to left, transparent, #000 5%), linear-gradient(to bottom, transparent, #000 5%); mask-composite: intersect; }
+.ga-article-mark { color: var(--ga-navcard-tone); }
+/* Las dos rayas de la grilla. */
+.ga-article-head { border-bottom: 1px solid var(--ga-line); }
+.ga-article-foot { border-top: 1px solid var(--ga-line); }
+/* El registro de cambios: una raya entre versiones y cada tipo de cambio con su tono. */
+.ga-release + .ga-release { border-top: 1px solid var(--ga-line); }
+.ga-release-summary { font: 400 var(--ga-text-size)/1.6 var(--ga-text-family); color: var(--ga-white); }
+.ga-release-group li { font: 400 var(--ga-text-size)/1.5 var(--ga-text-family); }
+.ga-release-group li::marker { color: var(--ga-orange); }
+.ga-release-group[data-kind="new"] > h4 { color: var(--ga-orange); }
+.ga-release-group[data-kind="improved"] > h4 { color: var(--ga-white); }
+.ga-release-group[data-kind="fixed"] > h4 { color: var(--ga-kind-ok); }
+/* El centro de información: la línea chica en el color del lugar, el título grande y la entrada con su barra. La
+   ilustración se funde hacia la izquierda y hacia abajo. */
+.ga-hub-title { font: 800 clamp(36px, 3.2vw, 64px)/1.05 var(--ga-text-family); color: var(--ga-white); }
+.ga-hub-lead { border-left: 3px solid var(--ga-accent); padding-left: var(--ga-space-3); font: 500 var(--ga-text-size)/1.6 var(--ga-text-family); color: var(--ga-text-ink); }
+.ga-hub-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); mask-composite: intersect; }
+/* La ficha de navegación: esquinas cortadas, el borde en su color y las palabras sobre una sombra. */
+:is(.ga-nav-card, .ga-article-mark)[data-tone="amber"] { --ga-navcard-tone: #f2a53c; }
+:is(.ga-nav-card, .ga-article-mark)[data-tone="rose"] { --ga-navcard-tone: #ee4f86; }
+:is(.ga-nav-card, .ga-article-mark)[data-tone="teal"] { --ga-navcard-tone: #35cfd0; }
+.ga-nav-card, .ga-nav-card-face { clip-path: polygon(var(--ga-navcard-cut) 0, calc(100% - var(--ga-navcard-cut)) 0, 100% var(--ga-navcard-cut), 100% calc(100% - var(--ga-navcard-cut)), calc(100% - var(--ga-navcard-cut)) 100%, var(--ga-navcard-cut) 100%, 0 calc(100% - var(--ga-navcard-cut)), 0 var(--ga-navcard-cut)); }
+html body .ga-nav-card { background: color-mix(in srgb, var(--ga-navcard-tone) 55%, var(--ga-app-edge)); }
+html body .ga-nav-card:is(:hover, :focus-visible) { background: var(--ga-navcard-tone); outline: none; }
+.ga-nav-card-face { background: linear-gradient(150deg, color-mix(in srgb, var(--ga-navcard-tone) 22%, var(--ga-app-edge)), var(--ga-app-edge) 75%); }
+.ga-nav-card-art { transition: transform .35s ease; }
+.ga-nav-card:is(:hover, :focus-visible) .ga-nav-card-art { transform: scale(1.04); }
+.ga-nav-card-shade { background: linear-gradient(transparent 40%, color-mix(in srgb, var(--ga-app-edge) 88%, transparent) 72%, var(--ga-app-edge)); }
+.ga-nav-card-ghost { color: color-mix(in srgb, var(--ga-navcard-tone) 28%, transparent); }
+.ga-nav-card-icon { color: var(--ga-navcard-tone); }
+.ga-nav-card-title { font: 800 clamp(18px, 7.2cqw, 40px)/1.1 var(--ga-text-family); color: var(--ga-white); }
+.ga-nav-card-text { font: 500 clamp(13px, 3.9cqw, 20px)/1.35 var(--ga-text-family); color: var(--ga-text-ink); }
+.ga-nav-card-go { border: 2px solid var(--ga-navcard-tone); border-radius: 50%; color: var(--ga-navcard-tone); }
+.ga-nav-card:is(:hover, :focus-visible) .ga-nav-card-go { background: var(--ga-navcard-tone); color: var(--ga-app-edge); }
+/* Configuración como tabla: el título del bloque y una línea entre filas. */
+.ga-settings-block-title { font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; color: var(--ga-accent); }
+.ga-settings-block { border-top: 2px solid color-mix(in srgb, var(--ga-orange) 45%, transparent); padding-top: var(--ga-space-1); }
+.ga-setting-row { border-bottom: 1px solid var(--ga-line); }
+.ga-setting-name > :is(label, span) { font-weight: 700; color: var(--ga-white); }
+.ga-settings-block .ga-settings-group, .ga-settings-block .ga-group { background: transparent; border-inline: 0; border-radius: 0; box-shadow: none; }
+/* El escenario: la imagen entra desde la derecha y se desvanece hacia el contenido. */
+:root { --ga-stage-fade: linear-gradient(90deg, transparent 0%, transparent 6%, #000 58%); }
+.ga-settings-help { border-left: 2px solid color-mix(in srgb, var(--ga-orange) 45%, transparent); padding-left: var(--ga-space-3); }
+.ga-settings-help-title { margin: 0; font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; color: var(--ga-accent); }
+/* El perfil de gustos: el verde de lo que gusta y el rojo de lo que no, como los dos lados de la ilustración. */
+:root { --ga-taste-liked: #21e39a; --ga-taste-disliked: #ff3b4e; }
+.ga-taste-words[data-side="liked"], .ga-taste-around[data-side="liked"] { --ga-taste-side: var(--ga-taste-liked); }
+.ga-taste-words[data-side="disliked"], .ga-taste-around[data-side="disliked"] { --ga-taste-side: var(--ga-taste-disliked); }
+.ga-taste-title { color: var(--ga-taste-side); font: 400 var(--ga-magazine-title-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); }
+.ga-taste-thumb { border-radius: 50%; border: 2px solid var(--ga-taste-side); background: var(--ga-hive-face); }
+.ga-taste-name { font-weight: 700; color: var(--ga-white); }
+
+/*
+ * Manager › Espacio, una pantalla temática (Seba, 2026-11-30): toda ella es el mismo equipo que el rack. El cuarto en
+ * metal gris, las placas y botones con las molduras y los materiales de la bahía (cuerpo grafito, línea grabada, aleta
+ * rosa y cable verde), plata para lo que se toca y Bahnschrift con monoespaciada para los datos.
+ */
+:root {
+  --ga-sys-body: #232323; --ga-sys-body-2: #2e3033; --ga-sys-deep: #17181b; --ga-sys-engrave: #8f959c; --ga-sys-hair: #ffffff1a;
+  --ga-sys-row: #151619; --ga-sys-row-alt: #2c2f35; --ga-sys-row-over: #3e434b; --ga-sys-meter-off: #ffffff1f; --ga-sys-ink: #f1f3f5; --ga-sys-silver: #cfd5db; --ga-sys-muted: #98a0a8; --ga-sys-pink: #d18ea0; --ga-sys-cable: #5f9264;
+  --ga-sys-silver-fill: linear-gradient(180deg, #f4f6f8 0%, #cdd3d9 46%, #a6adb5 54%, #cbd1d7 100%);
+  --ga-sys-edge-fill: linear-gradient(180deg, #4a4d52, #1a1b1e);
+  --ga-sys-room: repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 4px), linear-gradient(160deg, #6a7078 0%, #40444a 24%, #222428 58%, #33363b 100%);
+  --ga-sys-title-font: 600 22px/1 Bahnschrift, "Segoe UI", sans-serif; --ga-sys-title-track: .16em;
+  --ga-sys-data-font: 600 12px/1.2 var(--ga-mono-family); --ga-sys-data-track: .1em;
+}
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] { --ga-app-center: #40444a; --ga-app-edge: #1b1d20; --ga-app-wash: var(--ga-sys-room); }
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] :is(.ga-manager-view, .ga-scene-content-title, .ga-toasts-card), .ga-sys {
+  --ga-orange: var(--ga-sys-silver); --ga-orange-ink: var(--ga-sys-ink); --ga-orange-line: var(--ga-sys-engrave); --ga-orange-tint: #ffffff14;
+  --ga-accent: var(--ga-sys-silver); --ga-mode: var(--ga-sys-silver); --ga-label-ink: var(--ga-sys-muted);
+  --ga-line: var(--ga-sys-hair); --ga-surface: var(--ga-sys-deep); --ga-surface-2: var(--ga-sys-body-2); --ga-text-ink: var(--ga-sys-ink); --ga-muted: var(--ga-sys-muted); --ga-white: var(--ga-sys-ink);
+  --ga-field-bg: var(--ga-sys-deep); --ga-field-line: var(--ga-sys-engrave); --ga-field-ink: var(--ga-sys-ink); --ga-field-placeholder: var(--ga-sys-muted);
+  --ga-btn-bg: var(--ga-sys-silver); --ga-btn-bg-hover: var(--ga-sys-ink); --ga-btn-ink: var(--ga-sys-deep);
+  --ga-btn2-bg: var(--ga-sys-body-2); --ga-btn2-bg-hover: #43464b; --ga-btn2-border: var(--ga-sys-body-2); --ga-btn2-ink: var(--ga-sys-silver);
+  --ga-btn-font: 600 14px/1 var(--ga-manager-family); --ga-btn-track: .12em; --ga-btn-case: uppercase;
+  --ga-switch-on: var(--ga-sys-cable); --ga-switch-thumb-on: var(--ga-sys-ink); --ga-switch-off: var(--ga-sys-deep); --ga-switch-thumb-off: var(--ga-sys-muted); --ga-switch-line: var(--ga-sys-engrave);
+  --ga-hdd-ink: var(--ga-sys-ink); --ga-hdd-muted: var(--ga-sys-muted); --ga-hdd-soft: var(--ga-sys-silver); --ga-hdd-rule: var(--ga-sys-hair); --ga-hdd-box-line: var(--ga-sys-engrave);
+  --ga-hdd-row-line: var(--ga-sys-hair); --ga-hdd-row-bg: var(--ga-sys-deep); --ga-rack-print: var(--ga-sys-muted); --ga-rack-score-off: var(--ga-sys-engrave);
+  --ga-space-name-font: 600 15px/1.35 var(--ga-mono-family); --ga-space-move-fill: var(--ga-sys-silver);
+  --ga-label-font: var(--ga-sys-data-font); --ga-label-track: var(--ga-sys-data-track);
+  --ga-wizard-ink: var(--ga-sys-ink); --ga-wizard-read: var(--ga-sys-silver); --ga-wizard-muted: var(--ga-sys-muted); --ga-wizard-line: var(--ga-sys-hair); --ga-wizard-rest: var(--ga-sys-body-2);
+  --ga-wizard-on: var(--ga-sys-silver); --ga-wizard-on-ink: var(--ga-sys-deep); --ga-wizard-ok: var(--ga-sys-cable); --ga-wizard-eyebrow-ink: var(--ga-sys-muted); --ga-wizard-title-ink: var(--ga-sys-ink);
+  --ga-wizard-eyebrow-font: var(--ga-sys-data-font); --ga-wizard-title-font: 600 40px/1.05 var(--ga-manager-family); --ga-wizard-lead-font: 400 var(--ga-wizard-lead-size)/1.5 var(--ga-manager-family);
+  --ga-wizard-step-font: 600 14px/1.2 var(--ga-manager-family); --ga-wizard-mark-font: var(--ga-sys-data-font); --ga-wizard-group-font: 600 20px/1.25 var(--ga-manager-family); --ga-wizard-item-font: 400 15px/1.5 var(--ga-mono-family);
+}
+/* La placa. */
+.ga-plate { background: var(--ga-sys-edge-fill); }
+.ga-plate::before { background: var(--ga-sys-engrave); opacity: .55; }
+.ga-plate::after { background: var(--ga-sys-body); }
+.ga-plate-head { border-bottom: 2px solid var(--ga-sys-cable); }
+.ga-plate-head::before { content: ""; position: absolute; left: 0; bottom: -2px; width: 56px; height: 2px; background: var(--ga-sys-pink); }
+.ga-plate-title { color: var(--ga-sys-ink); font: var(--ga-sys-title-font); font-stretch: 85%; letter-spacing: var(--ga-sys-title-track); text-transform: uppercase; }
+/* Datos, columnas y rótulos en monoespaciada. */
+.lm-space :is(.ga-path-control > span, .lm-grid thead th, .lm-grid thead th > button, .lm-space-policy th, .lm-space-transfers > .ga-label) { font: var(--ga-sys-data-font); letter-spacing: var(--ga-sys-data-track); text-transform: uppercase; color: var(--ga-sys-muted); }
+.lm-space .lm-cell-num, .lm-space .lm-drive-mark { font: var(--ga-sys-data-font); letter-spacing: .04em; color: var(--ga-sys-silver); }
+.lm-space-lead { color: var(--ga-sys-silver); }
+.ga-manager-view .lm-space .lm-grid-wrap { border: 1px solid var(--ga-sys-hair); border-radius: 0; background: var(--ga-sys-deep); }
+.ga-manager-view .lm-space .lm-grid thead th { background: var(--ga-sys-body-2); border-bottom: 1px solid var(--ga-sys-engrave); }
+.ga-manager-view .lm-space .lm-grid td { border-bottom: 1px solid var(--ga-sys-hair); }
+.ga-manager-view .lm-space .lm-grid tbody tr:nth-child(odd) > td { background: var(--ga-sys-row); }
+.ga-manager-view .lm-space .lm-grid tbody tr:nth-child(even) > td { background: var(--ga-sys-row-alt); }
+.ga-manager-view .lm-space .lm-grid tbody tr:is(:hover, :focus-within) > td { background: var(--ga-sys-row-over); }
+.lm-space .lm-sort:is(:hover, .is-active), .lm-space .lm-sort.is-active svg { color: var(--ga-sys-ink); }
+.lm-space .lm-sort:focus-visible { outline-color: var(--ga-sys-silver); }
+.ga-manager-view .lm-space .lm-space-policy.lm-grid { border-color: var(--ga-sys-hair); background: var(--ga-sys-deep); }
+/* Todo lo que se toca, cortado como las placas; lo principal, en plata. */
+:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button, .ga-settings-select) { border-radius: 0 !important; }
+:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button) { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button):focus-visible { clip-path: none; outline-color: var(--ga-sys-silver); }
+:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) button.ga-btn-primary { background-image: var(--ga-sys-silver-fill) !important; }
+/* La ruta de arriba, con las mismas piezas. */
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-scene-content-title { --ga-scene-ink: var(--ga-sys-deep); --ga-nav-shell-line: var(--ga-sys-engrave); }
+/* El cabezal del rack. */
+.lm-crown-plate { fill: var(--ga-sys-body); }
+.lm-crown-line { fill: none; stroke: var(--ga-sys-engrave); stroke-width: 1.25; opacity: .8; }
+.lm-crown-line.is-soft { opacity: .4; }
+.lm-crown-wire { fill: none; stroke: var(--ga-sys-cable); stroke-width: 4; }
+.lm-crown-accent { fill: none; stroke: var(--ga-sys-pink); stroke-width: 4; }
+.lm-crown-tab { fill: var(--ga-sys-pink); }
+.lm-crown-led { fill: var(--lm-led); filter: drop-shadow(0 0 5px var(--lm-led)); }
+.lm-crown-title { fill: var(--ga-sys-ink); font-family: var(--ga-manager-family); font-weight: 700; font-stretch: 80%; letter-spacing: .14em; }
+.lm-crown-sub { fill: var(--ga-sys-muted); font-family: var(--ga-mono-family); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.lm-crown-value { fill: var(--ga-sys-ink); font-family: var(--ga-manager-family); font-weight: 600; }
+.lm-crown-track { fill: var(--ga-sys-deep); }
+.lm-crown-part { fill: var(--lm-drive); }
+.lm-crown-tick { stroke: var(--ga-sys-body); stroke-width: 2; }
+.lm-crown-vent { fill: var(--ga-sys-deep); stroke: var(--ga-sys-engrave); stroke-width: 1; stroke-opacity: .35; }
+/* El nivel en celdas: apagadas apenas se ven, prendidas en plata y, cuando está al tope, en el rosa del equipo. */
+.ga-meter > i { background: var(--ga-sys-meter-off); }
+.ga-meter > i.is-on { background: var(--ga-sys-silver); }
+.ga-meter[data-full] > i.is-on { background: var(--ga-sys-pink); box-shadow: 0 0 6px var(--ga-sys-pink); }
+/*
+ * Las ventanas que se abren desde Espacio (`ga-sys`): siguen sin ser cajas —van sobre el humo, §4.34— y toman del
+ * equipo la franja de título con su cable y su aleta, las letras, las teclas cortadas y los datos en monoespaciada.
+ */
+.ga-sys :is(.ga-wizard-title, .ga-midsheet-title) { font-stretch: 85%; letter-spacing: var(--ga-sys-title-track); text-transform: uppercase; }
+.ga-sys :is(.ga-wizard-head, .ga-midsheet-head) { position: relative; padding-bottom: var(--ga-space-3); border-bottom: 2px solid var(--ga-sys-cable); }
+.ga-sys :is(.ga-wizard-head, .ga-midsheet-head)::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 56px; height: 2px; background: var(--ga-sys-pink); }
+.ga-sys .ga-wizard-step-mark { border-radius: 0; }
+.ga-sys .ga-wizard-step-name { letter-spacing: .08em; text-transform: uppercase; }
+.ga-sys .ga-midsheet-choice button { background: var(--ga-sys-body-2); border-color: var(--ga-sys-body-2); color: var(--ga-sys-silver); letter-spacing: var(--ga-btn-track); text-transform: uppercase; }
+.ga-sys .ga-midsheet-choice button[aria-checked="true"] { background: var(--ga-sys-silver-fill); border-color: var(--ga-sys-silver); color: var(--ga-sys-deep); }
+.ga-sys .ga-settings-select { background: var(--ga-sys-deep); border-color: var(--ga-sys-engrave); color: var(--ga-sys-ink); font: var(--ga-sys-data-font); }
+.ga-sys .ga-settings-select:focus-visible { outline-color: var(--ga-sys-silver); }
+/* El aviso que se pide desde Espacio: una placa chica del mismo equipo. */
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice { --nt: var(--ga-sys-silver); background: var(--ga-sys-body); border: 1px solid var(--ga-sys-engrave); border-radius: 0; font-family: var(--ga-manager-family);
+  clip-path: polygon(var(--ga-plate-cut) 0, 100% 0, 100% calc(100% - var(--ga-plate-cut)), calc(100% - var(--ga-plate-cut)) 100%, 0 100%, 0 var(--ga-plate-cut)); }
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice[data-tone="ok"] { --nt: var(--ga-sys-cable); }
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice[data-tone="frost"] { --nt: var(--ga-space-frozen); }
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice[data-tone="error"] { --nt: var(--ga-sys-pink); }
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice .ga-notice-text strong { font-family: var(--ga-manager-family); letter-spacing: .06em; text-transform: uppercase; }
+html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice .ga-notice-text span { font-family: var(--ga-mono-family); color: var(--ga-sys-silver); }
+

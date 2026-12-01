@@ -83,10 +83,10 @@ def test_deep_freeze_keeps_only_the_archive_and_the_log_and_thaws_back_byte_for_
     lib = GameLibraryManager(storage, freezer=freezer(storage))
     entry = next(g for g in lib.list_games() if g["app_id"] == 1)
     assert entry["frozen"] == "deep" and entry["issues"] == [] and entry["size_bytes"] == record["original_bytes"]
-    assert lib.batch("repair", [1])[0]["error"].startswith("Está en congelado profundo")
+    assert lib.batch("repair", [1])[0]["error"].startswith("Tiene compresión profunda")
     assert freezer(storage).ensure_thawed(1, "Alpha") is True
     assert digest(folder) == before and not deep_archive_for(folder).exists()
-    assert "descongelado" in journal.read(folder) and "lanzado: Alpha.exe" in journal.read(folder)
+    assert "descomprimido" in journal.read(folder) and "lanzado: Alpha.exe" in journal.read(folder)
 
 
 def test_a_failed_archive_check_deletes_nothing(tmp_path):
@@ -288,8 +288,8 @@ def test_nothing_else_touches_a_game_while_it_is_frozen(tmp_path):
     try:
         (records(storage) / "freeze.lock").write_text(json.dumps({"pid": alive.pid, "app_id": 1, "action": "freeze"}))
         refused = DigitalProcessRunner(storage).run("uninstall", 1, "Alpha")
-        assert refused["ok"] is False and "Se está congelando" in refused["error"]
-        assert GameLibraryManager(storage, freezer=freezer(storage)).batch("uninstall", [1])[0]["error"].startswith("Se está congelando")
+        assert refused["ok"] is False and "Se está comprimiendo" in refused["error"]
+        assert GameLibraryManager(storage, freezer=freezer(storage)).batch("uninstall", [1])[0]["error"].startswith("Se está comprimiendo")
         assert folder.is_dir()
     finally:
         alive.kill()
@@ -306,4 +306,4 @@ def test_a_game_that_hardly_compresses_is_not_deep_frozen(tmp_path):
     with pytest.raises(ValueError, match="casi no se comprime"):
         freezer(storage).deep_freeze(1, "Alpha")
     assert digest(folder) == before and not deep_archive_for(folder).exists()
-    assert "congelado profundo no hecho" in journal.read(folder)
+    assert "compresión profunda no hecha" in journal.read(folder)

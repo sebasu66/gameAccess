@@ -266,7 +266,7 @@ details.library-sort-dropdown > summary.ga-cube > svg { width: 19px; height: 19p
 .ga-screen-body > * { flex: 1 1 auto; min-height: 0; }
 /* content-visibility skips drawing everything inside, even cards that set their own visibility (their motion), and
    keeps the grid's state for the way back. */
-html.ga-screen-on :is(.app-shell > main, header.topbar > :not(.topbar-actions), .ga-view-rail) { visibility: hidden; content-visibility: hidden; }
+html.ga-screen-on :is(.app-shell > main, header.topbar > :not(.topbar-actions)) { visibility: hidden; content-visibility: hidden; }
 /* The top bar's dialogs (settings, help) live in .topbar-actions: they stay drawn, and the bar goes above the screen
    (and the side panel) so a dialog opened over a screen is on top of it. A modal is always above any screen. */
 html.ga-screen-on body header.topbar { z-index: 115 !important; }

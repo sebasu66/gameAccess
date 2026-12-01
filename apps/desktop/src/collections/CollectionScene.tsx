@@ -1,3 +1,5 @@
+import { useAdornEditing } from "../adorn/adorn";
+import CollectionAdorn, { adornKey } from "../adorn/CollectionAdorn";
 import { characterArt } from "./characters";
 import type { Collection } from "./collections";
 import "./collection-scene.css";
@@ -15,10 +17,14 @@ export default function CollectionScene({ collection }: { collection: Collection
   // Abre siempre con alguien: la imagen propia si la pusieron, y si no, el personaje elegido o el primero de los
   // que vienen con la aplicación (characters.ts, Seba 2026-11-27).
   const art = collection.art ?? characterArt(collection.character);
-  return <aside className="ga-col-scene" aria-hidden="true">
+  const composing = useAdornEditing()?.key === adornKey(collection, "side");
+  const adorned = composing || Boolean(collection.adorn?.side?.layers.length);
+  return <aside className="ga-col-scene" data-adorned={adorned || undefined} aria-hidden={!adorned}>
     <span className="ga-col-scene-glow" />
-    {art ? <img className="ga-col-scene-art" src={art} alt="" draggable={false} /> : null}
-    <span className="ga-col-scene-smoke"><i /><b /></span>
+    {adorned ? <CollectionAdorn collection={collection} slot="side" /> : <>
+      {art ? <img className="ga-col-scene-art" src={art} alt="" draggable={false} /> : null}
+      <span className="ga-col-scene-smoke"><i /><b /></span>
+    </>}
     <span className="ga-col-scene-word"><span>{collection.name}</span></span>
   </aside>;
 }

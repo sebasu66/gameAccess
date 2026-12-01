@@ -89,6 +89,58 @@ fn fetch_art(app_id: u32, key: &str) -> Option<String> {
     body.get("data")?.as_array()?.first()?.get("url")?.as_str().map(str::to_string)
 }
 
+/// Cuántas imágenes se ofrecen para elegir.
+const CHOICES: u32 = 24;
+
+/// Una imagen para el selector: la entera y su miniatura.
+#[derive(serde::Serialize, Debug, PartialEq)]
+pub struct GridChoice {
+    pub url: String,
+    pub thumb: String,
+    pub width: u64,
+    pub height: u64,
+}
+
+/// De qué lista del sitio sale cada forma de la biblioteca (gameCard.ts) y con qué medidas.
+fn source_of(shape: &str) -> Option<(&'static str, &'static str)> {
+    match shape {
+        "cover" => Some(("grids", "600x900,342x482,660x930")),
+        "hex" => Some(("grids", SQUARE)),
+        "header" => Some(("grids", "460x215,920x430")),
+        "banner" => Some(("heroes", "1920x620,3840x1240,1600x650")),
+        _ => None,
+    }
+}
+
+fn choices_of(body: &serde_json::Value) -> Vec<GridChoice> {
+    let Some(items) = body.get("data").and_then(|data| data.as_array()) else { return Vec::new() };
+    items.iter().filter_map(|item| {
+        let url = item.get("url")?.as_str()?.to_string();
+        let thumb = item.get("thumb").and_then(|thumb| thumb.as_str()).unwrap_or(&url).to_string();
+        let size = |field: &str| item.get(field).and_then(|value| value.as_u64()).unwrap_or(0);
+        Some(GridChoice { thumb, width: size("width"), height: size("height"), url })
+    }).collect()
+}
+
+/// Las imágenes de una forma de un juego, para que el jugador elija. Sin ninguna, la lista va vacía; "no_key",
+/// "bad_key" u "unreachable" si no se pudo preguntar.
+#[tauri::command]
+pub async fn steamgrid_list(app_id: u32, shape: String) -> Result<Vec<GridChoice>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (list, dimensions) = source_of(&shape).ok_or("bad_shape")?;
+        let key = key_of().ok_or("no_key")?;
+        let url = format!("{API}/{list}/steam/{app_id}?dimensions={dimensions}&nsfw=false&humor=false&types=static&limit={CHOICES}");
+        let client = reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(TIMEOUT_S)).build().map_err(|_| "unreachable")?;
+        let response = client.get(url).bearer_auth(key).send().map_err(|_| "unreachable")?;
+        match response.status().as_u16() {
+            200..=299 => Ok(choices_of(&response.json().map_err(|_| "unreachable")?)),
+            404 => Ok(Vec::new()),
+            401 | 403 => Err("bad_key".to_string()),
+            _ => Err("unreachable".to_string()),
+        }
+    }).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub async fn steamgrid_state() -> Result<GridState, String> {
     tauri::async_runtime::spawn_blocking(|| Ok(state_of(&read_at(&store_path()?)?))).await.map_err(|e| e.to_string())?

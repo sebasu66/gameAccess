@@ -17,8 +17,6 @@ html.ga-navigation-shell[data-ga-rail="wide"] {
 }
 html.ga-navigation-shell[data-ga-rail] {
   --ga-nav-mode-w: 0px; --ga-nav-sections-w: 0px;
-  /* El contenido arranca después de la barra y del dibujo de la marca que va a su lado (`--ga-brand-wall-w`, que
-     publica BrandWall al medirse), más un respiro del 3% del ancho de la ventana (Seba, 2026-11-26). */
   /* El contenido arranca **pegado al riel** (Seba, 2026-11-28): el fondo del modo tiene que llegar hasta la columna
      de navegación, no quedarse a un palmo con el fondo de la aplicación asomando. El aire que había acá no se
      pierde: pasa a ser relleno adentro del contenido, así que los controles no se corren contra el borde. */
@@ -91,6 +89,9 @@ html.ga-navigation-shell[data-ga-rail] {
 /* Desplegado: contorno. Pertenencia: la franja del costado. Elegido: el relleno, y lo lleva una sola fila. */
 .ga-rail-group[data-open] > .ga-rail-place { box-shadow: inset 0 0 0 var(--ga-nav-line-w) var(--ga-rail-group); color: var(--ga-rail-group); }
 .ga-rail-group[data-open] > .ga-rail-place .ga-rail-icon { color: var(--ga-rail-group); }
+/* Un lugar de una sola página, estando en él: el mismo contorno y color que uno desplegado. */
+.ga-rail-place[aria-current="page"] { box-shadow: inset 0 0 0 var(--ga-nav-line-w) var(--ga-rail-group); color: var(--ga-rail-group); }
+.ga-rail-place[aria-current="page"] .ga-rail-icon { color: var(--ga-rail-group); }
 /* Los de adentro: la franja recta del color del lugar, y nada más. */
 .ga-rail-group[data-open] .ga-rail-section { border-left: var(--ga-rail-bar) solid var(--ga-rail-group); }
 .ga-rail-item[aria-current="page"], .ga-rail-item[aria-current="page"]:hover, .ga-rail-item[aria-current="page"]:focus-visible {

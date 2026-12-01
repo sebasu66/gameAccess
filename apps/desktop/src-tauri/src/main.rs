@@ -33,6 +33,7 @@ mod game_controllers;
 mod game_focus;
 mod webview_rest;
 mod window_fit;
+mod window_rules;
 mod process_control;
 mod kid_mode;
 mod windows_account;
@@ -83,7 +84,9 @@ fn main() {
                 // Back from a game that changed the resolution: a maximized window fills its screen again (window_fit.rs).
                 if *focused { window_fit::refit(window); }
             }
-            tauri::WindowEvent::Resized(_) => webview_rest::reconcile(window, None),
+            // The view keeps to the window rules after every resize or change of scale (window_rules.rs).
+            tauri::WindowEvent::Resized(_) => { webview_rest::reconcile(window, None); window_rules::apply(window); }
+            tauri::WindowEvent::ScaleFactorChanged { .. } => window_rules::apply(window),
             // In a child's account closing Game Access (Alt+F4 too) signs the child out (kid_mode.rs).
             tauri::WindowEvent::CloseRequested { .. } if kid_mode::kid_account().is_some() => kid_mode::sign_out(),
             // Closing the main window closes Game Access, even with another window still open (the hidden Co-Optimus
@@ -138,6 +141,7 @@ fn main() {
             steamgriddb::steamgrid_save_key,
             steamgriddb::steamgrid_forget,
             steamgriddb::steamgrid_art,
+            steamgriddb::steamgrid_list,
             ai_connection::ai_state,
             ai_connection::ai_save_key,
             ai_connection::ai_disconnect,

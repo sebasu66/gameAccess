@@ -16,7 +16,7 @@ export const SHELL_LOOK_EVENT = "gameaccess:shell-look-changed";
 export const SHELL_LOOK_KEY = "gameaccess:shell-look:v1";
 
 export type ShellStyle = 1 | 2 | 3 | 4;
-/** The animations of the mode bar's word (the old rail's set, components/ga/modeRail/gaModeRail.ts). */
+/** The animations the big word can use. */
 export const WORD_ANIMATIONS = ["letters", "slide", "wipe", "decode", "fade", "none"] as const;
 export type WordAnimation = (typeof WORD_ANIMATIONS)[number];
 /** Fonts for the mode bar's word; "style" is the style's display font. All are packaged with the app. */

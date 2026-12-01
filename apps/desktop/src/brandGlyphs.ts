@@ -1,6 +1,6 @@
 /**
- * Outlines of the letters sketched under the logo (BrandSketch.tsx), taken from Archivo Black (@fontsource/archivo-black,
- * the font of the side word) with opentype.js at 64 px and centred in a 60 x 64 cell. Real paths, not <text>, so each
+ * Outlines of the letters sketched on the splash screen (SplashScreen.tsx), taken from Archivo Black (@fontsource/archivo-black,
+ * the app's display font) with opentype.js at 64 px and centred in a 60 x 64 cell. Real paths, not <text>, so each
  * letter can be drawn as a line from 0 to 100 % with pathLength.
  */
 export const SKETCH_GLYPHS: Record<string, string> = {

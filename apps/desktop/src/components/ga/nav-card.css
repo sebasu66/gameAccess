@@ -1,0 +1,17 @@
+/*
+ * La ficha de navegación (NavCard.tsx): solo distribución. Las medidas salen de `templates/base.css`; los colores, la
+ * letra y las esquinas cortadas, del sabor. La ficha es un contenedor: la letra y los dibujos se miden con su ancho.
+ */
+
+.ga-nav-card { container-type: size; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.ga-nav-card-face { position: absolute; inset: var(--ga-navcard-line); overflow: hidden; }
+.ga-nav-card { position: relative; }
+.ga-nav-card-art, .ga-nav-card-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-nav-card-art { object-fit: cover; }
+.ga-nav-card-ghost { position: absolute; top: 12%; right: 10%; display: grid; place-items: center; }
+.ga-nav-card-ghost svg { width: 36cqw; height: 36cqw; max-height: 55cqh; }
+.ga-nav-card-icon { position: absolute; top: 6cqw; left: 6cqw; display: grid; place-items: center; }
+.ga-nav-card-icon svg { width: var(--ga-navcard-icon); height: var(--ga-navcard-icon); }
+.ga-nav-card-words { position: absolute; left: 6cqw; right: calc(var(--ga-navcard-go) + 9cqw); bottom: 5cqw; display: flex; flex-direction: column; gap: var(--ga-space-1); }
+.ga-nav-card-go { position: absolute; right: 5cqw; bottom: 5cqw; display: grid; place-items: center; width: var(--ga-navcard-go); height: var(--ga-navcard-go); }
+.ga-nav-card-go svg { width: 55%; height: 55%; }

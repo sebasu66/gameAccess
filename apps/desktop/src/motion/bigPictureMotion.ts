@@ -15,7 +15,7 @@ import { gsap, motionOk } from "./gsap";
 
 /** What big picture mode hides: keep in step with big-picture.css. */
 const HIDDEN = [".ga-search-dock", ".ga-grid-toolbar", ".ga-spotlight", ".library-catalog-tabs", ".ga-library-pills", ".ga-footer-left",
-  ".ga-dock > :not(.ga-big-screen-toggle)", ".ga-bento-menu", ".ga-view-rail", ".ga-brand-wall"].join(", ");
+  ".ga-dock > :not(.ga-big-screen-toggle)", ".ga-bento-menu"].join(", ");
 const LABEL = ".ga-big-picture-label";
 const GATE = ".ga-big-gate";
 const CARD = ".ga-big-intro";
@@ -49,6 +49,9 @@ export const FRAME_MEASURE_EVENT = "gameaccess:frame-measure";
 const remeasure = () => { window.dispatchEvent(new Event(FRAME_MEASURE_EVENT)); };
 
 const done = (timeline: gsap.core.Timeline) => new Promise<void>(resolve => timeline.eventCallback("onComplete", () => resolve()));
+/** The gate and the card are in the page only while the change runs (big-picture.css): hidden layers still cost video
+ *  memory. */
+const running = (elements: Array<HTMLElement | null>, on: boolean) => { elements.forEach(element => element?.toggleAttribute("data-running", on)); };
 /** Resolves once the window's size has not changed for 200 ms (at most 2 s). */
 function settledSize(): Promise<void> {
   return new Promise(resolve => {
@@ -100,6 +103,8 @@ export function closeGate(mode: "enter" | "leave"): Promise<void> {
   const gate = document.querySelector<HTMLElement>(GATE);
   const card = document.querySelector<HTMLElement>(CARD);
   if (!gate) return Promise.resolve();
+  // Before any tween: GSAP measures the leaves, so they must be in the page.
+  running([gate, card], true);
   const leaves = [gate.querySelector(".gs-leaf.is-left"), gate.querySelector(".gs-leaf.is-right")];
   if (!motionOk()) { gsap.set(gate, { autoAlpha: 1 }); gsap.set(leaves, { xPercent: 0, x: 0 }); return Promise.resolve(); }
   const timeline = gsap.timeline();
@@ -124,7 +129,7 @@ export async function openGate(mode: "enter" | "leave"): Promise<void> {
   await new Promise(resolve => window.setTimeout(resolve, 150));
   if (!gate) return;
   const leaves = [gate.querySelector(".gs-leaf.is-left"), gate.querySelector(".gs-leaf.is-right")];
-  if (!motionOk()) { gsap.set([gate, card], { autoAlpha: 0 }); gsap.set(GRID, { clearProps: "transform" }); return; }
+  if (!motionOk()) { gsap.set([gate, card], { autoAlpha: 0 }); gsap.set(GRID, { clearProps: "transform" }); running([gate, card], false); return; }
   const timeline = gsap.timeline();
   timeline.to(leaves, { xPercent: index => (index ? 101 : -101), x: 0, duration: 0.9, ease: "expo.inOut" })
     .set(gate, { autoAlpha: 0 });
@@ -133,7 +138,7 @@ export async function openGate(mode: "enter" | "leave"): Promise<void> {
       .to(card, { autoAlpha: 0, duration: 0.4, ease: "power2.in" }, "+=1.2")
       .fromTo(GRID, { scale: 1.08 }, { scale: 1, duration: 0.7, ease: "expo.out", clearProps: "transform" }, "<");
   } else timeline.fromTo(GRID, { scale: 0.96 }, { scale: 1, duration: 0.7, ease: "expo.out", clearProps: "transform" }, 0.2);
-  return done(timeline);
+  return done(timeline).then(() => running([gate, card], false));
 }
 
 /** Once in the mode: the legend rises in at the bottom. */

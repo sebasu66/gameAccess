@@ -42,8 +42,8 @@ export default function SceneContentTitle({ mode, section }: { mode: NavigationP
   // Dónde estás, en el camino de siempre (components/ga/Breadcrumb.tsx): el mismo de la ficha del juego, para
   // que la aplicación tenga un solo formato (Seba, 2026-11-28).
   return <div className="ga-scene-content-title" ref={ref}>
-    <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
-      trail={[t(current.label)]} current={chosen.text ?? t(chosen.label)} />
+    {mode === "gameAccess" ? null : <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
+      trail={[t(current.label)]} current={chosen.text ?? t(chosen.label)} />}
     {/* The third level is not here: it hangs off the item of the navigation menu (§4.53, SubmodeLens.tsx). */}
   </div>;
 }

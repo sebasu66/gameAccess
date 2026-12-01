@@ -127,7 +127,8 @@ function announce(job: FreezeJob, outcome: FreezeOutcome): void {
     game: noticeGame(job.game), title: job.drive && outcome.ok ? translate("lmMoveDriveComplete", { drive: job.drive.letter }) : resultTitle(job.mode, outcome), text: outcome.detail,
     tone: outcome.cancelled ? "info" : outcome.ok ? (job.mode === "move" ? "ok" : "frost") : "error", timer: good, onDismiss: () => dismissFreezeJob(job.appId),
     activity: { key: jobKey(job.appId), state: outcome.ok ? "done" : outcome.cancelled ? "info" : "failed" },
-    actions: [{ label: translate("noticeOk"), kind: outcome.ok ? (job.mode === "move" ? "primary" : "frost") : "secondary", run: () => hideNotice() }],
+    // Un buen resultado solo avisa; un error espera que lo lean.
+    actions: [{ label: translate("noticeOk"), ack: good, kind: outcome.ok ? (job.mode === "move" ? "primary" : "frost") : "secondary", run: () => hideNotice() }],
   });
 }
 

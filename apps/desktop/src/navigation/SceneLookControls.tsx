@@ -7,7 +7,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { ImageUp, RotateCcw, Save, Trash2, Wand2 } from "lucide-react";
 import { GaButton } from "../components/ga/Buttons";
-import { Field, Seg, Slider } from "../ModeRailSettings";
+import { Field, Seg, Slider } from "../components/ga/SettingControls";
 import { useI18n, type TranslationKey } from "../i18n";
 import { NAVIGATION } from "./navigationTree";
 import { useShellLook } from "./shellLook";

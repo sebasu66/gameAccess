@@ -138,7 +138,7 @@ body:has(.library-room:not(.surface-tablet):not(.surface-display)) { background:
 /* A long text: the same field, several lines high, growing only downwards. */
 .ga-field textarea { min-height:132px; padding:10px 12px; border:1px solid #ffffff20; border-radius:8px; background:var(--ga-field-bg); color:var(--ga-white); font:inherit; font-size:14px; line-height:1.5; resize:vertical; }
 .ga-card-source { margin-top:2px; overflow:hidden; color:var(--ga-muted); font-size:10px; white-space:nowrap; text-overflow:ellipsis; }
-/* A frozen game: snowflake, what it takes on disk now, and its real size faded next to it. */
+/* A compressed game: its icon, what it takes on disk now, and its real size faded next to it. */
 .ga-card-frozen { display:flex; align-items:center; gap:5px; margin-top:2px; color:var(--ga-frost); font-size:10px; white-space:nowrap; }
 .ga-card-frozen b { font-weight:800; }
 .ga-card-frozen span { opacity:.45; text-decoration:line-through; }

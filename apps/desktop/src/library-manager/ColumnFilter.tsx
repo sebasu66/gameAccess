@@ -65,8 +65,11 @@ export function describeFilter(value: unknown, t: ReturnType<typeof useI18n>["t"
   return range.min != null ? t("lmFilterAtLeast", { min: say(range.min) }) : t("lmFilterAtMost", { max: say(range.max ?? 0) });
 }
 
+/** Lo que el filtro usa de una columna: las de TanStack lo cumplen, y una grilla propia lo arma con su estado. */
+export type FilterColumn<T> = Pick<Column<T, unknown>, "getFilterValue" | "setFilterValue" | "getFacetedUniqueValues" | "getFacetedMinMaxValues">;
+
 export default function ColumnFilter<T>({ column, kind, label, anchor, unit, onClose }: {
-  column: Column<T, unknown>; kind: FilterKind; label: string; anchor: DOMRect; unit?: RangeUnit; onClose: () => void;
+  column: FilterColumn<T>; kind: FilterKind; label: string; anchor: DOMRect; unit?: RangeUnit; onClose: () => void;
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
@@ -104,7 +107,7 @@ export default function ColumnFilter<T>({ column, kind, label, anchor, unit, onC
   );
 }
 
-function ListFields<T>({ column, value, withList, field }: { column: Column<T, unknown>; value: ListFilter; withList: boolean; field: React.RefObject<HTMLInputElement> }) {
+function ListFields<T>({ column, value, withList, field }: { column: FilterColumn<T>; value: ListFilter; withList: boolean; field: React.RefObject<HTMLInputElement> }) {
   const { t } = useI18n();
   const set = (next: ListFilter) => column.setFilterValue(filterActive(next) ? next : undefined);
   const facets = column.getFacetedUniqueValues();
@@ -135,7 +138,7 @@ function ListFields<T>({ column, value, withList, field }: { column: Column<T, u
   </>;
 }
 
-function RangeFields<T>({ column, value, unit, field }: { column: Column<T, unknown>; value: RangeFilter; unit?: RangeUnit; field: React.RefObject<HTMLInputElement> }) {
+function RangeFields<T>({ column, value, unit, field }: { column: FilterColumn<T>; value: RangeFilter; unit?: RangeUnit; field: React.RefObject<HTMLInputElement> }) {
   const { t } = useI18n();
   const scale = unit?.scale ?? 1;
   const bounds = column.getFacetedMinMaxValues();

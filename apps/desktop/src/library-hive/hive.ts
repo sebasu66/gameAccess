@@ -35,6 +35,28 @@ function read(): readonly string[] {
   return [];
 }
 
+/**
+ * Qué muestra cada juego en su hexágono (Seba, 2026-11-28): la carátula entera o **su logo**, el que publica Steam con
+ * fondo transparente. El juego sin logo sigue con la carátula.
+ */
+export const HIVE_ART = ["cover", "logo"] as const;
+export type HiveArt = (typeof HIVE_ART)[number];
+const ART_STORE = "gameaccess:hive-art";
+
+function readArt(): HiveArt {
+  try { return localStorage.getItem(ART_STORE) === "logo" ? "logo" : "cover"; } catch { return "cover"; }
+}
+
+let art = readArt();
+export const getHiveArt = () => art;
+export const useHiveArt = () => useSyncExternalStore(subscribe, getHiveArt, getHiveArt);
+
+export function setHiveArt(next: HiveArt): void {
+  art = next;
+  try { localStorage.setItem(ART_STORE, next); } catch { /* se pierde al cerrar, no es grave */ }
+  listeners.forEach(listener => listener());
+}
+
 export const getHiveGenres = () => chosen;
 export const useHiveGenres = () => useSyncExternalStore(subscribe, getHiveGenres, getHiveGenres);
 

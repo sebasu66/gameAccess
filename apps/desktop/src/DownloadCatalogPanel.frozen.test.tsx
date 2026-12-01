@@ -17,12 +17,12 @@ const render = () => renderToStaticMarkup(<DownloadCatalogPanel games={[game]} d
   gridRef={createRef<HTMLDivElement>()} pinnedAppIds={new Set()} onSelect={() => undefined} />);
 
 describe("a frozen game in the grid", () => {
-  it("shows a snowflake, what it takes now and, faded, its real size", () => {
+  it("shows the compression icon, what it takes now and, faded, its real size", () => {
     entry = { app_id: 620, name: "Portal 2", state: "ready", frozen: "deep", frozen_bytes: 9 * GB, original_bytes: 15 * GB, size_bytes: 15 * GB, issues: [] };
     const markup = render();
     expect(markup).toContain("ga-card-frozen is-deep");
     expect(markup).toContain("<b>9.0 GB</b><span>15 GB</span>");
-    expect(markup).toContain("Se descongela al jugar");
+    expect(markup).toContain("Se descomprime al jugar");
   });
 
   it("shows nothing for a game that is not frozen", () => {

@@ -9,9 +9,12 @@ body.ga-big-screen .ga-library-pills,
 body.ga-big-screen .ga-footer-left,
 body.ga-big-screen .ga-dock > :not(.ga-big-screen-toggle),
 body.ga-big-screen .ga-bento-menu,
-body.ga-big-screen .ga-view-rail,
 body.ga-big-screen .ga-area-tabs,
-body.ga-big-screen .ga-brand-wall { display: none !important; }
+body.ga-big-screen .ga-nav-shell,
+body.ga-big-screen .ga-scene-content-title { display: none !important; }
+/* Su vista no depende de la barra de navegación (ancha, angosta o con sus columnas): sin ella, el contenido arranca en
+   el borde del marco y deja el lugar a la columna de Big Screen. */
+html.ga-navigation-shell:has(> body.ga-big-screen) { --ga-nav-content-left: var(--ga-frame-left, 0px) !important; --ga-nav-bottom: var(--ga-frame-bottom, 0px) !important; }
 
 /* Real fullscreen: Windows already gives the window the whole screen (window_fit.rs); the app's own title bar
    (minimize, maximize, close) goes too, and what sat under it moves up into its place. */
@@ -63,6 +66,10 @@ html body.ga-big-screen .library-room:not(.surface-display):not(.surface-tablet)
 .ga-big-gate { visibility: hidden; }
 .ga-big-gate .gs-leaf.is-left { transform: translateX(-101%); }
 .ga-big-gate .gs-leaf.is-right { transform: translateX(101%); }
+/* Outside the change neither the gate nor the card takes part in the page. Hidden but present, the two full-screen
+   layers took about 700 MB of video memory on a 4K screen and the games grid flickered, with parts left unpainted.
+   motion/bigPictureMotion.ts marks them while the change runs. */
+.ga-big-gate:not([data-running]), .ga-big-intro:not([data-running]) { display: none; }
 
 /* Its padlock is lit, as on the opening's closed cover (the still lock would show it already gone out). */
 .ga-big-gate.gs-gate.is-still .gs-padlock-body { fill: #f2f6fb; filter: drop-shadow(0 0 4px #dce9ffcc) drop-shadow(0 0 12px #a9c8ff66); }

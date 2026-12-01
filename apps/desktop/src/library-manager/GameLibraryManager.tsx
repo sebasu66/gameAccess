@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
-import { AlertTriangle, AppWindow, ShieldAlert, ShieldCheck, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter as Funnel, FolderInput, Link2, Loader2, Pencil, RefreshCw, Snowflake, Trash2, Wand2, X } from "lucide-react";
+import { AlertTriangle, AppWindow, Archive, ShieldAlert, ShieldCheck, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter as Funnel, FolderInput, Link2, Loader2, Pencil, RefreshCw, Trash2, Wand2, X } from "lucide-react";
 // The row actions use Phosphor's filled icons (lucide only draws lines); the weight comes from the IconContext below.
-import { ArrowClockwise, ArrowCounterClockwise, ArrowSquareIn, DotsThree, DownloadSimple, EyeSlash, GearSix, IdentificationCard, Flame as PhFlame, FolderOpen as PhFolderOpen, IconContext, LinkBreak, MagicWand, Play as PhPlay, Scroll, Snowflake as PhSnowflake, Trash } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowCounterClockwise, ArrowSquareIn, DotsThree, DownloadSimple, EyeSlash, GearSix, IdentificationCard, FolderOpen as PhFolderOpen, IconContext, LinkBreak, MagicWand, Play as PhPlay, Scroll, Trash } from "@phosphor-icons/react";
 import { translate, useI18n, type TranslationKey } from "../i18n";
 import RenameGameDialog from "../RenameGameDialog";
 import { normalizeSearchText } from "../libraryText";
@@ -71,7 +71,7 @@ type Status = { rank: number; label: string; tone: StatusTone; icon?: JSX.Elemen
 /** The state of a row in the grid; `rank` is its place when the grid is sorted by state (what needs attention first). */
 function statusOf(game: LibraryGame, c: LibraryCopy, t: Translate): Status {
   const spin = <Loader2 className="animate-spin" />;
-  if (game.frozen) return { rank: game.frozen === "deep" ? 8 : 7, label: game.frozen === "deep" ? c.deepFrozen : c.frozen, tone: "frost", icon: <Snowflake /> };
+  if (game.frozen) return { rank: game.frozen === "deep" ? 8 : 7, label: game.frozen === "deep" ? c.deepFrozen : c.frozen, tone: "frost", icon: <Archive /> };
   if (isSteamOwned(game)) return { rank: 10, label: t("lmStatusSteamOwned"), tone: "muted" };
   if (game.move_pending) return { rank: 2, label: t("lmMovePending", { percent: String(Math.floor(game.move_pending.percent)) }), tone: "warn", icon: <AlertTriangle /> };
   if (game.linked) return { rank: 9, label: c.linked, tone: "muted" };

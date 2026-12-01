@@ -9,7 +9,7 @@ describe("árbol de navegación", () => {
     expect(NAVIGATION.map(mode => mode.id)).toEqual(["play", "explore", "manage"]);
     expect(NAVIGATION.map(mode => mode.sections.map(section => section.id))).toEqual([
       ["all", "decks", "hive", "collections"],
-      ["catalog", "smartSearch", "aiSuggestions", "newGames"],
+      ["catalog", "smartSearch", "aiSuggestions", "tasteProfile", "newGames"],
       ["inventory", "downloads", "space"],
     ]);
     expect(SECONDARY.map(place => place.id)).toEqual(["gameAccess", "settings"]);

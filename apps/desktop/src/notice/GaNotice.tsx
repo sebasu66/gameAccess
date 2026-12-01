@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Check, Download, Snowflake, Trash2, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useToastSlot } from "../activity/toastSlot";
+import { AlertTriangle, Check, Download, Archive, Trash2, X } from "lucide-react";
 import { gsap, motionOk, useGSAP } from "../motion/gsap";
 import { useI18n } from "../i18n";
 import { GaButton } from "../components/ga/Buttons";
-import { hideNotice, useNotice, type Notice, type NoticeDetails, type NoticeTone } from "./notice";
+import { hideNotice, toldByToasts, useNotice, type Notice, type NoticeDetails, type NoticeTone } from "./notice";
 import { useOpeningSettled } from "../centralDialog/openingSettled";
 import { GameThumb } from "../GameArt";
 import "./notice.css";
 
-const TONE_ICON: Record<NoticeTone, typeof Check> = { ok: Check, info: Download, frost: Snowflake, danger: Trash2, error: AlertTriangle };
+const TONE_ICON: Record<NoticeTone, typeof Check> = { ok: Check, info: Download, frost: Archive, danger: Trash2, error: AlertTriangle };
 
 /** The notice's folded section: its text loads the first time it opens and scrolls inside it. */
 function NoticeDetailsSection({ details }: { details: NoticeDetails }) {
@@ -26,10 +28,15 @@ function NoticeDetailsSection({ details }: { details: NoticeDetails }) {
   </details>;
 }
 
-/** The single notice, mounted once at the app root (docs/GUI_DESIGN.md §4.9). */
+/** The single notice, mounted once at the app root and drawn in the toasts' column (docs/GUI_DESIGN.md §4.9). */
 export default function GaNotice() {
   const { t } = useI18n();
-  const notice = useNotice();
+  const raised = useNotice();
+  const slot = useToastSlot();
+  // With the toasts on screen, what only tells something is left to them.
+  const told = Boolean(slot && raised && toldByToasts(raised));
+  const notice = told ? null : raised;
+  useEffect(() => { if (told && raised) hideNotice(raised.id); }, [told, raised?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // The opening (the cover with its doors) protects the device: nothing shows over it; the notice waits until it opened.
   const opened = useOpeningSettled();
   const [shown, setShown] = useState<Notice | null>(notice);
@@ -67,7 +74,7 @@ export default function GaNotice() {
 
   if (!shown || !opened) return null;
   const Icon = TONE_ICON[shown.tone];
-  return (
+  const card = (
     <div ref={root} className="ga-notice" data-tone={shown.tone} data-timer={shown.timer || undefined} role={shown.tone === "error" ? "alert" : "status"} aria-live="polite" aria-label={t("toastRegion")}>
       <div className="ga-notice-head">
         {shown.game?.image || shown.game?.appId ? <GameThumb appId={shown.game.appId} image={shown.game.image} className="ga-notice-art" fallback={<span className="ga-notice-icon"><Icon size={18} aria-hidden="true" /></span>} />
@@ -90,4 +97,5 @@ export default function GaNotice() {
       {shown.progress !== undefined ? <i className="ga-notice-progress" data-indeterminate={shown.progress === null || undefined}><b style={shown.progress === null ? undefined : { transform: `scaleX(${shown.progress})` }} /></i> : null}
     </div>
   );
+  return slot ? createPortal(card, slot) : card;
 }

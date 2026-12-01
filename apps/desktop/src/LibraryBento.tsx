@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import GameInfoCard from "./GameInfoCard";
-import { AlertTriangle, ChevronRight, Download, Info, Play, SlidersHorizontal, Snowflake } from "lucide-react";
+import { AlertTriangle, ChevronRight, Download, Info, Play, SlidersHorizontal, Archive } from "lucide-react";
 import { Flip, gsap, motionOk } from "./motion/gsap";
 import { useBatchReveal } from "./motion/batchReveal";
 import { bigPictureActive, matchesSearch, useBigPicture, useBigPictureView } from "./bigPicture";
@@ -11,6 +11,7 @@ import { useI18n } from "./i18n";
 import { gameKey, toggleCollectionGame, useCollectionEditor, useCollections } from "./collections/collections";
 import { steamOwnerLabel } from "./steamLibrary";
 import { useLibraryScan } from "./libraryScan";
+import { isInstalledEntry } from "./playableGames";
 import { libraryMembership } from "./libraryMembership";
 import type { LibraryGame } from "./catalog/DigitalProcessManager";
 import SteamCover from "./SteamCover";
@@ -99,9 +100,9 @@ const BentoCard = memo(function BentoCard({ card, index, selected, picking, onSe
       {card.featured ? <GameWideArt game={game} className="ga-bento-feature" />
         : kind !== "pending" ? <span className="ga-bento-cover"><SteamCover game={game} /></span> : <GameWideArt game={game} className="ga-bento-landscape" />}
       {card.attention ? <span className="ga-bento-alert" title={`${t("bentoAttention")}: ${card.attention}`} aria-hidden="true"><AlertTriangle size={15} /></span> : null}
-      {frozen && kind !== "deep" ? <span className="ga-bento-frost" title={t("bentoFrozen")} aria-hidden="true"><Snowflake size={15} /></span> : null}
-      {kind === "deep" ? <span className="ga-bento-ice" aria-hidden="true"><Snowflake size={20} /><span>{t("bentoIce")}</span></span> : null}
-      <span className="ga-bento-name"><span>{game.name}</span>{kind === "pending" ? <Download size={15} aria-hidden="true" /> : kind === "deep" ? <Snowflake size={15} aria-hidden="true" /> : null}</span>
+      {frozen && kind !== "deep" ? <span className="ga-bento-frost" title={t("bentoFrozen")} aria-hidden="true"><Archive size={15} /></span> : null}
+      {kind === "deep" ? <span className="ga-bento-ice" aria-hidden="true"><Archive size={20} /><span>{t("bentoIce")}</span></span> : null}
+      <span className="ga-bento-name"><span>{game.name}</span>{kind === "pending" ? <Download size={15} aria-hidden="true" /> : kind === "deep" ? <Archive size={15} aria-hidden="true" /> : null}</span>
       {active ? <span className="ga-bento-progress" aria-hidden="true"><i style={{ transform: `scaleX(${progress / 100})` }} /></span> : null}
     </button>
   );
@@ -191,8 +192,10 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       // A game that was tried here and did not open (the library manager's verdict) shows the alert with the reason too.
       const cantRun = entry?.run_check?.state === "cantRun" ? t("bentoCantRun", { why: entry.run_check.detail }) : undefined;
       const attention = blocked ?? cantRun;
-      const installed = !orphan && (state.installed || state.prepared || Boolean(entry?.installed) || Boolean(entry?.misnamed));
-      const kind: BentoKind = installed ? (entry?.frozen === "deep" ? "deep" : "ready") : orphan ? "ready" : "pending";
+      // Play shows only what is on disk (playableGames.ts); a folder with a problem that never got installed is the manager's.
+      if (!(state.installed || state.prepared || isInstalledEntry(entry))) return [];
+      const installed = !orphan;
+      const kind: BentoKind = installed && entry?.frozen === "deep" ? "deep" : "ready";
       // Big picture shows only what can be played.
       if (bigPicture ? kind !== "ready" || blocked : pill !== "all" && kind !== pill) return [];
       return [{ key, orphan, game, kind, frozen: installed ? entry?.frozen : undefined, status, steamOwner: entry?.link_kind === "steam" ? entry.steam_owner : undefined, plays: entry?.plays, lastPlayed: entry?.last_played, attention }];
@@ -379,7 +382,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     deep: cards.filter(card => card.kind === "deep").length,
   };
   // The counts live in the filter strip above (a section title would repeat the side label).
-  const summary = <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready, pending: counts.pending })}{counts.deep ? t("bentoCountsDeep", { deep: counts.deep }) : ""}</span>;
+  const summary = <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}{counts.deep ? t("bentoCountsDeep", { deep: counts.deep }) : ""}</span>;
   return (
     <div className="ga-bento-wrap">
       {infoTarget ? createPortal(summary, infoTarget) : null}
@@ -411,7 +414,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
           </div>
         ))}
       </div>
-      {!found.length ? <p className="ga-bento-empty">{cards.length ? t("bigPictureNoMatch", { query }) : t("bentoEmpty")}</p> : null}
+      {!found.length ? <p className="ga-bento-empty">{cards.length ? t("bigPictureNoMatch", { query }) : t(curated ? "bentoEmptyCollection" : "bentoEmpty")}</p> : null}
       {menuFor ? <SideMenu key={menuFor.card.key} card={menuFor.card} slot={menuFor.slot} onPlay={onPlay} onInstall={onInstall} onManage={onManage} onDetails={setDetails}
         onClose={() => { setMenuFor(null); setDotFor(null); }} /> : null}
       {details ? <GameInfoCard game={details} onClose={() => setDetails(null)} /> : null}

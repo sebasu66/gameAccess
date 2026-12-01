@@ -1,11 +1,13 @@
-/* The single notice (docs/GUI_DESIGN.md §4.9): bottom right, background fading upward, tone line below. */
+/* The single notice (docs/GUI_DESIGN.md §4.9): a card of the toasts' column, top right, with the same glass as theirs
+   (activity-card.css) and the tone's line below. Without that column it takes its place on its own. */
 .ga-notice {
   --nt: #cc8333;
-  position: fixed; z-index: 2147483000; right: calc(var(--ga-panel-right, 0px) + 20px); bottom: calc(var(--ga-footer-height, 52px) + 16px);
-  width: min(380px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 16px; padding: 48px 22px 22px;
-  border-radius: 0 0 12px 12px; overflow: hidden; color: #f4f4f2; font: 400 14px/1.45 Manrope, sans-serif;
-  background: linear-gradient(0deg, rgba(20,24,28,.97) 0, rgba(20,24,28,.93) 62%, rgba(20,24,28,.6) 82%, rgba(20,24,28,0) 100%);
+  position: fixed; z-index: var(--ga-toast-ask-layer); right: calc(var(--ga-frame-right, 0px) + var(--ga-toast-edge)); top: calc(var(--ga-frame-offset, 0px) + var(--ga-toast-edge));
+  width: min(var(--ga-toast-w), calc(100vw - 32px)); display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; box-sizing: border-box;
+  border-radius: var(--ga-card-radius); overflow: hidden; color: #f4f4f2; font: 400 14px/1.45 Manrope, sans-serif;
+  background: var(--ga-note-bg); backdrop-filter: var(--ga-note-glass); -webkit-backdrop-filter: var(--ga-note-glass); box-shadow: var(--ga-note-shadow);
 }
+.ga-toasts-card > .ga-notice { position: relative; top: auto; right: auto; width: 100%; }
 .ga-notice::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--nt); box-shadow: 0 0 14px var(--nt); }
 .ga-notice[data-tone="ok"] { --nt: #a0d2b4; }
 .ga-notice[data-tone="frost"] { --nt: #a5cee9; }

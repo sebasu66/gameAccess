@@ -40,8 +40,12 @@ const devLog = (label: string) => {
   return () => { log.push(`${label} ${start}-${Math.round(performance.now())}`); };
 };
 
-/** Adds a transition to the queue; resolves once it has run. `label` names it on the timeline (for debugging). */
-export function queueTransition(step: Step, label = "transition"): Promise<void> {
+/**
+ * Adds a transition to the queue; resolves once it has run. `label` names it on the timeline (for debugging).
+ * `maxMs` is only the anti-hang limit of a step that returns a promise: a step whose promise follows the real end of its
+ * animations raises it, so a slow or hidden window never starts the next one on top.
+ */
+export function queueTransition(step: Step, label = "transition", maxMs = PROMISE_MAX_MS): Promise<void> {
   pending += 1;
   const run = chain.then(() => new Promise<void>(resolve => {
     let finished = false;
@@ -58,7 +62,7 @@ export function queueTransition(step: Step, label = "transition"): Promise<void>
       if (result.totalDuration() === 0 || result.progress() === 1) done();
       return;
     }
-    setTimeout(done, PROMISE_MAX_MS);
+    setTimeout(done, maxMs);
     void result.then(done, done);
   }));
   chain = run;

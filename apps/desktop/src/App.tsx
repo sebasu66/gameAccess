@@ -16,7 +16,6 @@ import {listen} from "@tauri-apps/api/event";
 import { libraryMembership, useLibraryGames } from "./libraryMembership";
 import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "./activation";
 import DeviceFrame, { deviceFrameEnabled } from "./DeviceFrame";
-import ModeRail from "./ModeRail";
 import NavigationShell from "./navigation/NavigationShell";
 import FilledIcon from "./FilledIcon";
 import { applyInstalledSnapshot, STORAGE_SNAPSHOT_EVENT } from "./libraryStorageSnapshot";
@@ -72,6 +71,8 @@ import { STEAM_DEPOT_PREFIX, watchGiveaways } from "./freeSteamGames";
 import { recordFreeOnSteam } from "./newDownloads";
 import { GaIconButton } from "./components/ga/Buttons";
 import AntivirusGate from "./AntivirusDialog";
+import { playReadiness, tellCannotPlay } from "./playGuard";
+import { setAppScreen } from "./appScreen";
 let visualDebugStarted = false;
 
 const isPendingSteamMetadata = (game: CatalogGame) =>
@@ -557,6 +558,8 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
   // The player's AI downloads and plays through these same handlers (mcp/appActions.ts); refreshed every render.
   useEffect(() => provideAppActions({ download: game => startDownload(game), play: game => launchGame(game) }));
 
+  /** While the installed check runs, a second request (double click, the pad) waits for nothing. */
+  const playChecking = useRef(false);
   const launchGame = async (game: CatalogGame, managedShortcut = false, autoFixed = false) => {
     // A game being frozen or thawed (or waiting for that) is not started: wait, or cancel that work and play.
     const freezing = freezeJob(game.app_id ?? game.id);
@@ -568,7 +571,15 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
       return;
     }
     // One launch at a time: while the launch dialog is up nothing else starts (a double click, the pad, a shortcut).
-    if (launchLocked()) return;
+    if (launchLocked() || playChecking.current) return;
+    // A game that is not installed is not started (Steam's own run, in the local catalog, installs it by itself).
+    const bySteam = !managedShortcut && getCatalogMode() === "local" && Boolean(game.app_id);
+    if (!bySteam && hasTauriRuntime()) {
+      playChecking.current = true;
+      const readiness = await playReadiness(game).finally(() => { playChecking.current = false; });
+      if (readiness !== "ready") { tellCannotPlay(game, readiness, () => { setAppScreen("games"); openGame(game); }); return; }
+      if (launchLocked()) return;
+    }
     document.querySelectorAll("video").forEach(video => video.pause());
     setHeroPaused(true); setSelected(null); rememberRecent(game); setLaunchBusy(true);
     const launch = beginLaunch(game, autoFixed);
@@ -691,7 +702,6 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
       {/* The app as the screen of a device: a bezel with tabs and GAME / ACCESS
           sketched in the right column. */}
       {deviceFrameEnabled() ? <DeviceFrame /> : null}
-      <ModeRail />
       <NavigationShell />
       <header ref={headerRef} className="topbar topbar-glass">
         {catalogNavigation}

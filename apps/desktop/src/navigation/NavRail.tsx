@@ -9,6 +9,7 @@ import { useCollections } from "../collections/collections";
 import { planLocked } from "./planLocks";
 import { PlanLock } from "./pieces";
 import { NAV_RAIL_ICONS, navRailIcon } from "./navRailIcons";
+import { showGameAccessCard } from "./gameAccessCard";
 import { navColor, usePaletteLook } from "./paletteLook";
 import "./nav-rail.css";
 
@@ -41,6 +42,9 @@ const PLACES = [...NAVIGATION, ...SECONDARY] as readonly {
 /** Jugar va último de la lista, con una separación de los demás. */
 const APART: NavigationPlaceId = "play";
 const ORDER = [...PLACES.filter(each => each.id !== APART), ...PLACES.filter(each => each.id === APART)];
+
+/** Los lugares que son una sola página: se entra tocándolos, sin desplegar secciones. */
+const SINGLE_PAGE: ReadonlySet<NavigationPlaceId> = new Set<NavigationPlaceId>(["gameAccess"]);
 
 const WIDE_KEY = "gameaccess:nav-rail-wide";
 /** Angosta es el estado normal: solo los dibujos. Ancha es la que el jugador pide, y se le recuerda. */
@@ -140,6 +144,15 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
   const group = (each: (typeof PLACES)[number]) => {
     const here = each.id === place;
     const open = opened.includes(each.id);
+    if (SINGLE_PAGE.has(each.id)) return <li key={each.id} className="ga-rail-group" data-place={each.id} data-here={here || undefined}
+      style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
+      <button type="button" className="ga-rail-item ga-rail-place" aria-current={here ? "page" : undefined} aria-label={t(each.label)}
+        onClick={() => { showGameAccessCard(null); if (!here) onSection(each.id, each.sections[0].id); }}>
+        <span className="ga-rail-icon" aria-hidden="true">{NAV_RAIL_ICONS[each.id]}</span>
+        <span className="ga-rail-label">{t(each.label)}</span>
+        <span className="ga-rail-tip" aria-hidden="true">{t(each.label)}</span>
+      </button>
+    </li>;
     return <li key={each.id} className="ga-rail-group" data-place={each.id} data-open={open || undefined} data-here={here || undefined}
       style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
       <button type="button" className="ga-rail-item ga-rail-place" aria-expanded={open} aria-label={t(each.label)}

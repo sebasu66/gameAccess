@@ -11,7 +11,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { GaButton } from "../components/ga/Buttons";
-import { Field, Seg, Slider } from "../ModeRailSettings";
+import { Field, Seg, Slider } from "../components/ga/SettingControls";
 import { useI18n, type TranslationKey } from "../i18n";
 import {
   DEFAULT_WORD, PAGE_MOTIONS, SHELL_PARAMS, WORD_ANIMATIONS, WORD_FONTS, currentCssValue, saveShellLook, useShellLook,

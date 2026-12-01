@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { GaButton } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
 import AiConnectWizard from "./AiConnectWizard";
-import AiProfileEditor from "./AiProfileEditor";
+import { setAppScreen } from "./appScreen";
+import { selectNavigationSection } from "./navigation/navigationSelection";
 import { aiDisconnect, aiModels, aiSetModel, aiState, aiTest, aiTestError, type AiModel, type AiState } from "./aiConnection";
 import "./ai-settings.css";
 
@@ -68,7 +69,8 @@ export default function AiSettings() {
       </select>
       <p className="ga-hint">{models === null ? t("aiModelLoading") : models.length ? t("aiModelHint") : t("aiModelNone")}</p>
     </div> : null}
-    <AiProfileEditor />
+    {/* El perfil tiene su propia pantalla (TasteProfileScreen.tsx): acá solo se va hasta ella. */}
+    <div className="ga-actions"><GaButton onClick={() => { selectNavigationSection("explore", "tasteProfile"); setAppScreen("home"); }}>{t("navTasteProfile")}</GaButton></div>
     {wizard ? <AiConnectWizard onDone={() => { setWizard(false); void refresh(); }} /> : null}
   </section>;
 }

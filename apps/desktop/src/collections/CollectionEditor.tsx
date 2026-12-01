@@ -1,13 +1,17 @@
-import { useRef, useState } from "react";
-import { Image as ImageIcon, Trash2 } from "lucide-react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { genreLabel, offeredGenres } from "../libraryGenres";
+import { libraryMembership } from "../libraryMembership";
+import { Image as ImageIcon, LayoutTemplate, Trash2 } from "lucide-react";
+import { editAdorn } from "../adorn/adorn";
+import { adornKey } from "../adorn/CollectionAdorn";
 import AppDialog from "../AppDialog";
 import { GaButton } from "../components/ga/Buttons";
 import { useI18n } from "../i18n";
 import GaFloat from "../components/ga/FloatPanel";
 import { CHARACTERS, DEFAULT_CHARACTER } from "./characters";
 import {
-  COLLECTION_ART_MAX, COLLECTION_LAYOUTS, deleteCollection, openCollectionEditor, renameCollection,
-  setCollectionArt, setCollectionCharacter, setCollectionLayout, setCollectionPanel, type Collection,
+  COLLECTION_ART_MAX, COLLECTION_LAYOUTS, deleteCollection, openCollectionEditor, openCollectionStudio, renameCollection,
+  setCollectionArt, setCollectionCharacter, setCollectionGenre, setCollectionLayout, setCollectionPanel, type Collection,
   type CollectionLayout,
 } from "./collections";
 import "./collection-editor.css";
@@ -20,8 +24,8 @@ import "./collection-editor.css";
  * se hace **mirando la grilla**, porque los juegos se eligen tocándolos ahí. El panel se corre a donde no moleste y
  * deja ver lo de atrás. Todo lo que se toca se guarda al toque; no hay «guardar», que acá sería un paso de más.
  */
-const LAYOUT_LABEL: Record<CollectionLayout, "colLayoutMosaico" | "colLayoutCarreras" | "colLayoutFila" | "colLayoutMazos" | "colLayoutEstante"> = {
-  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", fila: "colLayoutFila",
+const LAYOUT_LABEL: Record<CollectionLayout, "colLayoutMosaico" | "colLayoutCarreras" | "colLayoutDomo" | "colLayoutFila" | "colLayoutMazos" | "colLayoutEstante"> = {
+  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", domo: "colLayoutDomo", fila: "colLayoutFila",
   mazos: "colLayoutMazos", estante: "colLayoutEstante",
 };
 
@@ -31,6 +35,8 @@ export default function CollectionEditor({ collection }: { collection: Collectio
   const [asking, setAsking] = useState(false);
   const [tooBig, setTooBig] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const library = useSyncExternalStore(libraryMembership.subscribe, libraryMembership.getGames, libraryMembership.getGames);
+  const genres = offeredGenres(library.flatMap(game => game.genres ?? []));
 
   const rename = (value: string) => { setName(value); if (value.trim()) renameCollection(collection.id, value); };
   const pickArt = (chosen: File | undefined) => {
@@ -60,6 +66,19 @@ export default function CollectionEditor({ collection }: { collection: Collectio
         </div>
       </div>
 
+      {collection.layout === "carreras" ? <div className="ga-actions">
+        <GaButton variant="primary" icon={<LayoutTemplate size={16} aria-hidden="true" />}
+          onClick={() => { openCollectionStudio(collection.id); openCollectionEditor(null); }}>{t("studioOpen")}</GaButton>
+      </div> : null}
+
+      <label className="ga-path-control">
+        <span>{t("colEditGenre")}</span>
+        <select value={collection.genre ?? ""} onChange={event => setCollectionGenre(collection.id, event.target.value || undefined)}>
+          <option value="">{t("colEditGenreNone")}</option>
+          {genres.map(genre => <option key={genre} value={genre}>{genreLabel(genre)}</option>)}
+        </select>
+      </label>
+
       <div className="ga-col-edit-group">
         <span className="ga-col-edit-head">{t("colEditPanel")}</span>
         <div className="ga-col-edit-choices">
@@ -67,6 +86,10 @@ export default function CollectionEditor({ collection }: { collection: Collectio
             onClick={() => setCollectionPanel(collection.id, !collection.panel)}>{t("colEditPanelOn")}</button>
         </div>
       </div>
+
+      {collection.panel ? <div className="ga-col-edit-choices">
+        <button type="button" className="ga-col-edit-choice" onClick={() => editAdorn({ key: adornKey(collection, "side"), layer: null })}>{t("adornSideTitle")}</button>
+      </div> : null}
 
       {/* El personaje y la imagen son del panel del costado: sin panel no hay dónde ponerlos. */}
       {collection.panel ? <div className="ga-col-edit-group">

@@ -20,7 +20,8 @@ import { GaButton } from "../components/ga/Buttons";
 import type { RowAction } from "./RowExpand";
 import { ArtworkFallback } from "../GameArt";
 import { digitalProcessManager, type LibraryGame } from "../catalog/DigitalProcessManager";
-import { getGameCard, isHiddenGame, useGameCards } from "../gameCard";
+import { isHiddenGame, useGameCards } from "../gameCard";
+import OwnArt from "../gameImages";
 import { libraryDemo } from "../libraryScan";
 import { isSteamOwned } from "../steamLibrary";
 import { uiDemo } from "../devDemo/uiDemo";
@@ -63,11 +64,11 @@ function GameLog({ game, c }: { game: LibraryGame; c: LibraryCopy }) {
  */
 function DetailArt({ game, name }: { game: CatalogGameType; name: string }) {
   const appId = game.app_id ?? null;
+  const wide = game.hero_image ?? (appId ? heroArt(appId) : null) ?? game.header_image ?? game.capsule_image ?? null;
+  const steam = wide ? <img className="lm-detail-wide" src={wide} alt="" draggable={false} />
+    : game.app_id || game.id ? <SteamCover game={game} /> : <ArtworkFallback name={name} />;
   // La del jugador manda sobre la de Steam (gameCard.ts).
-  const own = getGameCard(game).banner;
-  const wide = own ?? game.hero_image ?? (appId ? heroArt(appId) : null) ?? game.header_image ?? game.capsule_image ?? null;
-  if (wide) return <img className="lm-detail-wide" src={wide} alt="" draggable={false} />;
-  return game.app_id || game.id ? <SteamCover game={game} /> : <ArtworkFallback name={name} />;
+  return <OwnArt game={game} slot="banner" className="lm-detail-wide" fallback={steam} />;
 }
 
 export default function GameDetail({ game, member, catalogGame, c, picked, actions }: {

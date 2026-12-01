@@ -62,8 +62,7 @@ html body .ga-grid-toolbar .library-sort-menu { top: calc(100% + 8px) !important
 /* Room above the first row so a selected or lifted cover never gets its top edge cut by the scrolling area. */
 html body .library-room:not(.surface-display):not(.surface-tablet) .ga-scroll-frame > .library-room-grid { padding-top: 16px; }
 
-/* Ultrawide windows: the catalog (banner, filters, grid) stops growing at 1600 px and stays centred on the window (the
-   side padding in view-rail.css), so the banner
+/* Ultrawide windows: the catalog (banner, filters, grid) stops growing at 1600 px and stays centred on the window, so the banner
    image is not stretched into a thin strip. Heights depend on the window height only, never on its width. */
 html body .library-room:not(.surface-display):not(.surface-tablet) > .library-room-catalog { width: 100%; max-width: none; margin-inline: 0; box-sizing: border-box; }
 
@@ -94,7 +93,7 @@ html body .library-room:not(.surface-display):not(.surface-tablet) .library-room
 html body .library-room:not(.surface-display):not(.surface-tablet) .library-room-grid .library-section-grid { column-gap: var(--ga-cover-gap, 24px); row-gap: calc(var(--ga-cover-gap, 24px) + 6px); }
 /* Room between the grid and the big words on either side (CATALOGO / LIBRERIA on the left, GAME / ACCESS on the
    right), on top of what keeps the grid clear of the left word. */
-html body .library-room:not(.surface-display):not(.surface-tablet) .library-room-catalog { padding-inline: calc(max(var(--ga-rail-clear, 0px), (100% - 1600px) / 2) + clamp(24px, 3.5vw, 72px)); }
+html body .library-room:not(.surface-display):not(.surface-tablet) .library-room-catalog { padding-inline: calc(max(0px, (100% - 1600px) / 2) + clamp(24px, 3.5vw, 72px)); }
 /* The search field follows the window: about half its width, never narrower than 420 px nor wider than 870 px, and
    lower and smaller text on small windows. */
 /* The search dock follows the window: the field and the view button share one height (--ga-dock-h, 42 px on small

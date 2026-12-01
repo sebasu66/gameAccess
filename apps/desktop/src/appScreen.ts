@@ -39,7 +39,7 @@ function shown(mode: AppScreen): Element[] {
   if (typeof document === "undefined") return [];
   // A screen by its own mode: while one replaces another, both are on the page for a moment (the old one until React
   // takes it away), and the new one must be the one brought in.
-  const parts = mode === "games" ? [".app-shell > main", "header.topbar > :not(.topbar-actions)", ".ga-view-rail"] : [`.ga-screen[data-mode="${mode}"]`];
+  const parts = mode === "games" ? [".app-shell > main", "header.topbar > :not(.topbar-actions)"] : [`.ga-screen[data-mode="${mode}"]`];
   return parts.flatMap(selector => Array.from(document.querySelectorAll(selector)));
 }
 

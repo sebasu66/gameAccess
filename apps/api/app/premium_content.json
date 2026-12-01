@@ -20,8 +20,8 @@
       "name": { "es": "Familia", "en": "Family" },
       "price": { "es": "4 USD/mes", "en": "4 USD/month" },
       "perks": {
-        "es": ["Hasta 4 descargas en paralelo, 30 al mes", "Multiusuario con control de tiempo para chicos (próximamente)", "Congelado de juegos para ahorrar disco (próximamente)"],
-        "en": ["Up to 4 parallel downloads, 30 per month", "Multi-user with time control for kids (coming soon)", "Game freezing to save disk space (coming soon)"]
+        "es": ["Hasta 4 descargas en paralelo, 30 al mes", "Multiusuario con control de tiempo para chicos (próximamente)", "Compresión de juegos para ahorrar disco (próximamente)"],
+        "en": ["Up to 4 parallel downloads, 30 per month", "Multi-user with time control for kids (coming soon)", "Game compression to save disk space (coming soon)"]
       }
     }
   ],

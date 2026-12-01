@@ -6,7 +6,8 @@
  * una franja del alto de un encabezado arriba de todo. Lo que importa de esos números está en su propia pantalla.
  */
 export const GAME_SEARCH_SECTIONS: readonly string[] = ["catalog", "newGames", "all", "inventory"];
-export const PAGE_SEARCH_SECTIONS: readonly string[] = ["support"];
+/** Soporte lleva su búsqueda dentro de las preguntas frecuentes (HomeScreen.tsx): arriba tapaba la página. */
+export const PAGE_SEARCH_SECTIONS: readonly string[] = [];
 export const SETTINGS_SECTIONS: readonly string[] = ["general", "appearance", "plugins", "parental"];
 export type HeaderKind = "games" | "page" | "none";
 export const headerKind = (section: string): HeaderKind =>

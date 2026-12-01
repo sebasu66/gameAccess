@@ -9,8 +9,14 @@
   right: calc(var(--ga-frame-right, 0px) + var(--ga-toast-edge));
   width: var(--ga-toast-w); max-width: calc(100vw - 2 * var(--ga-toast-edge));
   display: flex; flex-direction: column; gap: var(--ga-note-gap-out);
-  margin: 0; padding: 0; list-style: none;
+  /* La columna vacía no tapa nada: solo sus tarjetas reciben el puntero. */
+  pointer-events: none;
 }
+/* Con un aviso que pide algo, la columna pasa por encima de los diálogos: una pregunta no puede quedar tapada. */
+.ga-toasts:has(.ga-notice) { z-index: var(--ga-toast-ask-layer); }
+.ga-toasts-card, .ga-toasts-list { display: flex; flex-direction: column; gap: var(--ga-note-gap-out); margin: 0; padding: 0; list-style: none; }
+.ga-toasts-card:empty { display: none; }
+.ga-toasts-card > *, .ga-toasts-item { pointer-events: auto; }
 /* Entrar y salir los anima GSAP (ActivityToasts.tsx, `Slot`), como el resto de la aplicación: acá no hay
    animación de CSS que se le cruce. */
 .ga-toasts-item { will-change: transform, opacity; }

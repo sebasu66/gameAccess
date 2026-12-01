@@ -10,20 +10,20 @@ import { useLibraryScan } from "../libraryScan";
 import { markActivitySeen, useActivity } from "../activity/activity";
 import ActivityCenter from "../activity/ActivityCenter";
 import { openPluginSection } from "../pluginNav";
-import { selectNavigationSection, selectNavigationTab } from "./navigationSelection";
+import { selectNavigationSection } from "./navigationSelection";
+import { showGameAccessCard } from "./gameAccessCard";
 import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
 import { useState } from "react";
 import { loadDrives, useLibraryDrives } from "../library-manager/libraryDrives";
 import { disksInUse, formatSpeed, useAppVersion } from "./statusBarData";
 
-const openNews = () => { selectNavigationSection("gameAccess", "news"); setAppScreen("home"); };
+const openNews = () => { showGameAccessCard("news"); setAppScreen("home"); };
 /** Cuántas celdas tiene la barra de progreso del pie. */
 const CELLS = 12;
-/** La chapa del plan lleva a su lugar: Game Access › Suscripción › Mi plan. */
-const openPlan = () => { selectNavigationSection("gameAccess", "subscription"); selectNavigationTab("gameAccess", "subscription", "plan"); setAppScreen("home"); };
+/** La chapa del plan lleva a su lugar: Game Access, con la ficha de la suscripción abierta. */
+const openPlan = () => { showGameAccessCard("plan"); setAppScreen("home"); };
 /** Los discos de la barra llevan a Administrar › Espacio, que es donde se ve cada uno, no al inventario (Seba, 2026-11-24). */
 const openSpace = () => { selectNavigationSection("manage", "space"); openSection("manager"); };
-/** The Help shortcut: Game Access › Support, on its questions (contact is beside them). */
 
 /** The shell's status bar (vault/Rediseño de navegación.md §4.5): each part opens its place. */
 export default function StatusBar() {

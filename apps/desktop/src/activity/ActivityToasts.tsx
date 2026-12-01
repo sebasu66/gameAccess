@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import toast, { useToaster } from "react-hot-toast/headless";
-import { useActivity } from "./activity";
+import { useActivity, type ActivityEntry } from "./activity";
+import { getNotice, toldByToasts, useNotice } from "../notice/notice";
+import { setToastSlot } from "./toastSlot";
 import { noticesOf, type Notice } from "./activityFeed";
 import ActivityCard from "./ActivityCard";
 import { gsap, motionOk } from "../motion/gsap";
@@ -36,8 +38,19 @@ export default function ActivityToasts() {
   /** Qué se levantó de cada tipo, para no volver a pedirlo en cada render. */
   const shown = useRef(new Map<string, string>());
 
+  // Lo que ya se está diciendo en la tarjeta del aviso (GaNotice) no se repite abajo de ella, ni vuelve cuando se la
+  // cierra; si la entrada cambia (terminó), eso sí es una novedad.
+  const card = useNotice();
+  const carded = useRef(new Map<string, string>());
+  const said = (entry: ActivityEntry) => {
+    const now = getNotice();
+    const sign = `${entry.state}:${entry.title}:${entry.text ?? ""}`;
+    if (now && now.entry === entry.key && !toldByToasts(now)) { carded.current.set(entry.key, sign); return true; }
+    return carded.current.get(entry.key) === sign;
+  };
+
   useEffect(() => {
-    const fresh = entries.filter(entry => !entry.seen && (entry.startedAt >= opened.current || entry.state === "running"));
+    const fresh = entries.filter(entry => !entry.seen && (entry.startedAt >= opened.current || entry.state === "running") && !said(entry));
     const notices = noticesOf(fresh);
     const alive = new Set(notices.map(notice => notice.id));
 
@@ -56,16 +69,18 @@ export default function ActivityToasts() {
       toast.dismiss(id);
       shown.current.delete(id);
     }
-  }, [entries]);
+  }, [entries, card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // El contenido se busca por id al dibujar: así una descarga que avanza se actualiza sola.
-  const live = new Map<string, Notice>(noticesOf(entries.filter(entry => !entry.seen)).map(notice => [notice.id, notice]));
+  const live = new Map<string, Notice>(noticesOf(entries.filter(entry => !entry.seen && !said(entry))).map(notice => [notice.id, notice]));
   // Los que se están yendo siguen en la lista hasta que termina su animación de salida.
   const pile = toasts.slice(0, STACK + 2);
-  if (!pile.length) return null;
 
+  // La columna está siempre: arriba, el lugar del aviso que pide algo; debajo, la pila.
   return createPortal(
-    <ol className="ga-toasts" onMouseEnter={handlers.startPause} onMouseLeave={handlers.endPause}>
+    <div className="ga-toasts">
+    <div ref={setToastSlot} className="ga-toasts-card" />
+    <ol className="ga-toasts-list" onMouseEnter={handlers.startPause} onMouseLeave={handlers.endPause}>
       {pile.map((item, index) => {
         const notice = live.get(item.id);
         if (!notice) return null;
@@ -74,7 +89,8 @@ export default function ActivityToasts() {
           <ActivityCard notice={notice} withImage={index === 0} time={ago(notice.at)} onClose={() => toast.dismiss(item.id)} />
         </Slot>;
       })}
-    </ol>,
+    </ol>
+    </div>,
     document.body,
   );
 }

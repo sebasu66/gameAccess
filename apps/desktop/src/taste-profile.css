@@ -1,0 +1,48 @@
+/*
+ * El perfil de gustos (TasteProfileScreen.tsx): solo distribución. De izquierda a derecha: tu texto, los juegos que
+ * gustan rodeando el círculo, la ilustración, los que no, y el otro texto. Sin cajas ni líneas: todo flota.
+ */
+.ga-taste {
+  display: grid; align-items: center; gap: var(--ga-space-2); height: 100%; min-height: 0; width: 100%;
+  grid-template-columns: minmax(0, 1fr) var(--ga-taste-list-w) auto var(--ga-taste-list-w) minmax(0, 1fr);
+}
+.ga-taste-words { align-content: center; max-width: var(--ga-taste-words-w); }
+.ga-taste-words:last-of-type { justify-self: end; }
+.ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
+.ga-taste-count { justify-self: end; }
+
+.ga-taste-center { justify-items: center; text-align: center; width: var(--ga-taste-ring); }
+.ga-taste-art { display: block; width: var(--ga-taste-ring); height: var(--ga-taste-ring); object-fit: contain; }
+
+/* Los renglones rodean el círculo: cada uno a su altura y metido hacia él lo que la curva se aleja. */
+.ga-taste-around { position: relative; height: var(--ga-taste-ring); }
+.ga-taste-around ul { margin: 0; padding: 0; list-style: none; }
+.ga-taste-around li {
+  position: absolute; display: flex; align-items: center; gap: var(--ga-space-2); max-width: 100%; white-space: nowrap;
+  top: calc(50% + var(--ga-taste-y) * var(--ga-taste-ring) / 2); translate: 0 -50%;
+}
+.ga-taste-around[data-side="liked"] li { right: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); flex-direction: row-reverse; }
+.ga-taste-around[data-side="disliked"] li { left: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
+.ga-taste-thumb { position: relative; flex: none; width: var(--ga-taste-thumb); height: var(--ga-taste-thumb); overflow: hidden; }
+.ga-taste-thumb > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-taste-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Quitar aparece al señalar el renglón o al llegar con el teclado. */
+.ga-taste .ga-taste-remove, .ga-taste-all .ga-taste-remove { opacity: 0; }
+.ga-taste li:hover .ga-taste-remove, .ga-taste li:focus-within .ga-taste-remove, .ga-taste-all li:hover .ga-taste-remove { opacity: 1; }
+.ga-taste-more { position: absolute; bottom: 0; left: 50%; translate: -50% 0; }
+.ga-taste-all { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
+.ga-taste-all li { display: flex; align-items: center; gap: var(--ga-space-2); }
+
+/* En una ventana angosta: el círculo con sus listas arriba y los dos textos debajo. */
+@media (max-width: 1500px) {
+  .ga-taste { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: auto; }
+  .ga-taste-around[data-side="liked"] { grid-column: 1; grid-row: 1; }
+  .ga-taste-center { grid-column: 2; grid-row: 1; }
+  .ga-taste-around[data-side="disliked"] { grid-column: 3; grid-row: 1; }
+  .ga-taste-words { grid-row: 2; grid-column: 1; justify-self: stretch; max-width: none; }
+  .ga-taste-words:last-of-type { grid-column: 3; }
+}
+/* Quitar va encima de la miniatura: reservarle lugar al lado cortaba los nombres. */
+.ga-taste-around .ga-taste-remove { position: absolute; top: 50%; translate: 0 -50%; }
+.ga-taste-around[data-side="liked"] .ga-taste-remove { right: 0; }
+.ga-taste-around[data-side="disliked"] .ga-taste-remove { left: 0; }

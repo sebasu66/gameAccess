@@ -55,14 +55,14 @@ export default function FreeDiskWizard({ drives, onClose }: { drives: LibraryDri
 
   if (job && !job.finished) {
     const move = job.moves[job.done];
-    return <GaWizard className="ga-manager-scope" process={t("spaceFreeProcess")} steps={steps} step={1} title={t("spaceFreeWorkTitle", { drive: job.source })} locked onClose={close}
+    return <GaWizard className="ga-manager-scope ga-sys" process={t("spaceFreeProcess")} steps={steps} step={1} title={t("spaceFreeWorkTitle", { drive: job.source })} locked onClose={close}
       lead={t("spaceFreeRunning", { done: job.done, total: job.moves.length, drive: job.source })}
       actions={<GaButton disabled={job.cancelled} onClick={cancelFreeDisk}>{t("spaceFreeCancel")}</GaButton>}>
       <p className="ga-hint">{job.cancelled ? t("spaceFreeStopping") : move ? t("spaceFreeMoving", { name: move.name, drive: move.target }) : ""}</p>
     </GaWizard>;
   }
   if (job?.finished) {
-    return <GaWizard className="ga-manager-scope" process={t("spaceFreeProcess")} steps={steps} step={2} title={t("spaceFreeDoneTitle")} onClose={close}
+    return <GaWizard className="ga-manager-scope ga-sys" process={t("spaceFreeProcess")} steps={steps} step={2} title={t("spaceFreeDoneTitle")} onClose={close}
       lead={t(job.cancelled ? "spaceFreeCancelled" : "spaceFreeDone", { done: job.done, total: job.moves.length, drive: job.source })}
       actions={<GaButton variant="primary" onClick={close}>{t("spaceFreeDismiss")}</GaButton>}>
       <p className="ga-hint">{t("spaceFreeAfter", { drive: job.source })}</p>
@@ -70,7 +70,7 @@ export default function FreeDiskWizard({ drives, onClose }: { drives: LibraryDri
   }
   const count = plan?.moves?.length ?? 0;
   const short = plan && !plan.ok ? (plan.short ?? []).map(item => t("spaceFreeShortItem", { drive: item.drive, size: formatBytes(item.missing_bytes) })).join(", ") : "";
-  return <GaWizard className="ga-manager-scope" process={t("spaceFreeProcess")} steps={steps} step={0} title={t("spaceFreePickTitle")} lead={t("spaceFreeLead")} onClose={close}
+  return <GaWizard className="ga-manager-scope ga-sys" process={t("spaceFreeProcess")} steps={steps} step={0} title={t("spaceFreePickTitle")} lead={t("spaceFreeLead")} onClose={close}
     actions={<>
       <GaButton onClick={close}>{t("noticeCancel")}</GaButton>
       <GaButton variant="primary" disabled={!from || !targets.length || working || !count || Boolean(short)} onClick={() => void go()}>

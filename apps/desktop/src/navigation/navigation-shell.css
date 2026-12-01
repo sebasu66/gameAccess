@@ -256,12 +256,11 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-meter i:nth-child(4) { animation-delay: calc(-.7 * var(--ga-nav-meter-time)); opacity: var(--ga-nav-disabled-opacity); }
 @keyframes ga-nav-meter { 0%, 100% { transform: scaleY(var(--ga-nav-meter-low)); } 50% { transform: scaleY(1); } }
 
-html.ga-navigation-shell body ga-mode-rail.ga-mode-rail { display: none !important; }
 html.ga-navigation-shell body .catalog-bottom-actions { display: none !important; }
 html.ga-navigation-shell body .plugin-indicator-group { display: none !important; }
 /* §4.3: one content zone for every section. Each old screen (a .ga-screen, the library room) is placed in the same box under
    the title, with the same padding, so all sections look and behave alike; their own titles and menus give way to the panel's. */
-html.ga-navigation-shell { --ga-rail-clear: 0px; --ga-nav-body-top: calc(var(--ga-nav-top) + var(--ga-nav-head-h)); }
+html.ga-navigation-shell { --ga-nav-body-top: calc(var(--ga-nav-top) + var(--ga-nav-head-h)); }
 /* §4.3 content header: in the gap right of the title's chevrons, the page search or the summary. The game sections have none:
    their content starts level with the title (banner first) and the game search sits with the filters (Seba, 2026-11-11). */
 /* Sin encabezado no hay por qué dejar su alto libre: el contenido arranca donde termina el marco. Antes quedaba
@@ -369,7 +368,6 @@ html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-t
 html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-tablet) .ga-scroll-frame { margin-inline: 0 !important; }
 html.ga-navigation-shell :is(.ga-screen-head, .ga-area-tabs, .ga-manager-view > .ga-desk-head) { display: none !important; }
 html.ga-navigation-shell .ga-screen > * { max-width: none; }
-html.ga-navigation-shell .ga-view-rail { display: none; }
 @media (max-width: 1100px) {
   .ga-nav-activity { display: none; }
 }

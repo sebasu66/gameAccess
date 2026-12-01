@@ -239,7 +239,7 @@ class LibraryDrives:
         if game.get("linked") or game.get("state") == "steam_owned":
             raise ValueError("Un juego vinculado se queda en su carpeta: no se mueve entre los discos de la biblioteca.")
         if game.get("frozen"):
-            raise ValueError("Descongelá el juego antes de moverlo a otro disco.")
+            raise ValueError("Descomprimí el juego antes de moverlo a otro disco.")
         if game.get("partial") or game.get("unfinished"):
             raise ValueError("Esperá a que termine de descargarse antes de moverlo.")
         name = game["name"]

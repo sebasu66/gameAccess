@@ -124,7 +124,7 @@ const asGame = (game: { app_id: number; name: string }) => ({ id: game.app_id, a
 export async function askMoveToDrive(game: LibraryGame, drive: LibraryDrive): Promise<void> {
   const ok = await confirmNotice({ title: translate("spaceMoveTitle", { name: game.name, drive: drive.letter }),
     text: translate("spaceMoveText", { size: formatBytes(game.size_bytes ?? 0), free: formatBytes(drive.free_bytes), drive: drive.letter }),
-    confirmLabel: translate("spaceMoveYes", { drive: drive.letter }), cancelLabel: translate("noticeCancel") });
+    confirmLabel: translate("spaceMoveYes", { drive: drive.letter }), cancelLabel: translate("noticeCancel"), kind: "primary" });
   if (!ok) return;
   hideNotice();
   void startFreezeJob(asGame({ app_id: game.app_id!, name: game.name }), "move", { drive: { folder: drive.folder, letter: drive.letter } }).done.then(() => { void loadDrives().catch(() => undefined); });

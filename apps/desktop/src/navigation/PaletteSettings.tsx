@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { GaButton } from "../components/ga/Buttons";
-import { Field } from "../ModeRailSettings";
+import { Field } from "../components/ga/SettingControls";
 import { useI18n, type TranslationKey } from "../i18n";
 import { NAVIGATION, SECONDARY, type NavigationPlaceId } from "./navigationTree";
 import {

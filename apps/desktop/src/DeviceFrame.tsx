@@ -10,7 +10,7 @@ import "./device-frame.css";
  * and the footer buttons at the bottom, and a thin one at the middle of the top edge with GAME ACCESS lit in it.
  * Everything else is the screen under the bezel: el aviso de los juegos nuevos y la palabra grande de la vista.
  *
- * El dibujo enorme de GAME / ACCESS al costado del contenido (BrandWall.tsx) se sacó (Seba, 2026-11-27): se comía
+ * El dibujo enorme de GAME / ACCESS al costado del contenido se sacó (Seba, 2026-11-27): se comía
  * una columna entera y, con la segunda columna de la barra puesta, quedaba justo en el medio.
  *
  * Two layers over the screen: the metal body (with its shadow on the screen) and the engraved lines; the controls

@@ -48,7 +48,7 @@ export default function AutoCompressSheet({ onClose }: { onClose: () => void }) 
     } finally { setSaving(false); }
   };
 
-  return <GaSheet className="ga-manager-scope" eyebrow={t("navSpace")} title={t("autoZipTitle")} lead={t("autoZipLead")} onClose={onClose}
+  return <GaSheet className="ga-manager-scope ga-sys" eyebrow={t("navSpace")} title={t("autoZipTitle")} lead={t("autoZipLead")} onClose={onClose}
     actions={<GaButton variant="primary" onClick={onClose}>{t("autoZipDone")}</GaButton>}>
     <p>{t("autoZipHow")}</p>
     <p>{t("autoZipPlay")}</p>

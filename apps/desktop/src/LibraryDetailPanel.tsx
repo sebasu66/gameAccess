@@ -1,4 +1,5 @@
 import { genreLabels } from "./libraryGenres";
+import OwnArt from "./gameImages";
 import { ChevronDown, ChevronUp, Download, ExternalLink, Store } from "lucide-react";
 import { isSteamOwned } from "./steamLibrary";
 import { digitalCatalogService } from "./catalog/DigitalCatalog";
@@ -523,7 +524,7 @@ function SteamHeaderArtwork({ game, details }: { game: CatalogGame; details: Gam
   // Reset failed-source state when fresh metadata or a different game arrives.
   useEffect(() => setSourceIndex(0), [game.id, details?.steam?.hero_image]);
   return <div className="library-detail-header-art" aria-hidden="true">
-    {source ? <img src={source} alt="" draggable={false} onError={() => setSourceIndex(index => index + 1)} /> : null}
+    <OwnArt game={game} slot="banner" fallback={source ? <img src={source} alt="" draggable={false} onError={() => setSourceIndex(index => index + 1)} /> : null} />
   </div>;
 }
 
