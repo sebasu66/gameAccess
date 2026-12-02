@@ -216,6 +216,8 @@ export interface BigGroupOptions {
   pack?: boolean;
   /** From this many games a group becomes one horizontal strip. */
   stripFrom?: number;
+  /** Every group is exactly one row running to the right, however few games it has (the grid by genre). */
+  oneRow?: boolean;
 }
 /**
  * Big picture mode grouped (by letter or by genre): each group under its title (a "label" row), its games as
@@ -238,7 +240,7 @@ export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }
   for (const group of groups) {
     const count = group.values.length;
     if (!count) continue;
-    if (options.pack && count >= stripFrom) { items.push({ kind: "strip", group }); continue; }
+    if (options.oneRow || (options.pack && count >= stripFrom)) { items.push({ kind: "strip", group }); continue; }
     if (!options.pack || count > cols) { items.push({ kind: "big", group }); continue; }
     const open = items.find((item): item is Extract<Item, { kind: "band" }> => item.kind === "band" && item.used + count <= cols);
     if (open) { open.groups.push(group); open.used += count; }

@@ -25,6 +25,7 @@ import type { ManagedDownloadStatus } from "./downloadTypes";
 import type { CatalogGame } from "./types";
 import { GaEditToggle } from "./components/ga/EditToggle";
 import LibraryGridEditor from "./LibraryGridEditor";
+import LibraryStrip from "./LibraryStrip";
 import { setLibraryGridPrefs, useLibraryGridPrefs, type LibraryGridPrefs } from "./libraryGridPrefs";
 import "./library-bento.css";
 
@@ -38,7 +39,6 @@ const LANDSCAPE = 215 / 460;
 /** The grid counts half columns: a portrait spans two, a game to install three (1.5 times as wide). */
 const PORTRAIT_SPAN = 2, WIDE_SPAN = 3;
 /** Games from which a genre is one horizontal strip (Netflix style) instead of many lines. */
-const STRIP_FROM = 15;
 const gridColumn = (kind: BentoKind, column: number, span = 1) => kind === "pending" ? `${(column - 1) * WIDE_SPAN + 1} / span ${WIDE_SPAN}` : `${(column - 1) * PORTRAIT_SPAN + 1} / span ${PORTRAIT_SPAN * span}`;
 /** Which group of the library is shown: all of them, or only one (the three buttons on the filter strip). */
 export type LibraryPill = "all" | BentoKind;
@@ -312,7 +312,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         groups.set(title, [...(groups.get(title) ?? []), card]);
       }
       const list = [...groups].sort(([a], [b]) => Number(a === noGenre) - Number(b === noGenre) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
-      return { ...bigPictureGroups(list, columns, { pack: true, stripFrom: STRIP_FROM }), sections: [] };
+      return { ...bigPictureGroups(list, columns, { pack: true, oneRow: true }), sections: [] };
     }
     return { ...bentoSections(cards.map(card => ({ kind: card.kind, value: card })), columns, pill !== "all" ? new Set<BentoKind>() : collapsed, Math.floor(columns * PORTRAIT_SPAN / WIDE_SPAN)), marks: [] as BentoGroupMark[] };
   }, [cards, found, order, noGenre, columns, collapsed, bigPicture, pill, gridPrefs.group, t]);
@@ -464,9 +464,9 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         {shown.map(item => renderSlot(item.value, { gridColumn: gridColumn(item.kind, item.column, item.span), gridRow: `${item.row} / span ${item.rowSpan}` }))}
         {/* A genre with very many games: one row that runs to the right. The wheel (sideways), the arrows and the focus move along it. */}
         {strips.map(strip => (
-          <div key={`strip-${strip.title}`} className="ga-bento-strip" role="group" aria-label={strip.title} style={{ gridColumn: "1 / -1", gridRow: `${strip.row} / span 3` }} onKeyDown={moveAlongStrip}>
+          <LibraryStrip key={`strip-${strip.title}`} title={strip.title} style={{ gridColumn: "1 / -1", gridRow: `${strip.row} / span 3` }} onKeyDown={moveAlongStrip}>
             {strip.values.map(card => renderSlot(card))}
-          </div>
+          </LibraryStrip>
         ))}
         {leaving.map(({ card, style }) => (
           <div key={`leaving-${card.key}`} className="ga-bento-slot" style={style} data-leaving="true" aria-hidden="true">
