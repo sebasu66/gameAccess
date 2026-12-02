@@ -44,13 +44,6 @@ const CHANGE_LABELS: Record<ChangeKind, TranslationKey> = { new: "changeNew", im
 /** Una palabra de la marca dibujada como en las hojas del portón: contorno finito que se traza, interior casi transparente. */
 const BRAND_ADVANCE = 53;
 const BRAND_CELLS = 6;
-/** Las partículas que flotan adentro de las letras: posiciones fijas (siempre las mismas) para que no salten al volver a dibujar. */
-const dust = (seed: number, count: number, width: number) => {
-  let x = seed * 9301 + 49297;
-  const next = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
-  return Array.from({ length: count }, () => ({ x: 4 + next() * (width - 8), y: 12 + next() * 42, r: 2 + next() * 3.2, d: 8 + next() * 8, o: next() * 8, dx: (next() - 0.5) * 6 }));
-};
-
 function BrandWord({ word, line }: { word: string; line: number }) {
   const width = (BRAND_CELLS - 1) * BRAND_ADVANCE + 60;
   const id = useId().replace(/:/g, "");
@@ -61,10 +54,11 @@ function BrandWord({ word, line }: { word: string; line: number }) {
         <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".22" stopColor="currentColor" stopOpacity="1" />
         <stop offset=".78" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
       </linearGradient>
-      {/* Una esfera de vidrio: clara en el centro y transparente hacia el borde. */}
-      <radialGradient id={`${id}-orb`} cx=".38" cy=".34" r=".7">
-        <stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".55" stopColor="#fff" stopOpacity=".35" /><stop offset="1" stopColor="#fff" stopOpacity=".08" />
-      </radialGradient>
+      {/* Líneas de barrido, como en un monitor antiguo: un rayado fino y una franja de luz que baja. */}
+      <pattern id={`${id}-scan`} width="6" height="3.4" patternUnits="userSpaceOnUse"><rect width="6" height=".9" fill="#fff" /></pattern>
+      <linearGradient id={`${id}-sweep`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".7" stopColor="#fff" stopOpacity=".55" /><stop offset=".9" stopColor="#fff" stopOpacity="1" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </linearGradient>
       <linearGradient id={`${id}-vguide`} gradientUnits="userSpaceOnUse" x1="0" y1="-26" x2="0" y2="90">
         <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".3" stopColor="currentColor" stopOpacity="1" />
         <stop offset=".7" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -80,9 +74,10 @@ function BrandWord({ word, line }: { word: string; line: number }) {
       <clipPath id={`${id}-${index}`}><path d={SKETCH_GLYPHS[letter]} /></clipPath>
       <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} clipPath={`url(#${id}-${index})`} />
     </g>)}
-    {/* Partículas flotando por dentro de las letras, muy suaves: se ven a través de ellas como una máscara. */}
-    <g className="ga-hub-word-dust" clipPath={`url(#${id}-all)`}>
-      {dust(line + 3, word.length * 3, (word.length - 1) * BRAND_ADVANCE + 60).map((p, n) => <circle key={n} cx={p.x} cy={p.y} r={p.r} fill={`url(#${id}-orb)`} style={{ "--d": `${p.d}s`, "--o": `${p.o}s`, "--dx": `${p.dx}px` } as CSSProperties} />)}
+    {/* Por dentro de las letras, como una máscara: el rayado de un monitor antiguo que corre despacio y una franja de luz que lo barre. */}
+    <g className="ga-hub-word-scan" clipPath={`url(#${id}-all)`} style={{ "--o": `${line * 2.6}s` } as CSSProperties}>
+      <rect className="ga-hub-word-lines" x="-10" y="-4" width={width + 20} height="80" fill={`url(#${id}-scan)`} />
+      <rect className="ga-hub-word-sweep" x="-10" y="-14" width={width + 20} height="14" fill={`url(#${id}-sweep)`} />
     </g>
   </svg>;
 }
