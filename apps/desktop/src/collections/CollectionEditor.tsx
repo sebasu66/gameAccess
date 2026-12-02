@@ -1,7 +1,9 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { genreLabel, offeredGenres } from "../libraryGenres";
 import { libraryMembership } from "../libraryMembership";
-import { Image as ImageIcon, LayoutTemplate, Trash2 } from "lucide-react";
+import { Check, Image as ImageIcon, LayoutTemplate, Trash2 } from "lucide-react";
+import CollectionGamePicker from "./CollectionGamePicker";
+import type { CatalogGame } from "../types";
 import { editAdorn } from "../adorn/adorn";
 import { adornKey } from "../adorn/CollectionAdorn";
 import AppDialog from "../AppDialog";
@@ -10,7 +12,7 @@ import { useI18n } from "../i18n";
 import GaFloat from "../components/ga/FloatPanel";
 import { CHARACTERS, DEFAULT_CHARACTER } from "./characters";
 import {
-  COLLECTION_ART_MAX, COLLECTION_LAYOUTS, deleteCollection, openCollectionEditor, openCollectionStudio, renameCollection,
+  COLLECTION_ART_MAX, COLLECTION_LAYOUTS, deleteCollection, openCollectionEditor, restoreCollection, openCollectionStudio, renameCollection,
   setCollectionArt, setCollectionCharacter, setCollectionGenre, setCollectionLayout, setCollectionPanel, type Collection,
   type CollectionLayout,
 } from "./collections";
@@ -29,9 +31,12 @@ const LAYOUT_LABEL: Record<CollectionLayout, "colLayoutMosaico" | "colLayoutCarr
   mazos: "colLayoutMazos", estante: "colLayoutEstante",
 };
 
-export default function CollectionEditor({ collection }: { collection: Collection }) {
+export default function CollectionEditor({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
   const [name, setName] = useState(collection.name);
+  // What it was when the editor opened: «Cancelar» (or the X, or Escape) puts it back; «Guardar» keeps what is shown.
+  const [before] = useState(collection);
+  const cancel = () => { restoreCollection(before); openCollectionEditor(null); };
   const [asking, setAsking] = useState(false);
   const [tooBig, setTooBig] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -49,12 +54,18 @@ export default function CollectionEditor({ collection }: { collection: Collectio
 
   return <>
     <GaFloat id="collection-editor" title={t("colEditTitle")} lead={t("colEditLead", { n: collection.games.length })}
-      onClose={() => openCollectionEditor(null)}
-      foot={<GaButton variant="danger" icon={<Trash2 size={15} aria-hidden="true" />} onClick={() => setAsking(true)}>{t("colWizDelete")}</GaButton>}>
+      className="ga-col-edit-float" onClose={cancel}
+      foot={<>
+        <GaButton variant="danger" icon={<Trash2 size={15} aria-hidden="true" />} aria-label={t("colWizDelete")} title={t("colWizDelete")} onClick={() => setAsking(true)} />
+        <GaButton onClick={cancel}>{t("editCancel")}</GaButton>
+        <GaButton variant="primary" icon={<Check size={16} aria-hidden="true" />} onClick={() => openCollectionEditor(null)}>{t("editSave")}</GaButton>
+      </>}>
       <label className="ga-col-edit-field">
         <span>{t("colWizNameLabel")}</span>
         <input type="text" value={name} maxLength={60} onChange={event => rename(event.target.value)} />
       </label>
+
+      <CollectionGamePicker collection={collection} games={games} />
 
       <div className="ga-col-edit-group" role="group" aria-label={t("colEditLayout")}>
         <span className="ga-col-edit-head">{t("colEditLayout")}</span>

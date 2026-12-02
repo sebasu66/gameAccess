@@ -860,7 +860,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
         </>
       ) : <EmptyLibraryContent gridRef={gridRef} loading={loading} />}
       {/* Cambiar la colección: la segunda columna de la barra, al lado de la grilla donde se eligen los juegos. */}
-      {editing && libraryView !== "catalog" ? <CollectionEditor collection={editing} /> : null}
+      {editing && libraryView !== "catalog" ? <CollectionEditor collection={editing} games={playGames} /> : null}
       {designing && libraryView !== "catalog" ? <CollectionStudio key={designing.id} collection={designing} games={playGames} onClose={() => openCollectionStudio(null)} /> : null}
       <LibraryHint />
     </section>

@@ -36,3 +36,27 @@
 .ga-col-edit-face:hover, .ga-col-edit-face:focus-visible { border-color: var(--ga-accent); outline: none; }
 .ga-col-edit-face[aria-pressed="true"] { border-color: var(--ga-accent); box-shadow: 0 0 0 var(--ga-pick-ring-w) var(--ga-accent); }
 .ga-col-edit-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+
+/* Elegir los juegos adentro del diálogo (CollectionGamePicker.tsx): géneros arriba y una grilla de portadas que se toca. */
+.ga-col-edit-float { width: var(--ga-col-edit-w); }
+.ga-col-pick { display: flex; flex-direction: column; gap: var(--ga-space-2); }
+.ga-col-edit-choice small { opacity: .7; font: inherit; }
+.ga-col-edit-choice[data-partial="true"] { border-color: var(--ga-accent); color: var(--ga-white); }
+.ga-col-edit-field input[type="search"] { appearance: none; }
+.ga-col-pick-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-col-pick-cell), 1fr)); gap: var(--ga-space-2);
+  max-height: var(--ga-col-pick-h); overflow-y: auto; margin: 0; padding: 0; list-style: none;
+}
+.ga-col-pick-game {
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; padding: 0; cursor: pointer; overflow: hidden;
+  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-field-bg);
+}
+.ga-col-pick-game:hover, .ga-col-pick-game:focus-visible { border-color: var(--ga-accent); outline: none; }
+.ga-col-pick-game[aria-pressed="true"] { border-color: var(--ga-accent); box-shadow: 0 0 0 var(--ga-pick-ring-w) var(--ga-accent); }
+.ga-col-pick-game[aria-pressed="false"] .ga-col-pick-cover { filter: brightness(var(--ga-pick-dim)); }
+.ga-col-pick-cover, .ga-col-pick-cover > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-col-pick-cover img { width: 100%; height: 100%; object-fit: cover !important; }
+.ga-col-pick-mark {
+  position: absolute; top: var(--ga-pick-dot-gap); right: var(--ga-pick-dot-gap); box-sizing: content-box; width: var(--ga-pick-dot-icon); height: var(--ga-pick-dot-icon);
+  padding: var(--ga-space-1); border-radius: 50%; background: var(--ga-accent); color: var(--ga-accent-ink);
+}

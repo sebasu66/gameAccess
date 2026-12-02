@@ -128,6 +128,12 @@ export function toggleCollectionGame(id: string, key: number): void {
   changed();
 }
 
+/** Pone la colección como estaba (Cancelar al editarla). */
+export function restoreCollection(snapshot: Collection): void {
+  collections = collections.map(item => (item.id === snapshot.id ? snapshot : item));
+  changed();
+}
+
 export function setCollectionGames(id: string, games: readonly number[]): void {
   collections = collections.map(item => (item.id === id ? { ...item, games: [...games] } : item));
   changed();

@@ -168,13 +168,8 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   useEffect(() => () => window.clearTimeout(dwell.current), []);
   // Cambiar una colección se hace tocando los juegos acá, con la columna de la barra al lado: la tarjeta deja de
   // abrir la ficha y pasa a ponerse o sacarse (collections/CollectionEditor.tsx, Seba 2026-11-27).
-  const editingId = useCollectionEditor();
-  const collections = useCollections();
-  const editing = editingId ? collections.find(item => item.id === editingId) : undefined;
-  const picking = useMemo<Picking | undefined>(() => editing && {
-    has: (game: CatalogGame) => editing.games.includes(gameKey(game)),
-    toggle: (game: CatalogGame) => toggleCollectionGame(editing.id, gameKey(game)),
-  }, [editing]);
+  // Games are chosen inside the collection editor's own dialog (collections/CollectionGamePicker.tsx), no longer by tapping this grid.
+  const picking: Picking | undefined = undefined;
   const grid = useRef<HTMLDivElement>(null);
   const gridPrefs = useLibraryGridPrefs();
   // Editing the grid: what is touched shows at once; Save keeps it, Cancel (or the X, or the pencil again) puts back what was there.

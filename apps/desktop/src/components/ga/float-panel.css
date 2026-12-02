@@ -30,5 +30,7 @@
 }
 .ga-float-lead { color: var(--ga-muted); }
 .ga-float-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--ga-space-2); }
-.ga-float-foot { display: flex; flex-direction: column; gap: var(--ga-space-1); }
-.ga-float-foot button { width: 100%; }
+/* Los botones en una fila: lo que sobra (Guardar, el principal) se lo queda el último; los de solo ícono quedan chicos. */
+.ga-float-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); }
+.ga-float-foot button { flex: 1 1 auto; }
+.ga-float-foot button[aria-label]:not(:has(span, :not(svg))) { flex: none; }
