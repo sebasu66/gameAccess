@@ -16,5 +16,5 @@ export function setHideOwned(value: boolean): void {
 }
 
 export function useHideOwned(): boolean {
-  return useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => on);
+  return useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => on, () => false);
 }

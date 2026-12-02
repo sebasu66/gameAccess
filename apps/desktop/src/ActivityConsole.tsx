@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "./i18n";
 import { resourceGuard } from "./ResourceGuard";
 import ResourceMeter from "./ResourceMeter";
+import { motionDebugShortcut, toggleMotionDebug } from "./motion/motionDebug";
 import { debugLoggingEnabled, setDebugLogging, subscribeDebugLogging, toggleDebugLogging } from "./debugLog";
 import "./operations.css";
 export function consoleShortcut(event:KeyboardEvent):boolean{
@@ -115,6 +116,7 @@ function useConsoleChrome(){
    if(consoleShortcut(event)){event.preventDefault();event.stopImmediatePropagation();setOpen(v=>!v);}
    else if(profilerShortcut(event)){event.preventDefault();event.stopImmediatePropagation();resourceGuard.toggleDebug();}
    else if(debugLoggingShortcut(event)){event.preventDefault();event.stopImmediatePropagation();toggleDebugLogging();}
+   else if(motionDebugShortcut(event)){event.preventDefault();event.stopImmediatePropagation();toggleMotionDebug();}
    else if(open&&event.code==="Escape"){event.preventDefault();event.stopImmediatePropagation();setOpen(false);}
   };
   window.addEventListener("keydown",key,true);

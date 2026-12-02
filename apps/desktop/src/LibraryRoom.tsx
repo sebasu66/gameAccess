@@ -319,6 +319,8 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const aiSearch = useAiSearch();
   const aiMode = aiSearch.on && isCatalog;
   const appScreen = useAppScreen();
+  // Como en Steam: al irse de los juegos, la búsqueda no queda esperando.
+  useEffect(() => { if (appScreen !== "games") { setSearchQuery(""); onSearchQueryChange(""); } }, [appScreen]); // eslint-disable-line react-hooks/exhaustive-deps
   const aiAsking = aiMode && aiSearch.connected && appScreen === "games";
   const [aiResult, setAiResult] = useState<{ answer: AiAnswer | null; error: AiError | null; busy: boolean; idle: boolean } | null>(null);
   useEffect(() => {
@@ -827,6 +829,10 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   // lugar. Antes esto lo tapaba la bandera del shell, que en los tests daba falso.
   const placeDetailOverlay = (overlay: React.ReactNode) => typeof document === "undefined" ? overlay : createPortal(overlay, document.body);
 
+  // Con otra pantalla encima (Inicio, Niños, Ajustes, Descargas) no se dibuja nada de los juegos: ni la grilla, ni la
+  // tienda, ni sus animaciones. Lo que no es navegación sigue acá, porque es de esta sala y no de lo que se ve: las
+  // descargas que terminan, el botón del mando y el modo Big Picture. Al irse, la búsqueda se borra.
+  if (appScreen !== "games") return null;
   return (
     <section ref={rootRef} className={rootClass} tabIndex={-1} onKeyDown={onKeyDown} onPointerDown={markActivity} aria-label={t("uiBiblioteca")}>
       <BigScreenControls footerTarget={actionsTarget} enabled={bigScreen} onToggle={() => void toggleBigScreen()} onDirection={markActivity} onAccept={gameId => { markActivity(); const game = games.find(item => item.id === gameId); if (game) void playGame(game); }} />

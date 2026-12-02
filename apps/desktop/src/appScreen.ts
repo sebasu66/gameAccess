@@ -8,7 +8,8 @@
  */
 import { useSyncExternalStore } from "react";
 import { dur, gsap } from "./motion/gsap";
-import { nextFrame, queueTransition } from "./motion/transitions";
+import { registerScreenProbe, startMotionDebug } from "./motion/motionDebug";
+import { motionLog, nextFrame, queueTransition } from "./motion/transitions";
 import { opensOn } from "./startupPreferences";
 
 export type AppScreen = "games" | "home" | "kids" | "settings" | "downloads";
@@ -32,6 +33,8 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 export const SCREEN_CHANGE_EVENT = "gameaccess:screen-change";
 
 export const getAppScreen = () => screen;
+registerScreenProbe(getAppScreen);
+startMotionDebug();
 export const useAppScreen = (): AppScreen => useSyncExternalStore(subscribe, getAppScreen, getAppScreen);
 
 /** What a mode shows on the page: the games are the catalog's area, its top bar and the side word; a screen is itself. */
@@ -66,6 +69,7 @@ export function setAppScreen(next: AppScreen) {
 async function change(next: AppScreen): Promise<void> {
   if (screen === next) return;
   const out = shown(screen);
+  motionLog("pantalla · sale", { de: screen, a: next, elementos: out.length });
   if (out.length) await gsap.timeline().to(out, { opacity: 0, y: -16, duration: dur(.2), ease: "power2.in" });
   // A newer request came while this one waited (the queue moves on after a time limit, so it may already have run and
   // found nothing to do): the newest one decides. Without this, a slow change to Home landed over big picture.
@@ -73,7 +77,11 @@ async function change(next: AppScreen): Promise<void> {
   // A screen is born hidden (GaScreen); the games are hidden here before they show again.
   if (next === "games") gsap.set(shown("games"), { opacity: 0 });
   apply(next);
+  motionLog("pantalla · entra", { pantalla: next });
   gsap.set(out, { clearProps: "opacity,transform" });
+  // The games are drawn again from nothing (LibraryRoom draws nothing under another screen) and that takes a long frame:
+  // the fade-in starts after it, or it would be over before the first frame that shows the games.
+  if (next === "games") await nextFrame();
   let into = shown(next);
   // The new screen is React's to render: wait a few frames for it.
   for (let frame = 0; frame < 10 && !into.length; frame += 1) { await nextFrame(); into = shown(next); }
