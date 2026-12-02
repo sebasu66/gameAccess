@@ -308,7 +308,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         groups.set(title, [...(groups.get(title) ?? []), card]);
       }
       const list = [...groups].sort(([a], [b]) => Number(a === noGenre) - Number(b === noGenre) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
-      return { ...bigPictureGroups(list, columns), sections: [] };
+      return { ...bigPictureGroups(list, columns, true), sections: [] };
     }
     return { ...bentoSections(cards.map(card => ({ kind: card.kind, value: card })), columns, pill !== "all" ? new Set<BentoKind>() : collapsed, Math.floor(columns * PORTRAIT_SPAN / WIDE_SPAN)), marks: [] as BentoGroupMark[] };
   }, [cards, found, order, noGenre, columns, collapsed, bigPicture, pill, gridPrefs.group, t]);
@@ -427,7 +427,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         ))}
         {/* Big picture's group titles: they only name, nothing to open or close. */}
         {layout.marks.map(mark => (
-          <div key={`mark-${mark.title}`} className="ga-bento-divider ga-big-group-title" style={{ gridColumn: "1 / -1", gridRow: mark.row }}>
+          <div key={`mark-${mark.title}`} className="ga-bento-divider ga-big-group-title" style={{ gridColumn: mark.column ? `${mark.column} / span ${mark.span}` : "1 / -1", gridRow: mark.row }}>
             <span>{mark.title}</span><span className="ga-bento-divider-count">({mark.count})</span>
           </div>
         ))}

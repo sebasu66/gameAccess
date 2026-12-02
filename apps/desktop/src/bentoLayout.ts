@@ -202,19 +202,45 @@ export function bentoInWindow<T>(placements: BentoPlacement<T>[], tops: number[]
   });
 }
 
-export interface BentoGroupMark { title: string; row: number; count: number }
+export interface BentoGroupMark { title: string; row: number; count: number; column?: number; span?: number }
 /**
  * Big picture mode grouped (by letter or by genre): each group under its title (a "label" row), its games as
- * portraits, `columns` to a line, in the order given. Groups without games are left out.
+ * portraits, `columns` to a line, in the order given. Groups without games are left out. With `pack`, the groups
+ * that fit in a few columns share one band: side by side, each under its own title, instead of one line apiece.
  */
-export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }>, columns: number): { placements: BentoPlacement<T>[]; tracks: BentoTrack[]; marks: BentoGroupMark[] } {
+export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }>, columns: number, pack = false): { placements: BentoPlacement<T>[]; tracks: BentoTrack[]; marks: BentoGroupMark[] } {
   const cols = Math.max(1, Math.floor(columns));
+  const small = Math.max(2, Math.floor(cols / 2));
   const placements: BentoPlacement<T>[] = [];
   const tracks: BentoTrack[] = [];
   const marks: BentoGroupMark[] = [];
   let row = 1;
+  // First fit: a small group goes into the first open band with room, so the small ones end up side by side even
+  // when a bigger group lies between them in the order.
+  type Item = { kind: "big"; group: { title: string; values: T[] } } | { kind: "band"; groups: Array<{ title: string; values: T[] }>; used: number };
+  const items: Item[] = [];
   for (const group of groups) {
-    if (!group.values.length) continue;
+    const count = group.values.length;
+    if (!count) continue;
+    if (!pack || count > small) { items.push({ kind: "big", group }); continue; }
+    const open = items.find((item): item is Extract<Item, { kind: "band" }> => item.kind === "band" && item.used + count <= cols);
+    if (open) { open.groups.push(group); open.used += count; }
+    else items.push({ kind: "band", groups: [group], used: count });
+  }
+  for (const item of items) {
+    if (item.kind === "band") {
+      tracks.push("label", "row", "row", "row");
+      let column = 1;
+      for (const group of item.groups) {
+        const count = group.values.length;
+        marks.push({ title: group.title, row, count, column, span: count });
+        group.values.forEach((value, index) => placements.push({ value, kind: "ready", column: column + index, row: row + 1, rowSpan: 3 }));
+        column += count;
+      }
+      row += 4;
+      continue;
+    }
+    const group = item.group;
     marks.push({ title: group.title, row, count: group.values.length });
     tracks.push("label");
     row++;
