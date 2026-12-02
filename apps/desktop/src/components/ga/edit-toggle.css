@@ -1,0 +1,21 @@
+/*
+ * El botón de editar (EditToggle.tsx), al costado del camino de la cabecera. Es de la misma familia que el camino: el
+ * mismo alto, el mismo recuadro inclinado y la misma letra (`--ga-crumb-*`); apretado, se pinta con el acento.
+ */
+.ga-edit-slot { display: flex; align-items: center; gap: var(--ga-crumb-seg-gap); flex: none; }
+.ga-edit-slot:empty { display: none; }
+.ga-edit-sep { flex: none; align-self: stretch; width: var(--ga-crumb-line-w); margin-block: var(--ga-crumb-pad); background: var(--ga-crumb-line); }
+.ga-edit-toggle {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--ga-crumb-gap); box-sizing: border-box;
+  height: var(--ga-crumb-h); padding: 0 var(--ga-crumb-pad); border: 0; background: none; cursor: pointer;
+  color: var(--ga-crumb-ink); font: var(--ga-crumb-font); letter-spacing: var(--ga-crumb-track); text-transform: uppercase; white-space: nowrap;
+}
+.ga-edit-toggle::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 var(--ga-crumb-slant-room); transform: skewX(var(--ga-crumb-slant));
+  border: var(--ga-crumb-line-w) solid var(--ga-crumb-line); background: var(--ga-crumb-fill);
+}
+.ga-edit-toggle svg { flex: none; width: var(--ga-crumb-icon); height: var(--ga-crumb-icon); }
+.ga-edit-toggle:is(:hover, :focus-visible) { color: var(--ga-crumb-here); outline: none; }
+.ga-edit-toggle:focus-visible::before { border-color: var(--ga-accent); }
+.ga-edit-toggle[aria-pressed="true"] { color: var(--ga-accent); }
+.ga-edit-toggle[aria-pressed="true"]::before { border-color: var(--ga-accent); }

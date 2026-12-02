@@ -16,8 +16,8 @@
   /* Todas del mismo ancho y la última entera: el espacio es el de la portada menos lo que sube la diagonal. */
   --ga-slant-w: calc((100cqw - var(--ga-slant-start) - var(--ga-slant-lean) - var(--ga-slant-over) - var(--ga-slant-end)) / var(--ga-slant-count));
 }
-.ga-slant-intro {
-  position: absolute; z-index: 3; top: var(--ga-space-4); left: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-3);
+.ga-slant-intro { /* debajo del renglón fijo del lápiz de editar (EditToggle.tsx), que cae arriba a la izquierda */
+  position: absolute; z-index: 3; top: calc(var(--ga-space-4) + var(--ga-crumb-h) + var(--ga-space-3)); left: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-3);
   width: calc(var(--ga-slant-start) + .6 * var(--ga-slant-lean) - 2 * var(--ga-space-4)); pointer-events: none;
   transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time);
 }

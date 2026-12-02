@@ -1240,6 +1240,7 @@ export const en: Record<keyof typeof es, string> = {
   bentoFrozen: "Compressed: still playable",
   bentoDeepFrozen: "Deep compressed",
   bentoIce: "COMPRESSED",
+  editLabel: "Edit", editDone: "Done",
   gridEdit: "Adjust the grid", gridEditTitle: "Adjust the grid", gridEditLead: "How many games per row, how each card appears and whether they are split by category.", gridEditReset: "Reset",
   gridPerRow: "Games per row", gridPerRowAuto: "Automatic", gridPerRowManual: "Choose", gridPerRowCount: "Amount",
   gridEffect: "Appear effect", gridEffect_rise: "Rise", gridEffect_fade: "Fade", gridEffect_slide: "Slide", gridEffect_scale: "Scale", gridEffect_pixels: "Cubes",

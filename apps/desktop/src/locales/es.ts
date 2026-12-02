@@ -1238,6 +1238,7 @@ export const es = {
   bentoFrozen: "Comprimido: se juega igual",
   bentoDeepFrozen: "Compresión profunda",
   bentoIce: "COMPRIMIDO",
+  editLabel: "Editar", editDone: "Listo",
   gridEdit: "Ajustar la grilla", gridEditTitle: "Ajustar la grilla", gridEditLead: "Cuántos juegos por fila, cómo aparece cada tarjeta y si se separan por categoría.", gridEditReset: "Restablecer",
   gridPerRow: "Juegos por fila", gridPerRowAuto: "Automático", gridPerRowManual: "Elegir", gridPerRowCount: "Cantidad",
   gridEffect: "Efecto al aparecer", gridEffect_rise: "Subir", gridEffect_fade: "Fundido", gridEffect_slide: "Deslizar", gridEffect_scale: "Escala", gridEffect_pixels: "Cubitos",

@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
-import { Check, ImagePlus, Pencil, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ImagePlus, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { GaEditToggle } from "./EditToggle";
 import "@fontsource/archivo-black/400.css";
 import { useI18n } from "../../i18n";
 import { GaButton } from "./Buttons";
@@ -160,8 +161,7 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
     </svg> : null}
     {badge ? <div className="ga-slant-badge" aria-hidden="true">{badge}</div> : null}
     {editable ? <div className="ga-slant-editbar">
-      <GaButton variant={editing ? "primary" : "secondary"} icon={editing ? <Check size={18} aria-hidden="true" /> : <Pencil size={18} aria-hidden="true" />}
-        aria-label={t(editing ? "slantEditDone" : "slantEdit")} title={t(editing ? "slantEditHint" : "slantEdit")} aria-pressed={editing} onClick={() => setEditing(on => !on)} />
+      <GaEditToggle editing={editing} hint={t(editing ? "slantEditHint" : "slantEdit")} onToggle={() => setEditing(on => !on)} />
       {editing ? <div className="ga-slant-paper" role="group" aria-label={t("slantBackground")}>
         {(["from", "to"] as const).map(side => <input key={side} type="color" aria-label={`${t("slantBackground")} (${side === "from" ? 1 : 2})`} title={t("slantBackground")}
           value={paper?.[side] ?? cssColor(root.current, side === "from" ? "--ga-slant-paper" : "--ga-slant-paper-deep")}

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import GameInfoCard from "./GameInfoCard";
-import { AlertTriangle, ChevronRight, Download, Info, Pencil, Play, SlidersHorizontal, Archive } from "lucide-react";
+import { AlertTriangle, ChevronRight, Download, Info, Play, SlidersHorizontal, Archive } from "lucide-react";
 import { Flip, gsap, motionOk } from "./motion/gsap";
 import { useBatchReveal } from "./motion/batchReveal";
 import { bigPictureActive, matchesSearch, useBigPicture, useBigPictureView } from "./bigPicture";
@@ -22,7 +22,7 @@ import { coverGap, coverMin, coverTracks } from "./overviewSizing";
 import type { DownloadMap } from "./LibraryRoomParts";
 import type { ManagedDownloadStatus } from "./downloadTypes";
 import type { CatalogGame } from "./types";
-import { GaButton } from "./components/ga/Buttons";
+import { GaEditToggle } from "./components/ga/EditToggle";
 import LibraryGridEditor from "./LibraryGridEditor";
 import { useLibraryGridPrefs } from "./libraryGridPrefs";
 import "./library-bento.css";
@@ -404,7 +404,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   // The counts live in the filter strip above (a section title would repeat the side label).
   const summary = <>
     <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}</span>
-    {bigPicture ? null : <GaButton variant={editingGrid ? "primary" : "secondary"} icon={<Pencil size={18} aria-hidden="true" />} aria-label={t("gridEdit")} title={t("gridEdit")} aria-pressed={editingGrid} onClick={() => setEditingGrid(on => !on)} />}
+    {bigPicture ? null : <GaEditToggle editing={editingGrid} hint={t("gridEdit")} onToggle={() => setEditingGrid(on => !on)} />}
   </>;
   return (
     <div className="ga-bento-wrap">

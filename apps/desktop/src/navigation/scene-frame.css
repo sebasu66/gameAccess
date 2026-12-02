@@ -180,7 +180,10 @@ html[data-ga-nav-drawer="closed"] .ga-scene-plan { right: calc(var(--ga-nav-cont
 /* El lugar y la seccion, en una sola linea chica pegada arriba: «Jugar  Coleccion nueva». */
 /* El camino de la cabecera: la pieza general pone la letra y los colores (components/ga/crumbs.css); acá solo
    cuánto lugar ocupa y hasta dónde puede crecer. */
-.ga-scene-content-heading { max-width: 50%; width: max-content; overflow: hidden; }
+.ga-scene-content-head { display: flex; align-items: center; gap: var(--ga-crumb-seg-gap); width: max-content; max-width: 60%; }
+/* El lápiz de editar queda por encima de la portada y de sus franjas. */
+.ga-scene-content-title:has(.ga-edit-toggle) { z-index: var(--ga-edit-layer); }
+.ga-scene-content-heading { flex: 0 1 auto; min-width: 0; width: max-content; overflow: hidden; }
 /* Solo en las vistas inmersivas de Jugar (mazos, colmena) la barra de la grilla comparte renglón con el camino: los
    dos con el mismo alto y a la misma altura, separados por un margen (Seba, 2026-11-28). En el resto va debajo y
    empieza en el mismo borde que el contenido. */

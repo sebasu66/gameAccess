@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import GaBreadcrumb from "../components/ga/Breadcrumb";
+import { editSlotRef } from "../components/ga/EditToggle";
 import { useI18n, type TranslationKey } from "../i18n";
 import { NAVIGATION, SECONDARY, placeSections, type NavigationPlaceId } from "./navigationTree";
 import { useCollections } from "../collections/collections";
@@ -27,11 +28,13 @@ export default function SceneContentTitle({ mode, section }: { mode: NavigationP
       root.style.setProperty("--ga-scene-content-top", `${Math.ceil(el.getBoundingClientRect().bottom)}px`);
       // Cuánto lugar ocupa el encabezado a la izquierda: la barra de la grilla empieza después, porque los dos
       // comparten renglón desde que el título se hizo chico (Seba, 2026-11-27/28).
-      const head = el.querySelector(".ga-scene-content-heading");
+      const head = el.querySelector(".ga-scene-content-head");
       root.style.setProperty("--ga-scene-title-w", head ? `${Math.ceil(head.getBoundingClientRect().width)}px` : "0px");
     };
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    const row = el.querySelector(".ga-scene-content-head");
+    if (row) observer.observe(row);
     update();
     return () => {
       observer.disconnect();
@@ -41,9 +44,13 @@ export default function SceneContentTitle({ mode, section }: { mode: NavigationP
   }, [mode, section]);
   // Dónde estás, en el camino de siempre (components/ga/Breadcrumb.tsx): el mismo de la ficha del juego, para
   // que la aplicación tenga un solo formato (Seba, 2026-11-28).
+  // Y al costado, el lugar fijo del lápiz de editar (components/ga/EditToggle.tsx): el mismo en todas las pantallas.
   return <div className="ga-scene-content-title" ref={ref}>
-    {mode === "gameAccess" ? null : <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
-      trail={[t(current.label)]} current={chosen.text ?? t(chosen.label)} />}
+    <div className="ga-scene-content-head">
+      {mode === "gameAccess" ? null : <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
+        trail={[t(current.label)]} current={chosen.text ?? t(chosen.label)} />}
+      <div className="ga-edit-slot" ref={editSlotRef} />
+    </div>
     {/* The third level is not here: it hangs off the item of the navigation menu (§4.53, SubmodeLens.tsx). */}
   </div>;
 }
