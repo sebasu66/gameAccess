@@ -1,7 +1,9 @@
 /* The thumbs of the store's cards (DiscoverRate.tsx): layout and motion only; sizes and times are tokens of the base. */
 .library-room-card-shell { --ga-ash: 0%; }
-.ga-rate-thumbs { position: absolute; z-index: 6; left: 50%; bottom: calc(var(--ga-rate-bottom)); display: flex; gap: var(--ga-rate-gap); transform: translateX(-50%); animation: ga-rate-in var(--ga-rate-in-time) cubic-bezier(.2, .8, .2, 1) both; }
+.ga-rate-thumbs { position: absolute; z-index: 6; left: 50%; top: calc(var(--ga-rate-art-bottom, 100%) - var(--ga-rate-size) - var(--ga-rate-bottom)); display: flex; gap: var(--ga-rate-gap); transform: translateX(-50%); animation: ga-rate-in var(--ga-rate-in-time) cubic-bezier(.2, .8, .2, 1) both; }
 .ga-rate-thumb { display: grid; place-items: center; width: var(--ga-rate-size); height: var(--ga-rate-size); padding: 0; border: 1px solid var(--ga-rate-ring); border-radius: 50%; background: var(--ga-rate-bg); color: var(--ga-rate-ink); cursor: pointer; backdrop-filter: blur(6px); transition: transform .18s, background .18s, color .18s; }
+.ga-rate-thumb { color: var(--ga-rate-like); }
+.ga-rate-thumb[data-kind="no"] { color: var(--ga-rate-dislike); }
 .ga-rate-thumb:hover, .ga-rate-thumb:focus-visible { transform: scale(1.12); background: var(--ga-rate-like); color: var(--ga-rate-on); outline: none; }
 .ga-rate-thumb[data-kind="no"]:hover, .ga-rate-thumb[data-kind="no"]:focus-visible { background: var(--ga-rate-dislike); }
 .ga-rate-thumb[data-on] { background: var(--ga-rate-like); color: var(--ga-rate-on); }

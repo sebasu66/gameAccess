@@ -81,7 +81,7 @@ export default function DiscoverRate({ game, preference, onRate, shell, art }: {
 
   return <>
     {preference === 1 ? <span className={`ga-rate-stamp${fresh ? " is-new" : ""}`} title={t("discoverLiked")}><ThumbsUp size={12} aria-hidden="true" /><b>{t("discoverLiked")}</b></span> : null}
-    {asking && !busy ? <span className="ga-rate-thumbs">
+    {asking && !busy ? <span className="ga-rate-thumbs" style={{ ["--ga-rate-art-bottom" as string]: `${(art.current?.offsetTop ?? 0) + (art.current?.offsetHeight ?? 0)}px` }}>
       <button type="button" className="ga-rate-thumb" data-on={preference === 1 || undefined} aria-label={t("discoverLike", { name: game.name })} title={t("discoverLike", { name: game.name })} onClick={like}><ThumbsUp size={16} aria-hidden="true" /></button>
       <button type="button" className="ga-rate-thumb" data-kind="no" aria-label={t("discoverDislike", { name: game.name })} title={t("discoverDislike", { name: game.name })} onClick={dislike}><ThumbsDown size={16} aria-hidden="true" /></button>
     </span> : null}
