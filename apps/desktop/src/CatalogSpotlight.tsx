@@ -99,7 +99,7 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
         {logo && logo !== "none"
           ? <h2 className="ga-spotlight-title has-logo" key={game.id}><img src={logo.src} alt={game.name} draggable={false} style={{ ["--ga-logo-aspect" as string]: logo.aspect.toFixed(3) }} onError={() => setLogo("none")} /></h2>
           : <h2 className={logo === null ? "ga-spotlight-title is-waiting" : "ga-spotlight-title"} key={game.id} style={{ ["--ga-spotlight-art" as string]: `url("${layers[front]}")` }}>{game.name}</h2>}
-        <div className="ga-spotlight-actions"><GaButton variant="primary" onClick={() => onOpen(game)}>{t("spotlightOpen")}</GaButton></div>
+        <div className="ga-spotlight-actions"><GaButton variant="secondary" onClick={() => onOpen(game)}>{t("spotlightOpen")}</GaButton></div>
       </div>
       {slides.length > 1 ? (
         <div className="ga-spotlight-dots">
