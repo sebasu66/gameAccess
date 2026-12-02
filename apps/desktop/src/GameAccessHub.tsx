@@ -157,16 +157,16 @@ export default function GameAccessHub() {
     const strokes = [...guides, ...letters, ...ghosts];
     const draw = (tl: gsap.core.Timeline, at: number) => {
       tl.fromTo(guides, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.15, ease: "power1.inOut" }, at);
-      tl.fromTo(letters, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.8, stagger: 0.12, ease: "power1.inOut" }, at + 0.2);
-      tl.fromTo(ghosts, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.8, stagger: 0.12, ease: "power1.inOut" }, at + 0.3);
-      tl.to(letters, { fillOpacity: 0.15, duration: 0.9, ease: "power1.out" }, at + 0.2 + 2.8 + 0.12 * (letters.length - 1) - 0.4);
+      tl.fromTo(letters, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 3.4, ease: "power1.inOut" }, at + 0.2);
+      tl.fromTo(ghosts, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 3.4, ease: "power1.inOut" }, at + 0.3);
+      tl.to(letters, { fillOpacity: 0.15, duration: 0.9, ease: "power1.out" }, at + 0.2 + 3.4 - 0.4);
     };
     const erase = (tl: gsap.core.Timeline, at: number) => {
       tl.to(letters, { fillOpacity: 0, duration: 0.5 }, at);
-      // Al revés: la última letra primero, y cada línea se recoge desde su final hasta su principio.
-      tl.to([...ghosts].reverse(), { strokeDashoffset: 1, duration: 2.2, stagger: 0.1, ease: "power1.inOut" }, at);
-      tl.to([...letters].reverse(), { strokeDashoffset: 1, duration: 2.2, stagger: 0.1, ease: "power1.inOut" }, at + 0.1);
-      tl.to([...guides].reverse(), { strokeDashoffset: 1, duration: 1, stagger: 0.1, ease: "power1.inOut" }, at + 2.4);
+      // Al revés: todas las letras a la vez, cada línea se recoge desde su final hasta su principio.
+      tl.to([...ghosts].reverse(), { strokeDashoffset: 1, duration: 2.6, ease: "power1.inOut" }, at);
+      tl.to([...letters].reverse(), { strokeDashoffset: 1, duration: 2.6, ease: "power1.inOut" }, at + 0.1);
+      tl.to([...guides].reverse(), { strokeDashoffset: 1, duration: 1, stagger: 0.1, ease: "power1.inOut" }, at + 2.7);
     };
     gsap.set(strokes, { strokeDashoffset: 1 });
     gsap.set(letters, { fillOpacity: 0 });
@@ -174,7 +174,7 @@ export default function GameAccessHub() {
     draw(intro, 0);
     const cycle = gsap.timeline({ delay: 180, repeat: -1, repeatDelay: 170 });
     erase(cycle, 0);
-    draw(cycle, 4);
+    draw(cycle, 4.2);
     // Solo el ciclo que se repite se detiene sin foco; el primer trazo siempre se completa.
     const sync = () => { cycle.paused(!document.hasFocus()); };
     sync();
