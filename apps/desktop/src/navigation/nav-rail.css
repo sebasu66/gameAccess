@@ -82,6 +82,7 @@ html.ga-navigation-shell[data-ga-rail] {
 }
 /* Los dibujos de línea vienen con su medida puesta en el SVG: la caja manda. */
 .ga-rail-icon > svg { width: 100%; height: 100%; }
+.ga-rail-icon > .ga-rail-logo { width: 100%; height: 100%; object-fit: contain; }
 .ga-rail-label { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Los de adentro del lugar desplegado son un escalón más chicos: así se lee a qué pertenecen sin leer el nombre. */
 .ga-rail-section { height: var(--ga-rail-sub-h); }
