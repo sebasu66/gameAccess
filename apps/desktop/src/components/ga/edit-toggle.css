@@ -23,3 +23,4 @@
 .ga-edit-toggle:is(:hover, :focus-visible) span { max-width: var(--ga-edit-label-w); margin-inline-start: var(--ga-crumb-gap); }
 .ga-edit-toggle:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-accent); outline-offset: var(--ga-switch-focus-offset); }
 .ga-edit-toggle[aria-pressed="true"]::before { border-width: calc(var(--ga-crumb-line-w) * 2); }
+.ga-edit-mark { position: absolute; width: 0; height: 0; pointer-events: none; }
