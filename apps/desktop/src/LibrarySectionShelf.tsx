@@ -9,6 +9,7 @@ import type { LibrarySection } from "./librarySections";
 import type { CatalogGame } from "./types";
 import { useI18n } from "./i18n";
 import { useBatchReveal } from "./motion/batchReveal";
+import { fitRowPitch, snapPad, useRowSnap } from "./motion/rowSnap";
 
 interface Props {
   section: LibrarySection;
@@ -108,6 +109,17 @@ export default function LibrarySectionShelf({ section, selectedId, renderGame, r
       const columns = countColumns();
       lastColumns.current = columns;
       const rowGap = Number.parseFloat(getComputedStyle(grid).rowGap) || 0;
+      // Whole rows only (rowSnap.ts): the cover's ratio is stretched or shrunk so two to four rows fill the free space exactly;
+      // the card's own width never changes. Past the tolerance the cover keeps its 2:3 and the grid only settles on a row.
+      const art = firstCard.querySelector<HTMLElement>(".library-room-card-art");
+      if (art && art.clientWidth > 0) {
+        // The row is the whole shell (cover and the name under it), not only the button.
+        const shell = firstCard.closest<HTMLElement>(".library-room-card-shell") ?? firstCard;
+        const other = shell.getBoundingClientRect().height - art.getBoundingClientRect().height;
+        const fitted = fitRowPitch(root.clientHeight - snapPad(root), other + art.clientWidth * 1.5 + rowGap);
+        if (fitted) grid.style.setProperty("--ga-art-ratio", `${art.clientWidth} / ${fitted - other - rowGap}`);
+        else grid.style.removeProperty("--ga-art-ratio");
+      }
       const rootHeight = root.clientHeight || fallbackViewportHeight.current;
       setViewportHeight(rootHeight);
       // offsetTop is layout-derived, so it does not move with the scroll
@@ -225,6 +237,7 @@ export default function LibrarySectionShelf({ section, selectedId, renderGame, r
 
   // Cards reveal themselves in batches as they scroll into view, like the library (the approved demo's catalog).
   useBatchReveal(rootRef, "[data-library-game-id]", visibleGames, windowRange.paddingTop);
+  useRowSnap(rootRef, ".library-section-grid > *");
 
   return <section ref={rootRef} className="library-section" aria-label={section.title}>
     <header className="library-section-heading">

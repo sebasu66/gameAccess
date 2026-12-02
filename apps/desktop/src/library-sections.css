@@ -50,6 +50,8 @@
 .library-back-to-top { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: #efffea; background: rgba(12,20,16,.92); cursor: pointer; }
 .library-back-to-top:hover { border-color: rgba(89,208,67,.58); background: rgba(18,35,22,.96); }
 .library-back-to-top:focus-visible { outline: 2px solid #59d043; outline-offset: 3px; }
+/* Filas enteras: la grilla puede cambiar la proporción de la portada para que entren dos a cuatro filas justas (motion/rowSnap.ts). */
+.library-room:not(.surface-display):not(.surface-tablet) .library-section-grid .library-room-card-art { aspect-ratio: var(--ga-art-ratio, 2 / 3); }
 @media (max-width: 1250px) { .library-section-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; } }
 
 

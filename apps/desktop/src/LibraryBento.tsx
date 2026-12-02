@@ -4,6 +4,7 @@ import GameInfoCard from "./GameInfoCard";
 import { AlertTriangle, ChevronRight, Download, Info, Play, SlidersHorizontal, Archive } from "lucide-react";
 import { Flip, gsap, motionOk } from "./motion/gsap";
 import { useBatchReveal } from "./motion/batchReveal";
+import { fitRowPitch, snapPad, useRowSnap } from "./motion/rowSnap";
 import { bigPictureActive, matchesSearch, useBigPicture, useBigPictureView } from "./bigPicture";
 import GameSideMenu, { type SideMenuItem } from "./GameSideMenu";
 import { gameStateManager } from "./GameStateManager";
@@ -251,12 +252,19 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       const half = (width - gap * (cols * PORTRAIT_SPAN - 1)) / (cols * PORTRAIT_SPAN);
       setAutoColumns(auto);
       setColumnGap(gap);
-      setRowHeight(bentoRowHeight(columnWidth, ROW_GAP));
+      // Whole rows only: how many fit the free space (two to four), and the row height that fills it exactly (rowSnap.ts).
+      const natural = bentoRowHeight(columnWidth, ROW_GAP);
+      const scroller = host.closest<HTMLElement>(".library-section-scroll");
+      const free = scroller ? scroller.clientHeight - snapPad(scroller) : 0;
+      const fitted = fitRowPitch(free, 3 * natural + 3 * ROW_GAP);
+      setRowHeight(fitted ? fitted / 3 - ROW_GAP : natural);
       setWideHeight(Math.round((half * WIDE_SPAN + gap * (WIDE_SPAN - 1)) * LANDSCAPE));
     };
     measure();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(host);
+    const scrollerBox = host.closest<HTMLElement>(".library-section-scroll");
+    if (scrollerBox) observer?.observe(scrollerBox);
     // The cover size also follows the window's height, which the grid's own size does not report.
     window.addEventListener("resize", measure);
     return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
@@ -349,6 +357,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     return placed.filter(item => inside.has(item) || item.value.game.id === selectedId || item.value.key === menuFor?.card.key);
   }, [placed, tops, rowHeight, wideHeight, band, columns, selectedId, menuFor]);
   // Cards reveal themselves in batches as they scroll into view (GSAP's official ScrollTrigger.batch demo).
+  useRowSnap(grid, ".ga-bento-slot:not([data-leaving])");
   useBatchReveal(grid, ".ga-bento-slot:not([data-leaving])", shown, tops, { effect: gridPrefs.effect, speed: gridPrefs.speed });
 
   // Flip only when the set of cards really changes (one added, removed or moved to another group): never when the
