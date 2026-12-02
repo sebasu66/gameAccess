@@ -49,6 +49,7 @@ function BrandWord({ word, line }: { word: string; line: number }) {
   return <svg className="ga-hub-word" viewBox={`2 6 ${width - 4} 52`} aria-hidden="true">
     <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="-40" y1={y} x2={width + 40} y2={y} pathLength={1} />)}</g>
     {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
+      <path className="ga-hub-word-glow" d={SKETCH_GLYPHS[letter]} />
       <path className="ga-hub-word-ghost" d={SKETCH_GLYPHS[letter]} pathLength={1} transform="translate(1.2 1)" />
       <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} />
     </g>)}
@@ -159,7 +160,7 @@ export default function GameAccessHub() {
   }, []);
   useEffect(() => {
     if (!focused) return undefined;
-    const wait = phase === "draw" ? 180_000 : 4_000;
+    const wait = phase === "draw" ? 180_000 : 2_500;
     const timer = window.setTimeout(() => setPhase(was => (was === "draw" ? "erase" : "draw")), wait);
     return () => window.clearTimeout(timer);
   }, [focused, phase]);

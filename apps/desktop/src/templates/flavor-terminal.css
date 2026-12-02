@@ -482,19 +482,25 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-hub-brand { color: var(--ga-slant-ink); }
 /* La marca se traza como en el portón del inicio (splash-screen.css): mismo trazo, mismos tiempos y mismo escalonado. Se desdibuja al revés
    con las mismas animaciones corridas hacia atrás (data-phase="erase"); sin foco se detienen (data-paused). */
-.ga-hub-word-guides line { stroke: currentColor; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .18; }
+.ga-hub-word-guides line { stroke: color-mix(in srgb, var(--ga-slant-coal) 55%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-width: .5px; vector-effect: non-scaling-stroke; }
-.ga-hub-word-letter { stroke: var(--ga-slant-ink); stroke-opacity: .9; fill: #9a9a9a; fill-opacity: .15;
+.ga-hub-word-letter { stroke: color-mix(in srgb, var(--ga-slant-coal) 82%, #888); fill: #fff; fill-opacity: .16;
   animation: ga-hub-line calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--i)) both, ga-hub-fill calc(var(--ga-hub-draw) * .3) ease-out calc(var(--ga-hub-draw) * .75) both; }
-.ga-hub-word-ghost { fill: none; stroke: var(--ga-slant-ink); opacity: .22;
+.ga-hub-word-ghost { fill: none; stroke: color-mix(in srgb, var(--ga-slant-coal) 60%, transparent); opacity: .5;
   animation: ga-hub-line calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--i) + 70ms) both; }
 .ga-hub-brand[data-phase="erase"] .ga-hub-word-letter { animation: ga-hub-unline calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--r)) both, ga-hub-unfill calc(var(--ga-hub-draw) * .3) ease-in both; }
 .ga-hub-brand[data-phase="erase"] .ga-hub-word-ghost { animation: ga-hub-unline calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--r)) both; }
 .ga-hub-brand[data-paused] :is(.ga-hub-word-letter, .ga-hub-word-ghost) { animation-play-state: paused; }
 @keyframes ga-hub-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ga-hub-unline { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
-@keyframes ga-hub-fill { from { fill-opacity: 0; } to { fill-opacity: .15; } }
-@keyframes ga-hub-unfill { from { fill-opacity: .15; } to { fill-opacity: 0; } }
+@keyframes ga-hub-fill { from { fill-opacity: 0; } to { fill-opacity: .16; } }
+@keyframes ga-hub-unfill { from { fill-opacity: .16; } to { fill-opacity: 0; } }
+/* El relleno, difuminado como el vidrio esmerilado de los iconos de las franjas: una copia clara de la letra, con blur, debajo del trazo. */
+.ga-hub-word-glow { fill: #fff; stroke: none; filter: blur(3px); opacity: .3; animation: ga-hub-glow calc(var(--ga-hub-draw) * .3) ease-out calc(var(--ga-hub-draw) * .75) both; }
+.ga-hub-brand[data-phase="erase"] .ga-hub-word-glow { animation: ga-hub-unglow calc(var(--ga-hub-draw) * .3) ease-in both; }
+.ga-hub-brand[data-paused] .ga-hub-word-glow { animation-play-state: paused; }
+@keyframes ga-hub-glow { from { opacity: 0; } to { opacity: .3; } }
+@keyframes ga-hub-unglow { from { opacity: .3; } to { opacity: 0; } }
 .ga-hub-word-letter { stroke: var(--ga-slant-ink); stroke-opacity: .9; fill: #9a9a9a; fill-opacity: .15; }
 .ga-hub-word-ghost { fill: none; stroke: var(--ga-slant-ink); opacity: .22; }
 /* La grilla del rincón: líneas finas semitransparentes que se desvanecen al alejarse de la esquina. */
@@ -502,7 +508,7 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-slant-trim path { stroke: color-mix(in srgb, var(--ga-slant-ink) 55%, transparent); stroke-width: 1.5px; }
 .ga-slant-trim path[data-soft] { stroke: color-mix(in srgb, var(--ga-slant-ink) 32%, transparent); }
 .ga-slant-trim line { stroke: color-mix(in srgb, var(--ga-slant-ink) 45%, transparent); stroke-width: 1.5px; }
-.ga-slant-grid line { stroke: color-mix(in srgb, var(--ga-slant-ink) 34%, transparent); stroke-width: .8; }
+.ga-slant-grid line { stroke: color-mix(in srgb, var(--ga-slant-coal) 50%, transparent); stroke-width: .8; }
 .ga-slant-grid { -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 78%); mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 78%); }
 .ga-slant-badge > * { position: relative; }
 .ga-hub-who { color: var(--ga-slant-ink-soft); letter-spacing: .06em; }
