@@ -482,11 +482,11 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-hub-brand { color: var(--ga-slant-ink); }
 /* La marca se traza como en el portón del inicio (splash-screen.css): mismo trazo, mismos tiempos y mismo escalonado. Se desdibuja al revés
    con las mismas animaciones corridas hacia atrás (data-phase="erase"); sin foco se detienen (data-paused). */
-.ga-hub-word-guides line { stroke: color-mix(in srgb, var(--ga-slant-coal) 55%, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-width: .5px; vector-effect: non-scaling-stroke; }
-.ga-hub-word-letter { stroke: color-mix(in srgb, var(--ga-slant-coal) 82%, #888); fill: #fff; fill-opacity: .16;
+.ga-hub-word-guides line { stroke: color-mix(in srgb, var(--ga-slant-coal) 22%, transparent); stroke-width: .35px; vector-effect: non-scaling-stroke; }
+.ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-width: .3px; vector-effect: non-scaling-stroke; }
+.ga-hub-word-letter { stroke: #3b3d40; fill: #fff; fill-opacity: .16;
   animation: ga-hub-line calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--i)) both, ga-hub-fill calc(var(--ga-hub-draw) * .3) ease-out calc(var(--ga-hub-draw) * .75) both; }
-.ga-hub-word-ghost { fill: none; stroke: color-mix(in srgb, var(--ga-slant-coal) 60%, transparent); opacity: .5;
+.ga-hub-word-ghost { fill: none; stroke: #3b3d40; opacity: .35;
   animation: ga-hub-line calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--i) + 70ms) both; }
 .ga-hub-brand[data-phase="erase"] .ga-hub-word-letter { animation: ga-hub-unline calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--r)) both, ga-hub-unfill calc(var(--ga-hub-draw) * .3) ease-in both; }
 .ga-hub-brand[data-phase="erase"] .ga-hub-word-ghost { animation: ga-hub-unline calc(var(--ga-hub-draw) * .65) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-draw) * .07 * var(--r)) both; }
