@@ -17,7 +17,7 @@ export type RevealSpeed = "slow" | "normal" | "fast";
 export const REVEAL_SPEEDS: Record<RevealSpeed, { duration: number; gap: number; parallel: number }> = {
   slow: { duration: 1.1, gap: .25, parallel: 3 },
   normal: { duration: .75, gap: .1, parallel: 4 },
-  fast: { duration: .4, gap: .04, parallel: 8 },
+  fast: { duration: .4, gap: .1, parallel: 99 },
 };
 export interface RevealSettings { effect: RevealEffect; speed: RevealSpeed }
 export const DEFAULT_REVEAL: RevealSettings = { effect: "rise", speed: "fast" };

@@ -575,3 +575,7 @@ body:has(.library-room:not(.surface-tablet):not(.surface-display)) .steam-settin
 body:has(.ga-screen-header) .ga-global-language { display:none !important; }
 
 .ga-detail-gallery .ga-detail-coop{margin:14px 0 0;padding:14px 0 0;border-block:0;border-top:1px solid #ffffff20}.ga-detail-gallery .ga-coop-facts{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}
+
+/* The top bar is see-through whenever the frame's navigation is on, not only while the games are drawn under it:
+   with another screen on top (Home, Settings...) the games are not in the page, and an opaque bar hid the path. */
+html.ga-navigation-shell body .topbar { height: 80px; padding-inline: clamp(24px, 3vw, 48px); border: 0; background: transparent; backdrop-filter: none; box-shadow: none; }
