@@ -152,7 +152,7 @@ export default function GameAccessHub() {
   const [focused, setFocused] = useState(() => document.hasFocus());
   // El primer trazo se completa siempre; la pausa sin foco vale desde que terminó.
   const [settled, setSettled] = useState(false);
-  useEffect(() => { const timer = window.setTimeout(() => setSettled(true), 4_000); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { const timer = window.setTimeout(() => setSettled(true), 7_000); return () => window.clearTimeout(timer); }, []);
   useEffect(() => {
     const on = () => setFocused(true), off = () => setFocused(false);
     window.addEventListener("focus", on); window.addEventListener("blur", off);
