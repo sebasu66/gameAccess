@@ -285,7 +285,7 @@
   --ga-rail-sub-h: 52px; --ga-rail-sub-icon: 22px; --ga-rail-sub-pad: 25px; --ga-rail-toggle-h: 52px;
   /* El globo del nombre y el triangulito de la esquina que marca que un lugar se despliega (los dos del original). */
   --ga-rail-tip-gap: 12px; --ga-rail-tip-pad: 9px 14px; --ga-rail-tip-radius: 5px; --ga-rail-tip-size: 14px;
-  --ga-rail-tip-arrow: 10px; --ga-rail-tip-slide: 5px; --ga-rail-tip-time: .13s; --ga-rail-corner: 11px;
+  --ga-rail-tip-arrow: 10px; --ga-rail-tip-slide: 5px; --ga-rail-tip-time: .13s; --ga-rail-corner: 6px; --ga-rail-sep-w: 44%;
   /* La paleta en Apariencia. */
   --ga-palette-swatch: 32px; --ga-palette-chip-w: 64px;
   /* Lo que tarda un lugar en abrirse o cerrarse en la barra. */

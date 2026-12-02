@@ -33,7 +33,9 @@
   --ga-app-wash: radial-gradient(130% 100% at 50% 42%, var(--ga-app-center), var(--ga-app-edge) 78%);
   /* La barra de navegacion tiene su propio fondo, gris oscuro liso: asi se ve donde empieza y donde termina la
      pieza, en vez de quedar flotando sobre el fondo de la aplicacion (Seba, 2026-11-27). */
-  --ga-rail-bg: #15191d; --ga-rail-line: color-mix(in srgb, var(--ga-nav-shell-ink) 12%, transparent);
+  --ga-rail-bg: #15191d; --ga-rail-line: color-mix(in srgb, var(--ga-nav-shell-ink) 7%, transparent);
+  --ga-rail-sep: color-mix(in srgb, var(--ga-nav-shell-ink) 14%, transparent);
+  --ga-rail-shadow: 10px 0 22px -6px #0007;
   --ga-rail-tip-bg: var(--ga-nav-shell-surface); --ga-rail-tip-line: color-mix(in srgb, var(--ga-nav-shell-ink) 28%, transparent);
   --ga-rail-tip-shadow: 0 6px 20px #0005;
   --ga-rail-ink: color-mix(in srgb, var(--ga-nav-shell-ink) 76%, transparent);

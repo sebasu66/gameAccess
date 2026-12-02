@@ -35,8 +35,14 @@ html.ga-navigation-shell[data-ga-rail] {
   /* Su propio fondo: gris oscuro liso, apenas mas ancho que una fila, con un filo que marca el limite. */
   padding-inline: var(--ga-rail-pad);
   background: var(--ga-rail-bg); border-radius: var(--ga-rail-radius);
-  border: var(--ga-nav-line-w) solid var(--ga-rail-line);
+  border: var(--ga-nav-line-w) solid var(--ga-rail-line); box-shadow: var(--ga-rail-shadow);
   color: var(--ga-nav-shell-ink);
+}
+/* Entre un botón y el siguiente, una raya finita que no llega a los bordes de la columna. */
+.ga-rail-top > li, .ga-rail-places > li { position: relative; }
+.ga-rail-top > li + li::before, .ga-rail-places > li + li::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: var(--ga-rail-sep-w); height: 1px;
+  transform: translateX(-50%); background: var(--ga-rail-sep); pointer-events: none;
 }
 .ga-rail-top { flex: none; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ga-rail-places { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin: auto 0; padding: 0; list-style: none; }
