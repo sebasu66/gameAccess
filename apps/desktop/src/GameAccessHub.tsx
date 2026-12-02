@@ -4,8 +4,7 @@
  * mismo: no hay ventanas encima. Las fotos van en `assets/revista/` (featureArt.ts).
  */
 import type { CSSProperties, ReactNode } from "react";
-import { useRef } from "react";
-import { gsap, useGSAP } from "./motion/gsap";
+import { useEffect, useState } from "react";
 import { navColor, usePaletteLook } from "./navigation/paletteLook";
 import type { NavigationPlaceId } from "./navigation/navigationTree";
 import { Check, Sparkles } from "lucide-react";
@@ -49,7 +48,7 @@ function BrandWord({ word, line }: { word: string; line: number }) {
   const width = (BRAND_CELLS - 1) * BRAND_ADVANCE + 60;
   return <svg className="ga-hub-word" viewBox={`2 6 ${width - 4} 52`} aria-hidden="true">
     <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="-40" y1={y} x2={width + 40} y2={y} pathLength={1} />)}</g>
-    {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4 } as CSSProperties}>
+    {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
       <path className="ga-hub-word-ghost" d={SKETCH_GLYPHS[letter]} pathLength={1} transform="translate(1.2 1)" />
       <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} />
     </g>)}
@@ -146,47 +145,29 @@ export default function GameAccessHub() {
   const open = useGameAccessCard();
   const name = useAccount()?.name.trim();
   const palette = usePaletteLook();
-  const root = useRef<HTMLDivElement>(null);
-  // La marca se traza como con un lápiz: cada línea de las letras, de principio a fin y en el orden de sus nodos, y el relleno
-  // aparece al cerrar el contorno. Cada tres minutos se desdibuja en el orden inverso y se vuelve a trazar. Si la aplicación
-  // pierde el foco, la animación se detiene; al volver, sigue.
-  useGSAP(() => {
-    const q = (selector: string) => [...(root.current?.querySelectorAll<SVGElement>(selector) ?? [])];
-    const letters = q(".ga-hub-word-letter"), ghosts = q(".ga-hub-word-ghost"), guides = q(".ga-hub-word-guides line");
-    if (!letters.length) return;
-    const strokes = [...guides, ...letters, ...ghosts];
-    const draw = (tl: gsap.core.Timeline, at: number) => {
-      tl.fromTo(guides, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.15, ease: "power1.inOut" }, at);
-      tl.fromTo(letters, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 3.4, ease: "power1.inOut" }, at + 0.2);
-      tl.fromTo(ghosts, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 3.4, ease: "power1.inOut" }, at + 0.3);
-      tl.to(letters, { fillOpacity: 0.15, duration: 0.9, ease: "power1.out" }, at + 0.2 + 3.4 - 0.4);
-    };
-    const erase = (tl: gsap.core.Timeline, at: number) => {
-      tl.to(letters, { fillOpacity: 0, duration: 0.5 }, at);
-      // Al revés: todas las letras a la vez, cada línea se recoge desde su final hasta su principio.
-      tl.to([...ghosts].reverse(), { strokeDashoffset: 1, duration: 2.6, ease: "power1.inOut" }, at);
-      tl.to([...letters].reverse(), { strokeDashoffset: 1, duration: 2.6, ease: "power1.inOut" }, at + 0.1);
-      tl.to([...guides].reverse(), { strokeDashoffset: 1, duration: 1, stagger: 0.1, ease: "power1.inOut" }, at + 2.7);
-    };
-    gsap.set(strokes, { strokeDashoffset: 1 });
-    gsap.set(letters, { fillOpacity: 0 });
-    const intro = gsap.timeline({ delay: 0.5 });
-    draw(intro, 0);
-    const cycle = gsap.timeline({ delay: 180, repeat: -1, repeatDelay: 170 });
-    erase(cycle, 0);
-    draw(cycle, 4.2);
-    // Solo el ciclo que se repite se detiene sin foco; el primer trazo siempre se completa.
-    const sync = () => { cycle.paused(!document.hasFocus()); };
-    sync();
-    window.addEventListener("focus", sync);
-    window.addEventListener("blur", sync);
-    return () => { window.removeEventListener("focus", sync); window.removeEventListener("blur", sync); };
-  }, { scope: root });
-  return <div ref={root} className="ga-hub">
+  // La marca se traza como en el portón del inicio (mismas animaciones, en CSS) y cada tres minutos se desdibuja al revés y se vuelve a trazar.
+  // Los tres minutos cuentan solo con la aplicación en foco: sin foco, la animación se detiene y el reloj también.
+  const [phase, setPhase] = useState<"draw" | "erase">("draw");
+  const [focused, setFocused] = useState(() => document.hasFocus());
+  // El primer trazo se completa siempre; la pausa sin foco vale desde que terminó.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setSettled(true), 4_000); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => {
+    const on = () => setFocused(true), off = () => setFocused(false);
+    window.addEventListener("focus", on); window.addEventListener("blur", off);
+    return () => { window.removeEventListener("focus", on); window.removeEventListener("blur", off); };
+  }, []);
+  useEffect(() => {
+    if (!focused) return undefined;
+    const wait = phase === "draw" ? 180_000 : 4_000;
+    const timer = window.setTimeout(() => setPhase(was => (was === "draw" ? "erase" : "draw")), wait);
+    return () => window.clearTimeout(timer);
+  }, [focused, phase]);
+  return <div className="ga-hub">
     <GaSlantIndex artKey="game-access" open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>
       <h2 className="ga-hub-title">
         <span className="ga-hub-greet">{t("hubGreeting")}</span>
-        <span className="ga-hub-brand" role="img" aria-label="Game Access"><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
+        <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={!focused && settled ? "" : undefined}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
         {name ? <span className="ga-hub-who">{name}</span> : null}
       </h2>
       <p className="ga-hub-lead">{t("hubLead")}</p>
