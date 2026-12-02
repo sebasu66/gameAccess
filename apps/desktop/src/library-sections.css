@@ -39,7 +39,7 @@
 .library-catalog-toolbar button:hover { background: #202a35; }
 .library-catalog-toolbar button:focus-visible { outline: 2px solid #59d043; outline-offset: 3px; }
 .library-room-grid.library-section-scroll { display: block; scroll-behavior: auto; padding-top: 0; }
-/* Room above the first row for a card that rises and grows under the pointer: the scroll box clips what leaves it, so the first row would be cut. */
+/* A little room above the first row for the card that floats on hover (the scroll box clips what leaves it); the card itself rises above its neighbours. */
 html body .library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll { padding-top: var(--ga-snap-pad) !important; }
 .library-section { margin: 0 0 28px; scroll-margin-top: 8px; }
 .library-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; padding: 4px 0 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
@@ -90,3 +90,4 @@ html body .library-room:not(.surface-display):not(.surface-tablet) .library-room
   .library-room:not(.surface-display):not(.surface-tablet) { grid-template-columns: minmax(0,1fr); }
   .library-room:not(.surface-display):not(.surface-tablet) > .library-room-catalog { grid-column: 1; }
 }
+html body .library-room:not(.surface-display):not(.surface-tablet) .library-section-grid .library-room-card-shell:hover { position: relative; z-index: 5; }
