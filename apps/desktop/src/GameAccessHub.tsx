@@ -4,7 +4,7 @@
  * mismo: no hay ventanas encima. Las fotos van en `assets/revista/` (featureArt.ts).
  */
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { navColor, usePaletteLook } from "./navigation/paletteLook";
 import type { NavigationPlaceId } from "./navigation/navigationTree";
 import { Check, Sparkles } from "lucide-react";
@@ -20,6 +20,7 @@ import { featureArt, featureArtFocus, featureArtPlace, type FeatureArtName } fro
 import { GaRelease } from "./components/ga/Changelog";
 import { GaPoints, type GaArticleSize } from "./components/ga/Magazine";
 import { GaSlantIndex } from "./components/ga/SlantIndex";
+import { useBrandCycle } from "./components/ga/useBrandCycle";
 import { GaSliceCard, type SliceArt } from "./components/ga/SliceCard";
 import { useI18n, type TranslationKey } from "./i18n";
 import { PageSearch } from "./navigation/ContentHeader";
@@ -173,25 +174,13 @@ export default function GameAccessHub() {
   const name = useAccount()?.name.trim();
   const palette = usePaletteLook();
   // La marca se traza como en el portón del inicio (mismas animaciones, en CSS) y cada tres minutos se desdibuja al revés y se vuelve a trazar.
-  // Los tres minutos cuentan solo con la aplicación en foco: sin foco, la animación se detiene y el reloj también.
-  const [phase, setPhase] = useState<"draw" | "erase">("draw");
-  const [focused, setFocused] = useState(() => document.hasFocus());
-  useEffect(() => {
-    const on = () => setFocused(true), off = () => setFocused(false);
-    window.addEventListener("focus", on); window.addEventListener("blur", off);
-    return () => { window.removeEventListener("focus", on); window.removeEventListener("blur", off); };
-  }, []);
-  useEffect(() => {
-    if (!focused) return undefined;
-    const wait = phase === "draw" ? 180_000 : 5_200;
-    const timer = window.setTimeout(() => setPhase(was => (was === "draw" ? "erase" : "draw")), wait);
-    return () => window.clearTimeout(timer);
-  }, [focused, phase]);
+  // Los tres minutos cuentan solo con la aplicación en foco; sin foco se detiene, pero con el logo ya trazado (useBrandCycle.ts).
+  const { phase, paused } = useBrandCycle(5_000, 5_200, 180_000);
   return <div className="ga-hub">
     <GaSlantIndex artKey="game-access" open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>
       <h2 className="ga-hub-title">
         <span className="ga-hub-greet">{t("hubGreeting")}</span>
-        <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={focused ? undefined : ""}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
+        <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={paused ? "" : undefined}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
         {name ? <span className="ga-hub-who">{name}</span> : null}
       </h2>
       <p className="ga-hub-lead">
