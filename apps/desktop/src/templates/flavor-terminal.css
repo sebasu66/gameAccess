@@ -426,7 +426,14 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
   --ga-slant-paper: #c3c4c6; --ga-slant-paper-deep: #9c9ea2; --ga-slant-ink: #232427; --ga-slant-ink-soft: #4b4d51;
   --ga-slant-smoke: #8a8d92; --ga-slant-coal: #121315; --ga-slant-white: #eceded; --ga-slant-family: Bahnschrift, "Bebas Neue", "Segoe UI", sans-serif;
   --ga-slant-number-family: "Archivo Black", "Arial Black", sans-serif;
-  background: linear-gradient(150deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep)));
+  background: var(--ga-slant-bg-to, var(--ga-slant-paper-deep));
+}
+/* El degradé del fondo se aplica a cada panel por separado, en sentido inverso: del color de afuera (el de partida) al de adentro, hacia las franjas, así se nota la transición. */
+.ga-slant::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep))) left top / calc(var(--ga-slant-start) + var(--ga-slant-lean)) 100% no-repeat,
+    linear-gradient(270deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep))) right top / calc(var(--ga-slant-end) + var(--ga-slant-lean)) 100% no-repeat;
 }
 /* Con un fondo elegido por la persona, la letra de la presentación va en el color que más contraste da (inkFor, el mismo cálculo de los degradés de los modos). */
 .ga-slant[data-ink="light"] { --ga-slant-ink: var(--ga-slant-white); --ga-slant-ink-soft: color-mix(in srgb, var(--ga-slant-white) 78%, transparent); }
