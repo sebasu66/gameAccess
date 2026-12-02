@@ -24,7 +24,7 @@ import type { ManagedDownloadStatus } from "./downloadTypes";
 import type { CatalogGame } from "./types";
 import { GaEditToggle } from "./components/ga/EditToggle";
 import LibraryGridEditor from "./LibraryGridEditor";
-import { useLibraryGridPrefs } from "./libraryGridPrefs";
+import { setLibraryGridPrefs, useLibraryGridPrefs, type LibraryGridPrefs } from "./libraryGridPrefs";
 import "./library-bento.css";
 
 /** Library manager issues that are only notices (an older folder name, no history yet, a backup taking space): the
@@ -177,7 +177,11 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   }, [editing]);
   const grid = useRef<HTMLDivElement>(null);
   const gridPrefs = useLibraryGridPrefs();
+  // Editing the grid: what is touched shows at once; Save keeps it, Cancel (or the X, or the pencil again) puts back what was there.
   const [editingGrid, setEditingGrid] = useState(false);
+  const gridBefore = useRef<LibraryGridPrefs>(gridPrefs);
+  const startGridEdit = () => { gridBefore.current = gridPrefs; setEditingGrid(true); };
+  const cancelGridEdit = () => { setLibraryGridPrefs(gridBefore.current); setEditingGrid(false); };
   const [autoColumns, setAutoColumns] = useState(4);
   const perRow = gridPrefs.perRow;
   const columns = perRow || autoColumns;
@@ -404,7 +408,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   // The counts live in the filter strip above (a section title would repeat the side label).
   const summary = <>
     <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}</span>
-    {bigPicture ? null : <GaEditToggle editing={editingGrid} hint={t("gridEdit")} onToggle={() => setEditingGrid(on => !on)} />}
+    {bigPicture ? null : <GaEditToggle editing={editingGrid} hint={t("gridEdit")} onToggle={() => (editingGrid ? cancelGridEdit() : startGridEdit())} />}
   </>;
   return (
     <div className="ga-bento-wrap">
@@ -440,7 +444,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       {!found.length ? <p className="ga-bento-empty">{cards.length ? t("bigPictureNoMatch", { query }) : t(curated ? "bentoEmptyCollection" : "bentoEmpty")}</p> : null}
       {menuFor ? <SideMenu key={menuFor.card.key} card={menuFor.card} slot={menuFor.slot} onPlay={onPlay} onInstall={onInstall} onManage={onManage} onDetails={setDetails}
         onClose={() => { setMenuFor(null); setDotFor(null); }} /> : null}
-      {editingGrid && !bigPicture ? <LibraryGridEditor autoColumns={autoColumns} onClose={() => setEditingGrid(false)} /> : null}
+      {editingGrid && !bigPicture ? <LibraryGridEditor autoColumns={autoColumns} onSave={() => setEditingGrid(false)} onCancel={cancelGridEdit} /> : null}
       {details ? <GameInfoCard game={details} onClose={() => setDetails(null)} /> : null}
     </div>
   );

@@ -66,3 +66,13 @@ export function setSlantBackground(artKey: string, next: SlantBackground | null)
   bgListeners.forEach(listener => listener());
   try { localStorage.setItem(BG_KEY, JSON.stringify(background)); } catch { /* sin lugar: el cambio vale hasta cerrar */ }
 }
+
+/** Lo que había antes de empezar a editar la portada: «Cancelar» lo vuelve a poner (las fotos y el fondo se ven al instante). */
+export interface SlantSnapshot { art: Record<string, SlantArtEdit>; background: Record<string, SlantBackground> }
+export const snapshotSlant = (): SlantSnapshot => ({ art: state, background });
+export function restoreSlant(snapshot: SlantSnapshot) {
+  state = snapshot.art; background = snapshot.background;
+  emit(); bgListeners.forEach(listener => listener());
+  persist();
+  try { localStorage.setItem(BG_KEY, JSON.stringify(background)); } catch { /* sin lugar */ }
+}

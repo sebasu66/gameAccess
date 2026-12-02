@@ -181,9 +181,12 @@ html[data-ga-nav-drawer="closed"] .ga-scene-plan { right: calc(var(--ga-nav-cont
 /* El camino de la cabecera: la pieza general pone la letra y los colores (components/ga/crumbs.css); acá solo
    cuánto lugar ocupa y hasta dónde puede crecer. */
 .ga-scene-content-head { display: flex; align-items: center; gap: var(--ga-crumb-seg-gap); width: max-content; max-width: 60%; }
-/* Sobre la portada el camino va con borde negro, sin relleno y letra negra (Seba, 2026-12-02). */
-.ga-scene-content-head[data-over-art] .ga-scene-content-heading { --ga-crumb-fill: transparent; --ga-crumb-line: var(--ga-scene-icon-black); --ga-crumb-ink: var(--ga-scene-icon-black); --ga-crumb-here: var(--ga-scene-icon-black); }
-.ga-scene-content-head[data-over-art] .ga-scene-content-heading :is(span, b) { color: var(--ga-scene-icon-black); }
+/* Sobre la portada el camino y el botón de editar van sin relleno, con borde y letra de la tinta que pide el fondo
+   (inkOver.ts): blanca sobre uno oscuro, negra sobre uno claro. */
+.ga-scene-content-head[data-over-art] { --ga-edit-ink: var(--ga-scene-ink-light); --ga-edit-fill: transparent; --ga-edit-glass: none; }
+.ga-scene-content-head[data-over-art][data-ink="dark"] { --ga-edit-ink: var(--ga-scene-ink-dark); }
+.ga-scene-content-head[data-over-art] .ga-scene-content-heading { --ga-crumb-fill: transparent; --ga-crumb-line: var(--ga-edit-ink); --ga-crumb-ink: var(--ga-edit-ink); --ga-crumb-here: var(--ga-edit-ink); }
+.ga-scene-content-head[data-over-art] .ga-scene-content-heading :is(span, b) { color: var(--ga-edit-ink); }
 /* El lápiz de editar queda por encima de la portada y de sus franjas. */
 .ga-scene-content-title:has(.ga-edit-toggle) { z-index: var(--ga-edit-layer); }
 .ga-scene-content-heading { flex: 0 1 auto; min-width: 0; width: max-content; overflow: hidden; }

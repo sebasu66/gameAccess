@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import GaBreadcrumb from "../components/ga/Breadcrumb";
+import { useInkOver } from "./inkOver";
 import { editSlotRef } from "../components/ga/EditToggle";
 import { useI18n, type TranslationKey } from "../i18n";
 import { NAVIGATION, SECONDARY, placeSections, type NavigationPlaceId } from "./navigationTree";
@@ -16,6 +17,9 @@ const PLACES = [...NAVIGATION, ...SECONDARY] as readonly {
 export default function SceneContentTitle({ mode, section }: { mode: NavigationPlaceId; section: string; onLocked: () => void }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  // Texto blanco o negro según el fondo que tenga detrás esta pantalla, vuelto a decidir cuando cambia (inkOver.ts).
+  const ink = useInkOver(headRef, `${mode}:${section}`);
   const current = PLACES.find(item => item.id === mode)!;
   // Con las colecciones del jugador, que son secciones de Jugar aunque no estén escritas en el árbol.
   const sections = placeSections(mode, useCollections());
@@ -46,7 +50,7 @@ export default function SceneContentTitle({ mode, section }: { mode: NavigationP
   // que la aplicación tenga un solo formato (Seba, 2026-11-28).
   // Y al costado, el lugar fijo del lápiz de editar (components/ga/EditToggle.tsx): el mismo en todas las pantallas.
   return <div className="ga-scene-content-title" ref={ref}>
-    <div className="ga-scene-content-head" data-over-art={mode === "gameAccess" || undefined}>
+    <div className="ga-scene-content-head" ref={headRef} data-ink={ink} data-over-art={mode === "gameAccess" || undefined}>
       {/* En Game Access el camino es solo el nombre de la pantalla, pero el lugar está reservado igual que en las demás. */}
       <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
         trail={mode === "gameAccess" ? [] : [t(current.label)]} current={mode === "gameAccess" ? t(current.label) : chosen.text ?? t(chosen.label)} />

@@ -159,6 +159,7 @@
   position: absolute; z-index: calc(var(--ga-slant-count) + 3); left: var(--ga-space-4); bottom: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2);
   width: calc(var(--ga-slant-start) + .6 * var(--ga-slant-lean) - 2 * var(--ga-space-4));
 }
+.ga-slant-save { display: flex; flex-wrap: wrap; gap: var(--ga-space-2); }
 .ga-slant-paper { display: flex; align-items: center; gap: var(--ga-space-2); }
 .ga-slant-paper input[type="color"] { flex: none; width: var(--ga-palette-swatch); height: var(--ga-palette-swatch); padding: 0; border: 0; background: none; cursor: pointer; }
 .ga-slant-paper-sample { width: var(--ga-palette-chip-w); height: var(--ga-palette-swatch); background: linear-gradient(150deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep))); }

@@ -1,17 +1,20 @@
 /*
  * El botón de editar (EditToggle.tsx), al costado del camino de la cabecera pero **claramente aparte**: separado por un
- * espacio y una raya, y dibujado como botón (redondeado, de vidrio oscuro con letra clara) y no como un tramo del camino,
- * para que no parezca parte de él ni se pierda contra el fondo. Las medidas salen de `templates/base.css`; el vidrio, el
- * borde y la letra, del sabor.
+ * espacio y una raya, y dibujado como botón y no como un tramo del camino. Es solo el lápiz; al señalarlo (o con el foco)
+ * se despliega y dice qué hace. La pantalla puede cambiar la tinta y el relleno con `--ga-edit-ink`, `--ga-edit-fill` y
+ * `--ga-edit-glass` (la portada los pone según su fondo: inkOver.ts). Las medidas salen de `templates/base.css`.
  */
 .ga-edit-slot { display: flex; align-items: center; gap: var(--ga-space-3); flex: none; margin-inline-start: var(--ga-space-3); }
 .ga-edit-slot:empty { display: none; }
-.ga-edit-sep { flex: none; align-self: stretch; width: var(--ga-crumb-line-w); margin-block: var(--ga-crumb-pad); background: var(--ga-card-ring); }
+.ga-edit-sep { flex: none; align-self: stretch; width: var(--ga-crumb-line-w); margin-block: var(--ga-crumb-pad); background: var(--ga-edit-ink, var(--ga-card-ring)); opacity: .5; }
 .ga-edit-toggle {
-  display: inline-flex; align-items: center; gap: var(--ga-crumb-gap); box-sizing: border-box; height: var(--ga-crumb-h); padding: 0 var(--ga-space-3);
-  border: var(--ga-crumb-line-w) solid var(--ga-card-ring); border-radius: var(--ga-radius-m); background: var(--ga-card-bg); backdrop-filter: var(--ga-card-glass);
-  color: var(--ga-white); font: var(--ga-crumb-font); letter-spacing: var(--ga-crumb-track); text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0; box-sizing: border-box; height: var(--ga-crumb-h); min-width: var(--ga-crumb-h); padding: 0 calc((var(--ga-crumb-h) - var(--ga-crumb-icon)) / 2 - var(--ga-crumb-line-w));
+  border: var(--ga-crumb-line-w) solid var(--ga-edit-ink, var(--ga-card-ring)); border-radius: var(--ga-radius-m);
+  background: var(--ga-edit-fill, var(--ga-card-bg)); backdrop-filter: var(--ga-edit-glass, var(--ga-card-glass));
+  color: var(--ga-edit-ink, var(--ga-white)); font: var(--ga-crumb-font); letter-spacing: var(--ga-crumb-track); text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
 .ga-edit-toggle svg { flex: none; width: var(--ga-crumb-icon); height: var(--ga-crumb-icon); }
-.ga-edit-toggle:is(:hover, :focus-visible) { border-color: var(--ga-accent); outline: none; }
-.ga-edit-toggle[aria-pressed="true"] { border-color: var(--ga-accent); color: var(--ga-accent); }
+.ga-edit-toggle span { max-width: 0; overflow: hidden; transition: max-width var(--ga-hive-time) ease, margin var(--ga-hive-time) ease; }
+.ga-edit-toggle:is(:hover, :focus-visible) span { max-width: var(--ga-edit-label-w); margin-inline-start: var(--ga-crumb-gap); }
+.ga-edit-toggle:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-accent); outline-offset: var(--ga-switch-focus-offset); }
+.ga-edit-toggle[aria-pressed="true"] { border-width: calc(var(--ga-crumb-line-w) * 2); }

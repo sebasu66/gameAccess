@@ -1,12 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
-import { ImagePlus, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, ImagePlus, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { GaEditToggle } from "./EditToggle";
 import "@fontsource/archivo-black/400.css";
 import { useI18n } from "../../i18n";
 import { GaButton } from "./Buttons";
 import { inkFor } from "../../navigation/sceneLook";
 import { ArrowLeft } from "lucide-react";
-import { imageToDataUrl, resetSlantArt, setSlantArt, setSlantBackground, useSlantArt, useSlantBackground } from "./slantArt";
+import { imageToDataUrl, resetSlantArt, restoreSlant, setSlantArt, setSlantBackground, snapshotSlant, useSlantArt, useSlantBackground, type SlantSnapshot } from "./slantArt";
 import { gsap, useGSAP } from "../../motion/gsap";
 import "./slant-index.css";
 
@@ -87,7 +87,12 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
   const panel = useRef<HTMLElement>(null);
   const shown = items.findIndex(item => item.id === open);
   const last = useRef<string | null>(null);
-  useEffect(() => { if (!editable) setEditing(false); }, [editable]);
+  // Editing: what is touched shows at once; «Guardar» keeps it, «Cancelar» (or leaving, or the pencil again) puts back what was there.
+  const before = useRef<SlantSnapshot | null>(null);
+  const startEdit = () => { before.current = snapshotSlant(); setEditing(true); };
+  const saveEdit = () => { before.current = null; setEditing(false); };
+  const cancelEdit = () => { if (before.current) restoreSlant(before.current); before.current = null; setEditing(false); };
+  useEffect(() => { if (!editable && editing) cancelEdit(); }, [editable]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = useRef(onOpen); change.current = onOpen;
 
   // Al abrir, el foco pasa al contenido; al cerrar, vuelve a la franja de la que se vino.
@@ -161,13 +166,17 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
     </svg> : null}
     {badge ? <div className="ga-slant-badge" aria-hidden="true">{badge}</div> : null}
     {editable ? <div className="ga-slant-editbar">
-      <GaEditToggle editing={editing} hint={t(editing ? "slantEditHint" : "slantEdit")} onToggle={() => setEditing(on => !on)} />
+      <GaEditToggle editing={editing} hint={t(editing ? "slantEditHint" : "slantEdit")} onToggle={() => (editing ? cancelEdit() : startEdit())} />
       {editing ? <div className="ga-slant-paper" role="group" aria-label={t("slantBackground")}>
         {(["from", "to"] as const).map(side => <input key={side} type="color" aria-label={`${t("slantBackground")} (${side === "from" ? 1 : 2})`} title={t("slantBackground")}
           value={paper?.[side] ?? cssColor(root.current, side === "from" ? "--ga-slant-paper" : "--ga-slant-paper-deep")}
           onChange={event => setSlantBackground(artKey!, { from: paper?.from ?? cssColor(root.current, "--ga-slant-paper"), to: paper?.to ?? cssColor(root.current, "--ga-slant-paper-deep"), [side]: event.target.value })} />)}
         <span className="ga-slant-paper-sample" aria-hidden="true" />
         {paper ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantBackgroundReset")} title={t("slantBackgroundReset")} onClick={() => setSlantBackground(artKey!, null)} /> : null}
+      </div> : null}
+      {editing ? <div className="ga-slant-save">
+        <GaButton onClick={cancelEdit}>{t("editCancel")}</GaButton>
+        <GaButton variant="primary" icon={<Check size={16} aria-hidden="true" />} onClick={saveEdit}>{t("editSave")}</GaButton>
       </div> : null}
       <input ref={picker} type="file" accept="image/*" hidden onChange={event => { replace(target.current, event.target.files?.[0]); event.target.value = ""; }} />
     </div> : null}
