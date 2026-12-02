@@ -6,7 +6,7 @@ import { useAppScreen, setAppScreen } from "../appScreen";
 import ActivityToasts from "../activity/ActivityToasts";
 import { openArea, openSection, useGameSection } from "../gameArea";
 import { translate, useI18n } from "../i18n";
-import { NEW_COLLECTION_SECTION, type NavigationPlaceId } from "./navigationTree";
+import { NEW_COLLECTION_SECTION, placeSections, type NavigationPlaceId } from "./navigationTree";
 import { collectionSectionId, createCollection, getCollections, openCollectionEditor } from "../collections/collections";
 import { CATALOG_ON_HOME, getNavigationSelection, playCollection, newsDestination, selectNavigationSection, shellMode, useNavigationSelection } from "./navigationSelection";
 import { showGameAccessCard } from "./gameAccessCard";
@@ -22,7 +22,7 @@ import { applyShellLook, clearShellLook, currentCssValue, useShellLook } from ".
 import "./navigation-shell.css";
 import "../templates/scene-fonts.css";
 import "./scene-frame.css";
-import { useBigPicture } from "../bigPicture";
+import { bigPictureActive, useBigPicture } from "../bigPicture";
 
 /**
  * Abrir un lugar del árbol: los cuatro modos por verbo (§3d) y los dos secundarios de la botonera. Cada uno lleva a
@@ -152,6 +152,31 @@ export default function NavigationShell() {
       document.documentElement.classList.remove("ga-navigation-shell");
       window.removeEventListener(ACTIVATION_CHANGED_EVENT, updateTier);
     };
+  }, []);
+
+  /**
+   * **Tab recorre las páginas del lugar en el que estás** (Seba, 2026-12-02): en Jugar, la grilla, los mazos, la colmena y
+   * cada colección (menos «+ Colección», que crea una); en Explorar, Administrar y Game Access, su segundo nivel. Mayús + Tab
+   * va para atrás. No se mete donde Tab sirve para moverse entre campos: configuración, diálogos, la barra y los campos.
+   */
+  const cycle = useRef({ mode, section: selectedSection, go: (_place: NavigationPlaceId, _section: string) => {} });
+  cycle.current = { mode, section: selectedSection, go: (place, section) => { if (place === mode) setAsked(section); openExistingSection(place, section); } };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || event.repeat) return;
+      const { mode: place, section, go } = cycle.current;
+      if (place === "settings" || bigPictureActive() || document.querySelector('[role="dialog"][aria-modal="true"], .ga-detail-overlay')) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role='textbox'], [role='dialog'], .ga-rail, .ga-float, .ga-pad-keyboard"))) return;
+      const pages = placeSections(place).filter(item => item.id !== NEW_COLLECTION_SECTION && reachable(place, item.id)).map(item => item.id);
+      if (pages.length < 2) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const at = Math.max(0, pages.indexOf(section));
+      go(place, pages[(at + (event.shiftKey ? -1 : 1) + pages.length) % pages.length]);
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, []);
 
   useEffect(() => {

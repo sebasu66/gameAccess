@@ -63,7 +63,6 @@ import { digitalCatalogService } from "./catalog/DigitalCatalog";
 import { getCatalogMode } from "./catalogMode";
 import { opensOn, startScreenUsed } from "./startupPreferences";
 import { digitalDownloadService } from "./catalog/DigitalDownloadService";
-import { TOGGLE_COLLECTION_EVENT } from "./LibraryInputController";
 import GameDetailMenu from "./GameDetailMenu";
 import GameInfoCard from "./GameInfoCard";
 import { playUiSound } from "./uiSounds";
@@ -668,18 +667,6 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
     if (detailOpen) setDetailOpen(false);
     if (libraryView === "catalog") setLibraryView(getCatalogMode() === "digital" ? "library" : "installed");
   }, [bigScreen, detailOpen, libraryView]);
-
-  // Tab (handled by LibraryInputController) flips between Catalog and Library.
-  useEffect(() => {
-    const toggle = () => {
-      if (bigPictureActive()) return;
-      setLibraryView(current => (current === "catalog" ? (getCatalogMode() === "digital" ? "library" : "installed") : "catalog"));
-      setSelectedGameId(null);
-      gridRef.current?.scrollTo({ top: 0 });
-    };
-    window.addEventListener(TOGGLE_COLLECTION_EVENT, toggle);
-    return () => window.removeEventListener(TOGGLE_COLLECTION_EVENT, toggle);
-  }, []);
 
   // Esc always backs out of a game's detail, even when the focus is not inside the library.
   useEffect(() => {
