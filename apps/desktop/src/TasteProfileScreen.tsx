@@ -90,14 +90,24 @@ export default function TasteProfileScreen() {
     </div>;
   };
 
+  const liked = rows.filter(row => row.rating === 1).length, disliked = rows.length - liked;
   return <div className="ga-taste">
-    {words(1)}
+    <aside className="ga-taste-help ga-stack">
+      <h2 className="ga-taste-help-title">{t("tasteHelpTitle")}</h2>
+      <p className="ga-hint">{t("tasteHow")}</p>
+      <ol className="ga-taste-steps">
+        <li>{t("tasteStep1")}</li>
+        <li>{t("tasteStep2")}</li>
+        <li>{t("tasteStep3")}</li>
+      </ol>
+      <p className="ga-taste-counts"><span data-side="liked"><ThumbsUp aria-hidden="true" />{liked}</span><span data-side="disliked"><ThumbsDown aria-hidden="true" />{disliked}</span></p>
+    </aside>
     {around(1)}
-    <div className="ga-taste-center ga-stack">
+    <div className="ga-taste-center">
       {art ? <img className="ga-taste-art" src={art} alt="" draggable={false} /> : null}
-      <p className="ga-hint ga-taste-how">{t("tasteHow")}</p>
     </div>
     {around(-1)}
+    {words(1)}
     {words(-1)}
     {all ? <GaArticle title={t(all === 1 ? "tasteLikes" : "tasteDislikes")} onClose={() => setAll(null)}>
       <ul className="ga-taste-all">{rows.filter(row => row.rating === all).map(row => <li key={row.id}>{item(row)}</li>)}</ul>

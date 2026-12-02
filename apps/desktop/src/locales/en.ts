@@ -72,6 +72,7 @@ export const en: Record<keyof typeof es, string> = {
   plusGateTitle: "This is a PLUS feature", plusGateText: "This feature comes with PLUS. You can see what each plan includes, or stay where you were.", plusGateSee: "See plans",
   tasteLikes: "You like", tasteDislikes: "You do not like", navDescTaste: "What you like and what you do not",
   tasteWriteLikes: "Write in your own words what you like in games, in {{max}} characters or less.", tasteWriteDislikes: "Write what you do not like or want to avoid, in {{max}} characters or less.",
+  tasteHelpTitle: "How your profile is built", tasteStep1: "Give a thumb up or down on the cards in the Store.", tasteStep2: "Write in your own words what you like and what you want to avoid.", tasteStep3: "With that, suggestions and AI search are ordered for you.",
   tasteHow: "Games show up here when you give them a thumb on their page. With your texts they guide AI suggestions and search: kept on this PC and sent with each request.", tasteMore: "+{{n}} more",
   colSearchToggle: "Search the collection",
   colEditTitle: "The collection", colEditLead: "Choose the games below, by genre or one by one. It has {{n}} now. Changes show right away.",

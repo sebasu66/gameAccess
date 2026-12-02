@@ -70,6 +70,7 @@ export const es = {
   plusGateTitle: "Es una función de PLUS", plusGateText: "Esta función viene con PLUS. Podés ver qué incluye cada plan o seguir donde estabas.", plusGateSee: "Ver planes",
   tasteLikes: "Te gusta", tasteDislikes: "No te gusta", navDescTaste: "Lo que te gusta y lo que no",
   tasteWriteLikes: "Escribí con tus palabras lo que te gusta de los juegos, en {{max}} caracteres o menos.", tasteWriteDislikes: "Escribí lo que no te gusta o querés evitar, en {{max}} caracteres o menos.",
+  tasteHelpTitle: "Cómo se arma tu perfil", tasteStep1: "Poné pulgar arriba o abajo en las fichas de la Tienda.", tasteStep2: "Escribí con tus palabras lo que te gusta y lo que querés evitar.", tasteStep3: "Con eso se ordenan las sugerencias y la búsqueda con IA.",
   tasteHow: "Los juegos aparecen acá cuando les ponés pulgar en su ficha. Con tus textos, orientan las sugerencias y la búsqueda con IA: se guardan en esta PC y viajan con cada pedido.", tasteMore: "+{{n}} más",
   colSearchToggle: "Buscar en la colección",
   colEditTitle: "La colección", colEditLead: "Elegí los juegos acá abajo, por género o uno por uno. Ahora tiene {{n}}. Los cambios se ven al instante.",
