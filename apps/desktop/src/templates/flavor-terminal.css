@@ -497,11 +497,11 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 @keyframes ga-hub-fill { from { fill-opacity: 0; } to { fill-opacity: .16; } }
 @keyframes ga-hub-unfill { from { fill-opacity: .16; } to { fill-opacity: 0; } }
 /* Las partículas de adentro de las letras: empiezan cuando el logo ya está dibujado, flotan hacia arriba y se desvanecen; muy suaves. */
-.ga-hub-word-dust circle { fill: #fff; opacity: 0; animation: ga-hub-dust var(--d) ease-in-out calc(var(--ga-hub-dust-start) + var(--o)) infinite both; }
+.ga-hub-word-dust circle { opacity: 0; animation: ga-hub-dust var(--d) ease-in-out calc(var(--ga-hub-dust-start) + var(--o)) infinite both; }
 .ga-hub-brand[data-phase="erase"] .ga-hub-word-dust { opacity: 0; }
 .ga-hub-word-dust { transition: opacity .6s ease; }
 .ga-hub-brand[data-paused] .ga-hub-word-dust circle { animation-play-state: paused; }
-@keyframes ga-hub-dust { 0% { opacity: 0; transform: translate(0, 8px); } 25% { opacity: var(--ga-hub-dust-alpha); } 75% { opacity: var(--ga-hub-dust-alpha); } 100% { opacity: 0; transform: translate(var(--dx), -16px); } }
+@keyframes ga-hub-dust { 0% { opacity: 0; transform: translate(0, 14px); } 25% { opacity: var(--ga-hub-dust-alpha); } 75% { opacity: var(--ga-hub-dust-alpha); } 100% { opacity: 0; transform: translate(var(--dx), -26px); } }
 /* El relleno, difuminado como el vidrio esmerilado de los iconos de las franjas: una copia clara de la letra, con blur, debajo del trazo. */
 .ga-hub-word-glow { fill: #fff; stroke: none; filter: blur(2px); opacity: .3; animation: ga-hub-glow var(--ga-hub-fill-time) ease-out calc(var(--ga-hub-step) * var(--i) + var(--ga-hub-letter)) both; }
 .ga-hub-brand[data-phase="erase"] .ga-hub-word-glow { animation: ga-hub-unglow calc(var(--ga-hub-fill-time) * .6) ease-in calc(var(--ga-hub-step) * var(--r)) both; }

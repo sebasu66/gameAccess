@@ -48,7 +48,7 @@ const BRAND_CELLS = 6;
 const dust = (seed: number, count: number, width: number) => {
   let x = seed * 9301 + 49297;
   const next = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
-  return Array.from({ length: count }, () => ({ x: 4 + next() * (width - 8), y: 12 + next() * 42, r: 0.5 + next() * 0.9, d: 7 + next() * 7, o: next() * 8, dx: (next() - 0.5) * 6 }));
+  return Array.from({ length: count }, () => ({ x: 4 + next() * (width - 8), y: 12 + next() * 42, r: 2 + next() * 3.2, d: 8 + next() * 8, o: next() * 8, dx: (next() - 0.5) * 6 }));
 };
 
 function BrandWord({ word, line }: { word: string; line: number }) {
@@ -61,6 +61,10 @@ function BrandWord({ word, line }: { word: string; line: number }) {
         <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".22" stopColor="currentColor" stopOpacity="1" />
         <stop offset=".78" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
       </linearGradient>
+      {/* Una esfera de vidrio: clara en el centro y transparente hacia el borde. */}
+      <radialGradient id={`${id}-orb`} cx=".38" cy=".34" r=".7">
+        <stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".55" stopColor="#fff" stopOpacity=".35" /><stop offset="1" stopColor="#fff" stopOpacity=".08" />
+      </radialGradient>
       <linearGradient id={`${id}-vguide`} gradientUnits="userSpaceOnUse" x1="0" y1="-26" x2="0" y2="90">
         <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".3" stopColor="currentColor" stopOpacity="1" />
         <stop offset=".7" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -78,7 +82,7 @@ function BrandWord({ word, line }: { word: string; line: number }) {
     </g>)}
     {/* Partículas flotando por dentro de las letras, muy suaves: se ven a través de ellas como una máscara. */}
     <g className="ga-hub-word-dust" clipPath={`url(#${id}-all)`}>
-      {dust(line + 3, word.length * 5, (word.length - 1) * BRAND_ADVANCE + 60).map((p, n) => <circle key={n} cx={p.x} cy={p.y} r={p.r} style={{ "--d": `${p.d}s`, "--o": `${p.o}s`, "--dx": `${p.dx}px` } as CSSProperties} />)}
+      {dust(line + 3, word.length * 3, (word.length - 1) * BRAND_ADVANCE + 60).map((p, n) => <circle key={n} cx={p.x} cy={p.y} r={p.r} fill={`url(#${id}-orb)`} style={{ "--d": `${p.d}s`, "--o": `${p.o}s`, "--dx": `${p.dx}px` } as CSSProperties} />)}
     </g>
   </svg>;
 }
