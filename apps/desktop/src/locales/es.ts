@@ -676,6 +676,7 @@ export const es = {
   sortReviewScore: "Puntuación",
   sortName: "Nombre",
   // Jugar: el orden, los favoritos y la vista son controles de la grilla, no subítems (Seba, 2026-11-19).
+  hideOwnedLabel: "Ocultar lo que ya tengo", hideOwnedOn: "Los juegos de tu librería no se muestran. Clic para verlos", hideOwnedOff: "Ocultar los juegos que ya tenés en tu librería",
   favoritesOnlyOn: "Solo tus favoritos. Clic para ver todos",
   favoritesOnlyOff: "Ver solo tus favoritos",
   viewLayoutAria: "Forma de ver la lista",

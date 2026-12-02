@@ -9,7 +9,7 @@ import { setCoverCardWidth } from "./coverSize";
 import { useI18n } from "./i18n";
 import CircularScrollbar from "./CircularScrollbar";
 import LibraryFilterDialog from "./LibraryFilterDialog";
-import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch } from "./CatalogFilterToolbar";
+import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch, HideOwnedSwitch } from "./CatalogFilterToolbar";
 import { createPortal, flushSync } from "react-dom";
 import LibrarySectionShelf from "./LibrarySectionShelf";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -53,6 +53,7 @@ import CatalogRefreshButton from "./CatalogRefreshButton";
 import { CLOSE_LIBRARY_MANAGER_EVENT, OPEN_LIBRARY_MANAGER_EVENT, setLibraryManagerShown } from "./libraryManagerNav";
 import { setAppScreen } from "./appScreen";
 import CatalogSpotlight from "./CatalogSpotlight";
+import { useHideOwned } from "./hideOwned";
 import { useBigPicture } from "./bigPicture";
 import { prefetchSpotlight } from "./spotlightSlides";
 import LibraryBento, { type LibraryPill } from "./LibraryBento";
@@ -97,6 +98,8 @@ interface DownloadGameCardProps {
   /** Discovery mode: the thumbs that show when the pointer rests on the card (DiscoverRate.tsx). */
   preference?: 1 | -1;
   onRate?: (game: CatalogGame, value: 1 | -1) => void;
+  /** The store: a place to discover games, so nothing about the player's library (its source, its size, its errors) shows on the card. */
+  discovery?: boolean;
 }
 
 /** A compressed game: its icon, what it takes on disk now and, faded, its real size. */
@@ -109,7 +112,7 @@ function FrozenSize({ entry }: { entry: LibraryGame }) {
   </div>;
 }
 
-const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected, status, pinned, favorite, onSelect, onContextMenu, preference, onRate }: DownloadGameCardProps) {
+const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected, status, pinned, favorite, onSelect, onContextMenu, preference, onRate, discovery }: DownloadGameCardProps) {
   const { t, locale } = useI18n();
   const shellRef = useRef<HTMLDivElement>(null);
   const artRef = useRef<HTMLSpanElement>(null);
@@ -167,10 +170,10 @@ const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected,
       <div className="ga-card-caption"><span>{game.name}</span>{game.release_date?.match(/\d{4}/)?.[0] ? <small>{game.release_date.match(/\d{4}/)![0]}</small> : null}</div>
       {/* Two downloads of one game can be different versions that cannot play online together: show which one this is. */}
       {/* The player's own name for it, or else the version as its download source names it ("SteamRIP · Game v1.2 - Repack"). */}
-      {entry && (entry.label || entry.source_title) ? <div className="ga-card-source" title={entry.label ? t("cardLabelHint", { name: game.name }) : t("cardSourceHint", { provider: entry.source_provider || t("cardSourceUnknown"), title: entry.source_title ?? "" })}>
+      {!discovery && entry && (entry.label || entry.source_title) ? <div className="ga-card-source" title={entry.label ? t("cardLabelHint", { name: game.name }) : t("cardSourceHint", { provider: entry.source_provider || t("cardSourceUnknown"), title: entry.source_title ?? "" })}>
         {entry.label || [entry.source_provider, entry.source_title].filter(Boolean).join(" · ")}</div> : null}
-      {entry?.frozen ? <FrozenSize entry={entry} /> : null}
-      {flag ? <div className="ga-card-flag" title={flag.warning}>⚠ {flag.issues.some(issue => issue.code === "error") ? (locale === "en" ? "Has an error: needs processing" : "Con error: hay que procesarlo") : (locale === "en" ? "Outside the standard: needs processing" : "Fuera de estándar: hay que procesarlo")}</div>
+      {!discovery && entry?.frozen ? <FrozenSize entry={entry} /> : null}
+      {discovery ? null : flag ? <div className="ga-card-flag" title={flag.warning}>⚠ {flag.issues.some(issue => issue.code === "error") ? (locale === "en" ? "Has an error: needs processing" : "Con error: hay que procesarlo") : (locale === "en" ? "Outside the standard: needs processing" : "Fuera de estándar: hay que procesarlo")}</div>
         // A game that was tried here and did not open: the same warning, with the reason in its tooltip.
         : entry?.run_check?.state === "cantRun" ? <div className="ga-card-flag" title={t("bentoCantRun", { why: entry.run_check.detail })}>⚠ {t("cardCantRun")}</div> : null}
     </div>
@@ -235,7 +238,8 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const section = props.section ?? { id: "catalog" as const, title: t("tabCatalog"), games: props.games, total: props.catalogTotal };
   const view = props.view ?? "catalog";
   // Discovery mode: a game the player said no to is not offered again.
-  const offered = view === "catalog" && props.onPreference && !props.aiReasons ? section.games.filter(game => props.preferences?.[game.id] !== -1 || props.isInstalled?.(game)) : section.games;
+  const hideOwned = useHideOwned();
+  const offered = view === "catalog" && props.onPreference && !props.aiReasons ? section.games.filter(game => !(hideOwned && props.isInstalled?.(game)) && (props.preferences?.[game.id] !== -1 || props.isInstalled?.(game))) : section.games;
   const displaySection = props.catalogUnavailable && view === "catalog"
     ? { ...section, games: offered, total: props.catalogTotal ?? section.total, emptyMessage: t("catalogUnavailable") }
     : { ...section, games: offered, total: props.catalogTotal ?? section.total };
@@ -599,13 +603,13 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     onSortChange={onSortChange}
     onFiltersChange={onSearchFiltersChange}
     onOpenFilters={() => setFiltersOpen(true)}
-    trailing={view === "catalog" ? <AiSearchSwitch /> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} /></> : null}
+    trailing={view === "catalog" ? <><HideOwnedSwitch /><AiSearchSwitch /></> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} /></> : null}
   />;
   const aiReasons = view === "catalog" ? props.aiReasons : undefined;
   const rateRef = useRef(props.onPreference);
   rateRef.current = props.onPreference;
   const rate = useCallback((game: CatalogGame, value: 1 | -1) => { rememberTasteGame(game); rateRef.current?.(game.id, value); }, []);
-  const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} preference={props.preferences?.[game.id]} onRate={view === "catalog" && props.onPreference ? rate : undefined} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
+  const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} preference={props.preferences?.[game.id]} onRate={view === "catalog" && props.onPreference ? rate : undefined} discovery={view === "catalog"} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
   const backToTop = showBackToTop ? <button type="button" className="library-back-to-top" onClick={returnToTop} aria-label={t("uiVolverArriba")} title={t("uiVolverArriba")}><ArrowUpToLine size={17} /><span>{t("uiVolverArriba")}</span></button> : null;
 
   return (

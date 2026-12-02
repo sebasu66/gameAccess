@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { ArrowUpDown, Hexagon, LayoutGrid, Layers, Sparkles, Star, X } from "lucide-react";
+import { ArrowUpDown, EyeOff, Hexagon, LayoutGrid, Layers, Sparkles, Star, X } from "lucide-react";
 import type { LibraryLayout } from "./librarySections";
 import FilledIcon from "./FilledIcon";
 import { activeFilterTags, setCriterionState, type FilterTagGroup } from "./LibraryFilterDialog";
@@ -11,6 +11,7 @@ import { useI18n } from "./i18n";
 import { GaIconButton } from "./components/ga/Buttons";
 import { setPersonalOrder, unlockCelebrated, usePersonalOrder } from "./personalOrder";
 import { setAiSearchMode, useAiSearch } from "./aiSuggestions";
+import { setHideOwned, useHideOwned } from "./hideOwned";
 import { OPEN_PREMIUM_EVENT } from "./PremiumEntry";
 import { gsap, motionOk } from "./motion/gsap";
 import { playUnlockChime } from "./uiSounds";
@@ -72,6 +73,16 @@ export function AiSearchSwitch() {
   const tip = t(ai.on ? "aiSearchOn" : "aiSearchOff");
   return <button type="button" className={`ga-cube ga-personal-order${ai.on ? " is-on" : ""}`} aria-pressed={ai.on} aria-label={`${label}. ${tip}`} title={tip}
     onClick={() => setAiSearchMode(!ai.on)}><Sparkles size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
+}
+
+/** The store's switch to leave out the games the player already has (hideOwned.ts). */
+export function HideOwnedSwitch() {
+  const { t } = useI18n();
+  const on = useHideOwned();
+  const label = t("hideOwnedLabel");
+  const tip = t(on ? "hideOwnedOn" : "hideOwnedOff");
+  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`} title={tip}
+    onClick={() => setHideOwned(!on)}><EyeOff size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
 }
 
 /**
