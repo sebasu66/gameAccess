@@ -279,7 +279,7 @@
   /* Lo que la separa del marco: casi tocándolo (22px desde el borde de la ventana con el marco de hoy). */
   /* La barra se pega al marco y su fondo es apenas mas ancho que una fila: esos pocos pixeles son los que dicen
      donde termina la pieza. Y el contenido arranca cerca, sin el respiro grande de antes (Seba, 2026-11-27). */
-  --ga-rail-edge: 4px; --ga-rail-pad: 3px; --ga-rail-radius: 14px; --ga-rail-gap: clamp(14px, 1.4vw, 28px);
+  --ga-rail-edge: 4px; --ga-rail-bleed: 40px; --ga-rail-top-gap: 22px; --ga-rail-pad: 3px; --ga-rail-radius: 14px; --ga-rail-gap: clamp(14px, 1.4vw, 28px);
   --ga-rail-row-h: 52px; --ga-rail-row-pad: 16px; --ga-rail-row-gap: 12px;
   --ga-rail-size: 16px; --ga-rail-icon: 22px; --ga-rail-bar: 4px;
   --ga-rail-sub-h: 52px; --ga-rail-sub-icon: 22px; --ga-rail-sub-pad: 25px; --ga-rail-toggle-h: 52px;

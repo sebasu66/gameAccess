@@ -28,7 +28,8 @@ html.ga-navigation-shell[data-ga-rail] {
      empiezan las demás columnas hasta donde terminan, arriba de la barra de estado. La tira de teclas del marco ya
      no está, así que puede arrancar arriba de todo (Seba, 2026-11-26). */
   position: fixed; left: calc(var(--ga-frame-left, 0px) + var(--ga-rail-edge));
-  top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
+  top: calc(var(--ga-nav-top) - var(--ga-rail-bleed)); bottom: var(--ga-nav-bottom);
+  padding-top: calc(var(--ga-rail-bleed) + var(--ga-rail-top-gap));
   width: calc(var(--ga-rail-span) + 2 * var(--ga-rail-pad)); z-index: 8; box-sizing: border-box;
   display: flex; flex-direction: column; overflow: visible;
   /* Su propio fondo: gris oscuro liso, apenas mas ancho que una fila, con un filo que marca el limite. */
@@ -37,7 +38,8 @@ html.ga-navigation-shell[data-ga-rail] {
   border: var(--ga-nav-line-w) solid var(--ga-rail-line);
   color: var(--ga-nav-shell-ink);
 }
-.ga-rail-places { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ga-rail-top { flex: none; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ga-rail-places { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin: auto 0; padding: 0; list-style: none; }
 /*
  * Si aun con dos lugares abiertos las filas no entran —una ventana baja—, la lista se desliza en vez de encimarse
  * con las teclas del pie (Seba, 2026-11-27). **Solo entonces**: una caja que se desliza recorta lo que sobresale, y
@@ -104,7 +106,9 @@ html.ga-navigation-shell[data-ga-rail] {
 /* Jugar: último de la lista, separado apenas de los demás, y con su verde puesto esté elegido o no. */
 .ga-rail-group[data-place="play"] { margin-top: var(--ga-rail-apart); }
 .ga-rail-group[data-place="play"] > .ga-rail-place .ga-rail-icon { color: var(--ga-rail-group); }
-.ga-rail-toggle { flex: none; margin-top: auto; }
+/* Big Screen: anclado abajo, sobre el botón de plegar. El de plegar no es parte de la navegación, solo cambia el ancho de la barra: va aparte, con una raya finita. */
+.ga-rail-big { flex: none; }
+.ga-rail-toggle { flex: none; margin-top: var(--ga-space-2); border-top: 1px solid var(--ga-rail-line); border-radius: 0; }
 
 /* Ancha: aparecen los nombres y las filas se alinean a la izquierda. Es lo único que cambia. */
 html[data-ga-rail="wide"] .ga-rail-label { display: block; }

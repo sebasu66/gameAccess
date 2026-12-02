@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Maximize, Minimize, PanelLeft } from "lucide-react";
+import { gsap } from "../motion/gsap";
 import { requestBigPicture, useBigPicture } from "../bigPicture";
 import { openSection } from "../gameArea";
 import { usePlus } from "../kidMode";
@@ -41,7 +42,16 @@ const PLACES = [...NAVIGATION, ...SECONDARY] as readonly {
 }[];
 /** Jugar va último de la lista, con una separación de los demás. */
 const APART: NavigationPlaceId = "play";
-const ORDER = [...PLACES.filter(each => each.id !== APART), ...PLACES.filter(each => each.id === APART)];
+/** Arriba, anclados: Configuración y, debajo, Game Access. En el medio, centrados en vertical: Explorar, Librería y Jugar. */
+const TOP: readonly NavigationPlaceId[] = ["settings", "gameAccess"];
+const MIDDLE = [...PLACES.filter(each => each.id !== APART && !TOP.includes(each.id)), ...PLACES.filter(each => each.id === APART)];
+const TOP_PLACES = TOP.map(id => PLACES.find(each => each.id === id)!).filter(Boolean);
+
+/** Al tocar un modo, su dibujo rebota: nace chico y se asienta. */
+const bounce = (event: { currentTarget: HTMLElement }) => {
+  const icon = event.currentTarget.querySelector(".ga-rail-icon");
+  if (icon) gsap.fromTo(icon, { scale: 0.55, rotate: -14 }, { scale: 1, rotate: 0, duration: 0.7, ease: "back.out(3.2)", overwrite: true });
+};
 
 /** Los lugares que son una sola página: se entra tocándolos, sin desplegar secciones. */
 const SINGLE_PAGE: ReadonlySet<NavigationPlaceId> = new Set<NavigationPlaceId>(["gameAccess"]);
@@ -146,7 +156,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
     const open = opened.includes(each.id);
     if (SINGLE_PAGE.has(each.id)) return <li key={each.id} className="ga-rail-group" data-place={each.id} data-here={here || undefined}
       style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
-      <button type="button" className="ga-rail-item ga-rail-place" aria-current={here ? "page" : undefined} aria-label={t(each.label)}
+      <button type="button" className="ga-rail-item ga-rail-place" aria-current={here ? "page" : undefined} aria-label={t(each.label)} onPointerDown={bounce}
         onClick={() => { showGameAccessCard(null); if (!here) onSection(each.id, each.sections[0].id); }}>
         <span className="ga-rail-icon" aria-hidden="true">{NAV_RAIL_ICONS[each.id]}</span>
         <span className="ga-rail-label">{t(each.label)}</span>
@@ -155,7 +165,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
     </li>;
     return <li key={each.id} className="ga-rail-group" data-place={each.id} data-open={open || undefined} data-here={here || undefined}
       style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
-      <button type="button" className="ga-rail-item ga-rail-place" aria-expanded={open} aria-label={t(each.label)}
+      <button type="button" className="ga-rail-item ga-rail-place" aria-expanded={open} aria-label={t(each.label)} onPointerDown={bounce}
         onClick={() => toggle(each.id)}>
         <span className="ga-rail-icon" aria-hidden="true">{NAV_RAIL_ICONS[each.id]}</span>
         <span className="ga-rail-label">{t(each.label)}</span>
@@ -186,7 +196,8 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
   };
 
   return <nav className="ga-rail" ref={root} aria-label={t("navModesAria")}>
-    <ul className="ga-rail-places" ref={list}>{ORDER.map(group)}</ul>
+    <ul className="ga-rail-top">{TOP_PLACES.map(group)}</ul>
+    <ul className="ga-rail-places" ref={list}>{MIDDLE.map(group)}</ul>
     {/* Big Picture al pie, al lado del que pliega la barra: es lo unico que se rescato de la botonera del marco,
         que quedo redundante con esta barra (Seba, 2026-11-27). No es un lugar del arbol —no se «esta» en Big
         Picture, se entra y se sale—, por eso va suelto aca abajo y no entre los modos. */}
