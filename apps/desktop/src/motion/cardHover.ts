@@ -7,6 +7,12 @@ import { useEffect, type RefObject } from "react";
 import { gsap, motionOk } from "./gsap";
 import { setAmbient } from "./ambient";
 
+/** How much the card under the pointer grows: the grid's cards come forward (--ga-card-hover-scale of the base); the catalog's covers only breathe. */
+function growthOf(card: HTMLElement): number {
+  if (!card.classList.contains("ga-bento-card")) return 1.03;
+  return Number.parseFloat(getComputedStyle(card).getPropertyValue("--ga-card-hover-scale")) || 1.03;
+}
+
 function artOf(card: HTMLElement): HTMLElement {
   return card.querySelector<HTMLElement>(".library-room-card-art") ?? card;
 }
@@ -24,7 +30,7 @@ export function useCardHover(container: RefObject<HTMLElement>): void {
       if (!motionOk() || card.closest(".surface-display, .surface-tablet") || card.dataset.revealing) return;
       let glare = art.querySelector<HTMLElement>(":scope > .ga-glare");
       if (!glare) { glare = document.createElement("span"); glare.className = "ga-glare"; glare.setAttribute("aria-hidden", "true"); art.append(glare); }
-      gsap.to(art, { y: -8, scale: 1.03, transformPerspective: 800, duration: .4, ease: "power3.out", overwrite: "auto" });
+      gsap.to(art, { y: -8, scale: growthOf(art), transformPerspective: 800, duration: .4, ease: "power3.out", overwrite: "auto" });
       gsap.to(glare, { opacity: 1, duration: .3 });
     };
     const leave = (card: HTMLElement) => {
