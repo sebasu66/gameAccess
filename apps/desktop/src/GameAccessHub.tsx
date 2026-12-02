@@ -44,6 +44,13 @@ const CHANGE_LABELS: Record<ChangeKind, TranslationKey> = { new: "changeNew", im
 /** Una palabra de la marca dibujada como en las hojas del portón: contorno finito que se traza, interior casi transparente. */
 const BRAND_ADVANCE = 53;
 const BRAND_CELLS = 6;
+/** Las partículas que flotan adentro de las letras: posiciones fijas (siempre las mismas) para que no salten al volver a dibujar. */
+const dust = (seed: number, count: number, width: number) => {
+  let x = seed * 9301 + 49297;
+  const next = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  return Array.from({ length: count }, () => ({ x: 4 + next() * (width - 8), y: 12 + next() * 42, r: 0.5 + next() * 0.9, d: 7 + next() * 7, o: next() * 8, dx: (next() - 0.5) * 6 }));
+};
+
 function BrandWord({ word, line }: { word: string; line: number }) {
   const width = (BRAND_CELLS - 1) * BRAND_ADVANCE + 60;
   const id = useId().replace(/:/g, "");
@@ -59,6 +66,7 @@ function BrandWord({ word, line }: { word: string; line: number }) {
         <stop offset=".7" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
       </linearGradient>
     </defs>
+    <clipPath id={`${id}-all`}>{[...word].map((letter, index) => <path key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} d={SKETCH_GLYPHS[letter]} />)}</clipPath>
     <g className="ga-hub-word-guides is-vertical">{Array.from({ length: word.length - 1 }, (_, n) => n * BRAND_ADVANCE + 56.5).map(x => <line key={x} x1={x} y1="-26" x2={x} y2="90" stroke={`url(#${id}-vguide)`} />)}</g>
     <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="0" y1={y} x2={width} y2={y} stroke={`url(#${id}-guide)`} />)}</g>
     {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
@@ -68,6 +76,10 @@ function BrandWord({ word, line }: { word: string; line: number }) {
       <clipPath id={`${id}-${index}`}><path d={SKETCH_GLYPHS[letter]} /></clipPath>
       <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} clipPath={`url(#${id}-${index})`} />
     </g>)}
+    {/* Partículas flotando por dentro de las letras, muy suaves: se ven a través de ellas como una máscara. */}
+    <g className="ga-hub-word-dust" clipPath={`url(#${id}-all)`}>
+      {dust(line + 3, word.length * 5, (word.length - 1) * BRAND_ADVANCE + 60).map((p, n) => <circle key={n} cx={p.x} cy={p.y} r={p.r} style={{ "--d": `${p.d}s`, "--o": `${p.o}s`, "--dx": `${p.dx}px` } as CSSProperties} />)}
+    </g>
   </svg>;
 }
 
