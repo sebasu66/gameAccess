@@ -444,7 +444,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   return (
     <div className="ga-bento-wrap">
       {infoTarget ? createPortal(summary, infoTarget) : null}
-      <div ref={grid} className="ga-bento" data-framed={framed || undefined} style={{ "--ga-bento-row": `${rowHeight}px`, "--ga-bento-columns": columns * PORTRAIT_SPAN, "--ga-bento-wide": `${wideHeight}px`, "--ga-bento-gap": `${columnGap}px`, "--ga-bento-col-w": `${columnWidth}px`, gridTemplateRows: layout.tracks.map(track => (track === "label" ? "0px" : track === "wide" ? "var(--ga-bento-wide)" : "var(--ga-bento-row)")).join(" ") } as CSSProperties}>
+      <div ref={grid} className="ga-bento" data-framed={framed || undefined} style={{ "--ga-bento-row": `${rowHeight}px`, "--ga-bento-columns": columns * PORTRAIT_SPAN, "--ga-bento-span": PORTRAIT_SPAN, "--ga-bento-wide": `${wideHeight}px`, "--ga-bento-gap": `${columnGap}px`, "--ga-bento-col-w": `${columnWidth}px`, gridTemplateRows: layout.tracks.map(track => (track === "label" ? "0px" : track === "wide" ? "var(--ga-bento-wide)" : "var(--ga-bento-row)")).join(" ") } as CSSProperties}>
         {layout.sections.map(section => (
           <div key={`section-${section.kind}`} className="ga-bento-divider" data-collapsed={section.collapsed || undefined} style={{ gridColumn: "1 / -1", gridRow: section.row }}>
             <button type="button" aria-expanded={!section.collapsed} onClick={() => toggleGroup(section.kind)}>

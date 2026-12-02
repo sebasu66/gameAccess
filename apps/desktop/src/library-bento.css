@@ -130,12 +130,14 @@
 .ga-bento[data-framed] .ga-bento-card:not([data-kind="deep"]) .ga-bento-cover::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--ga-group-lift-reach); pointer-events: none; background: linear-gradient(to bottom, rgb(255 255 255 / var(--ga-group-lift)), transparent); mix-blend-mode: overlay; transition: opacity .3s; }
 .ga-bento[data-framed] .ga-bento-card:is(:hover, :focus-visible, [aria-current="true"]) .ga-bento-cover::after { opacity: 0; }
 /* The buttons that carry a genre's row a screen of cards to the side. */
-.ga-bento-stripwrap { position: relative; min-width: 0; }
-.ga-bento-stripwrap > .ga-bento-strip { height: 100%; }
+/* A grid, so the strip inside stretches over the three rows exactly as it did as a grid item itself (its negative margins keep the card height). */
+.ga-bento-stripwrap { position: relative; display: grid; min-width: 0; }
 .ga-bento-strip-arrow { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: var(--ga-strip-arrow); height: var(--ga-strip-arrow); padding: 0; border: 1px solid color-mix(in srgb, var(--ga-group-light) 55%, transparent); border-radius: 50%; background: color-mix(in srgb, #000 62%, transparent); color: var(--ga-group-light); cursor: pointer; transform: translateY(-50%); transition: background .2s, transform .2s; }
 .ga-bento-strip-arrow[data-side="before"] { left: calc(-1 * var(--ga-strip-arrow) / 3); }
 .ga-bento-strip-arrow[data-side="after"] { right: calc(-1 * var(--ga-strip-arrow) / 3); }
 .ga-bento-strip-arrow:hover, .ga-bento-strip-arrow:focus-visible { background: color-mix(in srgb, var(--ga-group-light) 30%, #000); transform: translateY(-50%) scale(1.08); outline: none; }
 /* A genre with very many games: one row that runs to the right (the cards keep the width of a column). */
-.ga-bento-strip { display: flex; gap: var(--ga-bento-gap); min-width: 0; margin-block: calc(-1 * var(--ga-strip-pad)) calc(-3 * var(--ga-strip-pad)); padding-block: var(--ga-strip-pad) calc(3 * var(--ga-strip-pad)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: thin; }
-.ga-bento-strip .ga-bento-slot { flex: 0 0 var(--ga-bento-col-w); scroll-snap-align: start; }
+.ga-bento-strip { display: flex; gap: var(--ga-bento-gap); min-width: 0; margin-block: calc(-1 * var(--ga-strip-pad)) calc(-3 * var(--ga-strip-pad)); padding-block: var(--ga-strip-pad) calc(3 * var(--ga-strip-pad)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
+.ga-bento-strip::-webkit-scrollbar { display: none; }
+/* A card in the row is as wide as one in the grid: the tracks it spans and the gaps between them. */
+.ga-bento-strip .ga-bento-slot { flex: 0 0 calc(var(--ga-bento-span) * (100% - (var(--ga-bento-columns) - 1) * var(--ga-bento-gap)) / var(--ga-bento-columns) + (var(--ga-bento-span) - 1) * var(--ga-bento-gap)); scroll-snap-align: start; }
