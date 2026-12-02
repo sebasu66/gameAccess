@@ -16,6 +16,38 @@ export function daysSinceRelease(date: string | null | undefined, now = Date.now
   return Math.floor((now - time) / 86400000);
 }
 
+/** The colour that prevails in a picture (its average, a little more vivid); null when the picture cannot be read. */
+const tints = new Map<string, Promise<string | null>>();
+function prevailingColor(url: string): Promise<string | null> {
+  let found = tints.get(url);
+  if (!found) {
+    found = new Promise<string | null>(resolve => {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onerror = () => resolve(null);
+      image.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 24; canvas.height = 8;
+          const context = canvas.getContext("2d", { willReadFrequently: true });
+          if (!context) { resolve(null); return; }
+          context.drawImage(image, 0, 0, 24, 8);
+          const { data } = context.getImageData(0, 0, 24, 8);
+          let r = 0, g = 0, b = 0;
+          for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
+          const n = data.length / 4;
+          // Lifted to a medium brightness: the average of a dark picture alone would not show as a colour.
+          const lift = Math.min(2.4, 120 / Math.max(1, r / n, g / n, b / n));
+          resolve(`rgb(${Math.round(r / n * lift)} ${Math.round(g / n * lift)} ${Math.round(b / n * lift)})`);
+        } catch { resolve(null); }
+      };
+      image.src = url;
+    });
+    tints.set(url, found);
+  }
+  return found;
+}
+
 /**
  * Banner at the top of the catalog: the games the Steam store features now (or, without them, the ones that came out
  * these days), one at a time. The slides (game and a wide image that really loads) are fetched early
@@ -63,6 +95,27 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
     document.documentElement.dataset.gaSpotlight = "";
     return () => { delete document.documentElement.dataset.gaSpotlight; };
   }, []);
+  // The picture starts where the search field ends; the colour that prevails in it fills the space on its left.
+  useEffect(() => {
+    const box = root.current;
+    if (!box) return undefined;
+    const place = () => {
+      const field = box.parentElement?.querySelector<HTMLElement>(".search-box");
+      if (field) box.style.setProperty("--ga-spotlight-art-left", `${Math.max(0, Math.round(field.getBoundingClientRect().right - box.getBoundingClientRect().left))}px`);
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [game?.id]);
+  const picture = layers[front];
+  useEffect(() => {
+    const box = root.current;
+    if (!box || !picture) return undefined;
+    let alive = true;
+    void prevailingColor(picture).then(color => { if (alive && color) box.style.setProperty("--ga-spotlight-tint", color); });
+    return () => { alive = false; };
+  }, [picture]);
   // A slow drift of the picture with the pointer: the letters of the fallback title show a different part of it.
   const drift = (event: React.PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
