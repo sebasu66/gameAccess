@@ -132,3 +132,6 @@ apps/desktop/preview-art/
 
 # Capturas del recorrido automatico: muestran juegos y cuentas reales
 recorrido-capturas/
+
+# Imagenes de ejemplo y referencia: no son parte del proyecto
+examples/
