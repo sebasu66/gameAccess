@@ -46,9 +46,10 @@ export default function SceneContentTitle({ mode, section }: { mode: NavigationP
   // que la aplicación tenga un solo formato (Seba, 2026-11-28).
   // Y al costado, el lugar fijo del lápiz de editar (components/ga/EditToggle.tsx): el mismo en todas las pantallas.
   return <div className="ga-scene-content-title" ref={ref}>
-    <div className="ga-scene-content-head">
-      {mode === "gameAccess" ? null : <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
-        trail={[t(current.label)]} current={chosen.text ?? t(chosen.label)} />}
+    <div className="ga-scene-content-head" data-over-art={mode === "gameAccess" || undefined}>
+      {/* En Game Access el camino es solo el nombre de la pantalla, pero el lugar está reservado igual que en las demás. */}
+      <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
+        trail={mode === "gameAccess" ? [] : [t(current.label)]} current={mode === "gameAccess" ? t(current.label) : chosen.text ?? t(chosen.label)} />
       <div className="ga-edit-slot" ref={editSlotRef} />
     </div>
     {/* The third level is not here: it hangs off the item of the navigation menu (§4.53, SubmodeLens.tsx). */}
