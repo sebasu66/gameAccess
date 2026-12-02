@@ -11,8 +11,7 @@
 .ga-hub-brand { display: flex; flex-direction: column; gap: var(--ga-hub-brand-gap); width: var(--ga-hub-brand-w); }
 .ga-hub-word { display: block; width: 100%; height: auto; overflow: visible; }
 .ga-hub-lead { padding-top: var(--ga-space-3); }
-/* Una marca técnica donde iría la sangría: un paralelogramo inclinado, como las diagonales de las franjas. */
-.ga-hub-lead::before { content: ""; display: inline-block; width: var(--ga-hub-mark-w); height: var(--ga-hub-mark-h); margin-inline-end: var(--ga-space-2); background: currentColor; clip-path: polygon(0 0, 70% 0, 100% 100%, 30% 100%); vertical-align: baseline; }
+.ga-hub-mark { display: inline-block; width: var(--ga-hub-mark-w); height: var(--ga-hub-mark-h); margin-inline-end: var(--ga-space-2); fill: currentColor; vertical-align: -.05em; }
 /* Dentro de una sección abierta: sin recuadros propios ni el título repetido, y los formularios al medio. */
 .ga-slant-content :is(.ga-help-contact, .ga-home-welcome-body) { width: 100%; max-width: none; margin-inline: 0; }
 .ga-account-id { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ga-space-3); align-items: center; }

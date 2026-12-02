@@ -54,7 +54,12 @@ function BrandWord({ word, line }: { word: string; line: number }) {
         <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".22" stopColor="currentColor" stopOpacity="1" />
         <stop offset=".78" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
       </linearGradient>
+      <linearGradient id={`${id}-vguide`} gradientUnits="userSpaceOnUse" x1="0" y1="-26" x2="0" y2="90">
+        <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".3" stopColor="currentColor" stopOpacity="1" />
+        <stop offset=".7" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
+      </linearGradient>
     </defs>
+    <g className="ga-hub-word-guides is-vertical">{[2, 2 + (word.length - 1) * BRAND_ADVANCE + 56].map(x => <line key={x} x1={x} y1="-26" x2={x} y2="90" stroke={`url(#${id}-vguide)`} />)}</g>
     <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="0" y1={y} x2={width} y2={y} stroke={`url(#${id}-guide)`} />)}</g>
     {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
       <path className="ga-hub-word-glow" d={SKETCH_GLYPHS[letter]} />
@@ -181,7 +186,11 @@ export default function GameAccessHub() {
         <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={!focused && settled ? "" : undefined}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
         {name ? <span className="ga-hub-who">{name}</span> : null}
       </h2>
-      <p className="ga-hub-lead">{t("hubLead")}</p>
+      <p className="ga-hub-lead">
+        {/* Marca de inicio de párrafo: un bloque macizo y tres trazos inclinados que se aflojan, como una señal de avance. */}
+        <svg className="ga-hub-mark" viewBox="0 0 40 12" aria-hidden="true"><path d="M3 0h8l-3 12H0z" /><path d="M14 0h3l-3 12h-3z" opacity=".75" /><path d="M20 0h2l-3 12h-2z" opacity=".5" /><path d="M25 0h1.5l-3 12H22z" opacity=".3" /><path d="M30 5.2h10v1.6H30z" opacity=".55" /></svg>
+        {t("hubLead")}
+      </p>
     </>} items={GAME_ACCESS_CARDS.map(id => ({
       id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), artFocus: featureArtFocus(CARDS[id].art), artPlace: featureArtPlace(CARDS[id].art), size: CARDS[id].size, tint: navColor(palette, PLACE[id]),
       content: <CardBody card={id} />,
