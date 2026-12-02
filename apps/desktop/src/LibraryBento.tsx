@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import GameInfoCard from "./GameInfoCard";
 import { AlertTriangle, ChevronRight, Download, Info, Play, SlidersHorizontal, Archive } from "lucide-react";
@@ -37,6 +37,8 @@ const ROW_GAP = 44;
 const LANDSCAPE = 215 / 460;
 /** The grid counts half columns: a portrait spans two, a game to install three (1.5 times as wide). */
 const PORTRAIT_SPAN = 2, WIDE_SPAN = 3;
+/** Games from which a genre is one horizontal strip (Netflix style) instead of many lines. */
+const STRIP_FROM = 15;
 const gridColumn = (kind: BentoKind, column: number, span = 1) => kind === "pending" ? `${(column - 1) * WIDE_SPAN + 1} / span ${WIDE_SPAN}` : `${(column - 1) * PORTRAIT_SPAN + 1} / span ${PORTRAIT_SPAN * span}`;
 /** Which group of the library is shown: all of them, or only one (the three buttons on the filter strip). */
 export type LibraryPill = "all" | BentoKind;
@@ -184,6 +186,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   const [rowHeight, setRowHeight] = useState(84);
   const [wideHeight, setWideHeight] = useState(90);
   const [columnGap, setColumnGap] = useState(28);
+  const [columnWidth, setColumnWidth] = useState(180);
 
   const cards = useMemo<Card[]>(() => {
     // The library manager's rows grouped by game: a game in two folders has two rows, and gets two cards.
@@ -252,6 +255,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       const half = (width - gap * (cols * PORTRAIT_SPAN - 1)) / (cols * PORTRAIT_SPAN);
       setAutoColumns(auto);
       setColumnGap(gap);
+      setColumnWidth(columnWidth);
       // Whole rows only: how many fit the free space (two to four), and the row height that fills it exactly (rowSnap.ts).
       const natural = bentoRowHeight(columnWidth, ROW_GAP);
       const scroller = host.closest<HTMLElement>(".library-section-scroll");
@@ -308,12 +312,14 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         groups.set(title, [...(groups.get(title) ?? []), card]);
       }
       const list = [...groups].sort(([a], [b]) => Number(a === noGenre) - Number(b === noGenre) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
-      return { ...bigPictureGroups(list, columns, true), sections: [] };
+      return { ...bigPictureGroups(list, columns, { pack: true, stripFrom: STRIP_FROM }), sections: [] };
     }
     return { ...bentoSections(cards.map(card => ({ kind: card.kind, value: card })), columns, pill !== "all" ? new Set<BentoKind>() : collapsed, Math.floor(columns * PORTRAIT_SPAN / WIDE_SPAN)), marks: [] as BentoGroupMark[] };
   }, [cards, found, order, noGenre, columns, collapsed, bigPicture, pill, gridPrefs.group, t]);
   useEffect(() => { if (bigPicture) setMenuFor(null); }, [bigPicture]);
   const placed = layout.placements;
+  const strips = "strips" in layout ? layout.strips : [];
+  const framed = !bigPicture && gridPrefs.group === "genre";
   const sectionNames: Record<BentoKind, string> = { ready: t("bentoSectionReady"), deep: t("bentoSectionDeep"), pending: t("bentoSectionPending") };
 
   // Sliding window: only the cards on screen plus one card row above and below are mounted; the grid keeps every row,
@@ -358,7 +364,8 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   }, [placed, tops, rowHeight, wideHeight, band, columns, selectedId, menuFor]);
   // Cards reveal themselves in batches as they scroll into view (GSAP's official ScrollTrigger.batch demo).
   useRowSnap(grid, ".ga-bento-slot:not([data-leaving])");
-  useBatchReveal(grid, ".ga-bento-slot:not([data-leaving])", shown, tops, { effect: gridPrefs.effect, speed: gridPrefs.speed });
+  const revealKey = useMemo(() => ({ shown, strips }), [shown, strips]);
+  useBatchReveal(grid, ".ga-bento-slot:not([data-leaving])", revealKey, tops, { effect: gridPrefs.effect, speed: gridPrefs.speed });
 
   // Flip only when the set of cards really changes (one added, removed or moved to another group): never when the
   // library appears (it would fight the 3D turn), on resize, on a download's progress or when a group opens or closes.
@@ -414,10 +421,30 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}</span>
     {bigPicture ? null : <GaEditToggle editing={editingGrid} hint={t("gridEdit")} onToggle={() => (editingGrid ? cancelGridEdit() : startGridEdit())} />}
   </>;
+  const renderSlot = (card: Card, style?: CSSProperties) => (
+    <div key={card.key} className="ga-bento-slot" style={style}
+      onPointerEnter={() => rest(card.key)} onPointerLeave={() => leave(card.key)} onFocus={() => setDotFor(card.key)}>
+      <BentoCard card={card} index={indexes.get(card.game.id) ?? 0} selected={card.game.id === selectedId} picking={picking} onSelect={onSelect} onFlip={openMenu} onManage={onManage} onPlay={onPlay} />
+      <MenuDot shown={dotFor === card.key && !menuFor} label={t("flipMenuLabel", { name: card.game.name })}
+        onOpen={event => { const slot = (event.currentTarget as HTMLElement).closest<HTMLElement>(".ga-bento-slot"); if (slot) openMenu(card, slot); }} />
+    </div>
+  );
+  // Left and right move the focus to the next card of the strip, which scrolls to show it.
+  const moveAlongStrip = (event: ReactKeyboardEvent<HTMLElement>) => {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const cards = [...event.currentTarget.querySelectorAll<HTMLElement>(".ga-bento-card")];
+    const next = cards[cards.indexOf(document.activeElement as HTMLElement) + step];
+    if (!next) return;
+    event.preventDefault();
+    event.stopPropagation();
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  };
   return (
     <div className="ga-bento-wrap">
       {infoTarget ? createPortal(summary, infoTarget) : null}
-      <div ref={grid} className="ga-bento" style={{ "--ga-bento-row": `${rowHeight}px`, "--ga-bento-columns": columns * PORTRAIT_SPAN, "--ga-bento-wide": `${wideHeight}px`, "--ga-bento-gap": `${columnGap}px`, gridTemplateRows: layout.tracks.map(track => (track === "label" ? "0px" : track === "wide" ? "var(--ga-bento-wide)" : "var(--ga-bento-row)")).join(" ") } as CSSProperties}>
+      <div ref={grid} className="ga-bento" data-framed={framed || undefined} style={{ "--ga-bento-row": `${rowHeight}px`, "--ga-bento-columns": columns * PORTRAIT_SPAN, "--ga-bento-wide": `${wideHeight}px`, "--ga-bento-gap": `${columnGap}px`, "--ga-bento-col-w": `${columnWidth}px`, gridTemplateRows: layout.tracks.map(track => (track === "label" ? "0px" : track === "wide" ? "var(--ga-bento-wide)" : "var(--ga-bento-row)")).join(" ") } as CSSProperties}>
         {layout.sections.map(section => (
           <div key={`section-${section.kind}`} className="ga-bento-divider" data-collapsed={section.collapsed || undefined} style={{ gridColumn: "1 / -1", gridRow: section.row }}>
             <button type="button" aria-expanded={!section.collapsed} onClick={() => toggleGroup(section.kind)}>
@@ -426,17 +453,19 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
           </div>
         ))}
         {/* Big picture's group titles: they only name, nothing to open or close. */}
+        {framed ? layout.marks.map(mark => (
+          <div key={`glow-${mark.title}`} className="ga-bento-group-glow" aria-hidden="true" style={{ gridColumn: mark.column ? `${(mark.column - 1) * PORTRAIT_SPAN + 1} / span ${(mark.span ?? 1) * PORTRAIT_SPAN}` : "1 / -1", gridRow: `${mark.row} / span ${mark.rows ?? 1}` }} />
+        )) : null}
         {layout.marks.map(mark => (
-          <div key={`mark-${mark.title}`} className="ga-bento-divider ga-big-group-title" style={{ gridColumn: mark.column ? `${mark.column} / span ${mark.span}` : "1 / -1", gridRow: mark.row }}>
+          <div key={`mark-${mark.title}`} className="ga-bento-divider ga-big-group-title" style={{ gridColumn: mark.column ? `${(mark.column - 1) * PORTRAIT_SPAN + 1} / span ${(mark.span ?? 1) * PORTRAIT_SPAN}` : "1 / -1", gridRow: mark.row }}>
             <span>{mark.title}</span><span className="ga-bento-divider-count">({mark.count})</span>
           </div>
         ))}
-        {shown.map(item => (
-          <div key={item.value.key} className="ga-bento-slot" style={{ gridColumn: gridColumn(item.kind, item.column, item.span), gridRow: `${item.row} / span ${item.rowSpan}`}}
-            onPointerEnter={() => rest(item.value.key)} onPointerLeave={() => leave(item.value.key)} onFocus={() => setDotFor(item.value.key)}>
-            <BentoCard card={item.value} index={indexes.get(item.value.game.id) ?? 0} selected={item.value.game.id === selectedId} picking={picking} onSelect={onSelect} onFlip={openMenu} onManage={onManage} onPlay={onPlay} />
-            <MenuDot shown={dotFor === item.value.key && !menuFor} label={t("flipMenuLabel", { name: item.value.game.name })}
-              onOpen={event => { const slot = (event.currentTarget as HTMLElement).closest<HTMLElement>(".ga-bento-slot"); if (slot) openMenu(item.value, slot); }} />
+        {shown.map(item => renderSlot(item.value, { gridColumn: gridColumn(item.kind, item.column, item.span), gridRow: `${item.row} / span ${item.rowSpan}` }))}
+        {/* A genre with very many games: one row that runs to the right. The wheel (sideways), the arrows and the focus move along it. */}
+        {strips.map(strip => (
+          <div key={`strip-${strip.title}`} className="ga-bento-strip" role="group" aria-label={strip.title} style={{ gridColumn: "1 / -1", gridRow: `${strip.row} / span 3` }} onKeyDown={moveAlongStrip}>
+            {strip.values.map(card => renderSlot(card))}
           </div>
         ))}
         {leaving.map(({ card, style }) => (

@@ -115,3 +115,12 @@
 .ga-bento-alert { position: absolute; top: 10px; left: 10px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #ffcf5a; background: #241a06d9; box-shadow: 0 0 0 1px #ffcf5a77, 0 0 14px #ffcf5a44; pointer-events: auto; }
 /* The library with no game at all: what to do, with the two ways to add games right there. */
 .ga-library-empty { justify-items: center; max-width: 560px; margin: 12vh auto 0; text-align: center; }
+
+/* Genres in the grid: each group is a bar with its name over a soft glow that spreads a little behind its cards. */
+.ga-bento[data-framed] .ga-big-group-title { z-index: 1; justify-self: start; max-width: 100%; height: var(--ga-group-bar-h); margin: 0 0 calc(-1 * var(--ga-group-bar-h)); padding: 0 var(--ga-space-1); gap: var(--ga-space-1); border-radius: var(--ga-radius-s); background: var(--ga-accent); }
+.ga-bento[data-framed] .ga-big-group-title::after { display: none; }
+.ga-bento[data-framed] .ga-bento-divider.ga-big-group-title > span, .ga-bento[data-framed] .ga-bento-divider.ga-big-group-title .ga-bento-divider-count { color: var(--ga-accent-ink); overflow: hidden; text-overflow: ellipsis; }
+.ga-bento-group-glow { z-index: 0; position: relative; margin: calc(-1 * var(--ga-group-glow-spread)); border-radius: var(--ga-radius-l); background: color-mix(in srgb, var(--ga-accent) var(--ga-group-glow-mix), transparent); filter: blur(var(--ga-group-glow-blur)); pointer-events: none; }
+/* A genre with very many games: one row that runs to the right (the cards keep the width of a column). */
+.ga-bento-strip { display: flex; gap: var(--ga-bento-gap); min-width: 0; margin-block: calc(-1 * var(--ga-strip-pad)) calc(-3 * var(--ga-strip-pad)); padding-block: var(--ga-strip-pad) calc(3 * var(--ga-strip-pad)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ga-bento-strip .ga-bento-slot { flex: 0 0 var(--ga-bento-col-w); scroll-snap-align: start; }
