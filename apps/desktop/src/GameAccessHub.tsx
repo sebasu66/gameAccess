@@ -175,8 +175,8 @@ export default function GameAccessHub() {
     const cycle = gsap.timeline({ delay: 180, repeat: -1, repeatDelay: 170 });
     erase(cycle, 0);
     draw(cycle, 4);
-    const timelines = [intro, cycle];
-    const sync = () => timelines.forEach(tl => tl.paused(!document.hasFocus()));
+    // Solo el ciclo que se repite se detiene sin foco; el primer trazo siempre se completa.
+    const sync = () => { cycle.paused(!document.hasFocus()); };
     sync();
     window.addEventListener("focus", sync);
     window.addEventListener("blur", sync);

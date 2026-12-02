@@ -481,7 +481,7 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 /* GAME ACCESS, lo grande: la marca ocupa el ancho de la presentación, en dos renglones como en las hojas del portón. */
 .ga-hub-brand { color: var(--ga-slant-ink); }
 .ga-hub-word-guides line { stroke: currentColor; stroke-width: .35; opacity: .22; }
-.ga-hub-word-guides line, .ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; stroke-width: .4; }
+.ga-hub-word-guides line, .ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-width: .4; }
 .ga-hub-word-letter { stroke: var(--ga-slant-ink); stroke-opacity: .9; fill: #9a9a9a; fill-opacity: .15; }
 .ga-hub-word-ghost { fill: none; stroke: var(--ga-slant-ink); opacity: .22; }
 /* La grilla del rincón: líneas finas semitransparentes que se desvanecen al alejarse de la esquina. */
