@@ -120,7 +120,9 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
     if (!box) return undefined;
     const place = () => {
       const field = box.parentElement?.querySelector<HTMLElement>(".search-box");
-      if (field) box.style.setProperty("--ga-spotlight-art-left", `${Math.max(0, Math.round(field.getBoundingClientRect().right - box.getBoundingClientRect().left))}px`);
+      // A little before the end of the search field (--ga-spotlight-art-shift), so the logo may just touch the picture.
+      const shift = Number.parseFloat(getComputedStyle(box).getPropertyValue("--ga-spotlight-art-shift")) || 0;
+      if (field) box.style.setProperty("--ga-spotlight-art-left", `${Math.max(0, Math.round(field.getBoundingClientRect().right - box.getBoundingClientRect().left - shift))}px`);
     };
     place();
     const watch = new ResizeObserver(place);

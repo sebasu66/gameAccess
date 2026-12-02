@@ -284,4 +284,4 @@ html.ga-screen-on body header.topbar { z-index: 115 !important; }
 
 /* The logo sits at the vertical centre; the label stays under the path row and the button in the lower left corner. */
 .ga-spotlight-actions { position: absolute; bottom: 0; left: calc(var(--ga-content-air) + var(--ga-space-2)); }
-.ga-spotlight-content > .ga-spotlight-title { margin: 0; width: calc(var(--ga-spotlight-art-left, 38%) - var(--ga-content-air) - var(--ga-space-2) - var(--ga-space-3)); }
+.ga-spotlight-content > .ga-spotlight-title { margin: 0; width: calc(var(--ga-spotlight-art-left, 38%) + var(--ga-spotlight-art-shift) - var(--ga-content-air) - var(--ga-space-2) - var(--ga-space-3)); }
