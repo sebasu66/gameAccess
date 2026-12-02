@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import GameInfoCard from "./GameInfoCard";
-import { AlertTriangle, ChevronRight, Download, Info, Play, SlidersHorizontal, Archive } from "lucide-react";
+import { AlertTriangle, ChevronRight, Download, Info, Pencil, Play, SlidersHorizontal, Archive } from "lucide-react";
 import { Flip, gsap, motionOk } from "./motion/gsap";
 import { useBatchReveal } from "./motion/batchReveal";
 import { bigPictureActive, matchesSearch, useBigPicture, useBigPictureView } from "./bigPicture";
@@ -22,6 +22,9 @@ import { coverGap, coverMin, coverTracks } from "./overviewSizing";
 import type { DownloadMap } from "./LibraryRoomParts";
 import type { ManagedDownloadStatus } from "./downloadTypes";
 import type { CatalogGame } from "./types";
+import { GaButton } from "./components/ga/Buttons";
+import LibraryGridEditor from "./LibraryGridEditor";
+import { useLibraryGridPrefs } from "./libraryGridPrefs";
 import "./library-bento.css";
 
 /** Library manager issues that are only notices (an older folder name, no history yet, a backup taking space): the
@@ -173,7 +176,11 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     toggle: (game: CatalogGame) => toggleCollectionGame(editing.id, gameKey(game)),
   }, [editing]);
   const grid = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(4);
+  const gridPrefs = useLibraryGridPrefs();
+  const [editingGrid, setEditingGrid] = useState(false);
+  const [autoColumns, setAutoColumns] = useState(4);
+  const perRow = gridPrefs.perRow;
+  const columns = perRow || autoColumns;
   const [rowHeight, setRowHeight] = useState(84);
   const [wideHeight, setWideHeight] = useState(90);
   const [columnGap, setColumnGap] = useState(28);
@@ -237,10 +244,12 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       const width = host.clientWidth;
       // The same rule as the catalog: smaller covers on small windows (180 px on big ones).
       const gap = coverGap(window.innerWidth) + 4;
-      const cols = coverTracks(width, gap, coverMin(window.innerWidth, window.innerHeight, 180));
+      const auto = coverTracks(width, gap, coverMin(window.innerWidth, window.innerHeight, 180));
+      // The pencil's choice (libraryGridPrefs.ts) wins over what fits by width.
+      const cols = perRow || auto;
       const columnWidth = (width - gap * (cols - 1)) / cols;
       const half = (width - gap * (cols * PORTRAIT_SPAN - 1)) / (cols * PORTRAIT_SPAN);
-      setColumns(cols);
+      setAutoColumns(auto);
       setColumnGap(gap);
       setRowHeight(bentoRowHeight(columnWidth, ROW_GAP));
       setWideHeight(Math.round((half * WIDE_SPAN + gap * (WIDE_SPAN - 1)) * LANDSCAPE));
@@ -251,7 +260,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     // The cover size also follows the window's height, which the grid's own size does not report.
     window.addEventListener("resize", measure);
     return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
-  }, []);
+  }, [perRow]);
 
   const found = useMemo(() => (query ? cards.filter(card => matchesSearch(card.game.name, query)) : cards), [cards, query]);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -283,8 +292,18 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       const list = [...groups].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
       return { ...bigPictureGroups(list, columns), sections: [] };
     }
+    // Grouped by category (the pencil): one row of titles per genre, every game a portrait (as in big picture's genre order).
+    if (gridPrefs.group === "genre") {
+      const groups = new Map<string, Card[]>();
+      for (const card of cards) {
+        const title = card.game.genres?.find(Boolean) ?? noGenre;
+        groups.set(title, [...(groups.get(title) ?? []), card]);
+      }
+      const list = [...groups].sort(([a], [b]) => Number(a === noGenre) - Number(b === noGenre) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
+      return { ...bigPictureGroups(list, columns), sections: [] };
+    }
     return { ...bentoSections(cards.map(card => ({ kind: card.kind, value: card })), columns, pill !== "all" ? new Set<BentoKind>() : collapsed, Math.floor(columns * PORTRAIT_SPAN / WIDE_SPAN)), marks: [] as BentoGroupMark[] };
-  }, [cards, found, order, noGenre, columns, collapsed, bigPicture, pill, t]);
+  }, [cards, found, order, noGenre, columns, collapsed, bigPicture, pill, gridPrefs.group, t]);
   useEffect(() => { if (bigPicture) setMenuFor(null); }, [bigPicture]);
   const placed = layout.placements;
   const sectionNames: Record<BentoKind, string> = { ready: t("bentoSectionReady"), deep: t("bentoSectionDeep"), pending: t("bentoSectionPending") };
@@ -330,7 +349,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     return placed.filter(item => inside.has(item) || item.value.game.id === selectedId || item.value.key === menuFor?.card.key);
   }, [placed, tops, rowHeight, wideHeight, band, columns, selectedId, menuFor]);
   // Cards reveal themselves in batches as they scroll into view (GSAP's official ScrollTrigger.batch demo).
-  useBatchReveal(grid, ".ga-bento-slot:not([data-leaving])", shown, tops);
+  useBatchReveal(grid, ".ga-bento-slot:not([data-leaving])", shown, tops, { effect: gridPrefs.effect, speed: gridPrefs.speed });
 
   // Flip only when the set of cards really changes (one added, removed or moved to another group): never when the
   // library appears (it would fight the 3D turn), on resize, on a download's progress or when a group opens or closes.
@@ -382,7 +401,10 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     deep: cards.filter(card => card.kind === "deep").length,
   };
   // The counts live in the filter strip above (a section title would repeat the side label).
-  const summary = <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}{counts.deep ? t("bentoCountsDeep", { deep: counts.deep }) : ""}</span>;
+  const summary = <>
+    <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}{counts.deep ? t("bentoCountsDeep", { deep: counts.deep }) : ""}</span>
+    {bigPicture ? null : <GaButton variant={editingGrid ? "primary" : "secondary"} icon={<Pencil size={18} aria-hidden="true" />} aria-label={t("gridEdit")} title={t("gridEdit")} aria-pressed={editingGrid} onClick={() => setEditingGrid(on => !on)} />}
+  </>;
   return (
     <div className="ga-bento-wrap">
       {infoTarget ? createPortal(summary, infoTarget) : null}
@@ -417,6 +439,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       {!found.length ? <p className="ga-bento-empty">{cards.length ? t("bigPictureNoMatch", { query }) : t(curated ? "bentoEmptyCollection" : "bentoEmpty")}</p> : null}
       {menuFor ? <SideMenu key={menuFor.card.key} card={menuFor.card} slot={menuFor.slot} onPlay={onPlay} onInstall={onInstall} onManage={onManage} onDetails={setDetails}
         onClose={() => { setMenuFor(null); setDotFor(null); }} /> : null}
+      {editingGrid && !bigPicture ? <LibraryGridEditor autoColumns={autoColumns} onClose={() => setEditingGrid(false)} /> : null}
       {details ? <GameInfoCard game={details} onClose={() => setDetails(null)} /> : null}
     </div>
   );

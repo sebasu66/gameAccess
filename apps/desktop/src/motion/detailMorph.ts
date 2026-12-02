@@ -87,10 +87,10 @@ export function morphClose(dialog: HTMLElement, source: HTMLElement | null): Pro
 
 /**
  * The cover comes back as a grid of small squares (about 1/16 of the side, at least 8 px) filling from the centre
- * outward with some randomness, in 1.2 s. The card is back in its place in the grid and the canvas is its own child,
+ * outward with some randomness, in 1.2 s (`duration`; `onDone` says when it ended, or at once if there was nothing to draw). The card is back in its place in the grid and the canvas is its own child,
  * so it moves with the grid (scroll, a panel opening) while it fills; the card's content stays hidden until then.
  */
-export function pixelReveal(element: HTMLElement): void {
+export function pixelReveal(element: HTMLElement, options: { duration?: number; onDone?: () => void } = {}): void {
   const image = coverImage(element);
   const screen = element.getBoundingClientRect();
   // Layout size, not the on-screen box: the canvas lives inside the card and shares its transforms.
@@ -100,6 +100,7 @@ export function pixelReveal(element: HTMLElement): void {
     delete element.dataset.revealing;
     if (restorePosition) element.style.position = restorePosition === "static" ? "" : restorePosition;
     gsap.set(element, { opacity: 1 });
+    options.onDone?.();
   };
   if (!motionOk() || !image || !rect.width || !rect.height || screen.bottom < 0 || screen.top > window.innerHeight) { done(); return; }
   if (["", "static"].includes(getComputedStyle(element).position)) { restorePosition = element.style.position || "static"; element.style.position = "relative"; }
@@ -130,5 +131,5 @@ export function pixelReveal(element: HTMLElement): void {
     }
   };
   const progress = { v: 0 };
-  gsap.to(progress, { v: 1, duration: 1.2, ease: "power1.inOut", onUpdate: () => paint(Math.floor(progress.v * cells.length)), onComplete: () => { paint(cells.length); done(); canvas.remove(); } });
+  gsap.to(progress, { v: 1, duration: options.duration ?? 1.2, ease: "power1.inOut", onUpdate: () => paint(Math.floor(progress.v * cells.length)), onComplete: () => { paint(cells.length); done(); canvas.remove(); } });
 }
