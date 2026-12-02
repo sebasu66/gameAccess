@@ -48,7 +48,14 @@ function BrandWord({ word, line }: { word: string; line: number }) {
   const width = (BRAND_CELLS - 1) * BRAND_ADVANCE + 60;
   const id = useId().replace(/:/g, "");
   return <svg className="ga-hub-word" viewBox={`2 6 ${width - 4} 52`} aria-hidden="true">
-    <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="-40" y1={y} x2={width + 40} y2={y} pathLength={1} />)}</g>
+    <defs>
+      {/* Las guías se evaporan hacia los costados: llenas en el medio y sin tocar el borde. */}
+      <linearGradient id={`${id}-guide`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={width} y2="0">
+        <stop offset="0" stopColor="currentColor" stopOpacity="0" /><stop offset=".22" stopColor="currentColor" stopOpacity="1" />
+        <stop offset=".78" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="0" y1={y} x2={width} y2={y} stroke={`url(#${id}-guide)`} />)}</g>
     {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
       <path className="ga-hub-word-glow" d={SKETCH_GLYPHS[letter]} />
       <path className="ga-hub-word-ghost" d={SKETCH_GLYPHS[letter]} pathLength={1} transform="translate(1.2 1)" />

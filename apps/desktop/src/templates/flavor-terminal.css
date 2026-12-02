@@ -482,7 +482,7 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-hub-brand { color: var(--ga-slant-ink); }
 /* La marca se traza como en el portón del inicio (splash-screen.css): mismo trazo, mismos tiempos y mismo escalonado. Se desdibuja al revés
    con las mismas animaciones corridas hacia atrás (data-phase="erase"); sin foco se detienen (data-paused). */
-.ga-hub-word-guides line { stroke: color-mix(in srgb, var(--ga-slant-coal) 22%, transparent); stroke-width: .35px; vector-effect: non-scaling-stroke; }
+.ga-hub-word-guides line { stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .55; }
 .ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .ga-hub-word-letter { stroke: #2e3033; fill: #fff; fill-opacity: .16;
   animation: ga-hub-line var(--ga-hub-letter) cubic-bezier(.45, 0, .3, 1) calc(var(--ga-hub-step) * var(--i)) both, ga-hub-fill var(--ga-hub-fill-time) ease-out calc(var(--ga-hub-step) * var(--i) + var(--ga-hub-letter)) both; }
