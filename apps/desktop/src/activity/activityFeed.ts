@@ -1,5 +1,6 @@
 import { translate, type TranslationKey } from "../i18n";
 import { openNews } from "../newDownloads";
+import { openTasteProfile } from "../tasteProfileLink";
 import { activityCategory, activitySeverity, type ActivityCategory, type ActivityEntry, type ActivitySeverity } from "./activity";
 
 /**
@@ -83,7 +84,8 @@ export function noticesOf(entries: readonly ActivityEntry[]): Notice[] {
         image: last.appId ? heroArt(last.appId) : last.image ?? undefined,
         at: when(last),
         // Una noticia lleva a su lugar.
-        actions: last.news ? [{ label: translate("newDownloadsMore"), run: () => openNews(last.news!) }] : undefined,
+        actions: last.news ? [{ label: translate("newDownloadsMore"), run: () => openNews(last.news!) }]
+          : category === "taste" ? [{ label: translate("tasteSeeProfile"), run: openTasteProfile }] : undefined,
       } satisfies Notice;
     })
     .sort((left, right) => right.at - left.at);

@@ -12,7 +12,7 @@ import LibraryFilterDialog from "./LibraryFilterDialog";
 import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch } from "./CatalogFilterToolbar";
 import { createPortal, flushSync } from "react-dom";
 import LibrarySectionShelf from "./LibrarySectionShelf";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { dur, gsap, motionOk, useGSAP } from "./motion/gsap";
 import { queueTransition, transitionsBusy } from "./motion/transitions";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react";
@@ -58,6 +58,7 @@ import { prefetchSpotlight } from "./spotlightSlides";
 import LibraryBento, { type LibraryPill } from "./LibraryBento";
 import LibraryGenreDecks from "./LibraryGenreDecks";
 import LibraryGridEditor from "./LibraryGridEditor";
+import DiscoverRate from "./DiscoverRate";
 import { GaEditToggle } from "./components/ga/EditToggle";
 import { catalogGrid, type LibraryGridPrefs } from "./libraryGridPrefs";
 
@@ -93,6 +94,9 @@ interface DownloadGameCardProps {
   onSelect: (index: number, openDetails?: boolean) => void;
   onContextMenu: (request: ContextMenuRequest) => void;
   favorite: boolean;
+  /** Discovery mode: the thumbs that show when the pointer rests on the card (DiscoverRate.tsx). */
+  preference?: 1 | -1;
+  onRate?: (game: CatalogGame, value: 1 | -1) => void;
 }
 
 /** A compressed game: its icon, what it takes on disk now and, faded, its real size. */
@@ -105,12 +109,16 @@ function FrozenSize({ entry }: { entry: LibraryGame }) {
   </div>;
 }
 
-const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected, status, pinned, favorite, onSelect, onContextMenu }: DownloadGameCardProps) {
+const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected, status, pinned, favorite, onSelect, onContextMenu, preference, onRate }: DownloadGameCardProps) {
   const { t, locale } = useI18n();
+  const shellRef = useRef<HTMLDivElement>(null);
+  const artRef = useRef<HTMLSpanElement>(null);
   const state = gameStateManager.resolve(status);
   const flag = useLibraryFlag(game.app_id ?? undefined);
   const entry = useLibraryEntry(game.app_id ?? undefined);
   const active = state.transferActive;
+  // Discovery is for games the player does not have: one in the library (installed, prepared or kept in a folder) is left out.
+  const rating = onRate && !(state.installed || state.prepared || entry) ? onRate : undefined;
   const progress = downloadManager.progress(status);
   const label = statusLabel(status, progress);
   const style = { "--download-progress": `${progress}%` } as CSSProperties;
@@ -131,7 +139,7 @@ const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected,
   };
 
   return (
-    <div className="library-room-card-shell">
+    <div ref={shellRef} className="library-room-card-shell">
       <button
         type="button"
         className={cardClass(selected, active, pinned)}
@@ -145,16 +153,17 @@ const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected,
         aria-label={`${t(selected ? "selectedGameAria" : "selectGameAria", { name: game.name })}${cardGenre ? t("cardAriaGenre", { genre: cardGenre }) : ""}${accessibilityState}${favoriteLabel}`}
         tabIndex={-1}
       >
-        <span className="library-room-card-art">
+        <span ref={artRef} className="library-room-card-art">
           <span className="library-room-card-cover-base">
         <SteamCover game={game} /></span>
           {active && progress > 0 ? <span className="library-room-card-color-fill" aria-hidden="true"><SteamCover game={game} /></span> : null}
-          {favorite ? <span className="library-favorite-state" title={t("uiFavorito")} aria-label={t("uiFavorito")}><Star size={13} fill="currentColor" /></span> : null}
+          {favorite && !rating ? <span className="library-favorite-state" title={t("uiFavorito")} aria-label={t("uiFavorito")}><Star size={13} fill="currentColor" /></span> : null}
           {active ? <span className="library-download-state"><Loader2 className={status?.state === "paused" ? "" : "spin"} size={12} /> {label}</span> : null}
           {cardGenre ? <span className="library-room-card-genre" aria-hidden="true">{cardGenre}</span> : null}
           {state.playButtonReady ? <InstalledMark /> : null}
         </span>
       </button>
+      {rating ? <DiscoverRate game={game} preference={preference} onRate={rating} shell={shellRef} art={artRef} /> : null}
       <div className="ga-card-caption"><span>{game.name}</span>{game.release_date?.match(/\d{4}/)?.[0] ? <small>{game.release_date.match(/\d{4}/)![0]}</small> : null}</div>
       {/* Two downloads of one game can be different versions that cannot play online together: show which one this is. */}
       {/* The player's own name for it, or else the version as its download source names it ("SteamRIP · Game v1.2 - Repack"). */}
@@ -225,9 +234,11 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const { locale } = useI18n();
   const section = props.section ?? { id: "catalog" as const, title: t("tabCatalog"), games: props.games, total: props.catalogTotal };
   const view = props.view ?? "catalog";
+  // Discovery mode: a game the player said no to is not offered again.
+  const offered = view === "catalog" && props.onPreference && !props.aiReasons ? section.games.filter(game => props.preferences?.[game.id] !== -1 || props.isInstalled?.(game)) : section.games;
   const displaySection = props.catalogUnavailable && view === "catalog"
-    ? { ...section, total: props.catalogTotal ?? section.total, emptyMessage: t("catalogUnavailable") }
-    : { ...section, total: props.catalogTotal ?? section.total };
+    ? { ...section, games: offered, total: props.catalogTotal ?? section.total, emptyMessage: t("catalogUnavailable") }
+    : { ...section, games: offered, total: props.catalogTotal ?? section.total };
   const onViewChange = props.onViewChange ?? (() => undefined);
   const catalogSort = props.catalogSort ?? "steam-popularity";
   const onCatalogSortChange = props.onCatalogSortChange ?? (() => undefined);
@@ -591,7 +602,10 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     trailing={view === "catalog" ? <AiSearchSwitch /> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} /></> : null}
   />;
   const aiReasons = view === "catalog" ? props.aiReasons : undefined;
-  const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
+  const rateRef = useRef(props.onPreference);
+  rateRef.current = props.onPreference;
+  const rate = useCallback((game: CatalogGame, value: 1 | -1) => { rememberTasteGame(game); rateRef.current?.(game.id, value); }, []);
+  const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} preference={props.preferences?.[game.id]} onRate={view === "catalog" && props.onPreference ? rate : undefined} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
   const backToTop = showBackToTop ? <button type="button" className="library-back-to-top" onClick={returnToTop} aria-label={t("uiVolverArriba")} title={t("uiVolverArriba")}><ArrowUpToLine size={17} /><span>{t("uiVolverArriba")}</span></button> : null;
 
   return (

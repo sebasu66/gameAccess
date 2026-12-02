@@ -1,0 +1,22 @@
+/* The thumbs of the store's cards (DiscoverRate.tsx): layout and motion only; sizes and times are tokens of the base. */
+.library-room-card-shell { --ga-ash: 0%; }
+.ga-rate-thumbs { position: absolute; z-index: 6; left: 50%; bottom: calc(var(--ga-rate-bottom)); display: flex; gap: var(--ga-rate-gap); transform: translateX(-50%); animation: ga-rate-in var(--ga-rate-in-time) cubic-bezier(.2, .8, .2, 1) both; }
+.ga-rate-thumb { display: grid; place-items: center; width: var(--ga-rate-size); height: var(--ga-rate-size); padding: 0; border: 1px solid var(--ga-rate-ring); border-radius: 50%; background: var(--ga-rate-bg); color: var(--ga-rate-ink); cursor: pointer; backdrop-filter: blur(6px); transition: transform .18s, background .18s, color .18s; }
+.ga-rate-thumb:hover, .ga-rate-thumb:focus-visible { transform: scale(1.12); background: var(--ga-rate-like); color: var(--ga-rate-on); outline: none; }
+.ga-rate-thumb[data-kind="no"]:hover, .ga-rate-thumb[data-kind="no"]:focus-visible { background: var(--ga-rate-dislike); }
+.ga-rate-thumb[data-on] { background: var(--ga-rate-like); color: var(--ga-rate-on); }
+@keyframes ga-rate-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.85); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+/* Dislike: the card burns away from the bottom up (a moving mask) and the flecks rise from it. */
+.library-room-card-art.is-ashing { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ga-ash)), transparent calc(128% - var(--ga-ash))); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--ga-ash)), transparent calc(128% - var(--ga-ash))); }
+.library-room-card-shell:has(.is-ashing) { pointer-events: none; }
+.library-room-card-shell:has(.is-ashing) .ga-card-caption { opacity: 0; transition: opacity .6s; }
+.ga-rate-ash { position: absolute; z-index: 7; pointer-events: none; }
+.ga-rate-ash i { position: absolute; border-radius: 50% 40% 55% 45%; background: var(--ga-rate-ash); opacity: 0; }
+
+/* Like: a reflection runs up the card, then the stamp is printed on its corner. */
+.ga-rate-sheen { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(to top, transparent 20%, rgb(255 255 255 / .55) 50%, transparent 80%); mix-blend-mode: screen; }
+.ga-rate-stamp { position: absolute; z-index: 5; top: var(--ga-rate-stamp-gap); right: var(--ga-rate-stamp-gap); display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border: 2px solid var(--ga-rate-like); border-radius: 5px; color: var(--ga-rate-like); background: color-mix(in srgb, #000 35%, transparent); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-9deg); pointer-events: none; }
+.ga-rate-stamp b { font: inherit; font-weight: 800; }
+.ga-rate-stamp.is-new { animation: ga-rate-stamp var(--ga-rate-stamp-time) cubic-bezier(.2, 1.2, .3, 1) var(--ga-rate-stamp-delay) both; }
+@keyframes ga-rate-stamp { from { opacity: 0; transform: rotate(-24deg) scale(2.2); } 60% { opacity: 1; transform: rotate(-7deg) scale(.94); } to { opacity: 1; transform: rotate(-9deg) scale(1); } }
