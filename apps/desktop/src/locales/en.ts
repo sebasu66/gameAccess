@@ -687,6 +687,7 @@ export const en: Record<keyof typeof es, string> = {
   sortName: "Name",
   // Play: the order, the favourites and the view are controls of the grid, not submodes (Seba, 2026-11-19).
   hideOwnedLabel: "Hide what I own", hideOwnedOn: "Games from your library are hidden. Click to show them", hideOwnedOff: "Hide the games you already have in your library",
+  favoritesOnlyLabel: "Favorites only",
   favoritesOnlyOn: "Favourites only. Click to see them all",
   favoritesOnlyOff: "See only your favourites",
   viewLayoutAria: "How the list is shown",

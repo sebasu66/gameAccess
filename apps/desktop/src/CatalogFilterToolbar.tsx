@@ -102,7 +102,7 @@ export function LayoutSwitch({ layout, onChange }: { layout: LibraryLayout; onCh
  */
 export function FavoritesSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useI18n();
-  return <GaSwitch label={t("navFavorites")} checked={on} onChange={onChange} />;
+  return <GaSwitch label={t("favoritesOnlyLabel")} checked={on} onChange={onChange} />;
 }
 
 /**
