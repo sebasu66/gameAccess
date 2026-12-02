@@ -591,6 +591,12 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 /* A round glow behind the head: bluish green toward the likes, red toward the dislikes. */
 .ga-taste-around[data-side="liked"] li { text-align: right; }
 .ga-taste-name { font-weight: 700; color: var(--ga-white); }
+/* The tables: a ruled row per game in the colour of its side, and the writing panels in the same colour. */
+.ga-taste-around li { border-bottom: var(--ga-taste-rule-w) solid color-mix(in srgb, var(--ga-taste-side) 45%, transparent); background: color-mix(in srgb, var(--ga-taste-side) 8%, transparent); }
+.ga-taste-around[data-side="liked"] li { border-right: 2px solid var(--ga-taste-side); }
+.ga-taste-around[data-side="disliked"] li { border-left: 2px solid var(--ga-taste-side); }
+.ga-taste-thumb { background: color-mix(in srgb, var(--ga-taste-side) 18%, transparent); }
+.ga-taste-words { border: var(--ga-taste-rule-w) solid color-mix(in srgb, var(--ga-taste-side) 55%, transparent); background: color-mix(in srgb, var(--ga-taste-side) 6%, transparent); }
 
 /*
  * Manager › Espacio, una pantalla temática (Seba, 2026-11-30): toda ella es el mismo equipo que el rack. El cuarto en

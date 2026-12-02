@@ -47,32 +47,32 @@
 /* The subject: the picture with its corner marks, the likes on one side, the dislikes on the other. */
 .ga-taste-ringrow { container-type: size; min-height: var(--ga-taste-ring-min); }
 .ga-taste-ringgrid {
-  --ga-taste-ring: min(100cqh, 54cqw);
+  --ga-taste-ring: min(100cqh, 40cqw);
   display: grid; align-items: center; column-gap: var(--ga-space-2); height: 100cqh; grid-template-columns: minmax(0, 1fr) var(--ga-taste-ring) minmax(0, 1fr);
 }
 .ga-taste-center { position: relative; margin: 0; width: var(--ga-taste-ring); height: var(--ga-taste-ring); }
 .ga-taste-art { display: block; width: 100%; height: 100%; object-fit: contain; }
 .ga-taste-caption { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: flex; gap: var(--ga-space-3); }
 .ga-taste-caption span { display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+/* A table of fixed rows beside the picture: each row reaches toward the circle as far as its height allows. */
 .ga-taste-around { position: relative; height: var(--ga-taste-ring); }
-.ga-taste-around ul { margin: 0; padding: 0; list-style: none; }
+.ga-taste-around ul { display: grid; grid-template-rows: repeat(var(--ga-taste-rows), minmax(0, 1fr)); height: 100%; margin: 0; padding: 0; list-style: none; }
 .ga-taste-around li {
-  position: absolute; display: flex; align-items: center; gap: var(--ga-space-2); max-width: 100%; white-space: nowrap;
-  top: calc(50% + var(--ga-taste-y) * var(--ga-taste-ring) / 2); translate: 0 -50%;
+  grid-row: var(--ga-taste-slot); position: relative; display: grid; grid-template-columns: calc(var(--ga-taste-thumb) * .8) minmax(0, 1fr) var(--ga-space-4); align-items: center; column-gap: var(--ga-space-2);
+  padding-inline: var(--ga-space-2); min-height: 0; white-space: nowrap;
 }
-.ga-taste-around[data-side="liked"] li { right: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); flex-direction: row-reverse; }
-.ga-taste-around[data-side="disliked"] li { left: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
+.ga-taste-around[data-side="liked"] li { margin-right: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
+.ga-taste-around[data-side="disliked"] li { margin-left: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
+.ga-taste-thumb { display: block; width: 100%; height: calc(var(--ga-taste-thumb) * .5); object-fit: cover; }
 .ga-taste-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ga-taste .ga-taste-remove, .ga-taste-all .ga-taste-remove { opacity: 0; }
 .ga-taste li:hover .ga-taste-remove, .ga-taste li:focus-within .ga-taste-remove, .ga-taste-all li:hover .ga-taste-remove { opacity: 1; }
-.ga-taste-around .ga-taste-remove { position: absolute; top: 50%; translate: 0 -50%; }
-.ga-taste-around[data-side="liked"] .ga-taste-remove { right: 0; }
-.ga-taste-around[data-side="disliked"] .ga-taste-remove { left: 0; }
 .ga-taste-more { position: absolute; bottom: 0; left: 50%; translate: -50% 0; }
 .ga-taste-all { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
 .ga-taste-all li { display: flex; align-items: center; gap: var(--ga-space-2); }
 
 /* The two free texts, one over the other, centred under the picture and as wide as it. */
-.ga-taste-fields { display: grid; gap: var(--ga-space-2); width: 100%; max-width: var(--ga-taste-words-w); justify-self: center; padding-bottom: var(--ga-space-2); }
+.ga-taste-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ga-space-3); width: 100%; padding-bottom: var(--ga-space-2); }
+.ga-taste-words { display: grid; align-content: start; gap: var(--ga-space-2); padding: var(--ga-space-3); }
 .ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
 .ga-taste-count { justify-self: end; }

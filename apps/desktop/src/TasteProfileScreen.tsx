@@ -46,8 +46,10 @@ function useRatedGames(): Row[] {
 
 /** Dónde cae cada renglón para seguir la curva del círculo: su altura (-1 a 1) y cuánto se mete hacia él. */
 const arc = (index: number, count: number): CSSProperties => {
-  const y = count === 1 ? 0 : (index / (count - 1) * 2 - 1) * Math.min(.82, .2 * (count - 1));
-  return { "--ga-taste-y": y.toFixed(3), "--ga-taste-in": (1 - Math.sqrt(1 - y * y)).toFixed(3) } as CSSProperties;
+  // The table has AROUND fixed rows; the games sit in the middle ones, each row at its own height of the circle.
+  const slot = Math.floor((AROUND - count) / 2) + index;
+  const y = ((slot + .5) / AROUND * 2 - 1) * .96;
+  return { "--ga-taste-slot": slot + 1, "--ga-taste-in": (1 - Math.sqrt(1 - y * y)).toFixed(3) } as CSSProperties;
 };
 
 
@@ -85,8 +87,9 @@ function ago(iso: string | undefined, locale: string): string | null {
 }
 
 /**
- * El perfil de gustos (Seba, 2026-11-30): la ilustración al centro; **flotando a su alrededor**, siguiendo su curva,
- * los juegos que gustan (izquierda) y los que no (derecha); y a cada costado, un texto libre con sus propias palabras.
+ * El perfil de gustos (Seba, 2026-11-30): la ilustración al centro; a sus lados, **tablas** con los juegos que gustan
+ * (izquierda) y los que no (derecha), cuyo borde interior sigue la curva del círculo; debajo, dos paneles con sus
+ * propias palabras sobre lo que le gusta y lo que no.
  */
 export default function TasteProfileScreen() {
   const { t, locale } = useI18n();
@@ -98,6 +101,7 @@ export default function TasteProfileScreen() {
   const art = featureArt("perfil-gustos");
 
   const item = (row: Row) => <>
+    {row.game?.capsule_image || row.game?.header_image ? <img className="ga-taste-thumb" src={row.game.capsule_image ?? row.game.header_image ?? ""} alt="" loading="lazy" draggable={false} /> : <span className="ga-taste-thumb" aria-hidden="true" />}
     <span className="ga-taste-name">{row.name}</span>
     <GaIconButton className="ga-taste-remove" icon={<X size={14} aria-hidden="true" />} label={t("aiProfileRemove", { name: row.name })} onClick={() => removeRating(row.id)} />
   </>;
