@@ -181,9 +181,9 @@ html[data-ga-nav-drawer="closed"] .ga-scene-plan { right: calc(var(--ga-nav-cont
 /* El camino de la cabecera: la pieza general pone la letra y los colores (components/ga/crumbs.css); acá solo
    cuánto lugar ocupa y hasta dónde puede crecer. */
 .ga-scene-content-head { display: flex; align-items: center; gap: var(--ga-crumb-seg-gap); width: max-content; max-width: 60%; }
-/* Sobre la portada (la foto y el color de las franjas) el camino se dibuja de vidrio oscuro con letra clara: contrasta con cualquier fondo. */
-.ga-scene-content-head[data-over-art] { --ga-crumb-fill: var(--ga-card-bg); --ga-crumb-ink: var(--ga-white); --ga-crumb-line: var(--ga-card-ring); }
-.ga-scene-content-head[data-over-art] .ga-scene-content-heading :is(span, b) { color: var(--ga-white); }
+/* Sobre la portada el camino va con borde negro, sin relleno y letra negra (Seba, 2026-12-02). */
+.ga-scene-content-head[data-over-art] .ga-scene-content-heading { --ga-crumb-fill: transparent; --ga-crumb-line: var(--ga-scene-icon-black); --ga-crumb-ink: var(--ga-scene-icon-black); --ga-crumb-here: var(--ga-scene-icon-black); }
+.ga-scene-content-head[data-over-art] .ga-scene-content-heading :is(span, b) { color: var(--ga-scene-icon-black); }
 /* El lápiz de editar queda por encima de la portada y de sus franjas. */
 .ga-scene-content-title:has(.ga-edit-toggle) { z-index: var(--ga-edit-layer); }
 .ga-scene-content-heading { flex: 0 1 auto; min-width: 0; width: max-content; overflow: hidden; }
