@@ -16,36 +16,55 @@ export function daysSinceRelease(date: string | null | undefined, now = Date.now
   return Math.floor((now - time) / 86400000);
 }
 
-/** The colour that prevails in a picture (its average, a little more vivid); null when the picture cannot be read. */
-const tints = new Map<string, Promise<string | null>>();
-function prevailingColor(url: string): Promise<string | null> {
-  let found = tints.get(url);
+/** Pictures read back from the canvas (the CDN allows it), once each. */
+const readable = new Map<string, Promise<HTMLImageElement | null>>();
+function readableImage(url: string): Promise<HTMLImageElement | null> {
+  let found = readable.get(url);
   if (!found) {
-    found = new Promise<string | null>(resolve => {
+    found = new Promise<HTMLImageElement | null>(resolve => {
       const image = new Image();
       image.crossOrigin = "anonymous";
       image.onerror = () => resolve(null);
-      image.onload = () => {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = 24; canvas.height = 8;
-          const context = canvas.getContext("2d", { willReadFrequently: true });
-          if (!context) { resolve(null); return; }
-          context.drawImage(image, 0, 0, 24, 8);
-          const { data } = context.getImageData(0, 0, 24, 8);
-          let r = 0, g = 0, b = 0;
-          for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
-          const n = data.length / 4;
-          // Lifted to a medium brightness: the average of a dark picture alone would not show as a colour.
-          const lift = Math.min(2.4, 120 / Math.max(1, r / n, g / n, b / n));
-          resolve(`rgb(${Math.round(r / n * lift)} ${Math.round(g / n * lift)} ${Math.round(b / n * lift)})`);
-        } catch { resolve(null); }
-      };
+      image.onload = () => resolve(image);
       image.src = url;
     });
-    tints.set(url, found);
+    readable.set(url, found);
   }
   return found;
+}
+
+const EDGE_ROWS = 5;
+/**
+ * The colours of the picture's left edge **as the banner shows it** (it fills a box like CSS `cover`, so a wide box
+ * cuts the height and a narrow one the width): a small patch at each of `EDGE_ROWS` heights. Null when unreadable.
+ */
+async function edgeColors(url: string, boxAspect: number): Promise<string[] | null> {
+  const image = await readableImage(url);
+  if (!image) return null;
+  try {
+    const { naturalWidth: width, naturalHeight: height } = image;
+    const aspect = width / height;
+    // The part of the picture that shows: all the width when the box is wider than it, else the middle of it.
+    const shownW = boxAspect >= aspect ? width : height * boxAspect, shownH = boxAspect >= aspect ? width / boxAspect : height;
+    const left = (width - shownW) / 2, top = (height - shownH) / 2;
+    const patch = Math.max(2, Math.round(width / 160));
+    const canvas = document.createElement("canvas");
+    canvas.width = patch; canvas.height = patch;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+    const colors: string[] = [];
+    for (let row = 0; row < EDGE_ROWS; row++) {
+      const y = top + shownH * (row + .5) / EDGE_ROWS - patch / 2;
+      context.clearRect(0, 0, patch, patch);
+      context.drawImage(image, left, y, patch, patch, 0, 0, patch, patch);
+      const { data } = context.getImageData(0, 0, patch, patch);
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
+      const n = data.length / 4;
+      colors.push(`rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
+    }
+    return colors;
+  } catch { return null; }
 }
 
 /**
@@ -113,8 +132,17 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
     const box = root.current;
     if (!box || !picture) return undefined;
     let alive = true;
-    void prevailingColor(picture).then(color => { if (alive && color) box.style.setProperty("--ga-spotlight-tint", color); });
-    return () => { alive = false; };
+    const paint = () => {
+      const area = box.getBoundingClientRect(), left = Number.parseFloat(box.style.getPropertyValue("--ga-spotlight-art-left")) || area.width * .38;
+      void edgeColors(picture, Math.max(1, area.width - left) / Math.max(1, area.height)).then(colors => {
+        if (!alive || !colors) return;
+        colors.forEach((color, row) => box.style.setProperty(`--ga-spotlight-edge-${row}`, color));
+      });
+    };
+    paint();
+    const watch = new ResizeObserver(paint);
+    watch.observe(box);
+    return () => { alive = false; watch.disconnect(); };
   }, [picture]);
   // A slow drift of the picture with the pointer: the letters of the fallback title show a different part of it.
   const drift = (event: React.PointerEvent<HTMLElement>) => {
