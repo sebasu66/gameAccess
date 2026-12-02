@@ -80,11 +80,21 @@ export default function GameSideMenu({ anchor, label, items, note, onClose, take
       else if (!timer.current) timer.current = window.setTimeout(() => { timer.current = 0; close(); }, LEAVE_MS);
     };
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") { event.stopPropagation(); close(); } };
+    // Only the user's own wheel or touch closes it: the grid scrolls by itself (selecting a card, snapping to a whole row).
     const scroll = () => close();
+    const follow = () => {
+      const host = menu.current;
+      if (!host) return;
+      const rect = anchor.getBoundingClientRect();
+      const top = Math.min(Math.max(8, rect.top + rect.height / 2 - host.offsetHeight / 2), window.innerHeight - 60 - host.offsetHeight);
+      gsap.set(host, { top });
+    };
+    window.addEventListener("wheel", scroll, { capture: true, passive: true });
+    window.addEventListener("touchmove", scroll, { capture: true, passive: true });
     window.addEventListener("pointermove", move);
     window.addEventListener("keydown", key, true);
-    window.addEventListener("scroll", scroll, true);
-    return () => { window.clearTimeout(timer.current); timer.current = 0; window.removeEventListener("pointermove", move); window.removeEventListener("keydown", key, true); window.removeEventListener("scroll", scroll, true); };
+    window.addEventListener("scroll", follow, true);
+    return () => { window.clearTimeout(timer.current); timer.current = 0; window.removeEventListener("pointermove", move); window.removeEventListener("keydown", key, true); window.removeEventListener("scroll", follow, true); window.removeEventListener("wheel", scroll, true); window.removeEventListener("touchmove", scroll, true); };
   }, [anchor, close]);
 
   return createPortal(
