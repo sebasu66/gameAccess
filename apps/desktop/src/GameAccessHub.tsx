@@ -59,7 +59,7 @@ function BrandWord({ word, line }: { word: string; line: number }) {
         <stop offset=".7" stopColor="currentColor" stopOpacity="1" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
       </linearGradient>
     </defs>
-    <g className="ga-hub-word-guides is-vertical">{[2, 2 + (word.length - 1) * BRAND_ADVANCE + 56].map(x => <line key={x} x1={x} y1="-26" x2={x} y2="90" stroke={`url(#${id}-vguide)`} />)}</g>
+    <g className="ga-hub-word-guides is-vertical">{Array.from({ length: word.length - 1 }, (_, n) => n * BRAND_ADVANCE + 56.5).map(x => <line key={x} x1={x} y1="-26" x2={x} y2="90" stroke={`url(#${id}-vguide)`} />)}</g>
     <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="0" y1={y} x2={width} y2={y} stroke={`url(#${id}-guide)`} />)}</g>
     {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
       <path className="ga-hub-word-glow" d={SKETCH_GLYPHS[letter]} />

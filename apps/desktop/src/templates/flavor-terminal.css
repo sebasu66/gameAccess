@@ -515,7 +515,7 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 /* El saludo va del color del logo (blanco velado, como su relleno), para no quitarle protagonismo. */
 .ga-hub-greet { color: color-mix(in srgb, #fff 62%, transparent); }
 .ga-hub-who { color: var(--ga-slant-ink-soft); letter-spacing: .06em; }
-.ga-hub-lead { border-top: 1px solid var(--ga-slant-ink-soft); font: 600 clamp(15px, 1.2cqw, 22px)/1.5 var(--ga-text-family); text-transform: none; color: var(--ga-slant-ink-soft); text-shadow: 0 1px 8px color-mix(in srgb, var(--ga-slant-coal) 38%, transparent), 0 0 18px color-mix(in srgb, var(--ga-slant-coal) 22%, transparent); }
+.ga-hub-lead { font: 600 clamp(15px, 1.2cqw, 22px)/1.5 var(--ga-text-family); text-transform: none; color: var(--ga-slant-ink-soft); text-shadow: 0 1px 8px color-mix(in srgb, var(--ga-slant-coal) 38%, transparent), 0 0 18px color-mix(in srgb, var(--ga-slant-coal) 22%, transparent); }
 /* Las dos rayas de la grilla. */
 .ga-article-head { border-bottom: 1px solid var(--ga-line); }
 .ga-article-foot { border-top: 1px solid var(--ga-line); }
