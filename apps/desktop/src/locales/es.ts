@@ -68,6 +68,7 @@ export const es = {
   domeLabel: "Pared de {{n}} juegos: arrastrá, usá la rueda o las flechas; Enter elige el del centro.", domeOpen: "Jugar {{name}}",
   settingsFolders: "Carpetas",
   plusGateTitle: "Es una función de PLUS", plusGateText: "Esta función viene con PLUS. Podés ver qué incluye cada plan o seguir donde estabas.", plusGateSee: "Ver planes",
+  tasteWishlist: "Importar deseados de Steam", tasteWishlistBusy: "Leyendo Steam…", tasteWishlistDone: "{{added}} juegos nuevos en lo que te gusta ({{kept}} ya tenían pulgar, {{missing}} no están en el catálogo).", tasteWishlistEmpty: "Tu lista de deseados vino vacía: en Steam tiene que ser pública.", tasteWishlistNone: "Primero vinculá una cuenta de Steam en Biblioteca › Cuentas.", tasteWishlistFail: "No se pudo leer Steam ahora. Probá de nuevo en un rato.",
   tasteLikes: "Te gusta", tasteDislikes: "No te gusta", navDescTaste: "Lo que te gusta y lo que no",
   tasteWriteLikes: "Escribí con tus palabras lo que te gusta de los juegos, en {{max}} caracteres o menos.", tasteWriteDislikes: "Escribí lo que no te gusta o querés evitar, en {{max}} caracteres o menos.",
   tasteTitle: "Tu perfil de gustos", tasteLead: "Lo que te gusta y lo que no, en tus palabras y en tus pulgares: con eso Game Access te sugiere qué jugar.",

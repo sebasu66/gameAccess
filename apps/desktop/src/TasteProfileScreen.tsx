@@ -9,6 +9,7 @@ import { useI18n } from "./i18n";
 import { buildTasteProfile, loadTasteNames, type Ratings } from "./tasteProfile";
 import { genreConceptIds, genreLabel } from "./libraryGenres";
 import { useLibraryScan } from "./libraryScan";
+import { importSteamWishlist } from "./steamWishlist";
 import type { CatalogGame } from "./types";
 import "./taste-profile.css";
 
@@ -98,6 +99,16 @@ export default function TasteProfileScreen() {
   const [all, setAll] = useState<1 | -1 | null>(null);
   const update = (patch: Partial<AiProfile>) => { const next = { ...profile, ...patch }; setProfile(next); saveAiProfile(next); };
   const rows = useRatedGames();
+  const [wishlist, setWishlist] = useState<string>("");
+  const [reading, setReading] = useState(false);
+  const importWishlist = async () => {
+    setReading(true); setWishlist("");
+    try {
+      const done = await importSteamWishlist();
+      setWishlist(done.empty === done.accounts && !done.added ? t("tasteWishlistEmpty") : t("tasteWishlistDone", { added: done.added, kept: done.kept, missing: done.missing }));
+    } catch (error) { setWishlist(t(error instanceof Error && error.message === "no_steam_accounts" ? "tasteWishlistNone" : "tasteWishlistFail")); }
+    finally { setReading(false); }
+  };
   const art = featureArt("perfil-gustos");
 
   const item = (row: Row) => <>
@@ -177,6 +188,10 @@ export default function TasteProfileScreen() {
         <div className="ga-taste-fields">
           {words(1)}
           {words(-1)}
+        </div>
+        <div className="ga-taste-import">
+          <GaButton onClick={() => void importWishlist()} disabled={reading}>{t(reading ? "tasteWishlistBusy" : "tasteWishlist")}</GaButton>
+          {wishlist ? <p className="ga-hint" role="status">{wishlist}</p> : null}
         </div>
       </div>
       <div className="ga-taste-col">

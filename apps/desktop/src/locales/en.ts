@@ -70,6 +70,7 @@ export const en: Record<keyof typeof es, string> = {
   domeLabel: "Wall of {{n}} games: drag, scroll or use the arrow keys; Enter picks the centred one.", domeOpen: "Play {{name}}",
   settingsFolders: "Folders",
   plusGateTitle: "This is a PLUS feature", plusGateText: "This feature comes with PLUS. You can see what each plan includes, or stay where you were.", plusGateSee: "See plans",
+  tasteWishlist: "Import Steam wishlist", tasteWishlistBusy: "Reading Steam…", tasteWishlistDone: "{{added}} new games in what you like ({{kept}} already had a thumb, {{missing}} are not in the catalog).", tasteWishlistEmpty: "Your wishlist came back empty: it must be public on Steam.", tasteWishlistNone: "Link a Steam account first in Library › Accounts.", tasteWishlistFail: "Steam could not be read right now. Try again later.",
   tasteLikes: "You like", tasteDislikes: "You do not like", navDescTaste: "What you like and what you do not",
   tasteWriteLikes: "Write in your own words what you like in games, in {{max}} characters or less.", tasteWriteDislikes: "Write what you do not like or want to avoid, in {{max}} characters or less.",
   tasteTitle: "Your taste profile", tasteLead: "What you like and what you do not, in your words and your thumbs: Game Access uses it to suggest what to play.",
