@@ -17,7 +17,6 @@ export const GRID_GROUPS: readonly GridGroup[] = ["none", "genre"];
 export interface LibraryGridPrefs { perRow: number; effect: RevealEffect; speed: RevealSpeed; group: GridGroup }
 export const DEFAULT_GRID_PREFS: LibraryGridPrefs = { perRow: 0, effect: "rise", speed: "normal", group: "none" };
 
-const KEY = "ga.libraryGrid.v1";
 /** Lo guardado, corregido: un valor que ya no existe o está fuera de rango vuelve al de fábrica. */
 export function sanitizeGridPrefs(raw: unknown): LibraryGridPrefs {
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof LibraryGridPrefs, unknown>>;
@@ -30,15 +29,30 @@ export function sanitizeGridPrefs(raw: unknown): LibraryGridPrefs {
     group: GRID_GROUPS.includes(value.group as GridGroup) ? value.group as GridGroup : DEFAULT_GRID_PREFS.group,
   };
 }
-const read = (): LibraryGridPrefs => { try { return sanitizeGridPrefs(JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { return DEFAULT_GRID_PREFS; } };
-let state = read();
-const listeners = new Set<() => void>();
 
-export const useLibraryGridPrefs = (): LibraryGridPrefs => useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => state, () => state);
-
-export function setLibraryGridPrefs(patch: Partial<LibraryGridPrefs>) {
-  state = sanitizeGridPrefs({ ...state, ...patch });
-  listeners.forEach(listener => listener());
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin lugar: el cambio vale hasta cerrar */ }
+/** Un juego de preferencias guardado en este equipo bajo `key`: cada grilla (Jugar, la tienda) tiene el suyo. */
+export function createGridPrefs(key: string) {
+  const read = (): LibraryGridPrefs => { try { return sanitizeGridPrefs(JSON.parse(localStorage.getItem(key) ?? "{}")); } catch { return DEFAULT_GRID_PREFS; } };
+  let state = read();
+  const listeners = new Set<() => void>();
+  const set = (patch: Partial<LibraryGridPrefs>) => {
+    state = sanitizeGridPrefs({ ...state, ...patch });
+    listeners.forEach(listener => listener());
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* sin lugar: el cambio vale hasta cerrar */ }
+  };
+  return {
+    use: (): LibraryGridPrefs => useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => state, () => state),
+    set,
+    reset: () => set(DEFAULT_GRID_PREFS),
+  };
 }
-export const resetLibraryGridPrefs = () => setLibraryGridPrefs(DEFAULT_GRID_PREFS);
+export type GridPrefsStore = ReturnType<typeof createGridPrefs>;
+
+/** La grilla de Jugar. */
+export const libraryGrid = createGridPrefs("ga.libraryGrid.v1");
+const library = libraryGrid;
+export const useLibraryGridPrefs = library.use;
+export const setLibraryGridPrefs = library.set;
+export const resetLibraryGridPrefs = library.reset;
+/** La grilla de la tienda (el catálogo): las mismas opciones, guardadas aparte de las de Jugar. */
+export const catalogGrid = createGridPrefs("ga.catalogGrid.v1");

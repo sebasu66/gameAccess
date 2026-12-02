@@ -9,6 +9,7 @@ import type { LibrarySection } from "./librarySections";
 import type { CatalogGame } from "./types";
 import { useI18n } from "./i18n";
 import { useBatchReveal } from "./motion/batchReveal";
+import type { RevealSettings } from "./motion/cardReveal";
 import { fitRowPitch, snapPad, useRowSnap } from "./motion/rowSnap";
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
   renderGame: (game: CatalogGame) => ReactNode;
   reset: number;
   scrollRoot: RefObject<HTMLDivElement>;
+  /** Con qué efecto y a qué velocidad aparece cada tarjeta (el lápiz de la tienda). */
+  reveal?: RevealSettings;
 }
 
 /** Provisional grid shape used for the first paint, before the DOM is measured. */
@@ -26,7 +29,7 @@ const FALLBACK_VIEWPORT_HEIGHT = 900;
 // Only the rows on screen plus one above and one below are mounted (sliding window); cards appear as they come in.
 const SHELF_BUFFER_ROWS = 1;
 
-export default function LibrarySectionShelf({ section, selectedId, renderGame, reset, scrollRoot }: Props) {
+export default function LibrarySectionShelf({ section, selectedId, renderGame, reset, scrollRoot, reveal }: Props) {
   const { t } = useI18n();
   const [metrics, setMetrics] = useState<ShelfWindowMetrics | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -236,7 +239,7 @@ export default function LibrarySectionShelf({ section, selectedId, renderGame, r
   }, [section.games.length, section.id, visibleGames.length]);
 
   // Cards reveal themselves in batches as they scroll into view, like the library (the approved demo's catalog).
-  useBatchReveal(rootRef, "[data-library-game-id]", visibleGames, windowRange.paddingTop);
+  useBatchReveal(rootRef, "[data-library-game-id]", visibleGames, windowRange.paddingTop, reveal);
   useRowSnap(rootRef, ".library-section-grid > *");
 
   return <section ref={rootRef} className="library-section" aria-label={section.title}>

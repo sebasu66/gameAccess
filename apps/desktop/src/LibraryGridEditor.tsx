@@ -3,7 +3,7 @@ import { GaButton } from "./components/ga/Buttons";
 import GaFloat from "./components/ga/FloatPanel";
 import { Field, Seg, Slider } from "./components/ga/SettingControls";
 import { useI18n } from "./i18n";
-import { GRID_GROUPS, GRID_PER_ROW_MAX, GRID_PER_ROW_MIN, resetLibraryGridPrefs, setLibraryGridPrefs, useLibraryGridPrefs } from "./libraryGridPrefs";
+import { GRID_GROUPS, GRID_PER_ROW_MAX, GRID_PER_ROW_MIN, libraryGrid, type GridPrefsStore } from "./libraryGridPrefs";
 import { REVEAL_EFFECTS, REVEAL_SPEEDS, type RevealSpeed } from "./motion/cardReveal";
 
 /**
@@ -11,11 +11,13 @@ import { REVEAL_EFFECTS, REVEAL_SPEEDS, type RevealSpeed } from "./motion/cardRe
  * fila, con qué efecto y a qué velocidad se dibuja cada tarjeta y si los juegos se separan por categoría. Lo que se
  * toca vale al instante y se guarda en este equipo (libraryGridPrefs.ts); el panel deja ver la grilla para ver el cambio.
  */
-export default function LibraryGridEditor({ autoColumns, onSave, onCancel }: { autoColumns: number; onSave: () => void; onCancel: () => void }) {
+/** `store`: de qué grilla son las preferencias (Jugar o la tienda); `groups`: si esa grilla se puede separar por categoría. */
+export default function LibraryGridEditor({ autoColumns, onSave, onCancel, store = libraryGrid, groups = true }: { autoColumns: number; onSave: () => void; onCancel: () => void; store?: GridPrefsStore; groups?: boolean }) {
   const { t } = useI18n();
-  const prefs = useLibraryGridPrefs();
+  const prefs = store.use();
+  const setLibraryGridPrefs = store.set, resetLibraryGridPrefs = store.reset;
   const manual = prefs.perRow > 0;
-  return <GaFloat id="library-grid" title={t("gridEditTitle")} lead={t("gridEditLead")} onClose={onCancel}
+  return <GaFloat id="library-grid" title={t("gridEditTitle")} lead={t(groups ? "gridEditLead" : "gridEditLeadShop")} onClose={onCancel}
     foot={<>
       <GaButton icon={<RotateCcw size={16} aria-hidden="true" />} aria-label={t("gridEditReset")} title={t("gridEditReset")} onClick={resetLibraryGridPrefs} />
       <GaButton onClick={onCancel}>{t("editCancel")}</GaButton>
@@ -33,8 +35,8 @@ export default function LibraryGridEditor({ autoColumns, onSave, onCancel }: { a
     <Field label={t("gridSpeed")} wide>
       <Seg label={t("gridSpeed")} value={prefs.speed} options={(Object.keys(REVEAL_SPEEDS) as RevealSpeed[]).map(speed => [speed, t(`gridSpeed_${speed}`)])} onChange={speed => setLibraryGridPrefs({ speed })} />
     </Field>
-    <Field label={t("gridGroup")} wide>
+    {groups ? <Field label={t("gridGroup")} wide>
       <Seg label={t("gridGroup")} value={prefs.group} options={GRID_GROUPS.map(group => [group, t(`gridGroup_${group}`)])} onChange={group => setLibraryGridPrefs({ group })} />
-    </Field>
+    </Field> : null}
   </GaFloat>;
 }

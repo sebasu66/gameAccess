@@ -57,6 +57,9 @@ import { useBigPicture } from "./bigPicture";
 import { prefetchSpotlight } from "./spotlightSlides";
 import LibraryBento, { type LibraryPill } from "./LibraryBento";
 import LibraryGenreDecks from "./LibraryGenreDecks";
+import LibraryGridEditor from "./LibraryGridEditor";
+import { GaEditToggle } from "./components/ga/EditToggle";
+import { catalogGrid, type LibraryGridPrefs } from "./libraryGridPrefs";
 
 /** Small play mark in the card footer: the game is installed and ready to launch. */
 function InstalledMark() {
@@ -387,7 +390,17 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   }, []);
 
   const availableWidth = Math.max(120, (props.gridRef.current?.clientWidth ?? viewport.width * .92) - 26);
-  const { coverFloor, coverColumns, coverGap } = overviewCoverSizing(viewport.width, viewport.height, availableWidth, displaySection.games.length);
+  const fitted = overviewCoverSizing(viewport.width, viewport.height, availableWidth, displaySection.games.length);
+  // The pencil of the shop (libraryGridPrefs.ts): the games per row it chose win over what fits by width.
+  const catalogPrefs = catalogGrid.use();
+  const [editingShopGrid, setEditingShopGrid] = useState(false);
+  const shopGridBefore = useRef<LibraryGridPrefs>(catalogPrefs);
+  const startShopGridEdit = () => { shopGridBefore.current = catalogPrefs; setEditingShopGrid(true); };
+  const cancelShopGridEdit = () => { catalogGrid.set(shopGridBefore.current); setEditingShopGrid(false); };
+  const shopPerRow = view === "catalog" ? catalogPrefs.perRow : 0;
+  const coverGap = fitted.coverGap;
+  const coverFloor = shopPerRow ? Math.min(availableWidth, (availableWidth - coverGap * (shopPerRow - 1)) / shopPerRow) : fitted.coverFloor;
+  const coverColumns = shopPerRow ? Math.min(Math.max(1, displaySection.games.length), shopPerRow) : fitted.coverColumns;
   setCoverCardWidth(coverFloor);
   // Play orders by its own criteria (last played, A-Z, by genre); the catalog by the catalog's.
   const orderLabels: Record<LibraryOrder, string> = { "last-played": t("navLastPlayed"), name: t("navAlphabetical") };
@@ -622,10 +635,12 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
             <GaButton icon={<HardDrive size={16} aria-hidden="true" />} onClick={() => toggleManager(true)}>{t("libraryManagerButton")}</GaButton>
             <GaButton icon={<LayoutGrid size={16} aria-hidden="true" />} onClick={() => onViewChange("catalog")}>{t("tabCatalog")}</GaButton>
           </div>
-        </section> : dome ? <CollectionDome games={displaySection.games} onPlay={props.onPlay} onDetails={game => props.onOpenGame?.(game)} /> : race ? <CollectionRace collection={shownCollection!} games={displaySection.games} onPlay={props.onPlay} onDetails={game => props.onOpenGame?.(game)} /> : hive ? <LibraryHive games={props.libraryGames ?? displaySection.games} query={searchQuery} history={props.history} onPlay={props.onPlay} onSelect={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} curated={pageCollection !== null} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
+        </section> : dome ? <CollectionDome games={displaySection.games} onPlay={props.onPlay} onDetails={game => props.onOpenGame?.(game)} /> : race ? <CollectionRace collection={shownCollection!} games={displaySection.games} onPlay={props.onPlay} onDetails={game => props.onOpenGame?.(game)} /> : hive ? <LibraryHive games={props.libraryGames ?? displaySection.games} query={searchQuery} history={props.history} onPlay={props.onPlay} onSelect={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} curated={pageCollection !== null} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf reveal={{ effect: catalogPrefs.effect, speed: catalogPrefs.speed }} section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
       </div>
       {typeof window !== "undefined" && !showManager ? <CircularScrollbar key="grid" targetRef={props.gridRef} label={t("uiDesplazarJuegos")} /> : null}
       </div>
+      {view === "catalog" && !showManager && !aiReasons ? <GaEditToggle editing={editingShopGrid} hint={t("gridEdit")} onToggle={() => (editingShopGrid ? cancelShopGridEdit() : startShopGridEdit())} /> : null}
+      {editingShopGrid && view === "catalog" && !showManager && !aiReasons ? <LibraryGridEditor store={catalogGrid} groups={false} autoColumns={fitted.coverColumns} onSave={() => setEditingShopGrid(false)} onCancel={cancelShopGridEdit} /> : null}
       {props.actionsTarget && backToTop ? createPortal(backToTop, props.actionsTarget) : null}
       {/* A catalog card: the same glass side menu as the library, with only the catalog's actions. */}
       {contextMenu && view === "catalog" && contextMenu.anchor ? (
