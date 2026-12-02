@@ -348,7 +348,7 @@
   --ga-media-arrow-size: 48px; --ga-media-arrow-icon: 26px; --ga-media-arrow-inset: 12px;
   /* Library manager: the filter of a grid column (library-manager/ColumnFilter.tsx). */
   /* A one-time process over the whole window (components/ga/Wizard.tsx, §4.37): its layer, margin to the window, width, padding and step marks. */
-  --ga-wizard-layer: 12000; --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
+  --ga-wizard-layer: var(--ga-smoke-layer); --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
   --ga-wizard-step-gap: 12px; --ga-wizard-lead-size: 18px; --ga-wizard-bar: 4px; --ga-wizard-mark: 28px; --ga-wizard-check: 16px;
   /* A disk drawn as a hard drive (library-manager/DiskCard.tsx, §4.38): where each layer sits on the art, and the Space grid. */
   --ga-hdd-platter-x: 4.516%; --ga-hdd-platter-y: 8.446%; --ga-hdd-platter-w: 28.41%; --ga-hdd-head-x: -1.25%; --ga-hdd-head-y: 37.84%; --ga-hdd-head-w: 23.44%;

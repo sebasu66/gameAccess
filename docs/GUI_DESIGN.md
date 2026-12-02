@@ -407,6 +407,10 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - No entran los chicos con la imagen del juego de fondo, la tarjeta de propiedades ni las pantallas completas.
 - La máscara es un degradado radial (`--ga-smoke-mask`) en vez de un PNG: mismo resultado, sin archivo, y cada sabor la puede cambiar. Vidrio y oscuro: `--ga-smoke-glass`, `--ga-smoke-bg`. Recorrido mínimo: `--ga-smoke-travel`.
 - `GaSmoke`: Esc o un clic en el humo cierra; el foco va a lo marcado con `data-autofocus` y vuelve a donde estaba.
+- **Un solo estándar para mostrar algo con humo (2026-12-02).** `GaSmoke` (declarativo) o `showSmoke({ label, content })` (desde código) en `components/ga/GaSmoke.tsx`; las familias que ya existen siguen entrando por `SMOKE_SURFACES`. Garantías, todas en `smokeStage.ts`:
+  - **Capas por pila, no por z-index propio:** el diálogo n-ésimo abierto recibe `--ga-smoke-layer + 2n` (en el ancestro `fixed` más externo) y el humo va justo entre el de arriba y el de abajo; el contenido siempre queda sobre el humo y el más nuevo siempre arriba, venga de la familia que venga. Las familias solo declaran `z-index: var(--ga-smoke-layer)` (sin números sueltos); los avisos (`--ga-toast-layer`) quedan por encima de todos.
+  - **Apila:** el nuevo empuja al viejo (se desplaza y se atenúa, queda `inert`) y vuelve cuando el nuevo se cierra.
+  - **Foco y teclado:** Esc cierra solo el de arriba, Tab no sale del diálogo, el foco vuelve a donde estaba (`useDialogFocus` y `GaSmoke`). `role="dialog"` + `aria-modal="true"`: los atajos que consultan `[aria-modal="true"]` siguen funcionando.
 - Primer uso propio: la pregunta antes de jugar en Big Picture (`BigPlayConfirm.tsx`), con la imagen grande, la descripción corta (`short_description`) y Jugar. Los primeros 350 ms no cuentan, así el mismo toque que la abrió no lanza el juego.
 
 ### 4.35 Columnas de Escena en una ventana angosta (Seba, 2026-11-16)

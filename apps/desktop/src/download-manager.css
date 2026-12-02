@@ -75,7 +75,7 @@
 .download-complete-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 220;
+  z-index: var(--ga-smoke-layer);
   display: grid;
   place-items: center;
   padding: 24px;
