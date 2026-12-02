@@ -105,7 +105,7 @@ html.ga-navigation-shell[data-ga-rail] {
 /* Jugar va aparte, abajo de todo y separado del resto: es a donde el jugador vuelve siempre, y su verde queda
    puesto siempre, elegido o no (Seba, 2026-11-26). */
 /* Jugar: último de la lista, separado apenas de los demás, y con su verde puesto esté elegido o no. */
-.ga-rail-group[data-place="play"] { margin-top: var(--ga-rail-apart); }
+
 .ga-rail-group[data-place="play"] > .ga-rail-place .ga-rail-icon { color: var(--ga-rail-group); }
 /* Big Screen: anclado abajo, sobre el botón de plegar. El de plegar no es parte de la navegación, solo cambia el ancho de la barra: va aparte, con una raya finita. */
 .ga-rail-big { flex: none; }

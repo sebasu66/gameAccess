@@ -42,8 +42,8 @@ const PLACES = [...NAVIGATION, ...SECONDARY] as readonly {
 }[];
 /** Jugar va último de la lista, con una separación de los demás. */
 const APART: NavigationPlaceId = "play";
-/** Arriba, anclados: Configuración y, debajo, Game Access. En el medio, centrados en vertical: Explorar, Librería y Jugar. */
-const TOP: readonly NavigationPlaceId[] = ["settings", "gameAccess"];
+/** Arriba, anclados: Game Access y, debajo, Configuración (que se despliega hacia abajo). En el medio, centrados en vertical: Explorar, Librería y Jugar. */
+const TOP: readonly NavigationPlaceId[] = ["gameAccess", "settings"];
 const MIDDLE = [...PLACES.filter(each => each.id !== APART && !TOP.includes(each.id)), ...PLACES.filter(each => each.id === APART)];
 const TOP_PLACES = TOP.map(id => PLACES.find(each => each.id === id)!).filter(Boolean);
 
