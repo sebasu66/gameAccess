@@ -24,6 +24,8 @@ export interface GaSlantItem {
   art?: string;
   /** Dónde está el personaje en `art` (`object-position`, «x% y%»): la franja cerrada encuadra ahí; abierta, la foto se ancla a la derecha. */
   artFocus?: string;
+  /** Cómo viene acomodada la foto de fábrica (corrimiento y zoom); lo que la persona mueva con el lápiz vale más. */
+  artPlace?: { dx: number; dy: number; zoom: number };
   /** El color de la sección (de la paleta de la aplicación): da el fondo del texto de arriba de su franja. */
   tint?: string;
   icon: ReactNode;
@@ -52,12 +54,13 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
   const target = useRef("");
   const editable = Boolean(artKey) && open === null;
   const editKey = (id: string) => `${artKey}:${id}`;
+  const placed = (key: string) => edits[key] ?? items.find(item => editKey(item.id) === key)?.artPlace;
   const replace = (key: string, file: File | undefined) => {
     if (file?.type.startsWith("image/")) void imageToDataUrl(file).then(src => setSlantArt(key, { src, dx: 0, dy: 0, zoom: 1 })).catch(() => undefined);
   };
   const press = (event: PointerEvent<HTMLButtonElement>, key: string) => {
     if (!editing) return;
-    const edit = edits[key];
+    const edit = placed(key);
     drag.current = { key, x: event.clientX, y: event.clientY, dx: edit?.dx ?? 0, dy: edit?.dy ?? 0 };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -68,10 +71,10 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
     event.currentTarget.style.setProperty("--ga-glare-y", `${Math.round((event.clientY - at.top) / at.height * 100)}%`);
     const now = drag.current, box = root.current;
     if (!now || !box) return;
-    setSlantArt(now.key, { dx: now.dx + (event.clientX - now.x) / box.clientWidth * 100, dy: now.dy + (event.clientY - now.y) / box.clientHeight * 100 }, false);
+    setSlantArt(now.key, { dx: now.dx + (event.clientX - now.x) / box.clientWidth * 100, dy: now.dy + (event.clientY - now.y) / box.clientHeight * 100, zoom: placed(now.key)?.zoom ?? 1 }, false);
   };
   const release = () => { if (drag.current) { setSlantArt(drag.current.key, {}); drag.current = null; } };
-  const zoomBy = (key: string, step: number) => setSlantArt(key, { zoom: Math.min(4, Math.max(.3, (edits[key]?.zoom ?? 1) * step)) });
+  const zoomBy = (key: string, step: number) => setSlantArt(key, { dx: placed(key)?.dx ?? 0, dy: placed(key)?.dy ?? 0, zoom: Math.min(4, Math.max(.3, (placed(key)?.zoom ?? 1) * step)) });
   const wheel = (event: WheelEvent<HTMLButtonElement>, key: string) => { if (editing) zoomBy(key, Math.exp(-event.deltaY * .002)); };
   const drop = (event: DragEvent<HTMLButtonElement>, key: string) => {
     if (!editing) return;
@@ -173,8 +176,9 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
         const on = index === shown;
         const number = String(index + 1).padStart(2, "0");
         const key = editKey(item.id);
-        const edit = artKey ? edits[key] : undefined;
-        const art = edit?.src ?? item.art;
+        const mine = artKey ? edits[key] : undefined;
+        const edit = artKey ? placed(key) : undefined;
+        const art = mine?.src ?? item.art;
         return <li key={item.id} className="ga-slant-item" data-section={item.id} data-open={on || undefined}
           style={{ "--ga-slant-i": index, "--ga-slant-art-x": item.artFocus ?? "50% 50%", "--ga-slant-art-dx": `${edit?.dx ?? 0}cqw`, "--ga-slant-art-dy": `${edit?.dy ?? 0}cqh`, "--ga-slant-art-zoom": edit?.zoom ?? 1, "--ga-slant-after": shown >= 0 && index > shown ? 1 : 0, "--ga-slant-tint": item.tint } as CSSProperties}>
           {/* La sombra va en la capa: puesta en el botón, su propio recorte se la comería. */}
@@ -203,7 +207,7 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
             <GaButton icon={<ImagePlus size={18} aria-hidden="true" />} aria-label={t("slantChangeImage")} title={t("slantChangeImage")} onClick={() => { target.current = key; picker.current?.click(); }} />
             <GaButton icon={<ZoomOut size={18} aria-hidden="true" />} aria-label={t("slantZoomOut")} title={t("slantZoomOut")} onClick={() => zoomBy(key, 1 / 1.15)} />
             <GaButton icon={<ZoomIn size={18} aria-hidden="true" />} aria-label={t("slantZoomIn")} title={t("slantZoomIn")} onClick={() => zoomBy(key, 1.15)} />
-            {edit ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantResetImage")} title={t("slantResetImage")} onClick={() => resetSlantArt(key)} /> : null}
+            {mine ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantResetImage")} title={t("slantResetImage")} onClick={() => resetSlantArt(key)} /> : null}
           </span> : null}
           {on ? <section ref={panel} className="ga-slant-panel" data-size={item.size ?? "regular"} aria-labelledby={`${id}-heading`} tabIndex={-1}>
             <h2 className="ga-visually-hidden" id={`${id}-heading`}>{item.title}</h2>

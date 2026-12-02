@@ -17,7 +17,7 @@ import { AnnouncementBody, AnnouncementLine } from "./centralDialog/CentralDialo
 import { useNews } from "./centralDialog/useAnnouncements";
 import { GaArticleActions } from "./components/ga/ArticleActions";
 import { GaButton } from "./components/ga/Buttons";
-import { featureArt, featureArtFocus, type FeatureArtName } from "./components/ga/featureArt";
+import { featureArt, featureArtFocus, featureArtPlace, type FeatureArtName } from "./components/ga/featureArt";
 import { GaRelease } from "./components/ga/Changelog";
 import { GaPoints, type GaArticleSize } from "./components/ga/Magazine";
 import { GaSlantIndex } from "./components/ga/SlantIndex";
@@ -168,7 +168,7 @@ export default function GameAccessHub() {
       </h2>
       <p className="ga-hub-lead">{t("hubLead")}</p>
     </>} items={GAME_ACCESS_CARDS.map(id => ({
-      id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), artFocus: featureArtFocus(CARDS[id].art), size: CARDS[id].size, tint: navColor(palette, PLACE[id]),
+      id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), artFocus: featureArtFocus(CARDS[id].art), artPlace: featureArtPlace(CARDS[id].art), size: CARDS[id].size, tint: navColor(palette, PLACE[id]),
       content: <CardBody card={id} />,
     }))} />
   </div>;
