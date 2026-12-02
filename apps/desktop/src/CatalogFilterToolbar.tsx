@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { ArrowUpDown, EyeOff, Hexagon, LayoutGrid, Layers, Rows3, Sparkles, Star, X } from "lucide-react";
+import { ArrowUpDown, Hexagon, LayoutGrid, Layers, X } from "lucide-react";
 import { setLibraryGridPrefs, useLibraryGridPrefs } from "./libraryGridPrefs";
 import type { LibraryLayout } from "./librarySections";
 import FilledIcon from "./FilledIcon";
@@ -10,6 +10,7 @@ import { type LibrarySearchFilters } from "./librarySearch";
 import type { CatalogGame } from "./types";
 import { useI18n } from "./i18n";
 import { GaIconButton } from "./components/ga/Buttons";
+import { GaSwitch } from "./components/ga/Switch";
 import { setPersonalOrder, unlockCelebrated, usePersonalOrder } from "./personalOrder";
 import { setAiSearchMode, useAiSearch } from "./aiSuggestions";
 import { setHideOwned, useHideOwned } from "./hideOwned";
@@ -24,7 +25,7 @@ import { playUnlockChime } from "./uiSounds";
 function PersonalOrderSwitch() {
   const { t } = useI18n();
   const { on, ready, percent, unlocked } = usePersonalOrder();
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!unlocked || !button.current) return;
     const element = button.current;
@@ -51,8 +52,7 @@ function PersonalOrderSwitch() {
   }, [unlocked]);
   const label = t("personalOrderLabel");
   const tip = !ready ? t("personalOrderLocked", { percent }) : on ? t("personalOrderOn") : t("personalOrderOff");
-  return <button ref={button} type="button" className={`ga-cube ga-personal-order${on && ready ? " is-on" : ""}`} aria-pressed={on && ready} aria-disabled={!ready} aria-label={`${label}. ${tip}`}
-    onClick={() => { if (ready) setPersonalOrder(!on); }}><Sparkles size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
+  return <span ref={button} className="ga-toolbar-switch"><GaSwitch label={label} checked={on && ready} locked={!ready} title={tip} onChange={next => setPersonalOrder(next)} /></span>;
 }
 
 /**
@@ -65,25 +65,20 @@ export function AiSearchSwitch() {
   const tipId = useId();
   const label = t("aiSearchLabel");
   if (!ai.plus) return <span className="ga-ai-gate">
-    <button type="button" className="ga-cube ga-personal-order" aria-disabled="true" aria-label={label} aria-describedby={tipId}><Sparkles size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>
+    <GaSwitch label={label} checked={false} locked aria-describedby={tipId} onChange={() => undefined} />
     <span id={tipId} role="tooltip" className="ga-ai-gate-tip">
       <span>{t("aiSearchPlusOnly")}</span>
       <button type="button" className="ga-ai-gate-link" onClick={() => window.dispatchEvent(new Event(OPEN_PREMIUM_EVENT))}>{t("aiSearchGetPlus")}</button>
     </span>
   </span>;
-  const tip = t(ai.on ? "aiSearchOn" : "aiSearchOff");
-  return <button type="button" className={`ga-cube ga-personal-order${ai.on ? " is-on" : ""}`} aria-pressed={ai.on} aria-label={`${label}. ${tip}`}
-    onClick={() => setAiSearchMode(!ai.on)}><Sparkles size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
+  return <GaSwitch label={label} checked={ai.on} title={t(ai.on ? "aiSearchOn" : "aiSearchOff")} onChange={setAiSearchMode} />;
 }
 
 /** The store's switch to leave out the games the player already has (hideOwned.ts). */
 export function HideOwnedSwitch() {
   const { t } = useI18n();
   const on = useHideOwned();
-  const label = t("hideOwnedLabel");
-  const tip = t(on ? "hideOwnedOn" : "hideOwnedOff");
-  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`}
-    onClick={() => setHideOwned(!on)}><EyeOff size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
+  return <GaSwitch label={t("hideOwnedLabel")} checked={on} title={t(on ? "hideOwnedOn" : "hideOwnedOff")} onChange={setHideOwned} />;
 }
 
 /**
@@ -107,10 +102,7 @@ export function LayoutSwitch({ layout, onChange }: { layout: LibraryLayout; onCh
  */
 export function FavoritesSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useI18n();
-  const label = t("navFavorites");
-  const tip = t(on ? "favoritesOnlyOn" : "favoritesOnlyOff");
-  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`}
-    onClick={() => onChange(!on)}><Star size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
+  return <GaSwitch label={t("navFavorites")} checked={on} title={t(on ? "favoritesOnlyOn" : "favoritesOnlyOff")} onChange={onChange} />;
 }
 
 /**
@@ -121,9 +113,7 @@ export function GroupByGenreSwitch() {
   const { t } = useI18n();
   const prefs = useLibraryGridPrefs();
   const on = prefs.group === "genre";
-  const label = t("gridGroupGenre");
-  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${t(on ? "gridGroupGenreOn" : "gridGroupGenreOff")}`}
-    onClick={() => setLibraryGridPrefs({ ...prefs, group: on ? "none" : "genre" })}><Rows3 size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
+  return <GaSwitch label={t("gridGroupGenre")} checked={on} title={t(on ? "gridGroupGenreOn" : "gridGroupGenreOff")} onChange={next => setLibraryGridPrefs({ ...prefs, group: next ? "genre" : "none" })} />;
 }
 
 /**

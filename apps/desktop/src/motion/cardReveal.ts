@@ -20,7 +20,7 @@ export const REVEAL_SPEEDS: Record<RevealSpeed, { duration: number; gap: number;
   fast: { duration: .4, gap: .04, parallel: 8 },
 };
 export interface RevealSettings { effect: RevealEffect; speed: RevealSpeed }
-export const DEFAULT_REVEAL: RevealSettings = { effect: "rise", speed: "normal" };
+export const DEFAULT_REVEAL: RevealSettings = { effect: "rise", speed: "fast" };
 
 /** Cómo queda la tarjeta escondida y con qué ease llega. `before`: al salir por arriba (se siguió bajando); `after`: al salir por abajo (se volvió a subir). */
 const EFFECTS: Record<RevealEffect, { hidden: gsap.TweenVars; before?: gsap.TweenVars; after?: gsap.TweenVars; ease: string }> = {

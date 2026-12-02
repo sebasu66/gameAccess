@@ -15,7 +15,7 @@ export type GridGroup = "none" | "genre";
 export const GRID_GROUPS: readonly GridGroup[] = ["none", "genre"];
 
 export interface LibraryGridPrefs { perRow: number; effect: RevealEffect; speed: RevealSpeed; group: GridGroup }
-export const DEFAULT_GRID_PREFS: LibraryGridPrefs = { perRow: 0, effect: "rise", speed: "normal", group: "none" };
+export const DEFAULT_GRID_PREFS: LibraryGridPrefs = { perRow: 0, effect: "rise", speed: "fast", group: "none" };
 
 /** Lo guardado, corregido: un valor que ya no existe o está fuera de rango vuelve al de fábrica. */
 export function sanitizeGridPrefs(raw: unknown): LibraryGridPrefs {
