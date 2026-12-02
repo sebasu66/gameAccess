@@ -4,7 +4,7 @@
  * mismo: no hay ventanas encima. Las fotos van en `assets/revista/` (featureArt.ts).
  */
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { navColor, usePaletteLook } from "./navigation/paletteLook";
 import type { NavigationPlaceId } from "./navigation/navigationTree";
 import { Check, Sparkles } from "lucide-react";
@@ -46,12 +46,15 @@ const BRAND_ADVANCE = 53;
 const BRAND_CELLS = 6;
 function BrandWord({ word, line }: { word: string; line: number }) {
   const width = (BRAND_CELLS - 1) * BRAND_ADVANCE + 60;
+  const id = useId().replace(/:/g, "");
   return <svg className="ga-hub-word" viewBox={`2 6 ${width - 4} 52`} aria-hidden="true">
     <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="-40" y1={y} x2={width + 40} y2={y} pathLength={1} />)}</g>
     {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4, "--r": 9 - (index + line * 4) } as CSSProperties}>
       <path className="ga-hub-word-glow" d={SKETCH_GLYPHS[letter]} />
       <path className="ga-hub-word-ghost" d={SKETCH_GLYPHS[letter]} pathLength={1} transform="translate(1.2 1)" />
-      <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} />
+      {/* El borde va por dentro de la letra: se recorta con su propia forma (el trazo es el doble de grueso y se ve su mitad de adentro). */}
+      <clipPath id={`${id}-${index}`}><path d={SKETCH_GLYPHS[letter]} /></clipPath>
+      <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} clipPath={`url(#${id}-${index})`} />
     </g>)}
   </svg>;
 }
