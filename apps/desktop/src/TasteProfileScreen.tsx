@@ -6,7 +6,6 @@ import { GaArticle } from "./components/ga/Magazine";
 import { loadAiProfile, PREFERENCES_CHANGED_EVENT, PROFILE_TEXT_LIMIT, removeRating, saveAiProfile, type AiProfile } from "./aiProfile";
 import { queryCatalogCache } from "./catalogCache";
 import { useI18n } from "./i18n";
-import SteamCover from "./SteamCover";
 import { loadTasteNames, type Ratings } from "./tasteProfile";
 import type { CatalogGame } from "./types";
 import "./taste-profile.css";
@@ -62,7 +61,6 @@ export default function TasteProfileScreen() {
   const art = featureArt("perfil-gustos");
 
   const item = (row: Row) => <>
-    <span className="ga-taste-thumb">{row.game ? <SteamCover game={row.game} /> : null}</span>
     <span className="ga-taste-name">{row.name}</span>
     <GaIconButton className="ga-taste-remove" icon={<X size={14} aria-hidden="true" />} label={t("aiProfileRemove", { name: row.name })} onClick={() => removeRating(row.id)} />
   </>;
@@ -72,8 +70,7 @@ export default function TasteProfileScreen() {
     const field = liked ? "positive" : "negative";
     return <label className="ga-taste-words ga-path-control" data-side={liked ? "liked" : "disliked"}>
       <span className="ga-taste-title">{liked ? <ThumbsUp aria-hidden="true" /> : <ThumbsDown aria-hidden="true" />}{t(liked ? "tasteLikes" : "tasteDislikes")}</span>
-      <p className="ga-hint">{t(liked ? "tasteWriteLikes" : "tasteWriteDislikes", { max: PROFILE_TEXT_LIMIT })}</p>
-      <textarea rows={8} maxLength={PROFILE_TEXT_LIMIT} value={profile[field]} placeholder={t(liked ? "aiProfilePositiveHint" : "aiProfileNegativeHint")} onChange={event => update({ [field]: event.target.value })} />
+      <textarea rows={2} maxLength={PROFILE_TEXT_LIMIT} value={profile[field]} placeholder={t(liked ? "aiProfilePositiveHint" : "aiProfileNegativeHint")} onChange={event => update({ [field]: event.target.value })} />
       <span className="ga-hint ga-taste-count">{profile[field].length} / {PROFILE_TEXT_LIMIT}</span>
     </label>;
   };
@@ -92,7 +89,11 @@ export default function TasteProfileScreen() {
 
   const liked = rows.filter(row => row.rating === 1).length, disliked = rows.length - liked;
   return <div className="ga-taste">
-    <aside className="ga-taste-help ga-stack">
+    <header className="ga-taste-head">
+      <h1 className="ga-taste-page-title">{t("tasteTitle")}</h1>
+      <p className="ga-taste-lead">{t("tasteLead")}</p>
+    </header>
+    <aside className="ga-taste-help">
       <h2 className="ga-taste-help-title">{t("tasteHelpTitle")}</h2>
       <p className="ga-hint">{t("tasteHow")}</p>
       <ol className="ga-taste-steps">
@@ -102,13 +103,15 @@ export default function TasteProfileScreen() {
       </ol>
       <p className="ga-taste-counts"><span data-side="liked"><ThumbsUp aria-hidden="true" />{liked}</span><span data-side="disliked"><ThumbsDown aria-hidden="true" />{disliked}</span></p>
     </aside>
-    {around(1)}
-    <div className="ga-taste-center">
-      {art ? <img className="ga-taste-art" src={art} alt="" draggable={false} /> : null}
+    <div className="ga-taste-stage">
+      {around(1)}
+      <div className="ga-taste-center">{art ? <img className="ga-taste-art" src={art} alt="" draggable={false} /> : null}</div>
+      {around(-1)}
+      <div className="ga-taste-fields">
+        {words(1)}
+        {words(-1)}
+      </div>
     </div>
-    {around(-1)}
-    {words(1)}
-    {words(-1)}
     {all ? <GaArticle title={t(all === 1 ? "tasteLikes" : "tasteDislikes")} onClose={() => setAll(null)}>
       <ul className="ga-taste-all">{rows.filter(row => row.rating === all).map(row => <li key={row.id}>{item(row)}</li>)}</ul>
     </GaArticle> : null}
