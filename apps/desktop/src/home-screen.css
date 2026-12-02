@@ -12,7 +12,7 @@
 /* Las dos tarjetas van centradas en su zona: con el tope de ancho quedaban pegadas a la izquierda y el aire sobraba
    todo del otro lado (Seba, 2026-11-19). Va con `justify-self` y no con márgenes automáticos: el contenedor es una
    grilla y ahí los márgenes automáticos de un hijo estirado no reparten el sobrante. */
-.ga-plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ga-plan-card-min)), 1fr)); gap: var(--ga-space-4); align-items: stretch; width: 100%; max-width: var(--ga-plan-cards-max); justify-self: center; }
+.ga-plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ga-plan-card-min)), var(--ga-plan-card-max))); gap: var(--ga-space-4); align-items: stretch; width: 100%; max-width: var(--ga-plan-cards-max); justify-self: center; justify-content: center; }
 .ga-plan-card { --ga-plan-accent: var(--ga-plan-base-accent); }
 .ga-plan-card.is-plus { --ga-plan-accent: var(--ga-plan-plus-accent); }
 .ga-plan-lead { --ga-p-size: var(--ga-plan-lead-size); color: var(--ga-plan-accent); font-weight: 700; }

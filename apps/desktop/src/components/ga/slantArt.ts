@@ -1,0 +1,68 @@
+/**
+ * Las fotos de las franjas que la persona cambió y acomodó con el lápiz de la portada (SlantIndex.tsx): la imagen
+ * propia (reducida, en un data URL) y cuánto se corrió (`dx`, `dy`, en % del ancho y del alto de la portada) y se
+ * agrandó (`zoom`). Se guardan en este equipo; sin cambios, la franja usa la foto que trae la aplicación.
+ */
+import { useSyncExternalStore } from "react";
+
+export interface SlantArtEdit { src?: string; dx: number; dy: number; zoom: number }
+
+const KEY = "ga.slantArt.v1";
+const read = (): Record<string, SlantArtEdit> => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } };
+let state = read();
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach(listener => listener());
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin lugar: el cambio vale hasta cerrar */ } };
+
+export const useSlantArt = () => useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => state, () => state);
+
+/** `save: false` mientras se arrastra: se guarda al soltar. */
+export function setSlantArt(key: string, patch: Partial<SlantArtEdit>, save = true) {
+  state = { ...state, [key]: { ...(state[key] ?? { dx: 0, dy: 0, zoom: 1 }), ...patch } };
+  emit();
+  if (save) persist();
+}
+
+export function resetSlantArt(key: string) {
+  const { [key]: _gone, ...rest } = state;
+  state = rest;
+  emit();
+  persist();
+}
+
+/** Una foto de la persona, reducida para que entre en el almacenamiento del equipo. */
+export async function imageToDataUrl(file: File, maxWidth = 1600): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const k = Math.min(1, maxWidth / bitmap.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * k); canvas.height = Math.round(bitmap.height * k);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL("image/webp", 0.85);
+}
+
+/**
+ * El fondo de la portada (el papel de atrás de las franjas): un degradé de dos colores que la persona elige en el modo de
+ * edición. Se guarda en este equipo, por portada; sin elegir, vale el del sabor.
+ */
+export interface SlantBackground { from: string; to: string }
+const BG_KEY = "ga.slantBg.v1";
+const HEX = /^#[0-9a-f]{6}$/i;
+const readBg = (): Record<string, SlantBackground> => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BG_KEY) ?? "{}") as Record<string, Partial<SlantBackground>>;
+    return Object.fromEntries(Object.entries(raw).filter(([, bg]) => HEX.test(bg?.from ?? "") && HEX.test(bg?.to ?? "")) as [string, SlantBackground][]);
+  } catch { return {}; }
+};
+let background = readBg();
+const bgListeners = new Set<() => void>();
+
+export const useSlantBackground = (artKey: string | undefined): SlantBackground | undefined =>
+  useSyncExternalStore(listener => { bgListeners.add(listener); return () => { bgListeners.delete(listener); }; }, () => (artKey ? background[artKey] : undefined), () => undefined);
+
+export function setSlantBackground(artKey: string, next: SlantBackground | null) {
+  const { [artKey]: _gone, ...rest } = background;
+  background = next ? { ...rest, [artKey]: next } : rest;
+  bgListeners.forEach(listener => listener());
+  try { localStorage.setItem(BG_KEY, JSON.stringify(background)); } catch { /* sin lugar: el cambio vale hasta cerrar */ }
+}

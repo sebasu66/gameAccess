@@ -1,6 +1,8 @@
 import { reportPlus, reportPlusUnreachable } from "./kidMode";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SplashScreen from "./SplashScreen";
+import { preloadUiImages } from "./uiPreload";
+import "./preload.css";
 import { openingStage } from "./openingFlow";
 import { ACTIVATION_INVALID_EVENT, checkActivation, clearActivationSession, readActivationSession, redeemActivation, ActivationRejectedError, ActivationConnectionError, lastActivationEnd } from "./activation";
 import type { ActivationStatus, ActivationEnd } from "./activation";
@@ -32,6 +34,14 @@ export default function ActivationGate({ children }: { children: ReactNode }) {
   const [docked, setDocked] = useState(false);
   const [dockStarted, setDockStarted] = useState(false);
   const [logoLanded, setLogoLanded] = useState(false);
+  // Las imágenes de la interfaz se cargan mientras suena la apertura; si no llegaron, la entrada espera con una barra.
+  const [preload, setPreload] = useState<{ done: number; total: number } | null>(null);
+  const uiReady = preload !== null && preload.done >= preload.total;
+  useEffect(() => {
+    let live = true;
+    void preloadUiImages((done, total) => { if (live) setPreload({ done, total }); }).then(() => { if (live) setPreload(now => (now ? { done: now.total, total: now.total } : now)); });
+    return () => { live = false; };
+  }, []);
 
   // A saved key that cannot be checked yet (slow or unreachable server) must not hold the splash:
   // after a moment the app opens in free mode and upgrades if the check succeeds later.
@@ -41,7 +51,7 @@ export default function ActivationGate({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => setWaited(true), 2500);
     return () => window.clearTimeout(timer);
   }, [introReady, verificationReady]);
-  const stage = openingStage({ introReady, verificationReady: verificationReady || waited, approved: true, docked });
+  const stage = openingStage({ introReady, verificationReady: (verificationReady || waited) && uiReady, approved: true, docked });
   const completeIntro = useCallback(() => setIntroReady(true), []);
   const startDock = useCallback(() => setDockStarted(true), []);
   const completeDock = useCallback(() => { setLogoLanded(true); setDocked(true); }, []);
@@ -210,11 +220,14 @@ export default function ActivationGate({ children }: { children: ReactNode }) {
   }, [verificationReady, busy, connecting, status?.active, verify]);
 
   return <>
-    {(verificationReady || waited) ? <div className={`ga-application-reveal${dockStarted ? " is-revealing" : ""}${stage === "ready" ? " is-ready" : ""}`} aria-hidden={stage !== "ready"} ref={node => { if (node) node.inert = stage !== "ready"; }}>
+    {(verificationReady || waited) && uiReady ? <div className={`ga-application-reveal${dockStarted ? " is-revealing" : ""}${stage === "ready" ? " is-ready" : ""}`} aria-hidden={stage !== "ready"} ref={node => { if (node) node.inert = stage !== "ready"; }}>
       {children}
       {notice ? <div className="toast" role="status" aria-live="assertive">{notice}</div> : null}
     </div> : null}
     {!logoLanded ? <div className={`ga-opening-background${dockStarted ? " is-docking" : ""}`} /> : null}
+    {introReady && !uiReady && preload ? <div className="ga-preload" role="progressbar" aria-label={t("preloadLabel")} aria-valuemin={0} aria-valuemax={preload.total} aria-valuenow={preload.done}>
+      <span className="ga-preload-fill" style={{ "--ga-preload": preload.total ? preload.done / preload.total : 0 } as CSSProperties} />
+    </div> : null}
     {!logoLanded ? <SplashScreen stage={stage} onIntroReady={completeIntro} onDockStart={startDock} onDocked={completeDock} /> : null}
   </>;
 }

@@ -5,11 +5,11 @@
 import { useSyncExternalStore } from "react";
 import { selectNavigationSection } from "./navigationSelection";
 
-export const GAME_ACCESS_CARDS = ["faq", "news", "support", "account", "plan", "help"] as const;
+export const GAME_ACCESS_CARDS = ["help", "news", "support", "account", "plan"] as const;
 export type GameAccessCard = (typeof GAME_ACCESS_CARDS)[number];
 
 /** La sección del árbol de cada ficha: con ella la barra sabe que se está en Game Access. */
-const SECTION: Record<GameAccessCard, string> = { faq: "support", news: "news", support: "support", account: "subscription", plan: "subscription", help: "support" };
+const SECTION: Record<GameAccessCard, string> = { news: "news", support: "support", account: "subscription", plan: "subscription", help: "support" };
 
 let open: GameAccessCard | null = null;
 const listeners = new Set<() => void>();

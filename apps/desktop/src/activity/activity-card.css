@@ -116,3 +116,4 @@
 }
 .ga-note-action.is-main { background: var(--ga-accent); border-color: var(--ga-accent); color: var(--ga-accent-ink); }
 .ga-note-action:hover, .ga-note-action:focus-visible { border-color: var(--ga-accent); outline: none; }
+.ga-note-action.is-main.is-danger { background: var(--ga-nav-bad); border-color: var(--ga-nav-bad); color: var(--ga-white); }

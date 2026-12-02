@@ -3,15 +3,21 @@
  * modo, una portada de franjas diagonales (SlantIndex.tsx). La franja elegida se ensancha y muestra su sección ahí
  * mismo: no hay ventanas encima. Las fotos van en `assets/revista/` (featureArt.ts).
  */
-import type { ReactNode } from "react";
-import { BookOpen, Check, Crown, Headset, Megaphone, MessageCircleQuestion, Sparkles, UserRound } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import { useRef } from "react";
+import { gsap, useGSAP } from "./motion/gsap";
+import { navColor, usePaletteLook } from "./navigation/paletteLook";
+import type { NavigationPlaceId } from "./navigation/navigationTree";
+import { Check, Sparkles } from "lucide-react";
+import { SKETCH_GLYPHS } from "./brandGlyphs";
+import { sectionIcon, type SectionIconName } from "./components/ga/sectionIcons";
 import AccountCard, { activatePlus, useAccount } from "./AccountCard";
 import { HelpContent } from "./AppHelp";
 import { AnnouncementBody, AnnouncementLine } from "./centralDialog/CentralDialogView";
 import { useNews } from "./centralDialog/useAnnouncements";
 import { GaArticleActions } from "./components/ga/ArticleActions";
 import { GaButton } from "./components/ga/Buttons";
-import { featureArt, type FeatureArtName } from "./components/ga/featureArt";
+import { featureArt, featureArtFocus, type FeatureArtName } from "./components/ga/featureArt";
 import { GaRelease } from "./components/ga/Changelog";
 import { GaPoints, type GaArticleSize } from "./components/ga/Magazine";
 import { GaSlantIndex } from "./components/ga/SlantIndex";
@@ -36,14 +42,36 @@ const PLAN_ART: Record<"base" | "basic" | "plus", SliceArt> = { base: { head: ba
 
 const CHANGE_LABELS: Record<ChangeKind, TranslationKey> = { new: "changeNew", improved: "changeImproved", fixed: "changeFixed" };
 
+/** Una palabra de la marca dibujada como en las hojas del portón: contorno finito que se traza, interior casi transparente. */
+const BRAND_ADVANCE = 53;
+const BRAND_CELLS = 6;
+function BrandWord({ word, line }: { word: string; line: number }) {
+  const width = (BRAND_CELLS - 1) * BRAND_ADVANCE + 60;
+  return <svg className="ga-hub-word" viewBox={`2 6 ${width - 4} 52`} aria-hidden="true">
+    <g className="ga-hub-word-guides">{[10, 54].map(y => <line key={y} x1="-40" y1={y} x2={width + 40} y2={y} pathLength={1} />)}</g>
+    {[...word].map((letter, index) => <g key={index} transform={`translate(${index * BRAND_ADVANCE} 0)`} style={{ "--i": index + line * 4 } as CSSProperties}>
+      <path className="ga-hub-word-ghost" d={SKETCH_GLYPHS[letter]} pathLength={1} transform="translate(1.2 1)" />
+      <path className="ga-hub-word-letter" d={SKETCH_GLYPHS[letter]} pathLength={1} />
+    </g>)}
+  </svg>;
+}
+
+/** El icono de una sección, en el lugar donde iría su número: blanco, con un borde oscuro finito, sobre un vidrio. */
+const SectionIcon = ({ name }: { name: SectionIconName }) => <span className="ga-slant-icon" aria-hidden="true" style={{ "--ga-slant-icon-src": `url("${sectionIcon(name)}")` } as CSSProperties}>
+  <span className="ga-slant-icon-smoke" /><span className="ga-slant-icon-line" />
+</span>;
+
 /** Cómo se ve cada sección; el orden en la portada es el de `GAME_ACCESS_CARDS`. */
+/** De qué lugar de la navegación toma el color cada sección (la paleta de Configuración › Apariencia). */
+const PLACE: Record<GameAccessCard, NavigationPlaceId> = { help: "explore", news: "play", support: "manage", account: "gameAccess", plan: "settings" };
+
 const CARDS: Record<GameAccessCard, { title: TranslationKey; text: TranslationKey; art: FeatureArtName; icon: ReactNode; size: GaArticleSize }> = {
-  faq: { title: "navFaq", text: "hubFaqText", art: "faq", icon: <MessageCircleQuestion />, size: "regular" },
-  news: { title: "navNews", text: "hubNewsText", art: "novedades", icon: <Megaphone />, size: "regular" },
-  support: { title: "navSupport", text: "hubSupportText", art: "soporte", icon: <Headset />, size: "narrow" },
-  account: { title: "navMyAccount", text: "hubAccountText", art: "cuenta", icon: <UserRound />, size: "narrow" },
-  plan: { title: "navSubscription", text: "hubPlanText", art: "suscripcion", icon: <Crown />, size: "wide" },
-  help: { title: "hubHelpTitle", text: "hubHelpText", art: "ayuda", icon: <BookOpen />, size: "regular" },
+  news: { title: "navNews", text: "hubNewsText", art: "novedades", icon: <SectionIcon name="novedades" />, size: "regular" },
+  support: { title: "navSupport", text: "hubSupportText", art: "soporte", icon: <SectionIcon name="soporte" />, size: "narrow" },
+  account: { title: "navMyAccount", text: "hubAccountText", art: "cuenta", icon: <SectionIcon name="cuenta" />, size: "narrow" },
+  plan: { title: "navPlanPlus", text: "hubPlanText", art: "suscripcion", icon: <SectionIcon name="suscripcion" />, size: "wide" },
+  // Ayuda lleva adentro las guías y las preguntas frecuentes (Seba, 2026-12-02): es una sola franja, la primera.
+  help: { title: "hubHelpTitle", text: "hubHelpText", art: "faq", icon: <SectionIcon name="ayuda" />, size: "regular" },
 };
 
 /**
@@ -55,25 +83,24 @@ function Plans() {
   const { plus } = usePlanStatus();
   return <>
     <p>{t("planWhyFree")}</p>
+    {/* El botón de siempre, arriba: abajo quedaba al final de un scroll largo, pegado al marco, y no se veía. Abre la
+        ventana de PLUS, con el enlace a la web y el lugar para la llave. */}
+    <GaArticleActions>
+      <GaButton variant="primary" icon={<Sparkles size={16} aria-hidden="true" />} onClick={activatePlus}>{t(plus ? "planWebButton" : "homeActivatePlus")}</GaButton>
+    </GaArticleActions>
     <div className="ga-plan-cards">
       <GaSliceCard className={`ga-plan-card is-base${plus ? "" : " is-current"}`} art={locale === "en" ? PLAN_ART.basic : PLAN_ART.base} title={t("navPlanBase")} titleId="ga-plan-base-title"
         footer={plus ? null : <span className="ga-plan-current">{t("planCurrent")}</span>}>
         <p className="ga-plan-lead">{t("planBaseLead")}</p>
         <ul className="ga-plan-list">{(["planBase1", "planBase2", "planBase3", "planBase4", "planBase5", "planBase6", "planBase7", "planBase8", "planBase9"] as const).map(key => <li key={key}><Check size={16} aria-hidden="true" />{t(key)}</li>)}</ul>
-        <p className="ga-hint">{t("planBasePendingSources")}</p>
       </GaSliceCard>
       <GaSliceCard className={`ga-plan-card is-plus${plus ? " is-current" : ""}`} art={PLAN_ART.plus} title={t("navPlanPlus")} titleId="ga-plan-plus-title"
         footer={plus ? <span className="ga-plan-current">{t("planCurrent")}</span> : null}>
         <p className="ga-plan-lead">{t("planPlusLead")}</p>
         <ul className="ga-plan-list">{(["planPlus4", "planPlus7", "planPlus9", "planPlus5", "planPlus6", "planPlus2", "planPlus1", "planPlus3", "planPlus8"] as const).map(key => <li key={key}><Check size={16} aria-hidden="true" />{t(key)}</li>)}</ul>
-        <p className="ga-hint">{t("planPlusPendingOptimization")}</p>
       </GaSliceCard>
     </div>
     <p>{t("planWebMore")}</p>
-    {/* El botón de siempre: abre la ventana de PLUS, con el enlace a la web y el lugar para la llave. */}
-    <GaArticleActions>
-      <GaButton variant="primary" icon={<Sparkles size={16} aria-hidden="true" />} onClick={activatePlus}>{t(plus ? "planWebButton" : "homeActivatePlus")}</GaButton>
-    </GaArticleActions>
   </>;
 }
 
@@ -107,11 +134,10 @@ function Guides() {
 
 function CardBody({ card }: { card: GameAccessCard }) {
   if (card === "news") return <News />;
-  if (card === "help") return <Guides />;
+  if (card === "help") return <div className="ga-home-help ga-stack" data-ga-search-root><Guides /><div data-no-autofocus><PageSearch section="support" /></div><HelpContent part="faq" /></div>;
   if (card === "plan") return <Plans />;
   if (card === "account") return <AccountCard />;
   // La búsqueda filtra las preguntas de esta ficha (ContentHeader.tsx).
-  if (card === "faq") return <div className="ga-home-help ga-stack" data-ga-search-root><div data-no-autofocus><PageSearch section="support" /></div><HelpContent part="faq" /></div>;
   return <div className="ga-home-help ga-stack"><HelpContent part="contact" /></div>;
 }
 
@@ -119,13 +145,30 @@ export default function GameAccessHub() {
   const { t } = useI18n();
   const open = useGameAccessCard();
   const name = useAccount()?.name.trim();
-  return <div className="ga-hub">
-    <GaSlantIndex open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} intro={<>
-      <img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />
-      <h2 className="ga-hub-title">{name ? t("hubTitleNamed", { name }) : t("hubTitle")}</h2>
+  const palette = usePaletteLook();
+  const root = useRef<HTMLDivElement>(null);
+  // La marca se traza al cargar y se vuelve a trazar cada tanto, como el bosquejo del portón: las guías, y cada línea de las letras de
+  // principio a fin en el orden de sus nodos, casi todas a la vez; el relleno aparece cuando el contorno cierra.
+  useGSAP(() => {
+    const q = (selector: string) => root.current?.querySelectorAll(selector);
+    const letters = q(".ga-hub-word-letter"), ghosts = q(".ga-hub-word-ghost"), guides = q(".ga-hub-word-guides line");
+    if (!letters?.length) return;
+    const tl = gsap.timeline({ delay: 0.5, repeat: -1, repeatDelay: 14, defaults: { ease: "power1.inOut" } });
+    if (guides?.length) tl.fromTo(guides, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.15 }, 0);
+    tl.fromTo(letters, { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 2.6, stagger: 0.03 }, 0.2);
+    tl.to(letters, { fillOpacity: 0.15, duration: 0.8, ease: "power1.out" }, 2.3);
+    if (ghosts?.length) tl.fromTo(ghosts, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.6, stagger: 0.03 }, 0.3);
+  }, { scope: root });
+  return <div ref={root} className="ga-hub">
+    <GaSlantIndex artKey="game-access" open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>
+      <h2 className="ga-hub-title">
+        <span className="ga-hub-greet">{t("hubGreeting")}</span>
+        <span className="ga-hub-brand" role="img" aria-label="Game Access"><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
+        {name ? <span className="ga-hub-who">{name}</span> : null}
+      </h2>
       <p className="ga-hub-lead">{t("hubLead")}</p>
     </>} items={GAME_ACCESS_CARDS.map(id => ({
-      id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), size: CARDS[id].size,
+      id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), artFocus: featureArtFocus(CARDS[id].art), size: CARDS[id].size, tint: navColor(palette, PLACE[id]),
       content: <CardBody card={id} />,
     }))} />
   </div>;

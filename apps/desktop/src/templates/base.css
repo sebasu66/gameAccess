@@ -12,16 +12,18 @@
   /* El centro de información (game-access-hub.css) y sus fichas (components/ga/nav-card.css). */
   /* La portada de franjas diagonales (components/ga/slant-index.css): cuánto suben, dónde arrancan y cuánto queda
      libre a la derecha; todo contra el tamaño de la propia portada. */
-  --ga-slant-rise: 58cqh; --ga-slant-run: 30cqw; --ga-slant-start: 11cqw; --ga-slant-end: 1.5cqw; --ga-slant-over: clamp(10px, 1cqw, 22px); --ga-slant-edge-w: 3px;
-  --ga-slant-icon-k: .055; --ga-slant-time: .35s; --ga-hub-logo-w: clamp(72px, 6cqw, 128px);
+  --ga-slant-rise: 32cqh; --ga-slant-run: 30cqw; --ga-slant-start: 12cqw; --ga-slant-end: 10cqw; --ga-slant-top: 16cqh; --ga-slant-bottom: 72cqh; --ga-slant-over: clamp(10px, 1cqw, 22px); --ga-slant-edge-w: 2px; --ga-slant-gap: 5px; --ga-trim-gap-1: 14px; --ga-trim-gap-2: 28px; --ga-trim-hatch-h: 22px; --ga-preload-layer: 2147483001;
+  --ga-slant-scratch-size: 560px; --ga-slant-shade-from: calc(100% - var(--ga-slant-card-bottom) - var(--ga-slant-title-row) - var(--ga-slant-card-gap) - var(--ga-slant-icon-size) / 2); --ga-slant-shade-to: calc(var(--ga-slant-shade-from) + 9cqh); --ga-slant-art-scale: .86; --ga-slant-ghost-f: .14; --ga-slant-art-blur: 9px; --ga-slant-art-open-opacity: .5;
+  --ga-slant-icon-k: .055; --ga-slant-time: .35s; --ga-hub-logo-w: clamp(80px, 7cqw, 150px); --ga-hub-brand-w: clamp(220px, 21cqw, 480px); --ga-hub-brand-gap: clamp(6px, .8cqw, 16px); --ga-hub-draw: 2.2s; --ga-hub-grid: 9px;
   /* Con una franja abierta: el ancho de las demás, cuánto queda de diagonal y las columnas del contenido. */
   --ga-slant-tab: clamp(60px, 5.4cqw, 120px); --ga-slant-open-lean: 8cqh; --ga-slant-grow-time: .5s; --ga-slant-mark-w: 30cqh;
   --ga-slant-read: 900px; --ga-slant-read-narrow: 640px; --ga-slant-read-wide: 1100px;
-  /* Los rótulos: la altura de cada renglón y esa misma altura como fracción (`at`), con la que se sigue la diagonal. */
-  --ga-slant-number-top: 60cqh; --ga-slant-number-at: .6; --ga-slant-title-top: 73cqh; --ga-slant-title-at: .73; --ga-slant-note-top: 83cqh; --ga-slant-note-at: .83;
-  /* En las angostas, y en la abierta: abajo a la derecha, en la banda que el contenido deja libre. */
-  --ga-slant-tab-foot: 72px; --ga-slant-tab-title-top: 50cqh; --ga-slant-tab-title-at: .5;
-  --ga-slant-foot: 16cqh; --ga-slant-sign-w: 34cqw; --ga-slant-sign-number-top: 84cqh; --ga-slant-sign-title-top: 93cqh;
+  /* Los rótulos: la altura de cada uno y la de su medio como fracción (`at`), con la que se sigue la diagonal. */
+  --ga-slant-icon-size: clamp(51px, 5.76cqw, 131px); --ga-slant-card-bottom: 9cqh; --ga-slant-card-gap: var(--ga-space-2); --ga-slant-title-row: clamp(20px, 1.8cqw, 34px); --ga-slant-note-size: clamp(14px, 1.05cqw, 20px); --ga-slant-note-row: calc(2.7 * var(--ga-slant-note-size)); --ga-slant-number-top: 20cqh; --ga-slant-number-at: .27; --ga-slant-title-top: calc(20cqh + var(--ga-slant-icon-size) + var(--ga-space-3)); --ga-slant-title-at: .36; --ga-slant-note-top: 8.5cqh; --ga-slant-note-at: 0;
+  /* En las angostas, y en la abierta: abajo a la derecha, en la banda que el contenido deja libre. `tilt` es el ángulo
+     de la diagonal con una abierta (el de `--ga-slant-open-lean` sobre todo el alto). */
+  --ga-slant-tab-foot: 84px; --ga-slant-tab-number-at: .95; --ga-slant-tab-title-top: 40cqh; --ga-slant-tab-title-at: .65; --ga-slant-open-tilt: 4.57deg;
+  --ga-slant-foot: 16cqh; --ga-slant-back-gutter: 120px; --ga-slant-tools-w: 58px; --ga-slant-fit: 6; --ga-slant-tools-h: 232px; --ga-slant-sign-w: 34cqw; --ga-slant-sign-number-top: 71cqh; --ga-slant-sign-title-top: 91cqh;
   --ga-stage-art-w: 58%; --ga-stage-content-w: 54%; --ga-stage-art-faint: .35;
   --ga-settings-col-w: 440px; --ga-settings-help-min: 340px;
   --ga-taste-ring: clamp(300px, min(54vh, 26vw), 760px); --ga-taste-list-w: clamp(170px, 13vw, 300px);
@@ -63,7 +65,7 @@
   --ga-scene-frame-inset: 8px; --ga-scene-frame-radius: 34px; --ga-scene-frame-width: 1.5px; --ga-scene-frame-first-stop: 30%; --ga-scene-frame-clear-stop: 55%;
   --ga-scene-dock-scallop-radius: 44px; --ga-scene-dock-scallop-offset: 29px; --ga-scene-dock-base-height: 54px; --ga-scene-active-scale: 1.08; --ga-scene-notice-notch-w: 26px; --ga-scene-notice-notch-h: 76px; --ga-scene-activity-mark: 42px; --ga-scene-dock-inset: 16px; --ga-scene-dock-button: 92px; --ga-scene-dock-gap: 8px; --ga-scene-dock-badge: 22px; --ga-scene-dock-focus: 2px;
   --ga-scene-dock-clear: 20px; --ga-scene-cut-radius: 27px; --ga-scene-panel-radius: 40px;
-  --ga-scene-radius: 34px; --ga-scene-inner: 16px; --ga-scene-plan-h: 48px; --ga-scene-plan-radius: 14px; --ga-slice-body-pad: 24px 44px 28px; --ga-slice-foot-inset: 24% 24% 22%; --ga-slice-foot-rise: calc(-40% + 3px); --ga-plan-cards-max: 1180px; --ga-plan-card-min: 340px; --ga-plan-lead-size: 20px; --ga-plan-check-nudge: 2px;
+  --ga-scene-radius: 34px; --ga-scene-inner: 16px; --ga-scene-plan-h: 48px; --ga-scene-plan-radius: 14px; --ga-slice-body-pad: 24px 44px 28px; --ga-slice-foot-inset: 24% 24% 22%; --ga-slice-foot-rise: calc(-40% + 3px); --ga-plan-cards-max: 1180px; --ga-plan-card-max: 460px; --ga-plan-card-min: 340px; --ga-plan-lead-size: 20px; --ga-plan-check-nudge: 2px;
   /* The pad button (components/ga/pad-button.css, §4.42): size, edge, glow and how much of its colour each part takes. */
   --ga-pad-size: 112px; --ga-pad-round: .24; --ga-pad-edge-ratio: .02; --ga-pad-edge-lit-ratio: .013; --ga-pad-time: .18s; --ga-pad-lift: -1px; --ga-pad-glow: .125; --ga-pad-glow-hover: .18;
   --ga-pad-icon: .42; --ga-pad-label: .3; --ga-pad-gap: .18; --ga-pad-pad-x: .42; --ga-pad-engrave: 1px; --ga-pad-engrave-opacity: 1; --ga-pad-deboss-mix: 42%; --ga-pad-outline: 1px; --ga-pad-halo-inset: 26%; --ga-pad-halo-inset-wide: 24% 12%; --ga-pad-halo-blur: .14;
@@ -129,13 +131,14 @@
   --ga-nav-status-clear: 2px;
   /* Los avisos (activity/activity-card.css, toasts.css, activity-center.css): la tarjeta es una grilla de dos
      columnas —el estado y el contenido—, y es la misma arriba a la derecha y en el centro de la campanita. */
-  --ga-toast-layer: 65; --ga-toast-ask-layer: 2147483000; --ga-toast-w: 380px; --ga-toast-edge: 14px; --ga-toast-slide: 24px; --ga-toast-in-time: .28s;
+  --ga-toast-layer: 2147483000; --ga-toast-ask-layer: 2147483000; --ga-toast-w: 380px; --ga-toast-edge: 14px; --ga-toast-slide: 24px; --ga-toast-in-time: .28s;
   --ga-note-gap-out: 10px; --ga-note-pad: 12px 14px 12px 10px; --ga-note-gap: 12px; --ga-note-row-gap: 2px;
   --ga-note-state-col: 40px; --ga-note-state: 34px; --ga-note-spin-time: 1.1s;
   /* Cuántos renglones del texto se ven: tres en la pila que pasa, todos en el centro de la campanita. */
   --ga-note-lines: 3;
   --ga-note-air: 3px; --ga-note-ring-w: 1px; --ga-note-glass: blur(18px) saturate(1.1); --ga-note-in: .34s; --ga-note-out: .26s;
   --ga-note-title: 17px; --ga-note-time: 12px; --ga-note-text: 14px;
+  --ga-note-text-max-h: 22vh; --ga-note-step: 14px; --ga-note-bar-h: 4px; --ga-note-log-h: 220px;
   /* La proporción de la imagen más ancha de Steam (`library_hero.jpg`, 1920 × 620): ni recorte ni deformación. */
   --ga-note-art-ratio: 1920 / 620; --ga-note-close: 22px; --ga-note-close-rest: .45;
   --ga-center-w: 380px; --ga-center-layer: 9; --ga-center-edge: 14px; --ga-center-scroll-pad: 22px;

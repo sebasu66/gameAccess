@@ -4,8 +4,12 @@
  */
 
 .ga-hub { height: 100%; min-height: 0; width: 100%; }
-.ga-hub-logo { width: var(--ga-hub-logo-w); height: auto; }
+.ga-hub-logo { width: calc(var(--ga-slant-cell) * .86); height: auto; }
 .ga-hub-title, .ga-hub-lead { margin: 0; }
+.ga-hub-title { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-1); }
+.ga-hub-greet, .ga-hub-who { display: block; }
+.ga-hub-brand { display: flex; flex-direction: column; gap: var(--ga-hub-brand-gap); width: var(--ga-hub-brand-w); }
+.ga-hub-word { display: block; width: 100%; height: auto; overflow: visible; }
 .ga-hub-lead { padding-top: var(--ga-space-3); }
 /* Dentro de una sección abierta: sin recuadros propios ni el título repetido, y los formularios al medio. */
 .ga-slant-content :is(.ga-help-contact, .ga-home-welcome-body) { width: 100%; max-width: none; margin-inline: 0; }
@@ -13,5 +17,8 @@
 .ga-account-avatar { display: grid; place-items: center; width: var(--ga-avatar-size); height: var(--ga-avatar-size); }
 .ga-slant-content .ga-nav-head-search { width: 100%; }
 .ga-home-content:has(> .ga-hub) { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; padding: 0; }
+/* La portada ocupa **todo** el alto de la pantalla: sin el hueco que la barra reserva arriba para un encabezado (que acá no hay) ni el de abajo. */
+/* (La clase repetida sube la especificidad: la regla de la barra, con sus `:not()`, pesa más que una sola.) */
+html.ga-navigation-shell body .ga-screen.ga-home-screen.ga-home-screen.ga-home-screen:has(> .ga-screen-body > .ga-home-content > .ga-hub) { padding-block: 0 !important; }
 /* La portada llega a los bordes: es una pieza entera, no un contenido con margen. */
 .ga-screen-body:has(> .ga-home-content > .ga-hub) { overflow: hidden; padding: 0; }

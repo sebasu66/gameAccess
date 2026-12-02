@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AlertTriangle, Check, Download, Info, Loader2, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n";
 import type { ActivitySeverity } from "./activity";
@@ -28,9 +29,11 @@ export interface ActivityCardProps {
   /** Cuándo fue, ya dicho en palabras. */
   time: string;
   onClose?: () => void;
+  /** Renglones propios de un aviso (sus pasos, su avance, un registro), antes de los botones. */
+  children?: ReactNode;
 }
 
-export default function ActivityCard({ notice, withImage = true, time, onClose }: ActivityCardProps) {
+export default function ActivityCard({ notice, withImage = true, time, onClose, children }: ActivityCardProps) {
   const { t } = useI18n();
   const Icon = notice.running ? Loader2 : notice.category === "downloads" && notice.tone === "info" ? Download : TONE_ICON[notice.tone];
   const image = withImage ? notice.image : undefined;
@@ -48,9 +51,10 @@ export default function ActivityCard({ notice, withImage = true, time, onClose }
         pone la grilla. */}
     <span className="ga-note-text">{notice.text}</span>
     {image ? <span className="ga-note-art"><img src={image} alt="" draggable={false} loading="lazy" /></span> : null}
+    {children}
     {notice.actions?.length ? <div className="ga-note-actions">
-      {notice.actions.map((action, index) => <button key={action.label} type="button"
-        className={index === 0 ? "ga-note-action is-main" : "ga-note-action"} onClick={action.run}>{action.label}</button>)}
+      {notice.actions.map((action, index) => <button key={action.label} type="button" title={action.title}
+        className={["ga-note-action", (action.main ?? index === 0) && "is-main", action.danger && "is-danger"].filter(Boolean).join(" ")} onClick={action.run}>{action.label}</button>)}
     </div> : null}
     </div>
   </article>;

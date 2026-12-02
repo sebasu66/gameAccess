@@ -75,10 +75,10 @@
 .gs-leaf-lock{position:absolute;z-index:2;top:50%;left:calc(var(--gs-lock)/-2);width:var(--gs-lock);height:var(--gs-lock);transform:translateY(-50%);
 }
 .gs-lock{width:100%;height:100%;overflow:visible}
-.gs-seat{fill:url(#gs-seat);stroke:url(#gs-seat-edge);stroke-width:1.2}
-.gs-rim{fill:url(#gs-rim);stroke:#000;stroke-opacity:.6;stroke-width:2}
+.gs-seat{fill:var(--gs-seat-fill);stroke:var(--gs-seat-line);stroke-width:1.2}
+.gs-rim{fill:var(--gs-rim-fill);stroke:#000;stroke-opacity:.6;stroke-width:2}
 .gs-knurl line{stroke:#000;stroke-opacity:.45;stroke-width:2}
-.gs-plate{fill:url(#gs-plate);stroke:#ffffff26;stroke-width:1.5}
+.gs-plate{fill:var(--gs-plate-fill);stroke:#ffffff26;stroke-width:1.5}
 /* Turned metal over the plate (SplashScreen.tsx): the brushed steel only adds grain, as light and dark layers (no
    blend mode: the browser lost it while the lock turned and the gate opened). */
 .gs-plate-brush{opacity:.2}.gs-plate-brush.is-light{opacity:.06}
@@ -91,7 +91,7 @@
 .gs-cavity path{fill:#000}
 .gs-scratch{opacity:1}
 /* The raised rim round the letters: a stroke half outside the cut, with a short shadow on the plate. */
-.gs-raise path{fill:none;stroke:url(#gs-raise);stroke-width:7;stroke-linejoin:round}.gs-raise{filter:drop-shadow(1.5px 2px 1.5px #000a)}
+.gs-raise path{fill:none;stroke:var(--gs-raise-line);stroke-width:7;stroke-linejoin:round}.gs-raise{filter:drop-shadow(1.5px 2px 1.5px #000a)}
 /* The backlit padlock, set into the left leaf beside the lock: its outline is a dark cut, its shape glows from
    inside (white, like a lit logo in metal). Unlocked, the shackle springs open and the light goes out. */
 .gs-padlock{position:absolute;z-index:2;top:50%;right:calc(var(--gs-lock)/2 + 40px);width:34px;height:40px;transform:translateY(-50%);overflow:visible}

@@ -13,6 +13,11 @@ import { activityCategory, activitySeverity, type ActivityCategory, type Activit
 export interface NoticeAction {
   label: string;
   run: () => void;
+  /** El botón destacado; sin decirlo, el primero. */
+  main?: boolean;
+  /** Deshace o borra algo: va en el color de peligro. */
+  danger?: boolean;
+  title?: string;
 }
 
 export interface Notice {

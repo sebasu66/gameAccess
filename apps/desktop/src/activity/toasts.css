@@ -12,8 +12,9 @@
   /* La columna vacía no tapa nada: solo sus tarjetas reciben el puntero. */
   pointer-events: none;
 }
-/* Con un aviso que pide algo, la columna pasa por encima de los diálogos: una pregunta no puede quedar tapada. */
-.ga-toasts:has(.ga-notice) { z-index: var(--ga-toast-ask-layer); }
+/* La columna va por encima de todo: pantallas, paneles y diálogos (Seba, 2026-11-30). La única excepción es la
+   compuerta de apertura, que protege el equipo: hasta que abre no se muestra nada. */
+body.ga-splash-active .ga-toasts { visibility: hidden; }
 .ga-toasts-card, .ga-toasts-list { display: flex; flex-direction: column; gap: var(--ga-note-gap-out); margin: 0; padding: 0; list-style: none; }
 .ga-toasts-card:empty { display: none; }
 .ga-toasts-card > *, .ga-toasts-item { pointer-events: auto; }

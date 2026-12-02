@@ -425,41 +425,75 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-slant {
   --ga-slant-paper: #c3c4c6; --ga-slant-paper-deep: #9c9ea2; --ga-slant-ink: #232427; --ga-slant-ink-soft: #4b4d51;
   --ga-slant-smoke: #8a8d92; --ga-slant-coal: #121315; --ga-slant-white: #eceded; --ga-slant-family: Bahnschrift, "Bebas Neue", "Segoe UI", sans-serif;
-  background: linear-gradient(150deg, var(--ga-slant-paper), var(--ga-slant-paper-deep));
+  --ga-slant-number-family: "Archivo Black", "Arial Black", sans-serif;
+  background: linear-gradient(150deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep)));
 }
+/* Con un fondo elegido por la persona, la letra de la presentación va en el color que más contraste da (inkFor, el mismo cálculo de los degradés de los modos). */
+.ga-slant[data-ink="light"] { --ga-slant-ink: var(--ga-slant-white); --ga-slant-ink-soft: color-mix(in srgb, var(--ga-slant-white) 78%, transparent); }
+/* Las molduras toman el color de la letra de la presentación (oscuro o claro según el fondo) más apagado. */
 .ga-slant-shape { background: linear-gradient(195deg, var(--ga-slant-smoke), var(--ga-slant-coal) 78%); }
 .ga-slant-item:nth-child(even) .ga-slant-shape { background: linear-gradient(195deg, color-mix(in srgb, var(--ga-slant-smoke) 66%, var(--ga-slant-coal)), var(--ga-slant-coal) 62%); }
 .ga-slant-shape:focus-visible { outline: none; }
 .ga-slant-layer { filter: drop-shadow(10px 0 14px color-mix(in srgb, var(--ga-slant-coal) 70%, transparent)); }
 /* Cada panel con su filo claro, que se enciende en naranja al señalarlo: se ve que se puede tocar. */
-.ga-slant-edge { background: color-mix(in srgb, var(--ga-slant-white) 62%, transparent); }
-.ga-slant-shape:is(:hover, :focus-visible) .ga-slant-edge { background: var(--ga-accent); }
-.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-edge { background: color-mix(in srgb, var(--ga-accent) 70%, transparent); }
-.ga-slant-art { filter: saturate(.5) brightness(.92); }
-.ga-slant-shade { background: linear-gradient(transparent 45%, color-mix(in srgb, var(--ga-slant-coal) 72%, transparent) 78%, transparent); }
-.ga-slant-shape:is(:hover, :focus-visible) .ga-slant-art { filter: saturate(1.08); transform: scale(1.04); }
-.ga-slant-shape:is(:hover, :focus-visible) .ga-slant-shade { background: linear-gradient(transparent 38%, color-mix(in srgb, var(--ga-slant-coal) 62%, transparent) 70%, var(--ga-accent)); }
+/* El borde: un gris metalizado oscuro y fino (un brillo que corre en diagonal), no un trazo claro. */
+.ga-slant-edge { background: linear-gradient(115deg, color-mix(in srgb, var(--ga-slant-smoke) 38%, var(--ga-slant-coal)), color-mix(in srgb, var(--ga-slant-smoke) 70%, var(--ga-slant-coal)) 38%, color-mix(in srgb, var(--ga-slant-smoke) 30%, var(--ga-slant-coal)) 62%, color-mix(in srgb, var(--ga-slant-smoke) 58%, var(--ga-slant-coal))); }
+.ga-slant-art { filter: saturate(.5) brightness(.92) contrast(1); }
+/* Una viñeta arriba y abajo: arriba descansa el dibujo de la sección y abajo el número, el título y la descripción. */
+/* Arriba, el color de la sección apagado (mezclado con el carbón, no pastel) da fondo al texto blanco; llega hasta donde termina el tramo recto. */
+.ga-slant-item { --ga-slant-tint-deep: color-mix(in srgb, var(--ga-slant-tint, var(--ga-slant-coal)) 48%, var(--ga-slant-coal)); }
+.ga-slant-shade { background: linear-gradient(color-mix(in srgb, var(--ga-slant-tint-deep) 94%, transparent), color-mix(in srgb, var(--ga-slant-tint-deep) 86%, transparent) var(--ga-slant-top), transparent calc(var(--ga-slant-top) + 14cqh), transparent var(--ga-slant-shade-from), color-mix(in srgb, var(--ga-slant-coal) 82%, transparent) var(--ga-slant-shade-to), color-mix(in srgb, var(--ga-slant-coal) 90%, transparent)); transition: background var(--ga-slant-time); }
+.ga-slant-shape:is(:hover, :focus-visible) .ga-slant-art { filter: saturate(1.2) contrast(1.12); transform: scale(calc(var(--ga-slant-art-scale) * var(--ga-slant-art-zoom) * 1.04)); }
+/* El vidrio rayado de la aplicación (public/textures/glass-scratches.jpg) sobre la foto: tenue, y más a la vista al señalar. */
+.ga-slant-art::after { background: url("/textures/glass-scratches.jpg") 0 0 / var(--ga-slant-scratch-size); mix-blend-mode: screen; opacity: .45; transition: opacity var(--ga-slant-time); }
+.ga-slant:not([data-open]) .ga-slant-shape:is(:hover, :focus-visible) .ga-slant-art::after { opacity: .95; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-art::after { opacity: .15; }
+/* Al señalar no se pinta de color: la foto recupera su saturación y pasa un reflejo por la superficie, como en las cartas de los juegos. */
+.ga-slant-shade::before { background: var(--ga-deck-gloss); opacity: var(--ga-deck-gloss-a); transition: opacity var(--ga-slant-time); }
+.ga-slant-shade::after { background: radial-gradient(circle at var(--ga-glare-x, 30%) var(--ga-glare-y, 20%), color-mix(in srgb, var(--ga-deck-glare-ink, #fff) 55%, transparent), transparent 46%); mix-blend-mode: overlay; opacity: 0; transition: opacity .25s; }
+.ga-slant:not([data-open]) .ga-slant-shape:is(:hover, :focus-visible) .ga-slant-shade::before { opacity: var(--ga-deck-gloss-on); }
+.ga-slant:not([data-open]) .ga-slant-shape:is(:hover, :focus-visible) .ga-slant-shade::after { opacity: 1; }
 .ga-slant-ghost { color: color-mix(in srgb, var(--ga-slant-white) 20%, transparent); }
+.ga-slant-shape[data-art] .ga-slant-ghost { color: color-mix(in srgb, var(--ga-slant-white) 78%, transparent); }
 .ga-slant-ghost svg { stroke-width: .8; }
-.ga-slant-shape:is(:hover, :focus-visible) .ga-slant-ghost { color: var(--ga-accent); transform: scale(1.15); }
 .ga-slant-label { color: var(--ga-slant-white); text-shadow: 0 2px 14px color-mix(in srgb, var(--ga-slant-coal) 80%, transparent); }
-.ga-slant-number { font: 300 clamp(44px, 6.4cqw, 132px)/.9 var(--ga-slant-family); font-stretch: 75%; transition: color var(--ga-slant-time); }
-.ga-slant-title { font: 300 clamp(16px, 1.65cqw, 36px)/1.05 var(--ga-slant-family); font-stretch: 75%; letter-spacing: .02em; text-transform: uppercase; transition: color var(--ga-slant-time); }
-.ga-slant-note { font: 400 clamp(14px, 1.05cqw, 20px)/1.35 var(--ga-text-family); color: var(--ga-slant-white); }
-.ga-slant-item:has(.ga-slant-shape:hover, .ga-slant-shape:focus-visible) :is(.ga-slant-number, .ga-slant-title) { color: var(--ga-accent); }
+/* El número no es un dato: es una marca de agua gruesa detrás del nombre. */
+.ga-slant-number { font: 400 clamp(64px, 7.2cqw, 164px)/1 var(--ga-slant-number-family); letter-spacing: -.04em; text-shadow: none; color: color-mix(in srgb, var(--ga-slant-white) 34%, transparent); }
+/* Vidrio esmerilado (blur) detrás de cada icono, y sus líneas con el color de su lugar. */
+.ga-slant-icon-smoke { -webkit-backdrop-filter: blur(4px) saturate(1.25); backdrop-filter: blur(4px) saturate(1.25); background: color-mix(in srgb, var(--ga-slant-coal) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ga-slant-white) 26%, transparent); }
+.ga-slant-icon-line { background: var(--ga-slant-white); filter: drop-shadow(1px 0 0 var(--ga-slant-coal)) drop-shadow(-1px 0 0 var(--ga-slant-coal)) drop-shadow(0 1px 0 var(--ga-slant-coal)) drop-shadow(0 -1px 0 var(--ga-slant-coal)); }
+/* Los títulos de las secciones, en la letra alta y angosta de la aplicación (Bebas Neue, la de los títulos de la biblioteca). */
+.ga-slant-title { font: 400 clamp(15px, 1.2cqw, 26px)/1 var(--ga-display-family); letter-spacing: .16em; text-transform: uppercase; transition: color var(--ga-slant-time); }
+.ga-slant-note { font: 400 var(--ga-slant-note-size)/1.35 var(--ga-text-family); color: var(--ga-slant-white); text-shadow: 0 0 10px color-mix(in srgb, var(--ga-slant-coal) 95%, transparent), 0 0 22px color-mix(in srgb, var(--ga-slant-coal) 85%, transparent), 0 0 38px color-mix(in srgb, var(--ga-slant-coal) 70%, transparent); }
 /* La abierta: oscura, con su foto apenas, y el contenido encima con la letra de la aplicación. */
 .ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-shape { background: linear-gradient(200deg, color-mix(in srgb, var(--ga-slant-smoke) 24%, var(--ga-slant-coal)), var(--ga-slant-coal) 55%); }
-.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-art { filter: none; transform: none; opacity: .28; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-art { filter: blur(var(--ga-slant-art-blur)) saturate(.8); transform: scale(1.08); opacity: var(--ga-slant-art-open-opacity); }
 .ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-shade { background: linear-gradient(90deg, color-mix(in srgb, var(--ga-slant-coal) 80%, transparent), transparent 75%, color-mix(in srgb, var(--ga-accent) 22%, transparent)); }
 .ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-ghost { color: color-mix(in srgb, var(--ga-accent) 16%, transparent); transform: none; }
-.ga-slant[data-open] .ga-slant-number { font-size: clamp(30px, 2.8cqw, 56px); }
-.ga-slant[data-open] .ga-slant-title { font-size: clamp(16px, 1.4cqw, 28px); }
-.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-number { font-size: clamp(48px, 7cqh, 120px); color: var(--ga-accent); }
-.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-title { font-size: clamp(26px, 4cqh, 64px); color: var(--ga-white); }
+.ga-slant[data-open] .ga-slant-number { font-size: calc(var(--ga-slant-tab) * .62); color: color-mix(in srgb, var(--ga-slant-white) 55%, transparent); }
+.ga-slant[data-open] .ga-slant-title { font-size: clamp(22px, 2cqw, 40px); }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-number { font-size: clamp(120px, 25cqh, 300px); color: color-mix(in srgb, var(--ga-accent) 42%, transparent); }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-title { font-size: clamp(34px, 5.5cqh, 80px); color: var(--ga-white); }
 .ga-slant-panel { color: var(--ga-text-ink); }
 .ga-slant-body { scrollbar-width: thin; scrollbar-color: var(--ga-orange-line) transparent; }
-.ga-hub-title { font: 300 clamp(30px, 3.4cqw, 68px)/1 var(--ga-slant-family); font-stretch: 75%; letter-spacing: .01em; text-transform: uppercase; color: var(--ga-slant-ink); }
-.ga-hub-lead { border-top: 1px solid var(--ga-slant-ink-soft); font: 400 clamp(15px, 1.2cqw, 22px)/1.45 var(--ga-slant-family); font-stretch: 85%; text-transform: uppercase; color: var(--ga-slant-ink-soft); }
+/* La letra de la tapa del portón del inicio (Archivo Black, la de los dibujos de GAME y ACCESS). */
+.ga-hub-title { font: 400 clamp(15px, 1.1cqw, 24px)/1.1 var(--ga-slant-number-family); letter-spacing: .12em; text-transform: uppercase; color: var(--ga-slant-ink); }
+/* GAME ACCESS, lo grande: la marca ocupa el ancho de la presentación, en dos renglones como en las hojas del portón. */
+.ga-hub-brand { color: var(--ga-slant-ink); }
+.ga-hub-word-guides line { stroke: currentColor; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .22; }
+.ga-hub-word-guides line, .ga-hub-word-letter, .ga-hub-word-ghost { stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; stroke-width: .5px; vector-effect: non-scaling-stroke; }
+.ga-hub-word-letter { stroke: var(--ga-slant-ink); stroke-opacity: .9; fill: #9a9a9a; fill-opacity: .15; }
+.ga-hub-word-ghost { fill: none; stroke: var(--ga-slant-ink); opacity: .22; }
+/* La grilla del rincón: líneas finas semitransparentes que se desvanecen al alejarse de la esquina. */
+/* Las molduras: trazos finos (SVG) que acompañan las franjas de las puntas; el rayado, líneas cortas en diagonal. */
+.ga-slant-trim path { stroke: color-mix(in srgb, var(--ga-slant-ink) 55%, transparent); stroke-width: 1.5px; }
+.ga-slant-trim path[data-soft] { stroke: color-mix(in srgb, var(--ga-slant-ink) 32%, transparent); }
+.ga-slant-trim line { stroke: color-mix(in srgb, var(--ga-slant-ink) 45%, transparent); stroke-width: 1.5px; }
+.ga-slant-grid line { stroke: color-mix(in srgb, var(--ga-slant-ink) 34%, transparent); stroke-width: 1px; }
+.ga-slant-grid { -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 78%); mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 78%); }
+.ga-slant-badge > * { position: relative; }
+.ga-hub-who { color: var(--ga-slant-ink-soft); letter-spacing: .06em; }
+.ga-hub-lead { border-top: 1px solid var(--ga-slant-ink-soft); font: 600 clamp(15px, 1.2cqw, 22px)/1.5 var(--ga-text-family); text-transform: none; color: var(--ga-slant-ink-soft); text-shadow: 0 1px 8px color-mix(in srgb, var(--ga-slant-coal) 38%, transparent), 0 0 18px color-mix(in srgb, var(--ga-slant-coal) 22%, transparent); }
 /* Las dos rayas de la grilla. */
 .ga-article-head { border-bottom: 1px solid var(--ga-line); }
 .ga-article-foot { border-top: 1px solid var(--ga-line); }
@@ -584,12 +618,5 @@ html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-scene-content-t
 .ga-sys .ga-midsheet-choice button[aria-checked="true"] { background: var(--ga-sys-silver-fill); border-color: var(--ga-sys-silver); color: var(--ga-sys-deep); }
 .ga-sys .ga-settings-select { background: var(--ga-sys-deep); border-color: var(--ga-sys-engrave); color: var(--ga-sys-ink); font: var(--ga-sys-data-font); }
 .ga-sys .ga-settings-select:focus-visible { outline-color: var(--ga-sys-silver); }
-/* El aviso que se pide desde Espacio: una placa chica del mismo equipo. */
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice { --nt: var(--ga-sys-silver); background: var(--ga-sys-body); border: 1px solid var(--ga-sys-engrave); border-radius: 0; font-family: var(--ga-manager-family);
-  clip-path: polygon(var(--ga-plate-cut) 0, 100% 0, 100% calc(100% - var(--ga-plate-cut)), calc(100% - var(--ga-plate-cut)) 100%, 0 100%, 0 var(--ga-plate-cut)); }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice[data-tone="ok"] { --nt: var(--ga-sys-cable); }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice[data-tone="frost"] { --nt: var(--ga-space-frozen); }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice[data-tone="error"] { --nt: var(--ga-sys-pink); }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice .ga-notice-text strong { font-family: var(--ga-manager-family); letter-spacing: .06em; text-transform: uppercase; }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card > .ga-notice .ga-notice-text span { font-family: var(--ga-mono-family); color: var(--ga-sys-silver); }
 
+.ga-slant[data-editing] .ga-slant-edge { background: var(--ga-accent); }

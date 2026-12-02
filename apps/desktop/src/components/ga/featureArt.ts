@@ -7,5 +7,9 @@ const files = import.meta.glob("../../assets/revista/*.{webp,png,jpg,jpeg,avif}"
 
 export type FeatureArtName = "control-parental" | "perfil-gustos" | "faq" | "novedades" | "soporte" | "cuenta" | "suscripcion" | "ayuda";
 
+/** Dónde está el personaje, de 0 (borde izquierdo) a 100 (borde derecho): la franja cerrada, angosta, encuadra ahí. */
+const FOCUS: Partial<Record<FeatureArtName, string>> = { faq: "34% 50%", novedades: "-4cqw 14cqh" };
+export const featureArtFocus = (name: FeatureArtName): string | undefined => FOCUS[name];
+
 export const featureArt = (name: FeatureArtName): string | undefined =>
   Object.entries(files).find(([path]) => path.split("/").pop()!.replace(/\.\w+$/, "") === name)?.[1];

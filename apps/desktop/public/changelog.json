@@ -3,6 +3,27 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.8.0", "date": "2026-11-30",
+      "summary": {
+        "es": "Armá tu colección de carreras desde la aplicación y recorré la nueva página de Game Access.",
+        "en": "Build your racing collection inside the app and explore the new Game Access page."
+      },
+      "changes": [
+        { "kind": "new",
+          "es": "**Editor de la colección de carreras**: elegí la categoría y el juego de cada franja, usá las imágenes incluidas o las tuyas y armá el banner con capas, humo y parallax.",
+          "en": "**Racing collection editor**: pick the category and each stripe's game, use the bundled pictures or yours, and build the banner with layers, smoke and parallax." },
+        { "kind": "improved",
+          "es": "**Página de Game Access** en franjas diagonales: la que elegís se ensancha y muestra su contenido ahí mismo.",
+          "en": "**Game Access page** in diagonal stripes: the one you pick widens and shows its content right there." },
+        { "kind": "improved",
+          "es": "**Jugar** muestra solo los juegos instalados; el resto está en el administrador de biblioteca.",
+          "en": "**Play** shows installed games only; the rest are in the library manager." },
+        { "kind": "fixed",
+          "es": "**Descargas** vuelve a mostrar cada descarga por etapas, con su registro.",
+          "en": "**Downloads** shows each download by stages again, with its log." }
+      ]
+    },
+    {
       "version": "0.7.0", "date": "2026-11-30",
       "summary": {
         "es": "Esta versión cambia la forma de moverte por Game Access: una barra lateral ordena todo en Jugar, Explorar, Administrar, Game Access y Configuración. Además llegan nuevas formas de ver tu biblioteca, colecciones a tu manera, el Perfil de gustos y una nueva página de Game Access, junto con arreglos de rendimiento.",

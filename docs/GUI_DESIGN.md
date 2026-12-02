@@ -153,25 +153,14 @@ Cada componente tiene una sola definición. Si una pantalla necesita una variant
 - Etiqueta arriba, Manrope 500 13 px, `--ga-white`.
 - Texto largo (`textarea`, p. ej. el formulario de contacto): el mismo campo, 132 px de alto mínimo, padding 10 × 12 px, crece solo hacia abajo. En una pantalla (Home) la etiqueta y el texto van a 16 px.
 
-### 4.9 Aviso único `ga-notice` (componente `GaNotice`; reemplaza al toast y a los diálogos de resultado y confirmación simple)
-- Uno solo a la vez, **abajo a la derecha** (16 px sobre el pie, 20 px del borde; si hay panel derecho abierto, a la izquierda del panel), 380 px de ancho. Si llega otro, el mismo aviso cambia su contenido: no se apilan.
-- **Un solo lugar, arriba a la derecha** (Seba, 2026-11-30): es una tarjeta de la columna de avisos (`ActivityToasts`), con su mismo vidrio. Lo que solo cuenta algo (un resultado, una novedad) **no dibuja tarjeta propia**: ya lo dicen los avisos desde el historial (`toldByToasts`). Quedan en tarjeta las preguntas, el avance, los pasos, el registro de un error y lo que pide una acción; mientras está, el historial no lo repite. Uno solo a la vez, 380 px de ancho.
-- Padding 48/22/22 px, separación 16 px. Portada del juego (46 × 69 px) a la izquierda si hay juego; si no, ícono del tono en un círculo.
-- **Temporizador:** si salió bien y no tiene botones propios, círculo de 30 px arriba a la derecha que se completa en **8 s** y cierra el aviso (Seba, 2026-10-31: 3 s no alcanzaba para leerlo) (se pausa con el mouse encima; tocarlo cierra). También lo lleva "Listo para jugar", que tiene solo el botón Jugar, y "Nuevas descargas" (juegos que pasaron a tener descarga), con Aceptar y Más: Más abre Novedades, donde la noticia queda en la campana hasta abrirla.
-- **Error:** nunca se cierra solo; muestra sus botones (p. ej. "Ver registro" y "Reintentar").
-- **Confirmación:** `Cancelar` + la acción (roja si destruye, celeste si congela). Esc cancela.
-- **Pasos:** lista de pasos con estado (pendiente, en curso, hecho, falló) y barra fina abajo; se usa al jugar.
-- Texto largo: el aviso crece hacia arriba, el ancho no cambia. `z-index` por encima de la ficha y de los paneles.
-- Los diálogos que bloquean la app (actualización, base del catálogo, plugin) siguen en el diálogo central (`src/centralDialog`).
+### 4.9 Aviso que pide algo (`GaNotice`): es un toast
 
-- **Actividad (Seba, 2026-11-01).** Todo aviso, al irse de la esquina, queda en el **historial** del panel Actividad (§4.17), como las notificaciones de Windows 11. Reglas:
-  1. **Una pregunta no va al historial** hasta que se responde: queda en la esquina sin cerrarse sola. Al historial va lo que pasó después (p. ej. "Congelando Hades").
-  2. **Una entrada por proceso** (descarga, congelado, mover...), que cambia de estado: iniciada → en curso → completada / falló, con la hora de inicio y la de fin. No se agrega una entrada nueva al terminar.
-  3. **Lo que corre va aparte**: arriba en el panel, "En curso", con su progreso en vivo; debajo el historial, del más nuevo al más viejo.
-  - Un proceso que empieza muestra su aviso en la esquina con la barra de progreso, sin temporizador, mientras no llegue otro aviso.
-  - Cada entrada que tiene un juego lleva a su fila en el Library Manager, donde está su detalle.
-  - El historial se guarda en la PC (hasta 30 días o 200 entradas) y se agrupa por día; el botón del marco cuenta las entradas sin ver.
-  - Ya no hay indicador flotante de descargas ni consola flotante de congelado.
+- **Es una tarjeta de la pila de avisos** (`ActivityCard`, arriba a la derecha; Seba, 2026-11-30): mismo vidrio, letra, círculo de estado y botones. No hay un segundo diseño de alerta. Va a la cabeza de la columna y suma lo que un toast no tiene: botones, pasos, avance o un registro plegado.
+- Uno solo a la vez: si llega otro, la misma tarjeta cambia su contenido. Lo que solo cuenta algo (un resultado, una novedad) **no dibuja esta tarjeta**: ya lo dicen los toasts desde el historial (`toldByToasts`).
+- **La columna va por encima de todo** (pantallas, paneles y diálogos); solo la compuerta de apertura la oculta.
+- **Temporizador:** si salió bien y no tiene botones propios, se cierra a los **8 s** (se pausa con el mouse encima).
+- **Error:** nunca se cierra solo; muestra sus botones (p. ej. «Ver registro» y «Reintentar»).
+- **Confirmación:** `Cancelar` + la acción (en color de peligro si destruye). Esc aprieta el primer botón.
 
 ### 4.10 Insignia de estado
 - Pastilla de 20 px, texto 11 px, color según estado: naranja (en curso), verde (listo), rojo (error), gris (sin estado).
@@ -625,7 +614,7 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 Game Access es **una sola página** (`GameAccessHub.tsx`). En la barra se entra de una, sin desplegar secciones, y no lleva camino arriba. La referencia de Seba es una portada de franjas diagonales numeradas.
 
 - **Portada** (`components/ga/SlantIndex.tsx`): papel plateado; arriba a la izquierda el logo, el saludo («Bienvenido a Game Access», con el nombre de la cuenta si hay sesión) y la entrada; cruzándolo, una franja por sección con su número, su nombre y, al señalarla, su línea.
-- **Capas:** cada franja pisa apenas a la que sigue (`--ga-slant-over`) y le deja una sombra suave; cada una tiene su filo claro (`--ga-slant-edge-w`), naranja al señalarla, para que se lean como paneles que se tocan. El número, el nombre y la línea son **parte de su capa**: entran en lo que se ve de la franja, siguiendo la diagonal, y se recortan con ella. Al abrirla, número y nombre pasan **abajo a la derecha** como título de la sección, en una banda que el contenido deja libre (`--ga-slant-foot`).
+- **Capas:** cada franja pisa apenas a la que sigue (`--ga-slant-over`) y le deja una sombra suave; cada una tiene su filo claro (`--ga-slant-edge-w`), naranja al señalarla, para que se lean como paneles que se tocan. El número, el nombre y la línea son **parte de su capa**: entran en lo que se ve de la franja, siguiendo la diagonal, y se recortan con ella. Al abrirla, número y nombre pasan **abajo a la derecha** como título de la sección, en una banda que el contenido deja libre (`--ga-slant-foot`). **El número es decoración, no un dato:** una marca de agua grande y gruesa (Archivo Black) detrás del nombre; nombre y número van centrados sobre el eje de la franja, y en las angostas el nombre vertical sigue la diagonal justo encima del número.
 - **Color:** las fotos van **a medio color** (no en grises) y toman todo el color al señalarlas, con un velo naranja abajo. El naranja es solo de la señalada.
 - **Sin ventanas encima:** la franja elegida **se ensancha y muestra su contenido adentro**; las demás quedan angostas a los lados (número al pie, nombre en vertical) y sirven para pasar de una a otra. Se cierra con `ga-close` o Escape; el foco va al contenido al abrir y vuelve a su franja al cerrar.
 - El contenido tiene tres anchos de columna: `narrow` (formularios), `regular` (texto) y `wide` (cosas lado a lado); se desplaza por su cuenta. Los botones de una pieza (`GaArticleActions`) quedan donde están.
