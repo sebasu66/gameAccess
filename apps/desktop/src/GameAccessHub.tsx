@@ -147,17 +147,40 @@ export default function GameAccessHub() {
   const name = useAccount()?.name.trim();
   const palette = usePaletteLook();
   const root = useRef<HTMLDivElement>(null);
-  // La marca se traza al cargar y se vuelve a trazar cada tanto, como el bosquejo del portón: las guías, y cada línea de las letras de
-  // principio a fin en el orden de sus nodos, casi todas a la vez; el relleno aparece cuando el contorno cierra.
+  // La marca se traza como con un lápiz: cada línea de las letras, de principio a fin y en el orden de sus nodos, y el relleno
+  // aparece al cerrar el contorno. Cada tres minutos se desdibuja en el orden inverso y se vuelve a trazar. Si la aplicación
+  // pierde el foco, la animación se detiene; al volver, sigue.
   useGSAP(() => {
-    const q = (selector: string) => root.current?.querySelectorAll(selector);
+    const q = (selector: string) => [...(root.current?.querySelectorAll<SVGElement>(selector) ?? [])];
     const letters = q(".ga-hub-word-letter"), ghosts = q(".ga-hub-word-ghost"), guides = q(".ga-hub-word-guides line");
-    if (!letters?.length) return;
-    const tl = gsap.timeline({ delay: 0.5, repeat: -1, repeatDelay: 14, defaults: { ease: "power1.inOut" } });
-    if (guides?.length) tl.fromTo(guides, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.15 }, 0);
-    tl.fromTo(letters, { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 2.6, stagger: 0.03 }, 0.2);
-    tl.to(letters, { fillOpacity: 0.15, duration: 0.8, ease: "power1.out" }, 2.3);
-    if (ghosts?.length) tl.fromTo(ghosts, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.6, stagger: 0.03 }, 0.3);
+    if (!letters.length) return;
+    const strokes = [...guides, ...letters, ...ghosts];
+    const draw = (tl: gsap.core.Timeline, at: number) => {
+      tl.fromTo(guides, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.15, ease: "power1.inOut" }, at);
+      tl.fromTo(letters, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.8, stagger: 0.12, ease: "power1.inOut" }, at + 0.2);
+      tl.fromTo(ghosts, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.8, stagger: 0.12, ease: "power1.inOut" }, at + 0.3);
+      tl.to(letters, { fillOpacity: 0.15, duration: 0.9, ease: "power1.out" }, at + 0.2 + 2.8 + 0.12 * (letters.length - 1) - 0.4);
+    };
+    const erase = (tl: gsap.core.Timeline, at: number) => {
+      tl.to(letters, { fillOpacity: 0, duration: 0.5 }, at);
+      // Al revés: la última letra primero, y cada línea se recoge desde su final hasta su principio.
+      tl.to([...ghosts].reverse(), { strokeDashoffset: 1, duration: 2.2, stagger: 0.1, ease: "power1.inOut" }, at);
+      tl.to([...letters].reverse(), { strokeDashoffset: 1, duration: 2.2, stagger: 0.1, ease: "power1.inOut" }, at + 0.1);
+      tl.to([...guides].reverse(), { strokeDashoffset: 1, duration: 1, stagger: 0.1, ease: "power1.inOut" }, at + 2.4);
+    };
+    gsap.set(strokes, { strokeDashoffset: 1 });
+    gsap.set(letters, { fillOpacity: 0 });
+    const intro = gsap.timeline({ delay: 0.5 });
+    draw(intro, 0);
+    const cycle = gsap.timeline({ delay: 180, repeat: -1, repeatDelay: 170 });
+    erase(cycle, 0);
+    draw(cycle, 4);
+    const timelines = [intro, cycle];
+    const sync = () => timelines.forEach(tl => tl.paused(!document.hasFocus()));
+    sync();
+    window.addEventListener("focus", sync);
+    window.addEventListener("blur", sync);
+    return () => { window.removeEventListener("focus", sync); window.removeEventListener("blur", sync); };
   }, { scope: root });
   return <div ref={root} className="ga-hub">
     <GaSlantIndex artKey="game-access" open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>

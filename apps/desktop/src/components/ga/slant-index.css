@@ -187,8 +187,8 @@
  */
 .ga-slant-trim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; pointer-events: none; transition: opacity var(--ga-slant-time); }
 .ga-slant[data-open] .ga-slant-trim { opacity: 0; }
-.ga-slant-trim path, .ga-slant-trim line { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.ga-slant-trim path, .ga-slant-trim line { fill: none; stroke-linejoin: miter; }
 
 /* La grilla del rincón: nace en la esquina de abajo a la derecha y se evapora hacia adentro, antes de llegar a las franjas. */
 .ga-slant-grid { position: absolute; z-index: 1; right: 0; bottom: 0; width: calc(var(--ga-slant-cell) * 3); height: calc(var(--ga-slant-cell) * 5); pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
-.ga-slant-grid line { vector-effect: non-scaling-stroke; }
+
