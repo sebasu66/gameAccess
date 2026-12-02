@@ -150,6 +150,8 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
     const lines = el.querySelectorAll<SVGLineElement>(".ga-slant-grid line");
     const tl = gsap.timeline({ delay: 0.4, defaults: { ease: "power1.inOut" } });
     tl.fromTo(strokes, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, stagger: { amount: 0.5 }, clearProps: "strokeDasharray,strokeDashoffset" }, 0);
+    // Sin foco la ventana se ralentiza y la animación se ve a saltos: mejor que se detenga del todo.
+    const sync = () => tl.paused(!document.hasFocus());
     tl.fromTo(lines, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, stagger: { amount: 0.6, from: "end" }, clearProps: "strokeDasharray,strokeDashoffset" }, 0.2);
   }, { scope: root, dependencies: [trim !== null] });
 

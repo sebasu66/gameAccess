@@ -176,9 +176,6 @@ export default function GameAccessHub() {
   // Los tres minutos cuentan solo con la aplicación en foco: sin foco, la animación se detiene y el reloj también.
   const [phase, setPhase] = useState<"draw" | "erase">("draw");
   const [focused, setFocused] = useState(() => document.hasFocus());
-  // El primer trazo se completa siempre; la pausa sin foco vale desde que terminó.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => { const timer = window.setTimeout(() => setSettled(true), 7_000); return () => window.clearTimeout(timer); }, []);
   useEffect(() => {
     const on = () => setFocused(true), off = () => setFocused(false);
     window.addEventListener("focus", on); window.addEventListener("blur", off);
@@ -194,7 +191,7 @@ export default function GameAccessHub() {
     <GaSlantIndex artKey="game-access" open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>
       <h2 className="ga-hub-title">
         <span className="ga-hub-greet">{t("hubGreeting")}</span>
-        <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={!focused && settled ? "" : undefined}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
+        <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={focused ? undefined : ""}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
         {name ? <span className="ga-hub-who">{name}</span> : null}
       </h2>
       <p className="ga-hub-lead">
