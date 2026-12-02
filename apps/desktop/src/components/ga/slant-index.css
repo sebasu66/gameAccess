@@ -23,7 +23,7 @@
 }
 .ga-slant[data-open] :is(.ga-slant-intro, .ga-slant-badge, .ga-slant-grid) { opacity: 0; visibility: hidden; }
 /* El logo suelto, en la esquina de abajo a la derecha. */
-.ga-slant-badge { position: absolute; z-index: 3; right: 0; bottom: var(--ga-slant-cell); width: calc(var(--ga-slant-cell) * 3); height: var(--ga-slant-cell); display: grid; place-items: center; pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
+.ga-slant-badge { position: absolute; z-index: 3; right: var(--ga-space-3); bottom: var(--ga-space-3); display: grid; place-items: center; pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
 .ga-slant-list { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .ga-slant-item {
   --ga-slant-first: calc((1 - min(var(--ga-slant-i), 1)) * var(--ga-slant-over));

@@ -129,9 +129,14 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
       const shape = (x: number) => `M${x + m.lean} 0V${m.top}L${x} ${m.bottom}V${h}`;
       const left = (d: number) => m.start + m.over + m.gap / 2 - d;
       const right = (d: number) => w - m.end - m.gap / 2 - m.lean + d;
+      const end2 = m.end - m.d2;
+      // La rejilla de respiración: unas rendijas inclinadas, apiladas, en la parte angosta de cada panel (abajo a la izquierda y, del lado opuesto, arriba a la derecha).
       const rows: [number, number, number, number][] = [];
-      const x0 = m.pad, x1 = m.start - m.pad, yb = h - m.hatchAt, step = Math.max(6, m.hatch / 3);
-      for (let x = x0; x <= x1 - m.hatch * 0.7; x += step) rows.push([x, yb, x + m.hatch * 0.7, yb - m.hatch]);
+      const step = Math.max(6, m.hatch / 3), length = m.hatch * 4.5;
+      /** Rejas verticales y rectas: de `x0` a `x1`, de arriba abajo, `length` de largo desde `y0`. */
+      const slats = (x0: number, x1: number, y0: number) => { for (let x = x0; x <= x1; x += step) rows.push([x, y0, x, y0 + length]); };
+      slats(m.pad, left(m.d2) - m.pad, h - 2 * m.pad - length);
+      slats(w - end2 + m.pad, w - m.pad, 2 * m.pad);
       setTrim({ w, h, paths: [shape(left(m.d1)), shape(left(m.d2)), shape(right(m.d1)), shape(right(m.d2))], hatch: rows });
     };
     measure();
