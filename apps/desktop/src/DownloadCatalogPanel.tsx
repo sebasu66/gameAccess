@@ -565,6 +565,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
       </>
   );
   const filters = <CatalogFilterToolbar
+    discovery={view === "catalog"}
     games={props.games}
     query={searchQuery}
     filters={searchFilters}

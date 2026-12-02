@@ -109,7 +109,7 @@ export function FavoritesSwitch({ on, onChange }: { on: boolean; onChange: (on: 
  * the virtual window and the context menu, and this is the one part of it that
  * is only about describing the current filter state.
  */
-export default function CatalogFilterToolbar({ games, query, filters, sortOptions, selectedSortLabel, catalogSort, onSortChange, onFiltersChange, onOpenFilters, trailing }: {
+export default function CatalogFilterToolbar({ games, query, filters, sortOptions, selectedSortLabel, catalogSort, onSortChange, onFiltersChange, onOpenFilters, trailing, discovery = true }: {
   games: CatalogGame[];
   query: string;
   filters: LibrarySearchFilters;
@@ -121,6 +121,8 @@ export default function CatalogFilterToolbar({ games, query, filters, sortOption
   onFiltersChange: (filters: LibrarySearchFilters) => void;
   onOpenFilters: () => void;
   trailing?: ReactNode;
+  /** The personalised order is for finding games to get: only the catalog has it, Play (what is installed) does not. */
+  discovery?: boolean;
 }) {
   const { t } = useI18n();
   // Source criteria count only while a source plugin is ready (they do not apply without one).
@@ -153,7 +155,7 @@ export default function CatalogFilterToolbar({ games, query, filters, sortOption
           {sortOptions.map(option => <button key={option.id} type="button" aria-pressed={catalogSort === option.id} onClick={event => { onSortChange(option.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{option.label}</button>)}
         </div>
       </details>
-      <PersonalOrderSwitch />
+      {discovery ? <PersonalOrderSwitch /> : null}
       {trailing}
     </div>
   );
