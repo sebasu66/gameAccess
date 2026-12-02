@@ -202,7 +202,8 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       // Play shows only what is on disk (playableGames.ts); a folder with a problem that never got installed is the manager's.
       if (!(state.installed || state.prepared || isInstalledEntry(entry))) return [];
       const installed = !orphan;
-      const kind: BentoKind = installed && entry?.frozen === "deep" ? "deep" : "ready";
+      // A compressed game runs as it is (Windows compression): it is one more installed game, in the same group, only marked with its frost icon.
+      const kind: BentoKind = "ready";
       // Big picture shows only what can be played.
       if (bigPicture ? kind !== "ready" || blocked : pill !== "all" && kind !== pill) return [];
       return [{ key, orphan, game, kind, frozen: installed ? entry?.frozen : undefined, status, steamOwner: entry?.link_kind === "steam" ? entry.steam_owner : undefined, plays: entry?.plays, lastPlayed: entry?.last_played, attention }];
@@ -402,7 +403,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   };
   // The counts live in the filter strip above (a section title would repeat the side label).
   const summary = <>
-    <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}{counts.deep ? t("bentoCountsDeep", { deep: counts.deep }) : ""}</span>
+    <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}</span>
     {bigPicture ? null : <GaButton variant={editingGrid ? "primary" : "secondary"} icon={<Pencil size={18} aria-hidden="true" />} aria-label={t("gridEdit")} title={t("gridEdit")} aria-pressed={editingGrid} onClick={() => setEditingGrid(on => !on)} />}
   </>;
   return (

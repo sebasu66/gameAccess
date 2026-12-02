@@ -359,13 +359,8 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     attempt();
     return () => window.clearTimeout(timer);
   }, [selectedGameId, props.gridRef]);
-  const [chosenPill, setLibraryPill] = useState<LibraryPill>("all");
-  const libraryPill: LibraryPill = bigPicture ? "all" : chosenPill;
-  // Play's groups, as cubes on the filter strip: one pressed shows only that group.
-  const libraryGroups: Array<{ kind: Exclude<LibraryPill, "all" | "pending">; label: string; icon: ReactNode }> = [
-    { kind: "ready", label: t("bentoSectionReady"), icon: <Play size={19} aria-hidden="true" /> },
-    { kind: "deep", label: t("bentoSectionDeep"), icon: <Archive size={19} aria-hidden="true" /> },
-  ];
+  // Play shows only what is installed, compressed ones included (they run as they are): no group filters.
+  const libraryPill: LibraryPill = "all";
   const [sectionReset, setSectionReset] = useState(0);
   // Keyed on the list itself: the catalog query is capped at 1000 rows, so a new search often has the same
   // count and first game, and a stale map gave clicked cards no index (the grid jumped, no detail opened).
@@ -603,10 +598,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
           {editingCollection ? null : <GaIconButton icon={<Pencil size={16} />} label={t("colEditOpen")} onClick={() => openCollectionEditor(pageCollection)} />}
         </div>
         <span className="ga-strip-info" ref={setInfoTarget} />
-      </div> : <div className="ga-grid-toolbar">{gridSearch}{aiReasons ? <div className="library-catalog-filter-actions"><AiSearchSwitch /></div> : filters}{aiReasons ? null : view === "catalog" ? <CatalogRefreshButton /> : null}{view !== "catalog" ? <div className="ga-library-pills" role="group" aria-label={t("pillsLabel")}>
-        {libraryGroups.map(group =>
-          <GaIconButton key={group.kind} className={`ga-library-pill pill-${group.kind}`} icon={group.icon} label={group.label} pressed={libraryPill === group.kind} onClick={() => setLibraryPill(current => (current === group.kind ? "all" : group.kind))} />)}
-      </div> : null}<span className="ga-strip-info" ref={setInfoTarget} /></div>}
+      </div> : <div className="ga-grid-toolbar">{gridSearch}{aiReasons ? <div className="library-catalog-filter-actions"><AiSearchSwitch /></div> : filters}{aiReasons ? null : view === "catalog" ? <CatalogRefreshButton /> : null}<span className="ga-strip-info" ref={setInfoTarget} /></div>}
       {/* El Manager no es una grilla de juegos: va en el contenedor de contenido de toda la aplicación (GaContent). */}
       {showManager ? <GaContent className="ga-manager-content">
         <div className="ga-scroll-frame">

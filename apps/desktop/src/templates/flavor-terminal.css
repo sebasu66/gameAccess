@@ -639,3 +639,9 @@ html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-scene-content-t
 .ga-sys .ga-settings-select:focus-visible { outline-color: var(--ga-sys-silver); }
 
 .ga-slant[data-editing] .ga-slant-edge { background: var(--ga-accent); }
+
+/* Desplegables de toda la aplicación (Seba, 2026-12-02): la lista que se abre es oscura, con letra clara. Sin esto el
+   sistema la dibuja clara y, con la letra clara de la aplicación, no se lee. Vale para todo select, en cualquier vista. */
+:root { color-scheme: dark; }
+select { color-scheme: dark; }
+select option, select optgroup { background-color: var(--ga-field-bg); color: var(--ga-field-ink); }
