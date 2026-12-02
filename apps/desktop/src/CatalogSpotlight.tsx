@@ -1,9 +1,10 @@
 import { genreLabels } from "./libraryGenres";
 import { useEffect, useRef, useState } from "react";
-import { gsap, motionOk, SplitText, useGSAP } from "./motion/gsap";
+import { gsap, motionOk, useGSAP } from "./motion/gsap";
 import { cachedSpotlight, onSpotlightChanged, prefetchSpotlight, type Slide } from "./spotlightSlides";
 import { useI18n } from "./i18n";
 import { GaButton } from "./components/ga/Buttons";
+import { trimmedLogo } from "./DetailSheet";
 import type { CatalogGame } from "./types";
 
 const ROTATE_MS = 7000;
@@ -48,6 +49,26 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
 
   const slide = slides[index % Math.max(1, slides.length)];
   const game = slide?.game;
+  // The game's logo (the one of its detail sheet) in place of the title; without it, the name in heavy type with the picture showing through.
+  const [logo, setLogo] = useState<{ id: string; src: string; aspect: number } | "none" | null>(null);
+  const appId = game?.app_id;
+  useEffect(() => {
+    let alive = true;
+    setLogo(appId ? null : "none");
+    if (appId) void trimmedLogo(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/logo.png`).then(found => { if (alive) setLogo(found === "none" ? "none" : { id: String(appId), ...found }); });
+    return () => { alive = false; };
+  }, [appId]);
+  // The banner reaches up behind the path (breadcrumb) of the screen while it is shown.
+  useEffect(() => {
+    document.documentElement.dataset.gaSpotlight = "";
+    return () => { delete document.documentElement.dataset.gaSpotlight; };
+  }, []);
+  // A slow drift of the picture with the pointer: the letters of the fallback title show a different part of it.
+  const drift = (event: React.PointerEvent<HTMLElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--ga-spotlight-px", ((event.clientX - box.left) / box.width - .5).toFixed(3));
+    event.currentTarget.style.setProperty("--ga-spotlight-py", ((event.clientY - box.top) / box.height - .5).toFixed(3));
+  };
   // Rotation: the next image (already decoded) goes on the hidden layer, then the layers swap.
   useEffect(() => {
     if (!slide || layers[front] === slide.url) return;
@@ -64,24 +85,20 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
 
   useGSAP(() => {
     if (!root.current || !motionOk() || !game) return;
-    const title = root.current.querySelector(".ga-spotlight-title");
-    if (!title) return;
-    // Words keep their letters together: split in letters alone, a long title could break inside a word.
-    const split = new SplitText(title, { type: "words,chars", mask: "chars" });
-    gsap.from(split.chars, { yPercent: 110, duration: .8, ease: "expo.out", stagger: .025 });
     gsap.fromTo(root.current.querySelectorAll(".ga-spotlight-eyebrow, .ga-spotlight-actions"), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .08, delay: .12, ease: "power3.out" });
-    return () => split.revert();
   }, { dependencies: [game?.id], scope: root });
 
   if (!game) return null;
   const days = daysSinceRelease(game.release_date);
   const eyebrow = slide.featured ? t("spotlightFeatured") : days === null ? t("spotlightNew") : days === 0 ? t("spotlightToday") : days === 1 ? t("spotlightOneDay") : t("spotlightDays", { days });
   return (
-    <section ref={root} className="ga-spotlight" aria-label={t("spotlightLabel")}>
+    <section ref={root} className="ga-spotlight" aria-label={t("spotlightLabel")} onPointerMove={drift}>
       {layers.map((url, layer) => url ? <img key={layer} className="ga-spotlight-image" data-front={layer === front || undefined} src={url} alt="" /> : null)}
       <div className="ga-spotlight-content">
         <span className="ga-spotlight-eyebrow">{eyebrow}{game.genres?.length ? ` · ${genreLabels(game.genres).slice(0, 2).join(" · ")}` : ""}</span>
-        <h2 className="ga-spotlight-title" key={game.id}>{game.name}</h2>
+        {logo && logo !== "none"
+          ? <h2 className="ga-spotlight-title has-logo" key={game.id}><img src={logo.src} alt={game.name} draggable={false} style={{ ["--ga-logo-aspect" as string]: logo.aspect.toFixed(3) }} onError={() => setLogo("none")} /></h2>
+          : <h2 className={logo === null ? "ga-spotlight-title is-waiting" : "ga-spotlight-title"} key={game.id} style={{ ["--ga-spotlight-art" as string]: `url("${layers[front]}")` }}>{game.name}</h2>}
         <div className="ga-spotlight-actions"><GaButton variant="primary" onClick={() => onOpen(game)}>{t("spotlightOpen")}</GaButton></div>
       </div>
       {slides.length > 1 ? (
