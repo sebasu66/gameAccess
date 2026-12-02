@@ -15,9 +15,9 @@ export const REVEAL_EFFECTS: readonly RevealEffect[] = ["rise", "fade", "slide",
 export type RevealSpeed = "slow" | "normal" | "fast";
 /** `duration`: lo que tarda una tarjeta; `gap`: lo que espera una tarjeta a que arranque la anterior; `parallel`: cuántas a la vez, como máximo. */
 export const REVEAL_SPEEDS: Record<RevealSpeed, { duration: number; gap: number; parallel: number }> = {
-  slow: { duration: 1.1, gap: .4, parallel: 2 },
-  normal: { duration: .75, gap: .2, parallel: 3 },
-  fast: { duration: .4, gap: .08, parallel: 6 },
+  slow: { duration: 1.1, gap: .25, parallel: 3 },
+  normal: { duration: .75, gap: .1, parallel: 4 },
+  fast: { duration: .4, gap: .04, parallel: 8 },
 };
 export interface RevealSettings { effect: RevealEffect; speed: RevealSpeed }
 export const DEFAULT_REVEAL: RevealSettings = { effect: "rise", speed: "normal" };

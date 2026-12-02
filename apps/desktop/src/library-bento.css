@@ -41,7 +41,8 @@
 .ga-bento-cover, .ga-bento-cover > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The card does not clip, so the name can hang below it; its pictures and veils clip themselves. */
 .ga-bento-cover, .ga-bento-landscape, .ga-bento-ice { border-radius: 8px; overflow: hidden; }
-.ga-bento-cover img { width: 100%; height: 100%; object-fit: cover; }
+/* SteamCover draws its picture "contain" in a style attribute: here it fills the card, so the card, its picture and its border are one size. */
+.ga-bento-cover img { width: 100%; height: 100%; object-fit: cover !important; }
 /* At rest the covers are clearly less saturated and a little darker, so the grid reads calmer; the card under the pointer or selected shows
    its full colour. */
 .ga-bento-card:not([data-kind="deep"]) .ga-bento-cover img { filter: saturate(.55) brightness(.9); transition: filter .3s; }
