@@ -160,7 +160,7 @@ export default function GameAccessHub() {
   }, []);
   useEffect(() => {
     if (!focused) return undefined;
-    const wait = phase === "draw" ? 180_000 : 2_500;
+    const wait = phase === "draw" ? 180_000 : 5_200;
     const timer = window.setTimeout(() => setPhase(was => (was === "draw" ? "erase" : "draw")), wait);
     return () => window.clearTimeout(timer);
   }, [focused, phase]);
