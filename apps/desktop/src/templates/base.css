@@ -26,7 +26,7 @@
   --ga-slant-foot: 16cqh; --ga-slant-back-gutter: 120px; --ga-slant-tools-w: 58px; --ga-slant-fit: 6; --ga-slant-tools-h: 232px; --ga-slant-sign-w: 34cqw; --ga-slant-sign-number-top: 71cqh; --ga-slant-sign-title-top: 91cqh;
   --ga-stage-art-w: 58%; --ga-stage-content-w: 54%; --ga-stage-art-faint: .35;
   --ga-settings-col-w: 440px; --ga-settings-help-min: 340px;
-  --ga-taste-ring: clamp(300px, min(54vh, 26vw), 760px); --ga-taste-list-w: clamp(170px, 13vw, 300px); --ga-taste-gutter: var(--ga-space-4); --ga-taste-lead-w: 62ch; --ga-taste-vital-w: 120px; --ga-taste-meter-h: 4px; --ga-taste-chip-radius: 999px; --ga-taste-line-w: 1.5px; --ga-taste-glow: 34%; --ga-taste-help-w: clamp(240px, 17vw, 340px);
+  --ga-taste-ring: clamp(300px, min(54vh, 26vw), 760px); --ga-taste-list-w: clamp(170px, 13vw, 300px); --ga-taste-gutter: var(--ga-space-4); --ga-taste-lead-w: 62ch; --ga-taste-ring-min: 300px; --ga-taste-side-w: clamp(300px, 20vw, 420px); --ga-taste-rule-w: 1px; --ga-taste-mark: 28px; --ga-taste-vital-w: 120px; --ga-taste-meter-h: 4px; --ga-taste-chip-radius: 999px; --ga-taste-line-w: 1.5px; --ga-taste-glow: 34%; --ga-taste-help-w: clamp(240px, 17vw, 340px);
   --ga-taste-words-w: 460px; --ga-taste-thumb: clamp(36px, 4.4vh, 56px);
   --ga-plus-gate-w: 520px; --ga-settings-col-min: 620px; --ga-settings-control-w: 340px;
   /* Genre decks (LibraryGenreDecks.tsx): the grid, the card, and where the fan's four cards sit closed and on hover. */

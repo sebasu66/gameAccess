@@ -1,49 +1,59 @@
 /*
- * El perfil de gustos (TasteProfileScreen.tsx): solo distribución, en una grilla de revista. Arriba, el título de la
- * página con su bajada; debajo, dos columnas: la explicación a la izquierda, alineada al arranque de la ilustración, y
- * el escenario a la derecha: los juegos que gustan, la ilustración redonda, los que no, y debajo de ella, centrados
- * contra la ilustración, los dos textos libres uno sobre el otro. Sin cajas ni líneas: todo flota.
+ * El perfil de gustos (TasteProfileScreen.tsx): solo distribución. Un expediente de una sola pantalla, sin scroll:
+ * arriba la cabecera (título, bajada, indicadores) con su regla; debajo tres columnas separadas por divisores —a los
+ * lados, secciones numeradas; al centro, el sujeto: la ilustración con los juegos que gustan y los que no a sus
+ * costados y, debajo, los dos textos libres—. Todo cae en la grilla: cada fila y cada columna mide lo que le toca.
  */
+/* It fills the page; only when the window is too short for the least each part needs does the page scroll. */
+.ga-home-content:has(> .ga-taste) { grid-auto-rows: minmax(0, 1fr); }
 .ga-taste {
-  display: grid; align-content: start; column-gap: var(--ga-taste-gutter); row-gap: var(--ga-space-3); width: 100%; min-height: 100%;
-  grid-template-columns: var(--ga-taste-help-w) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  display: grid; grid-template-rows: auto minmax(min-content, 1fr); gap: var(--ga-space-3); height: 100%; min-height: min-content; width: 100%;
 }
-.ga-taste-head { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--ga-space-4); }
+.ga-taste-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; column-gap: var(--ga-taste-gutter);
+  padding-bottom: var(--ga-space-2); border-bottom: var(--ga-taste-rule-w) solid var(--ga-taste-rule);
+}
 .ga-taste-head-text { display: grid; gap: var(--ga-space-1); }
+.ga-taste-page-title, .ga-taste-lead { margin: 0; }
+.ga-taste-lead { max-width: var(--ga-taste-lead-w); }
 .ga-taste-kicker { display: block; }
 .ga-taste-vitals { display: flex; gap: var(--ga-space-4); margin: 0; }
 .ga-taste-vitals > div { display: grid; gap: var(--ga-space-1); min-width: var(--ga-taste-vital-w); }
 .ga-taste-vitals dt, .ga-taste-vitals dd { margin: 0; }
 .ga-taste-meter { display: block; height: var(--ga-taste-meter-h); background: linear-gradient(to right, currentColor var(--ga-taste-fill), transparent 0); }
-.ga-taste-page-title, .ga-taste-lead, .ga-taste-help-title { margin: 0; }
-.ga-taste-lead { max-width: var(--ga-taste-lead-w); }
 
-.ga-taste-help { grid-column: 1; grid-row: 2; align-self: start; display: grid; gap: var(--ga-space-2); align-content: start; padding-top: var(--ga-space-2); }
+.ga-taste-body { display: grid; min-height: min-content; grid-template-columns: var(--ga-taste-side-w) minmax(0, 1fr) var(--ga-taste-side-w); min-height: 0; }
+.ga-taste-col { display: grid; align-content: start; grid-auto-rows: max-content; min-height: 0; }
+.ga-taste-file { display: grid; grid-template-rows: minmax(var(--ga-taste-ring-min), 1fr) auto; gap: var(--ga-space-3); min-height: 0; padding-inline: var(--ga-taste-gutter); border-inline: var(--ga-taste-rule-w) solid var(--ga-taste-rule); }
+
+/* A section: number and title on a rule, then its content; sections of a column are told apart by a divider. */
+.ga-taste-sec { display: grid; gap: var(--ga-space-2); align-content: start; padding-block: var(--ga-space-3); }
+.ga-taste-col .ga-taste-sec { padding-inline: var(--ga-taste-gutter); }
+.ga-taste-col .ga-taste-sec + .ga-taste-sec { border-top: var(--ga-taste-rule-w) solid var(--ga-taste-rule); }
+.ga-taste-col .ga-taste-sec:first-child { padding-top: 0; }
+.ga-taste-sec-title { display: flex; align-items: baseline; gap: var(--ga-space-2); margin: 0; padding-bottom: var(--ga-space-1); }
 .ga-taste-steps { margin: 0; padding-left: 1.2em; display: grid; gap: var(--ga-space-1); }
-.ga-taste-counts { display: flex; gap: var(--ga-space-3); margin: 0; }
-.ga-taste-counts span { display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+.ga-taste-bars, .ga-taste-played, .ga-taste-traits { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ga-space-1); }
+.ga-taste-bars li { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 2ch; align-items: center; gap: var(--ga-space-2); }
+.ga-taste-bars i, .ga-taste-played i { display: block; height: var(--ga-taste-meter-h); background: linear-gradient(to right, currentColor calc(var(--ga-taste-bar) * 100%), transparent 0); }
+.ga-taste-played li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; grid-template-areas: "name bar plays" "name bar when"; align-items: center; column-gap: var(--ga-space-2); }
+.ga-taste-played span { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-taste-played i { grid-area: bar; }
+.ga-taste-played b { grid-area: plays; text-align: right; }
+.ga-taste-played small { grid-area: when; text-align: right; }
+.ga-taste-traits { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
+.ga-taste-traits li { padding: 2px var(--ga-space-2); border: var(--ga-taste-rule-w) solid currentColor; border-radius: var(--ga-taste-chip-radius); }
 
-.ga-taste-stage {
-  grid-column: 2; grid-row: 2; display: grid; align-items: start; column-gap: var(--ga-space-2); row-gap: var(--ga-space-3);
-  grid-template-columns: minmax(0, 1fr) var(--ga-taste-ring) minmax(0, 1fr);
+/* The subject: the picture with its corner marks, the likes on one side, the dislikes on the other. */
+.ga-taste-ringrow { container-type: size; min-height: var(--ga-taste-ring-min); }
+.ga-taste-ringgrid {
+  --ga-taste-ring: min(100cqh, 54cqw);
+  display: grid; align-items: center; column-gap: var(--ga-space-2); height: 100cqh; grid-template-columns: minmax(0, 1fr) var(--ga-taste-ring) minmax(0, 1fr);
 }
-.ga-taste-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ga-taste-stage { position: relative; }
-.ga-taste-around[data-side="liked"] { grid-column: 1; grid-row: 1; }
-.ga-taste-center { grid-column: 2; grid-row: 1; }
-.ga-taste-around[data-side="disliked"] { grid-column: 3; grid-row: 1; }
-.ga-taste-art { display: block; width: var(--ga-taste-ring); height: var(--ga-taste-ring); object-fit: contain; }
-
-.ga-taste-plate[data-node="liked"] { grid-column: 1; grid-row: 2; }
-.ga-taste-plate[data-node="avoided"] { grid-column: 3; grid-row: 2; }
-.ga-taste-plate[data-node="traits"] { grid-column: 1; grid-row: 3; }
-.ga-taste-plate[data-node="activity"] { grid-column: 2 / 4; grid-row: 3; }
-.ga-taste-fields { grid-column: 2; grid-row: 2; display: grid; gap: var(--ga-space-3); width: 100%; max-width: var(--ga-taste-words-w); justify-self: center; }
-.ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
-.ga-taste-count { justify-self: end; }
-
-/* Los renglones rodean el círculo: cada uno a su altura y metido hacia él lo que la curva se aleja. */
+.ga-taste-center { position: relative; margin: 0; width: var(--ga-taste-ring); height: var(--ga-taste-ring); }
+.ga-taste-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ga-taste-caption { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: flex; gap: var(--ga-space-3); }
+.ga-taste-caption span { display: inline-flex; align-items: center; gap: var(--ga-space-1); }
 .ga-taste-around { position: relative; height: var(--ga-taste-ring); }
 .ga-taste-around ul { margin: 0; padding: 0; list-style: none; }
 .ga-taste-around li {
@@ -53,32 +63,16 @@
 .ga-taste-around[data-side="liked"] li { right: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); flex-direction: row-reverse; }
 .ga-taste-around[data-side="disliked"] li { left: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
 .ga-taste-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Quitar aparece al señalar el renglón o al llegar con el teclado, junto al nombre. */
 .ga-taste .ga-taste-remove, .ga-taste-all .ga-taste-remove { opacity: 0; }
 .ga-taste li:hover .ga-taste-remove, .ga-taste li:focus-within .ga-taste-remove, .ga-taste-all li:hover .ga-taste-remove { opacity: 1; }
+.ga-taste-around .ga-taste-remove { position: absolute; top: 50%; translate: 0 -50%; }
+.ga-taste-around[data-side="liked"] .ga-taste-remove { right: 0; }
+.ga-taste-around[data-side="disliked"] .ga-taste-remove { left: 0; }
 .ga-taste-more { position: absolute; bottom: 0; left: 50%; translate: -50% 0; }
 .ga-taste-all { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
 .ga-taste-all li { display: flex; align-items: center; gap: var(--ga-space-2); }
 
-/* En una ventana angosta: la explicación pasa arriba y el escenario ocupa todo el ancho. */
-@media (max-width: 1500px) {
-  .ga-taste { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
-  .ga-taste-help, .ga-taste-stage { grid-column: 1; }
-  .ga-taste-help { grid-row: 2; }
-  .ga-taste-stage { grid-row: 3; }
-}
-
-.ga-taste-plate { display: grid; gap: var(--ga-space-2); align-content: start; padding: var(--ga-space-3); position: relative; }
-.ga-taste-plate-title { margin: 0; }
-.ga-taste-bars, .ga-taste-played, .ga-taste-traits { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ga-space-1); }
-.ga-taste-bars li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 2ch; align-items: center; gap: var(--ga-space-2); }
-.ga-taste-bars i, .ga-taste-played i { display: block; height: var(--ga-taste-meter-h); background: linear-gradient(to right, currentColor calc(var(--ga-taste-bar) * 100%), transparent 0); }
-.ga-taste-played li { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr) auto auto; align-items: center; gap: var(--ga-space-2); }
-.ga-taste-played small { min-width: 9ch; text-align: right; }
-.ga-taste-traits { grid-auto-flow: row; display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
-.ga-taste-traits li { padding: 2px var(--ga-space-2); border: 1px solid currentColor; border-radius: var(--ga-taste-chip-radius); }
-@media (max-width: 1500px) {
-  .ga-taste-head { flex-wrap: wrap; align-items: flex-start; }
-  .ga-taste-plate { grid-column: 2 !important; grid-row: auto !important; }
-  .ga-taste-lines { display: none; }
-}
+/* The two free texts, one over the other, centred under the picture and as wide as it. */
+.ga-taste-fields { display: grid; gap: var(--ga-space-2); width: 100%; max-width: var(--ga-taste-words-w); justify-self: center; padding-bottom: var(--ga-space-2); }
+.ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
+.ga-taste-count { justify-self: end; }
