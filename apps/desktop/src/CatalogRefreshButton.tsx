@@ -25,5 +25,5 @@ export default function CatalogRefreshButton() {
     void narrate(`Manual catalog refresh requested while viewing ${mode}.`, { area: "CATALOG" });
     window.dispatchEvent(new Event(CATALOG_REFRESH_REQUEST));
   };
-  return <GaIconButton className="ga-catalog-refresh" icon={<RefreshCw size={20} aria-hidden="true" />} label={t("refreshGames")} title={t("refreshGamesTitle")} onClick={refresh} disabled={refreshing} aria-busy={refreshing} />;
+  return <GaIconButton tip className="ga-catalog-refresh" icon={<RefreshCw size={20} aria-hidden="true" />} label={t("refreshGames")} onClick={refresh} disabled={refreshing} aria-busy={refreshing} />;
 }

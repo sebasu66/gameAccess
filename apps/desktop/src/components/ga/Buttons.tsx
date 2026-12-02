@@ -22,12 +22,12 @@ export const GaButton = forwardRef<HTMLButtonElement, Native & { variant?: GaBut
  * Glass cube for commands on the main screen: icon only; its name unfolds next to the icon on hover or focus.
  * `pressed` makes it a toggle (orange tint and a lit line below); `badge` shows a small count (hidden at 0).
  */
-export const GaIconButton = forwardRef<HTMLButtonElement, Native & { icon: ReactNode; label: string; pressed?: boolean; badge?: number }>(
-  function GaIconButton({ icon, label, pressed, badge, className, type = "button", ...rest }, ref) {
+export const GaIconButton = forwardRef<HTMLButtonElement, Native & { icon: ReactNode; label: string; pressed?: boolean; badge?: number; /** Its name shows as a tip over the neighbours (like the navigation rail) instead of growing the button. */ tip?: boolean }>(
+  function GaIconButton({ icon, label, pressed, badge, tip, className, type = "button", ...rest }, ref) {
     return (
       <button ref={ref} type={type} className={join("ga-cube", className)} aria-label={label} aria-pressed={pressed} {...rest}>
         {icon}
-        <span className="ga-cube-label">{label}</span>
+        {tip ? <span className="ga-rail-tip" aria-hidden="true">{label}</span> : <span className="ga-cube-label">{label}</span>}
         {badge ? <span className="ga-cube-badge" aria-hidden="true">{badge > 99 ? "99+" : badge}</span> : null}
       </button>
     );

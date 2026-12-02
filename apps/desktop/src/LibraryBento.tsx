@@ -477,7 +477,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
       {!found.length ? <p className="ga-bento-empty">{cards.length ? t("bigPictureNoMatch", { query }) : t(curated ? "bentoEmptyCollection" : "bentoEmpty")}</p> : null}
       {menuFor ? <SideMenu key={menuFor.card.key} card={menuFor.card} slot={menuFor.slot} onPlay={onPlay} onInstall={onInstall} onManage={onManage} onDetails={setDetails}
         onClose={() => { setMenuFor(null); setDotFor(null); }} /> : null}
-      {editingGrid && !bigPicture ? <LibraryGridEditor autoColumns={autoColumns} onSave={() => setEditingGrid(false)} onCancel={cancelGridEdit} /> : null}
+      {editingGrid && !bigPicture ? <LibraryGridEditor groups={false} autoColumns={autoColumns} onSave={() => setEditingGrid(false)} onCancel={cancelGridEdit} /> : null}
       {details ? <GameInfoCard game={details} onClose={() => setDetails(null)} /> : null}
     </div>
   );

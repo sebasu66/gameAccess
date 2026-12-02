@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { ArrowUpDown, EyeOff, Hexagon, LayoutGrid, Layers, Sparkles, Star, X } from "lucide-react";
+import { ArrowUpDown, EyeOff, Hexagon, LayoutGrid, Layers, Rows3, Sparkles, Star, X } from "lucide-react";
+import { setLibraryGridPrefs, useLibraryGridPrefs } from "./libraryGridPrefs";
 import type { LibraryLayout } from "./librarySections";
 import FilledIcon from "./FilledIcon";
 import { activeFilterTags, setCriterionState, type FilterTagGroup } from "./LibraryFilterDialog";
@@ -50,8 +51,8 @@ function PersonalOrderSwitch() {
   }, [unlocked]);
   const label = t("personalOrderLabel");
   const tip = !ready ? t("personalOrderLocked", { percent }) : on ? t("personalOrderOn") : t("personalOrderOff");
-  return <button ref={button} type="button" className={`ga-cube ga-personal-order${on && ready ? " is-on" : ""}`} aria-pressed={on && ready} aria-disabled={!ready} aria-label={`${label}. ${tip}`} title={tip}
-    onClick={() => { if (ready) setPersonalOrder(!on); }}><Sparkles size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
+  return <button ref={button} type="button" className={`ga-cube ga-personal-order${on && ready ? " is-on" : ""}`} aria-pressed={on && ready} aria-disabled={!ready} aria-label={`${label}. ${tip}`}
+    onClick={() => { if (ready) setPersonalOrder(!on); }}><Sparkles size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
 }
 
 /**
@@ -64,15 +65,15 @@ export function AiSearchSwitch() {
   const tipId = useId();
   const label = t("aiSearchLabel");
   if (!ai.plus) return <span className="ga-ai-gate">
-    <button type="button" className="ga-cube ga-personal-order" aria-disabled="true" aria-label={label} aria-describedby={tipId}><Sparkles size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>
+    <button type="button" className="ga-cube ga-personal-order" aria-disabled="true" aria-label={label} aria-describedby={tipId}><Sparkles size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>
     <span id={tipId} role="tooltip" className="ga-ai-gate-tip">
       <span>{t("aiSearchPlusOnly")}</span>
       <button type="button" className="ga-ai-gate-link" onClick={() => window.dispatchEvent(new Event(OPEN_PREMIUM_EVENT))}>{t("aiSearchGetPlus")}</button>
     </span>
   </span>;
   const tip = t(ai.on ? "aiSearchOn" : "aiSearchOff");
-  return <button type="button" className={`ga-cube ga-personal-order${ai.on ? " is-on" : ""}`} aria-pressed={ai.on} aria-label={`${label}. ${tip}`} title={tip}
-    onClick={() => setAiSearchMode(!ai.on)}><Sparkles size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
+  return <button type="button" className={`ga-cube ga-personal-order${ai.on ? " is-on" : ""}`} aria-pressed={ai.on} aria-label={`${label}. ${tip}`}
+    onClick={() => setAiSearchMode(!ai.on)}><Sparkles size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
 }
 
 /** The store's switch to leave out the games the player already has (hideOwned.ts). */
@@ -81,8 +82,8 @@ export function HideOwnedSwitch() {
   const on = useHideOwned();
   const label = t("hideOwnedLabel");
   const tip = t(on ? "hideOwnedOn" : "hideOwnedOff");
-  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`} title={tip}
-    onClick={() => setHideOwned(!on)}><EyeOff size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
+  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`}
+    onClick={() => setHideOwned(!on)}><EyeOff size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
 }
 
 /**
@@ -97,7 +98,7 @@ export function LayoutSwitch({ layout, onChange }: { layout: LibraryLayout; onCh
     { id: "colmena" as const, label: t("viewHive"), icon: <Hexagon size={18} aria-hidden="true" /> }];
   return <div className="ga-view-switch" role="group" aria-label={t("viewLayoutAria")}>{choices.map(choice =>
     <button key={choice.id} type="button" className={`ga-cube${layout === choice.id ? " is-on" : ""}`} aria-pressed={layout === choice.id}
-      aria-label={choice.label} title={choice.label} onClick={() => onChange(choice.id)}>{choice.icon}<span className="ga-cube-label">{choice.label}</span></button>)}</div>;
+      aria-label={choice.label} onClick={() => onChange(choice.id)}>{choice.icon}<span className="ga-rail-tip" aria-hidden="true">{choice.label}</span></button>)}</div>;
 }
 
 /**
@@ -108,8 +109,21 @@ export function FavoritesSwitch({ on, onChange }: { on: boolean; onChange: (on: 
   const { t } = useI18n();
   const label = t("navFavorites");
   const tip = t(on ? "favoritesOnlyOn" : "favoritesOnlyOff");
-  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`} title={tip}
-    onClick={() => onChange(!on)}><Star size={18} aria-hidden="true" /><span className="ga-cube-label">{label}</span></button>;
+  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${tip}`}
+    onClick={() => onChange(!on)}><Star size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
+}
+
+/**
+ * Group the grid by genre (Seba, 2026-12-02): one row per genre, with a line of light over it. It is a way of ordering
+ * the content, so it is a button of this bar and not an option of the pencil, which edits how the grid looks.
+ */
+export function GroupByGenreSwitch() {
+  const { t } = useI18n();
+  const prefs = useLibraryGridPrefs();
+  const on = prefs.group === "genre";
+  const label = t("gridGroupGenre");
+  return <button type="button" className={`ga-cube ga-personal-order${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${label}. ${t(on ? "gridGroupGenreOn" : "gridGroupGenreOff")}`}
+    onClick={() => setLibraryGridPrefs({ ...prefs, group: on ? "none" : "genre" })}><Rows3 size={18} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{label}</span></button>;
 }
 
 /**
@@ -152,7 +166,7 @@ export default function CatalogFilterToolbar({ games, query, filters, sortOption
   };
   return (
     <div className="library-catalog-filter-actions">
-      <GaIconButton className="ga-filter-open" aria-haspopup="dialog" icon={<FilledIcon name="genres" />} label={t("uiFiltros")} badge={active.length} onClick={onOpenFilters} />
+      <GaIconButton tip className="ga-filter-open" aria-haspopup="dialog" icon={<FilledIcon name="genres" />} label={t("uiFiltros")} badge={active.length} onClick={onOpenFilters} />
       <div className="ga-filter-tags" aria-label={t("uiFiltrosActivos")}>
         {active.length ? active.map(tag => <span key={`${tag.group}:${tag.value}`} className="ga-filter-tag">
           <button type="button" onClick={onOpenFilters}>{tag.label}</button>
@@ -161,7 +175,7 @@ export default function CatalogFilterToolbar({ games, query, filters, sortOption
       </div>
       <span className="ga-footer-divider" aria-hidden="true" />
       <details className="library-sort-dropdown">
-        <summary className="ga-cube" aria-label={t("sortByAria", { label: selectedSortLabel })} title={t("sortByTitle", { label: selectedSortLabel })}><ArrowUpDown size={19} aria-hidden="true" /><span className="ga-cube-label">{selectedSortLabel}</span></summary>
+        <summary className="ga-cube" aria-label={t("sortByAria", { label: selectedSortLabel })}><ArrowUpDown size={19} aria-hidden="true" /><span className="ga-rail-tip" aria-hidden="true">{selectedSortLabel}</span></summary>
         <div className="library-sort-menu" role="group" aria-label={t("uiCriterioDeOrden")}>
           {sortOptions.map(option => <button key={option.id} type="button" aria-pressed={catalogSort === option.id} onClick={event => { onSortChange(option.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{option.label}</button>)}
         </div>

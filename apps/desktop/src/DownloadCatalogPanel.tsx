@@ -9,7 +9,7 @@ import { setCoverCardWidth } from "./coverSize";
 import { useI18n } from "./i18n";
 import CircularScrollbar from "./CircularScrollbar";
 import LibraryFilterDialog from "./LibraryFilterDialog";
-import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch, HideOwnedSwitch } from "./CatalogFilterToolbar";
+import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch, GroupByGenreSwitch, HideOwnedSwitch } from "./CatalogFilterToolbar";
 import { createPortal, flushSync } from "react-dom";
 import LibrarySectionShelf from "./LibrarySectionShelf";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -603,7 +603,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     onSortChange={onSortChange}
     onFiltersChange={onSearchFiltersChange}
     onOpenFilters={() => setFiltersOpen(true)}
-    trailing={view === "catalog" ? <><HideOwnedSwitch /><AiSearchSwitch /></> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} /></> : null}
+    trailing={view === "catalog" ? <><HideOwnedSwitch /><AiSearchSwitch /></> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} />{genreDecks || hive || bigPicture ? null : <><span className="ga-footer-divider" aria-hidden="true" /><GroupByGenreSwitch /></>}</> : null}
   />;
   const aiReasons = view === "catalog" ? props.aiReasons : undefined;
   const rateRef = useRef(props.onPreference);

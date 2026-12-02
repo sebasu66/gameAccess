@@ -284,3 +284,10 @@ html.ga-screen-on body header.topbar { z-index: 115 !important; }
 /* The logo sits at the vertical centre; the label stays under the path row and the button in the lower left corner. */
 .ga-spotlight-actions { position: absolute; bottom: 0; left: calc(var(--ga-content-air) + var(--ga-space-2)); }
 .ga-spotlight-content > .ga-spotlight-title { margin: 0; width: calc(var(--ga-spotlight-art-left, 38%) + var(--ga-spotlight-art-shift) - var(--ga-content-air) - var(--ga-space-2) - var(--ga-space-3)); }
+
+/* The bar's buttons never grow: their name shows as the navigation rail's tip (.ga-rail-tip, nav-rail.css) and nothing is pushed. */
+.library-catalog-filter-actions .ga-cube, .library-catalog-filter-actions summary.ga-cube { position: relative; }
+.library-catalog-filter-actions .ga-cube:hover > .ga-rail-tip, .library-catalog-filter-actions .ga-cube:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+/* The sort's summary has its own rule for any span (gameaccess-theme.css): its tip stays a tip, out of the flow. */
+html body .library-sort-dropdown > summary > .ga-rail-tip { position: absolute !important; width: auto !important; height: auto !important; overflow: visible !important; }
+html body .library-catalog-filter-actions .library-sort-dropdown > summary:hover > .ga-rail-tip, html body .library-catalog-filter-actions .library-sort-dropdown > summary:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
