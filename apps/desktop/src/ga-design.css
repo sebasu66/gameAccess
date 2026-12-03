@@ -239,7 +239,6 @@ button.ga-cube.ga-personal-order.is-unlocked .ga-cube-label { max-width: 170px; 
 .ga-spotlight-title.is-waiting { animation: none; opacity: 0; }
 @keyframes ga-spotlight-title-in { from { transform: translateY(var(--ga-spotlight-in-rise)); opacity: 0; } }
 /* The shared primary style sets its font with !important; only the size follows the banner here (":not(#ga-none)" outranks it). */
-.ga-spotlight .ga-spotlight-actions button.ga-btn-secondary:not(#ga-none) { background: transparent; height: var(--ga-spotlight-btn-h); padding-inline: var(--ga-space-2); font-size: var(--ga-spotlight-btn-size) !important; }
 .ga-spotlight-dots { position: absolute; z-index: 2; right: calc(var(--ga-content-air) + var(--ga-space-2)); bottom: calc(var(--ga-spotlight-fade-y) * .4); display: flex; gap: 8px; }
 .ga-spotlight-dot { position: relative; width: 42px; height: 4px; padding: 0; border: 0; border-radius: 2px; background: #ffffff2a; overflow: hidden; cursor: pointer; }
 .ga-spotlight-dot::after { content: ""; position: absolute; inset: -10px 0; }
@@ -282,7 +281,10 @@ html.ga-screen-on :is(.app-shell > main, header.topbar > :not(.topbar-actions)) 
 html.ga-screen-on body header.topbar { z-index: 115 !important; }
 
 /* The logo sits at the vertical centre; the label stays under the path row and the button in the lower left corner. */
-.ga-spotlight-actions { position: absolute; bottom: 0; left: calc(var(--ga-content-air) + var(--ga-space-2)); }
+/* The whole banner opens the game: an invisible button over it, under the dots and the content (which lets the click through). */
+.ga-spotlight-open { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; }
+.ga-spotlight-open:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-accent); outline-offset: calc(var(--ga-switch-focus-offset) * -1); }
+.ga-spotlight-content { pointer-events: none; }
 .ga-spotlight-content > .ga-spotlight-title { margin: 0; width: calc(var(--ga-spotlight-art-left, 38%) + var(--ga-spotlight-art-shift) - var(--ga-content-air) - var(--ga-space-2) - var(--ga-space-3)); }
 
 /* The bar's buttons never grow: their name shows as the navigation rail's tip (.ga-rail-tip, nav-rail.css) and nothing is pushed. */

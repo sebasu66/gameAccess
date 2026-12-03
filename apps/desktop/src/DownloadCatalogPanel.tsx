@@ -608,7 +608,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     onSortChange={onSortChange}
     onFiltersChange={onSearchFiltersChange}
     onOpenFilters={() => setFiltersOpen(true)}
-    trailing={view === "catalog" ? <><HideOwnedSwitch /><AiSearchSwitch /></> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} />{genreDecks || hive || bigPicture ? null : <><span className="ga-footer-divider" aria-hidden="true" /><GroupByGenreSwitch /></>}</> : null}
+    trailing={view === "catalog" ? <HideOwnedSwitch /> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} />{genreDecks || hive || bigPicture ? null : <><span className="ga-footer-divider" aria-hidden="true" /><GroupByGenreSwitch /></>}</> : null}
   />;
   const aiReasons = view === "catalog" ? props.aiReasons : undefined;
   const rateRef = useRef(props.onPreference);

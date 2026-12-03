@@ -13,8 +13,7 @@ import CollectionEditor from "./collections/CollectionEditor";
 import CollectionStudio from "./collections/studio/CollectionStudio";
 import { buildLibraryCollection, type CatalogSort, type LibraryLayout, type LibraryOrder, type LibraryView } from "./librarySections";
 import { useCatalogQuery } from "./useCatalogQuery";
-import { buildTasteProfile, rememberTasteGame, tailorCatalog, tasteQuery } from "./tasteProfile";
-import { publishTasteReadiness, usePersonalOrder } from "./personalOrder";
+import { rememberTasteGame } from "./tasteProfile";
 import { aiAsk, aiError, signalCount, tasteSignals, useAiSearch, type AiAnswer, type AiError } from "./aiSuggestions";
 import { useAppScreen } from "./appScreen";
 import { AiSearchAnswer } from "./AiPicks";
@@ -93,26 +92,6 @@ interface LibraryRoomProps {
 
 
 const IDLE_SHOWCASE_ENABLED = false;
-
-/**
- * How far the catalog screen goes: the position (in the last catalog order) of the last card visible now, or at least
- * as many games as there are cards on screen. Read when the order is recomputed, before the new one is drawn.
- */
-function catalogScreenEnd(last: CatalogGame[]): number {
-  if (typeof document === "undefined") return 0;
-  const index = new Map(last.map((game, position) => [String(game.id), position]));
-  if (!last.length) return 0;
-  let end = 0, onScreen = 0;
-  for (const card of document.querySelectorAll<HTMLElement>(".library-room [data-library-game-id]")) {
-    if (card.closest(".ga-detail-overlay")) continue;
-    const box = card.getBoundingClientRect();
-    if (!box.width || box.bottom <= 0 || box.top >= window.innerHeight) continue;
-    onScreen++;
-    const position = index.get(card.dataset.libraryGameId ?? "");
-    if (position !== undefined) end = Math.max(end, position + 1);
-  }
-  return Math.max(end, onScreen);
-}
 
 /** Another modal is on top of the game's detail (a dialog it opened, on the smoke): Esc is that one's first. */
 const otherModalOpen = () => Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"], [role="alertdialog"]'))
@@ -305,15 +284,6 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
     sort_direction: catalogSort === "name" ? "asc" as const : "desc" as const,
   }), [activeQuery, visibleFilters, genreNames, catalogSort]);
   const catalogQuery = useCatalogQuery({ ...catalogBase, limit: 1000, enabled: isCatalog });
-  // The player's taste from the thumbs (tasteProfile.ts): a second query brings the games most likely to please,
-  // which the catalog order places where they rank.
-  const taste = useMemo(() => buildTasteProfile(preferences, games), [preferences, games]);
-  useEffect(() => publishTasteReadiness(taste.ready, Math.round(taste.certainty * 100)), [taste]);
-  // Only with "personalized order" on (personalOrder.ts, next to the sort) and a ready profile.
-  const personalOrder = usePersonalOrder();
-  const tailoring = personalOrder.on && taste.ready;
-  const tasteParams = useMemo(() => tailoring ? tasteQuery(taste, catalogBase, genreNames) : null, [tailoring, taste, catalogBase, genreNames]);
-  const tasteCandidates = useCatalogQuery({ ...(tasteParams ?? {}), enabled: isCatalog && nativeCatalog && tasteParams !== null });
   // AI search (Seba, 2026-11-05, Plus only): the catalog shows only the AI's answer to what the player writes or, with
   // nothing written, to their profile (aiSuggestions.ts). Asked on the games screen, so editing the profile asks nothing.
   const aiSearch = useAiSearch();
@@ -339,7 +309,6 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const aiReasons = useMemo(() => aiMode ? new Map((aiResult?.answer?.picks ?? []).map(pick => [pick.game.id, pick.why])) : undefined, [aiMode, aiResult]);
   // What the catalog showed last for this search, filters and sort: the games on screen keep their places when the
   // order adapts. A new search starts over.
-  const lastCatalogRef = useRef<{ key: string; games: CatalogGame[] }>({ key: "", games: [] });
 
   const history = usePlayHistory();
   const members = useLibraryGames();
@@ -375,14 +344,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       // The catalog shows every game, the player's own too (Seba, 2026-11-03): a game that was being looked at stays
       // in its place when its download starts, instead of leaving the grid and taking the open detail with it.
       const sourceItems = queried;
-      const candidates = tasteParams && !memoryOnly ? tasteCandidates.items : [];
-      const key = JSON.stringify({ catalogBase, tailoring });
-      const last = lastCatalogRef.current.key === key ? lastCatalogRef.current.games : [];
-      const tailored = tailoring ? tailorCatalog(sourceItems, preferences, taste, { screen: last.slice(0, catalogScreenEnd(last)), candidates }) : sourceItems;
-      lastCatalogRef.current = { key, games: tailored };
-      const kept = new Set(tailored.map(game => game.id));
-      const hiddenByTaste = tailoring ? sourceItems.filter(game => !kept.has(game.id)).length : 0;
-      const items = downloadManager.pinGames(tailored, effectiveDownloads, trackedAppIds);
+      const items = downloadManager.pinGames(sourceItems, effectiveDownloads, trackedAppIds);
       const titles: Record<CatalogSort, string> = {
         "release-date": t("catalogTitleRelease"),
         "steam-popularity": t("catalogTitlePopularity"),
@@ -400,7 +362,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
         title: titles[catalogSort] ?? t("catalogTitleDefault"),
         description: descriptions[catalogSort],
         games: items,
-        total: memoryOnly ? sourceItems.length - hiddenByTaste : Math.max(0, catalogQuery.total - hiddenByTaste),
+        total: memoryOnly ? sourceItems.length : catalogQuery.total,
       };
     }
     // The library shows each game as the player's card says: its own name, and not in Play when it is hidden.
@@ -419,7 +381,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       bigScreen ? "last-played" : libraryOrder,
       !bigScreen && favoritesOnly,
     );
-  }, [gameCards, libraryGames, playGames, collection, editing, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, taste, tasteParams, tasteCandidates.items, catalogBase, tailoring, aiMode, aiResult, bigScreen]);
+  }, [gameCards, libraryGames, playGames, collection, editing, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, catalogBase, aiMode, aiResult, bigScreen]);
   const displayGames = catalogCollection.games;
   const selectedIndexRaw = displayGames.findIndex((game) => game.id === selectedGameId);
   const selectedIndex = selectedIndexRaw >= 0 ? selectedIndexRaw : 0;

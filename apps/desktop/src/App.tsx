@@ -1,6 +1,5 @@
 import { PREFERENCES_CHANGED_EVENT } from "./aiProfile";
-import { personalOrderState } from "./personalOrder";
-import { buildTasteProfile, rememberTasteGame, tasteProgressText } from "./tasteProfile";
+import { rememberTasteGame } from "./tasteProfile";
 import AppSettings from "./AppSettings";
 import HomeScreen from "./HomeScreen";
 import ActivityPanel from "./activity/ActivityPanel";
@@ -540,9 +539,7 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
     }
     rememberTasteGame(games.find(game => game.id === gameId));
     const done = value === 1 ? (next[gameId] === 1 ? t("toastFavoriteAdded") : t("toastFavoriteRemoved")) : (next[gameId] === -1 ? t("toastFewerLikeThis") : t("toastDislikeRemoved"));
-    // The profile keeps learning from every thumb: its one history entry shows how far it is now (activity.ts).
-    const progress = tasteProgressText(buildTasteProfile(preferences, games), buildTasteProfile(next, games), personalOrderState().on, t);
-    notify(`${done} ${progress}`, { activity: { kind: "taste", merge: "replace", title: t("activityTasteUpdated"), text: progress } });
+    notify(done);
   };
 
   const startDownload = async (game: CatalogGame) => {

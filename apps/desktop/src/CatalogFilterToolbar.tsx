@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ArrowUpDown, Hexagon, LayoutGrid, Layers, X } from "lucide-react";
 import { setLibraryGridPrefs, useLibraryGridPrefs } from "./libraryGridPrefs";
 import type { LibraryLayout } from "./librarySections";
@@ -11,49 +11,9 @@ import type { CatalogGame } from "./types";
 import { useI18n } from "./i18n";
 import { GaIconButton } from "./components/ga/Buttons";
 import { GaSwitch } from "./components/ga/Switch";
-import { setPersonalOrder, unlockCelebrated, usePersonalOrder } from "./personalOrder";
 import { setAiSearchMode, useAiSearch } from "./aiSuggestions";
 import { setHideOwned, useHideOwned } from "./hideOwned";
 import { OPEN_PREMIUM_EVENT } from "./PremiumEntry";
-import { gsap, motionOk } from "./motion/gsap";
-import { playUnlockChime } from "./uiSounds";
-
-/**
- * The "personalized order" switch (personalOrder.ts). Unavailable until the taste profile is ready, with a tooltip
- * saying why; the moment it becomes available it swells, glows and chimes, so the player notices it.
- */
-function PersonalOrderSwitch() {
-  const { t } = useI18n();
-  const { on, ready, percent, unlocked } = usePersonalOrder();
-  const button = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!unlocked || !button.current) return;
-    const element = button.current;
-    // The thumb that completes the profile is usually given in a game's detail: celebrate once it is closed.
-    let timer = 0;
-    const celebrate = () => {
-      if (document.querySelector(".ga-detail-overlay")) { timer = window.setTimeout(celebrate, 300); return; }
-      timer = window.setTimeout(() => {
-        unlockCelebrated();
-        playUnlockChime();
-        element.classList.add("is-unlocked");
-        const done = () => element.classList.remove("is-unlocked");
-        if (!motionOk()) { window.setTimeout(done, 2400); return; }
-        gsap.timeline({ onComplete: done })
-          .to(element, { scale: 1.35, duration: .22, ease: "back.out(3)" })
-          .to(element, { scale: .92, duration: .16, ease: "power2.in" })
-          .to(element, { scale: 1.12, duration: .18, ease: "power2.out" })
-          .to(element, { scale: 1, duration: .5, ease: "elastic.out(1, .4)", clearProps: "transform" })
-          .to({}, { duration: 1.4 });
-      }, 450);
-    };
-    celebrate();
-    return () => window.clearTimeout(timer);
-  }, [unlocked]);
-  const label = t("personalOrderLabel");
-  const tip = !ready ? t("personalOrderLocked", { percent }) : on ? t("personalOrderOn") : t("personalOrderOff");
-  return <span ref={button} className="ga-toolbar-switch"><GaSwitch label={label} checked={on && ready} locked={!ready} title={tip} onChange={next => setPersonalOrder(next)} /></span>;
-}
 
 /**
  * AI search on or off (aiSuggestions.useAiSearch). A Plus feature: on Base or the free mode the button stays, disabled,
@@ -170,7 +130,6 @@ export default function CatalogFilterToolbar({ games, query, filters, sortOption
           {sortOptions.map(option => <button key={option.id} type="button" aria-pressed={catalogSort === option.id} onClick={event => { onSortChange(option.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{option.label}</button>)}
         </div>
       </details>
-      {discovery ? <PersonalOrderSwitch /> : null}
       {trailing}
     </div>
   );

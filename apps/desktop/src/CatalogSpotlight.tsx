@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, motionOk, useGSAP } from "./motion/gsap";
 import { cachedSpotlight, onSpotlightChanged, prefetchSpotlight, type Slide } from "./spotlightSlides";
 import { useI18n } from "./i18n";
-import { GaButton } from "./components/ga/Buttons";
 import { trimmedLogo } from "./DetailSheet";
 import type { CatalogGame } from "./types";
 
@@ -177,12 +176,12 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
   return (
     <section ref={root} className="ga-spotlight" aria-label={t("spotlightLabel")} onPointerMove={drift}>
       {layers.map((url, layer) => url ? <img key={layer} className="ga-spotlight-image" data-front={layer === front || undefined} src={url} alt="" /> : null)}
+      <button type="button" className="ga-spotlight-open" aria-label={`${t("spotlightOpen")}: ${game.name}`} onClick={() => onOpen(game)} />
       <div className="ga-spotlight-content">
         <span className="ga-spotlight-eyebrow">{eyebrow}{game.genres?.length ? ` · ${genreLabels(game.genres).slice(0, 2).join(" · ")}` : ""}</span>
         {logo && logo !== "none"
           ? <h2 className="ga-spotlight-title has-logo" key={game.id}><img src={logo.src} alt={game.name} draggable={false} style={{ ["--ga-logo-aspect" as string]: logo.aspect.toFixed(3) }} onError={() => setLogo("none")} /></h2>
           : <h2 className={logo === null ? "ga-spotlight-title is-waiting" : "ga-spotlight-title"} key={game.id} style={{ ["--ga-spotlight-art" as string]: `url("${layers[front]}")` }}>{game.name}</h2>}
-        <div className="ga-spotlight-actions"><GaButton variant="secondary" onClick={() => onOpen(game)}>{t("spotlightOpen")}</GaButton></div>
       </div>
       {slides.length > 1 ? (
         <div className="ga-spotlight-dots">
