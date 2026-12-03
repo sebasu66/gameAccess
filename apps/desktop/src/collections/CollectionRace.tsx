@@ -162,7 +162,7 @@ function rest(event: PointerEvent<HTMLDivElement>) {
 }
 
 /** El logo del juego, el de Steam sin su margen transparente; sin logo, el nombre. */
-function RaceLogo({ appId, name }: { appId?: number | null; name: string }) {
+export function RaceLogo({ appId, name }: { appId?: number | null; name: string }) {
   const [logo, setLogo] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;

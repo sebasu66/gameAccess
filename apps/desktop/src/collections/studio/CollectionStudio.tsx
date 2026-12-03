@@ -6,6 +6,7 @@ import { Seg } from "../../components/ga/SettingControls";
 import GaSheet from "../../components/ga/Sheet";
 import { useI18n } from "../../i18n";
 import type { CatalogGame } from "../../types";
+import CollectionPortada from "../CollectionPortada";
 import CollectionRace from "../CollectionRace";
 import { COLLECTION_ART_MAX, gameKey, gamesOfCollection, saveCollectionDesign, type Collection } from "../collections";
 import { RACE_DEFAULT_BARS, type RaceTemplate } from "../raceTemplate";
@@ -53,7 +54,8 @@ export default function CollectionStudio({ collection, games, onClose }: {
   const [error, setError] = useState("");
   const change = (next: Partial<Design>) => { setDesign(current => ({ ...current, ...next })); setError(""); setAsking(false); };
 
-  const preview: Collection = { ...collection, name: design.name, layout: "carreras", race: design.race, adorn: { ...collection.adorn, banner: design.banner } };
+  const portada = collection.layout === "portada";
+  const preview: Collection = { ...collection, name: design.name, layout: portada ? "portada" : "carreras", race: design.race, adorn: { ...collection.adorn, banner: design.banner } };
   const move = (id: string, x: number, y: number) =>
     change({ banner: { ...design.banner, layers: design.banner.layers.map(item => item.id === id ? { ...item, x, y } : item) } });
   const leave = () => { if (JSON.stringify(design) === JSON.stringify(initial)) onClose(); else setAsking(true); };
@@ -78,19 +80,21 @@ export default function CollectionStudio({ collection, games, onClose }: {
       <div className="ga-studio">
         <div className="ga-studio-stage">
           <div className="ga-studio-preview">
-            <CollectionRace collection={preview} games={games} preview={{
-              stripe, onStripe: place => { setStripe(place); setTab("stripes"); },
-              ...(tab === "banner" ? { layer, onLayer: setLayer, onMove: move } : {}),
-            }} />
+            {portada ? <CollectionPortada collection={preview} games={games} preview={{ stripe, onStripe: setStripe }} />
+              : <CollectionRace collection={preview} games={games} preview={{
+                stripe, onStripe: place => { setStripe(place); setTab("stripes"); },
+                ...(tab === "banner" ? { layer, onLayer: setLayer, onMove: move } : {}),
+              }} />}
           </div>
           <p className="ga-hint">{t(tab === "banner" ? "studioDragHint" : "studioStageHint")}</p>
         </div>
         <div className="ga-studio-side">
-          <Seg<Tab> label={t("studioParts")} value={tab} onChange={setTab}
-            options={[["stripes", t("studioTabStripes")], ["banner", t("studioTabBanner")], ["view", t("studioTabView")]]} />
+          {/* La portada no tiene banner ni ajustes de las barras: solo las franjas. */}
+          {portada ? null : <Seg<Tab> label={t("studioParts")} value={tab} onChange={setTab}
+            options={[["stripes", t("studioTabStripes")], ["banner", t("studioTabBanner")], ["view", t("studioTabView")]]} />}
           {/* Cada parte arranca desde arriba. */}
           <div key={tab} className="ga-studio-controls ga-stack">
-            {tab === "stripes" ? <StripesTab race={design.race} games={games} stripe={stripe} onStripe={setStripe} onRace={race => change({ race })} />
+            {tab === "stripes" || portada ? <StripesTab race={design.race} games={games} stripe={stripe} onStripe={setStripe} onRace={race => change({ race })} />
               : tab === "banner" ? <BannerTab design={design} selected={layer} onSelect={setLayer} onChange={change} />
                 : <ViewTab design={design} onChange={change} />}
           </div>

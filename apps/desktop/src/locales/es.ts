@@ -82,7 +82,7 @@ export const es = {
   colSearchToggle: "Buscar en la colección",
   colEditTitle: "La colección", colEditLead: "Elegí los juegos acá abajo, por género o uno por uno. Ahora tiene {{n}}. Los cambios se ven al instante.",
   colEditLayout: "Distribución",
-  colLayoutMosaico: "Mosaico", colLayoutCarreras: "Barras diagonales", colLayoutFila: "Fila horizontal",
+  colLayoutMosaico: "Mosaico", colLayoutCarreras: "Barras diagonales", colLayoutPortada: "Portada de franjas", colPortadaKicker: "Colección", colPortadaLead: "{{n}} juegos. Tocá una franja para ver su descripción y jugar.", colLayoutFila: "Fila horizontal",
   colLayoutMazos: "Mazos", colLayoutEstante: "Estante",
   colEditPanel: "Panel del costado", colEditPanelOn: "Mostrarlo",
   colEditCharacter: "Personaje",

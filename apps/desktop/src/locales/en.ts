@@ -84,7 +84,7 @@ export const en: Record<keyof typeof es, string> = {
   colSearchToggle: "Search the collection",
   colEditTitle: "The collection", colEditLead: "Choose the games below, by genre or one by one. It has {{n}} now. Changes show right away.",
   colEditLayout: "Layout",
-  colLayoutMosaico: "Mosaic", colLayoutCarreras: "Diagonal bars", colLayoutFila: "Horizontal row",
+  colLayoutMosaico: "Mosaic", colLayoutCarreras: "Diagonal bars", colLayoutPortada: "Strip cover", colPortadaKicker: "Collection", colPortadaLead: "{{n}} games. Tap a strip to read about it and play.", colLayoutFila: "Horizontal row",
   colLayoutMazos: "Decks", colLayoutEstante: "Shelf",
   colEditPanel: "Side panel", colEditPanelOn: "Show it",
   colEditCharacter: "Character",

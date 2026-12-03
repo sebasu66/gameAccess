@@ -26,8 +26,8 @@ import "./collection-editor.css";
  * se hace **mirando la grilla**, porque los juegos se eligen tocándolos ahí. El panel se corre a donde no moleste y
  * deja ver lo de atrás. Todo lo que se toca se guarda al toque; no hay «guardar», que acá sería un paso de más.
  */
-const LAYOUT_LABEL: Record<CollectionLayout, "colLayoutMosaico" | "colLayoutCarreras" | "colLayoutDomo" | "colLayoutFila" | "colLayoutMazos" | "colLayoutEstante"> = {
-  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", domo: "colLayoutDomo", fila: "colLayoutFila",
+const LAYOUT_LABEL: Record<CollectionLayout, "colLayoutMosaico" | "colLayoutCarreras" | "colLayoutPortada" | "colLayoutDomo" | "colLayoutFila" | "colLayoutMazos" | "colLayoutEstante"> = {
+  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", portada: "colLayoutPortada", domo: "colLayoutDomo", fila: "colLayoutFila",
   mazos: "colLayoutMazos", estante: "colLayoutEstante",
 };
 
@@ -74,14 +74,14 @@ export default function CollectionEditor({ collection, games }: { collection: Co
             aria-pressed={collection.layout === layout} onClick={() => {
               setCollectionLayout(collection.id, layout);
               // Las barras diagonales traen su diseño (6 barras y el banner): se ve y se elige ahí mismo, en el editor de la plantilla.
-              if (layout === "carreras" && collection.layout !== "carreras") { openCollectionStudio(collection.id); openCollectionEditor(null); }
+              if ((layout === "carreras" || layout === "portada") && collection.layout !== layout) { openCollectionStudio(collection.id); openCollectionEditor(null); }
             }}>
             {t(LAYOUT_LABEL[layout])}
           </button>)}
         </div>
       </div>
 
-      {collection.layout === "carreras" ? <div className="ga-actions">
+      {collection.layout === "carreras" || collection.layout === "portada" ? <div className="ga-actions">
         <GaButton variant="primary" icon={<LayoutTemplate size={16} aria-hidden="true" />}
           onClick={() => { openCollectionStudio(collection.id); openCollectionEditor(null); }}>{t("studioOpen")}</GaButton>
       </div> : null}

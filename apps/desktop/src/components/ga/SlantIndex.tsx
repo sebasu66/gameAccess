@@ -41,14 +41,16 @@ export interface GaSlantItem {
  * toma color. **Nada se abre encima:** la franja elegida se ensancha y muestra su contenido adentro, y las demás
  * quedan angostas a los lados para pasar de una a otra. Se vuelve a la portada con «Volver» (arriba del contenido), con Escape o eligiendo otra franja: no es un diálogo, así que no lleva cruz de cerrar.
  */
-export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey }: {
+export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper: paperDefault }: {
   intro: ReactNode; /** Una marca suelta en la esquina de abajo a la derecha (el logo). */ badge?: ReactNode; items: readonly GaSlantItem[]; open: string | null; onOpen: (id: string | null) => void;
   /** Con nombre, la portada lleva un lápiz para cambiar y acomodar las fotos de sus franjas; se guardan bajo ese nombre. */
   artKey?: string;
+  /** El color del fondo cuando la persona no eligió uno propio (la portada de una colección usa el de la paleta). */
+  paper?: { from: string; to: string };
 }) {
   const { t } = useI18n();
   const edits = useSlantArt();
-  const paper = useSlantBackground(artKey);
+  const paper = useSlantBackground(artKey) ?? paperDefault;
   const [editing, setEditing] = useState(false);
   const drag = useRef<{ key: string; x: number; y: number; dx: number; dy: number } | null>(null);
   const picker = useRef<HTMLInputElement>(null);

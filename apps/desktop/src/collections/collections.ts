@@ -27,7 +27,7 @@ export const gameKey = (game: CatalogGame): number => game.app_id ?? game.id;
  * barras diagonales, fila horizontal, mazos y estante. **Todavía se dibujan todas como el mosaico**: traerlas de
  * esas maquetas es el trabajo que sigue.
  */
-export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "domo", "fila", "mazos", "estante"] as const;
+export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "portada", "domo", "fila", "mazos", "estante"] as const;
 export type CollectionLayout = (typeof COLLECTION_LAYOUTS)[number];
 const isLayout = (value: unknown): value is CollectionLayout => (COLLECTION_LAYOUTS as readonly unknown[]).includes(value);
 
@@ -197,7 +197,7 @@ export function saveCollectionDesign(id: string, design: { name: string; race: R
   if (pictures.some(source => source?.startsWith("data:") && source.length > COLLECTION_ART_MAX)) return false;
   const placed = (design.race.stripes ?? []).filter((key): key is number => key !== null);
   collections = collections.map(item => item.id === id ? {
-    ...item, name: design.name.trim() || item.name, layout: "carreras", race: design.race,
+    ...item, name: design.name.trim() || item.name, layout: item.layout === "portada" ? "portada" : "carreras", race: design.race,
     adorn: { ...item.adorn, banner: design.banner }, games: [...new Set([...item.games, ...placed])],
   } : item);
   return changed();
