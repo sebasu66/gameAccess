@@ -550,10 +550,12 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 /* El centro de información: la línea chica en el color del lugar, el título grande y la entrada con su barra. La
    ilustración se funde hacia la izquierda y hacia abajo. */
 /* La ficha de navegación: esquinas cortadas, el borde en su color y las palabras sobre una sombra. */
-/* Configuración como tabla: el título del bloque y una línea entre filas. */
+/* Configuración como tabla: el bloque es un panel de fondo que nace en su esquina superior izquierda y se vuelve transparente hacia la inferior derecha; entre filas, una línea fina. */
+:root { --ga-settings-panel-fill: linear-gradient(to bottom right, color-mix(in srgb, var(--ga-orange) 18%, transparent) 0%, color-mix(in srgb, var(--ga-orange) 6%, transparent) 45%, transparent 100%); }
 .ga-settings-block-title { font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; color: var(--ga-accent); }
-.ga-settings-block { border-top: 2px solid color-mix(in srgb, var(--ga-orange) 45%, transparent); padding-top: var(--ga-space-1); }
+.ga-settings-block { background: var(--ga-settings-panel-fill); border-radius: var(--ga-radius-m); }
 .ga-setting-row { border-bottom: 1px solid var(--ga-line); }
+.ga-setting-row:last-child { border-bottom: 0; }
 .ga-setting-name > :is(label, span) { font-weight: 700; color: var(--ga-white); }
 .ga-settings-block .ga-settings-group, .ga-settings-block .ga-group { background: transparent; border-inline: 0; border-radius: 0; box-shadow: none; }
 /* El escenario: la imagen entra desde la derecha y se desvanece hacia el contenido. */
