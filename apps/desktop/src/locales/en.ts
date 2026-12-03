@@ -74,7 +74,7 @@ export const en: Record<keyof typeof es, string> = {
   tasteLikes: "You like", tasteDislikes: "You do not like", navDescTaste: "What you like and what you do not",
   tasteWriteLikes: "Write in your own words what you like in games, in {{max}} characters or less.", tasteWriteDislikes: "Write what you do not like or want to avoid, in {{max}} characters or less.",
   tasteTitle: "What you look for and what you avoid", tasteLead: "What you like and what you do not, in your words and your thumbs: Game Access uses it to suggest what to play.",
-  tasteConfidence: "Profile confidence", tasteMarked: "Games rated", tasteInLibrary: "In your library",
+  tasteMarked: "Games rated", tasteInLibrary: "In your library",
   tasteGenresLiked: "Genres you look for", tasteGenresAvoided: "Genres you avoid", tasteNoData: "No data yet: give some games a thumb.",
   tasteSave: "Save changes", tasteUnsaved: "You have unsaved changes.", tasteSaved: "Saved: this is what the AI sees.", tasteContext: "What the AI sees about you", tasteContextNote: "This is the exact text about you sent with every request to the AI (with what you last saved).", tasteContextEmpty: "Nothing to send yet: rate some games or write your tastes.", tasteTraitsNote: "Each tag is something that repeats in the games you rated: green for what you tend to like, red for what you tend to dislike. Below it says where it comes from (genre, Steam tag, category or developer).", tasteKind_genre: "Genre", tasteKind_tag: "Steam tag", tasteKind_category: "Category", tasteKind_developer: "Developer",
   tasteTraits: "Profile traits", tasteTraitsEmpty: "More rated games are needed to show traits.",

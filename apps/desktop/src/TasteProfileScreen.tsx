@@ -138,7 +138,6 @@ export default function TasteProfileScreen() {
 
   const liked = rows.filter(row => row.rating === 1).length, disliked = rows.length - liked;
   const taste = useMemo(() => buildTasteProfile(readRatings(), rows.flatMap(row => row.game ? [row.game] : [])), [rows]);
-  const confidence = Math.round(taste.certainty * 100);
   const likedBars = useMemo(() => genreBars(rows, 1), [rows]), avoidedBars = useMemo(() => genreBars(rows, -1), [rows]);
   // "casual" is a genre and also a Steam tag: one chip per name, with the kinds it came from.
   const traits = useMemo(() => {
@@ -162,7 +161,6 @@ export default function TasteProfileScreen() {
       </div>
       <p className="ga-taste-lead">{t("tasteLead")}</p>
       <dl className="ga-taste-vitals">
-        <div><dt>{t("tasteConfidence")}</dt><dd>{confidence} %</dd><i className="ga-taste-meter" aria-hidden="true" style={{ "--ga-taste-fill": `${confidence}%` } as CSSProperties} /></div>
         <div><dt>{t("tasteMarked")}</dt><dd>{rows.length}</dd></div>
         <div><dt>{t("tasteInLibrary")}</dt><dd>{owned}</dd></div>
       </dl>

@@ -568,7 +568,6 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-taste-page-title { font: 400 var(--ga-magazine-title-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); color: var(--ga-white); }
 .ga-taste-vitals dt { font: 800 var(--ga-hint-size)/1.3 var(--ga-nav-display-family); letter-spacing: .12em; text-transform: uppercase; color: var(--ga-muted); }
 .ga-taste-vitals dd { font: 400 var(--ga-magazine-title-size)/1 var(--ga-nav-display-family); color: var(--ga-white); }
-.ga-taste-meter { color: var(--ga-accent); background-color: color-mix(in srgb, currentColor 18%, transparent); }
 .ga-taste-bars { color: var(--ga-taste-side); }
 .ga-taste-bars span, .ga-taste-bars b, .ga-taste-played span { color: var(--ga-white); }
 .ga-taste-bars i { background-color: color-mix(in srgb, currentColor 16%, transparent); }

@@ -72,7 +72,7 @@ export const es = {
   tasteLikes: "Te gusta", tasteDislikes: "No te gusta", navDescTaste: "Lo que te gusta y lo que no",
   tasteWriteLikes: "Escribí con tus palabras lo que te gusta de los juegos, en {{max}} caracteres o menos.", tasteWriteDislikes: "Escribí lo que no te gusta o querés evitar, en {{max}} caracteres o menos.",
   tasteTitle: "Lo que buscás y lo que evitás", tasteLead: "Lo que te gusta y lo que no, en tus palabras y en tus pulgares: con eso Game Access te sugiere qué jugar.",
-  tasteConfidence: "Confianza del perfil", tasteMarked: "Juegos marcados", tasteInLibrary: "En tu biblioteca",
+  tasteMarked: "Juegos marcados", tasteInLibrary: "En tu biblioteca",
   tasteGenresLiked: "Géneros que buscás", tasteGenresAvoided: "Géneros que evitás", tasteNoData: "Todavía no hay datos: marcá juegos con pulgar.",
   tasteSave: "Guardar cambios", tasteUnsaved: "Tenés cambios sin guardar.", tasteSaved: "Guardado: esto es lo que ve la IA.", tasteContext: "Lo que ve la IA de vos", tasteContextNote: "Este es el texto exacto sobre vos que se envía con cada pedido a la IA (con lo último que guardaste).", tasteContextEmpty: "Todavía no hay nada para enviar: marcá juegos o escribí tus gustos.", tasteTraitsNote: "Cada etiqueta es algo que se repite en los juegos que marcaste: en verde, lo que suele gustarte; en rojo, lo que suele disgustarte. Debajo dice de dónde sale (género, etiqueta de Steam, categoría o desarrollador).", tasteKind_genre: "Género", tasteKind_tag: "Etiqueta de Steam", tasteKind_category: "Categoría", tasteKind_developer: "Desarrollador",
   tasteTraits: "Rasgos del perfil", tasteTraitsEmpty: "Hacen falta más juegos marcados para ver rasgos.",
