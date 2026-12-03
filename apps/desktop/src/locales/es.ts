@@ -1249,7 +1249,7 @@ export const es = {
   bentoDeepFrozen: "Compresión profunda",
   bentoIce: "COMPRIMIDO",
   editLabel: "Editar estilo…", editCancel: "Cancelar", editSave: "Guardar", editDone: "Listo",
-  colPickGenres: "Por género (tocá uno para poner o sacar todos sus juegos)", colPickGames: "Juegos: {{n}} elegidos", colPickSearch: "Buscar un juego",
+  colPickGenres: "Mostrar solo estos géneros", colPickAll: "Elegir los {{n}} que se ven", colPickNone: "Sacar los {{n}} que se ven", colPickEmpty: "Ningún juego de esos géneros.", colPickGames: "Juegos: {{n}} elegidos", colPickSearch: "Buscar un juego",
   discoverLike: "Me gusta: {{name}}", discoverDislike: "No me interesa: {{name}}", discoverLiked: "Me gusta", tasteSeeProfile: "Ver perfil", activityTasteUpdated: "Perfil de gustos actualizado",
   gridEdit: "Ajustar la grilla", gridEditTitle: "Ajustar la grilla", gridEditLead: "Cuántos juegos por fila, cómo aparece cada tarjeta y si se separan por categoría.", gridEditReset: "Restablecer", stripPrev: "Mostrar los anteriores", stripNext: "Mostrar los siguientes", gridEditLeadShop: "Cuántos juegos por fila y cómo aparece cada tarjeta.",
   gridPerRow: "Juegos por fila", gridPerRowAuto: "Automático", gridPerRowManual: "Elegir", gridPerRowCount: "Cantidad",

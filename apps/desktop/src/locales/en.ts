@@ -1251,7 +1251,7 @@ export const en: Record<keyof typeof es, string> = {
   bentoDeepFrozen: "Deep compressed",
   bentoIce: "COMPRESSED",
   editLabel: "Edit style…", editCancel: "Cancel", editSave: "Save", editDone: "Done",
-  colPickGenres: "By genre (tap one to add or remove all its games)", colPickGames: "Games: {{n}} chosen", colPickSearch: "Find a game",
+  colPickGenres: "Show only these genres", colPickAll: "Choose the {{n}} shown", colPickNone: "Remove the {{n}} shown", colPickEmpty: "No games of those genres.", colPickGames: "Games: {{n}} chosen", colPickSearch: "Find a game",
   discoverLike: "Like: {{name}}", discoverDislike: "Not interested: {{name}}", discoverLiked: "Liked", tasteSeeProfile: "See profile", activityTasteUpdated: "Taste profile updated",
   gridEdit: "Adjust the grid", gridEditTitle: "Adjust the grid", gridEditLead: "How many games per row, how each card appears and whether they are split by category.", gridEditReset: "Reset", stripPrev: "Show the previous ones", stripNext: "Show the next ones", gridEditLeadShop: "How many games per row and how each card appears.",
   gridPerRow: "Games per row", gridPerRowAuto: "Automatic", gridPerRowManual: "Choose", gridPerRowCount: "Amount",
