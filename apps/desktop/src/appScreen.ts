@@ -65,17 +65,34 @@ export function setAppScreen(next: AppScreen) {
   void queueTransition(() => change(next), `screen:${next}`);
 }
 
+/**
+ * While the browser's page transition runs (navigation/pageTransition.ts) a change of mode must be instant: that
+ * transition animates both pages, and this one's own fade would leave the OLD page on screen when the browser takes the
+ * picture of the new one (a flash of a page too many, Seba 2026-12-03).
+ */
+let instant = false;
+export const setInstantScreens = (on: boolean) => { instant = on; };
+/** Resolves once the screen asked for is the one drawn (or after a few frames, whatever happens). */
+export async function screenSettled(): Promise<void> {
+  const until = performance.now() + 500;
+  for (let frame = 0; frame < 30 && performance.now() < until; frame += 1) {
+    if (screen === target && (target === "games" || shown(target).length)) return;
+    await nextFrame();
+  }
+}
+
 /** One change of mode: the shown one leaves (0.2 s), the new one is put in place hidden, then comes in (0.5 s). */
 async function change(next: AppScreen): Promise<void> {
   if (screen === next) return;
   const out = shown(screen);
   motionLog("pantalla · sale", { de: screen, a: next, elementos: out.length });
-  if (out.length) await gsap.timeline().to(out, { opacity: 0, y: -16, duration: dur(.2), ease: "power2.in" });
+  const quick = instant;
+  if (out.length && !quick) await gsap.timeline().to(out, { opacity: 0, y: -16, duration: dur(.2), ease: "power2.in" });
   // A newer request came while this one waited (the queue moves on after a time limit, so it may already have run and
   // found nothing to do): the newest one decides. Without this, a slow change to Home landed over big picture.
   if (next !== target) { gsap.set(out, { clearProps: "opacity,transform" }); if (target !== screen) void queueTransition(() => change(target), `screen:${target}`); return; }
   // A screen is born hidden (GaScreen); the games are hidden here before they show again.
-  if (next === "games") gsap.set(shown("games"), { opacity: 0 });
+  if (next === "games" && !quick) gsap.set(shown("games"), { opacity: 0 });
   apply(next);
   motionLog("pantalla · entra", { pantalla: next });
   gsap.set(out, { clearProps: "opacity,transform" });
@@ -85,6 +102,7 @@ async function change(next: AppScreen): Promise<void> {
   let into = shown(next);
   // The new screen is React's to render: wait a few frames for it.
   for (let frame = 0; frame < 10 && !into.length; frame += 1) { await nextFrame(); into = shown(next); }
+  if (quick) { gsap.set(into, { clearProps: "opacity,transform" }); return; }
   if (!into.length) return;
   await gsap.timeline().fromTo(into, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: dur(.5), ease: "expo.out", clearProps: "opacity,transform" });
 }
