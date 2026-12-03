@@ -18,7 +18,7 @@
 }
 .ga-slant-intro { /* debajo del renglón fijo del lápiz de editar (EditToggle.tsx), que cae arriba a la izquierda */
   position: absolute; z-index: 3; top: calc(var(--ga-space-4) + var(--ga-crumb-h) + var(--ga-space-3)); left: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-3);
-  width: calc(var(--ga-slant-start) + .6 * var(--ga-slant-lean) - 2 * var(--ga-space-4)); pointer-events: none;
+  width: calc(var(--ga-slant-start) + .35 * var(--ga-slant-lean) - 2 * var(--ga-space-4)); pointer-events: none;
   transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time);
 }
 .ga-slant[data-open] :is(.ga-slant-intro, .ga-slant-badge, .ga-slant-grid) { opacity: 0; visibility: hidden; }
