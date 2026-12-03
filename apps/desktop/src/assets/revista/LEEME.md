@@ -13,6 +13,7 @@ la pantalla se dibuja igual.
 | Archivo | Dónde aparece | Idea |
 |---|---|---|
 | `control-parental` | Control parental | Un chico haciendo equilibrio y el padre sosteniéndolo de las manos |
+| `configuracion` | Configuración (General y demás secciones) | Un jugador de espaldas o de perfil ajustando una consola o un panel de mando con perillas y deslizadores, ambiente cálido ámbar como el resto |
 | `perfil-gustos` | Sugerencias IA / perfil de gustos | Un perfil con dos lados: lo que le gusta y lo que no |
 
 Apaisadas, **1920 × 1440 o más (4:3)**: ocupan el lado derecho a todo el alto. Lo importante, **a la derecha y al

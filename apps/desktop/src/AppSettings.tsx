@@ -15,6 +15,8 @@ import BuildStamp from "./BuildStamp";
 import { Settings, RotateCcw, Play } from "lucide-react";
 import { useI18n } from "./i18n";
 import GaScreen from "./components/ga/Screen";
+import { GaStage } from "./components/ga/Stage";
+import { featureArt } from "./components/ga/featureArt";
 import { aiTabRequested, clearAiTabRequest } from "./aiConnection";
 import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
@@ -81,6 +83,7 @@ function SettingsScreen() {
  // Un enlace a una parte (IA, Steam…) la trae a la vista.
  useEffect(() => { if (wanted) document.querySelector(`.ga-settings-table [data-panel="${wanted}"]`)?.scrollIntoView?.({ block: "nearest" }); }, [wanted]);
  return <GaScreen id="ga-settings" mode="settings" title={c.title} subtitle={c.subtitle} className="ga-settings-screen">
+  <GaStage art={featureArt("configuracion")}>
   <div className="ga-scroll-frame ga-settings-frame">
    <div ref={scrollRef} className="ga-settings-content ga-settings-screen-content">
     {selectedSection === "plugins" ? visibleTabs.map(tab => <div key={tab.id}>{tab.content}</div>) : <GaSettingsTable>
@@ -90,6 +93,7 @@ function SettingsScreen() {
    </div>
    <CircularScrollbar targetRef={scrollRef} label={c.title} />
   </div>
+  </GaStage>
  </GaScreen>;
 }
 export default function AppSettings({ dockTarget = null }: { dockTarget?: HTMLElement | null }) {

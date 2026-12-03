@@ -1,24 +1,13 @@
-import { useState, type ReactNode, type SyntheticEvent } from "react";
+import type { ReactNode } from "react";
 import "./settings-table.css";
 
 /**
- * Configuración como tabla (Seba, 2026-11-30): bloques con su título y, adentro, **una opción por fila** —nombre y
- * explicación a la izquierda, el control a la derecha—. En pantallas anchas los bloques van en varias columnas.
+ * Configuración como la de un videojuego (Seba, 2026-12-03): bloques anchos, **como mucho dos columnas**, y en cada uno
+ * **una opción por fila**: el nombre (y su explicación) a la izquierda, el control a la derecha. Solo distribución:
+ * medidas de `templates/base.css`, líneas y letras del sabor.
  */
 export function GaSettingsTable({ children }: { children: ReactNode }) {
-  // La explicación de la opción señalada (con el puntero o con el foco) va a un lado: las filas quedan cortas.
-  const [help, setHelp] = useState<{ title: string; text: string } | null>(null);
-  const show = (event: SyntheticEvent) => {
-    const row = (event.target as Element).closest(".ga-setting-row");
-    const text = row?.querySelector(".ga-setting-name .ga-hint")?.textContent;
-    if (row && text) setHelp({ title: row.querySelector(".ga-setting-name > :first-child")?.textContent ?? "", text });
-  };
-  return <div className="ga-settings-screen-table" onPointerOver={show} onFocus={show}>
-    <div className="ga-settings-table">{children}</div>
-    <aside className="ga-settings-help" aria-live="polite">
-      {help ? <><h3 className="ga-settings-help-title">{help.title}</h3><p>{help.text}</p></> : null}
-    </aside>
-  </div>;
+  return <div className="ga-settings-screen-table"><div className="ga-settings-table">{children}</div></div>;
 }
 
 export function GaSettingsGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {

@@ -558,8 +558,6 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-settings-block .ga-settings-group, .ga-settings-block .ga-group { background: transparent; border-inline: 0; border-radius: 0; box-shadow: none; }
 /* El escenario: la imagen entra desde la derecha y se desvanece hacia el contenido. */
 :root { --ga-stage-fade: linear-gradient(90deg, transparent 0%, transparent 6%, #000 58%); }
-.ga-settings-help { border-left: 2px solid color-mix(in srgb, var(--ga-orange) 45%, transparent); padding-left: var(--ga-space-3); }
-.ga-settings-help-title { margin: 0; font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; color: var(--ga-accent); }
 /* El perfil de gustos: el verde de lo que gusta y el rojo de lo que no, como los dos lados de la ilustración. */
 :root { --ga-taste-liked: #21e39a; --ga-taste-disliked: #ff3b4e; }
 .ga-taste-words[data-side="liked"], .ga-taste-around[data-side="liked"] { --ga-taste-side: var(--ga-taste-liked); }
