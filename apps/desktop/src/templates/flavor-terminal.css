@@ -448,7 +448,7 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 /* Cada panel con su filo claro, que se enciende en naranja al señalarlo: se ve que se puede tocar. */
 /* El borde: un gris metalizado oscuro y fino (un brillo que corre en diagonal), no un trazo claro. */
 .ga-slant-edge { background: linear-gradient(115deg, color-mix(in srgb, var(--ga-slant-smoke) 38%, var(--ga-slant-coal)), color-mix(in srgb, var(--ga-slant-smoke) 70%, var(--ga-slant-coal)) 38%, color-mix(in srgb, var(--ga-slant-smoke) 30%, var(--ga-slant-coal)) 62%, color-mix(in srgb, var(--ga-slant-smoke) 58%, var(--ga-slant-coal))); }
-.ga-slant-art { filter: saturate(.5) brightness(.92) contrast(1); }
+.ga-slant-art { filter: none; }
 /* Una viñeta arriba y abajo: arriba descansa el dibujo de la sección y abajo el número, el título y la descripción. */
 /* Arriba, el color de la sección apagado (mezclado con el carbón, no pastel) da fondo al texto blanco; llega hasta donde termina el tramo recto. */
 .ga-slant-item { --ga-slant-tint-deep: color-mix(in srgb, var(--ga-slant-tint, var(--ga-slant-coal)) 48%, var(--ga-slant-coal)); }

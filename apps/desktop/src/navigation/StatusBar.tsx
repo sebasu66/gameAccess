@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { Bell, Download, HardDrive, Puzzle, TriangleAlert } from "lucide-react";
+import { Archive, Bell, Download, HardDrive, Puzzle, TriangleAlert } from "lucide-react";
 import BackendStatus from "../BackendStatus";
 import { getPluginStatuses, subscribePluginStatuses } from "../catalog/PluginRuntime";
 import { setAppScreen } from "../appScreen";
 import { useActiveDownloads } from "../downloads/useActiveDownloadCount";
 import { openSection } from "../gameArea";
+import { freezeTitle, openFreezeConsole, useFreezeConsole } from "../freezeJobs";
 import { useI18n } from "../i18n";
 import { useLibraryScan } from "../libraryScan";
 import { markActivitySeen, useActivity } from "../activity/activity";
@@ -31,6 +32,10 @@ export default function StatusBar() {
   const plugins = useSyncExternalStore(subscribePluginStatuses, getPluginStatuses, getPluginStatuses);
   const livePlugins = plugins.filter(plugin => plugin.alive && plugin.enabled !== false).length;
   const downloads = useActiveDownloads();
+  // La compresión (o el traslado) en curso: es un proceso largo y tiene que verse siempre, no solo en la campanita.
+  const working = useFreezeConsole().jobs.filter(job => !job.outcome);
+  const packing = working.find(job => !job.queued) ?? working[0];
+  const packPercent = Math.round(packing?.progress?.percent ?? 0);
   useLibraryScan();
   // Every disk turned on for games, worst first; while they are not known yet, the games folder's own disk.
   const { drives } = useLibraryDrives();
@@ -61,7 +66,7 @@ export default function StatusBar() {
     const watch = new ResizeObserver(check);
     watch.observe(row);
     return () => { cancelAnimationFrame(frame); watch.disconnect(); };
-  }, [busy, low.length, plugins.length, downloads.inProgress]);
+  }, [busy, low.length, plugins.length, downloads.inProgress, packing?.appId]);
   const version = useAppVersion();
   // La campanita queda encendida mientras haya algo sin ver: los avisos pasan como toast y se van solos, así que
   // tiene que quedar una marca de que pasó algo (Seba, 2026-11-27).
@@ -110,6 +115,14 @@ export default function StatusBar() {
       <span className="ga-nav-cells" role="progressbar" aria-valuenow={downloads.progress} aria-valuemin={0} aria-valuemax={100}
         aria-label={t("statusDownloadProgress", { pct: downloads.progress })}>
         {Array.from({ length: CELLS }, (_, cell) => <i key={cell} data-on={cell < Math.round((downloads.progress / 100) * CELLS) || undefined} />)}
+      </span>
+    </button></> : null}
+    {packing ? <>
+    <span className="ga-nav-status-sep" aria-hidden="true" />
+    <button type="button" className="ga-nav-status-item ga-nav-status-accent" onClick={() => openFreezeConsole(packing.appId)}>
+      <Archive aria-hidden="true" /><b>{freezeTitle(packing.mode, packing.name, packing.drive)}{packing.queued ? "" : ` · ${packPercent} %`}{working.length > 1 ? ` (+${working.length - 1})` : ""}</b>
+      <span className="ga-nav-cells" role="progressbar" aria-valuenow={packPercent} aria-valuemin={0} aria-valuemax={100} aria-label={`${freezeTitle(packing.mode, packing.name, packing.drive)} ${packPercent} %`}>
+        {Array.from({ length: CELLS }, (_, cell) => <i key={cell} data-on={cell < Math.round((packPercent / 100) * CELLS) || undefined} />)}
       </span>
     </button></> : null}
     </div>
