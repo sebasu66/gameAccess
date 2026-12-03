@@ -30,7 +30,8 @@ export default function StripesTab({ race, games, stripe, onStripe, onRace }: {
   const key = stripes[place];
   const game = key === null ? undefined : games.find(item => gameKey(item) === key);
   const wanted = query.trim().toLocaleLowerCase();
-  const list = genre ? games.filter(item => genreConceptIds(item.genres).includes(genre) && item.name.toLocaleLowerCase().includes(wanted)) : [];
+  // Cualquier juego puede ir en cualquier barra: el género solo ayuda a acortar la lista.
+  const list = games.filter(item => (!genre || genreConceptIds(item.genres).includes(genre)) && item.name.toLocaleLowerCase().includes(wanted));
   const look = key === null ? undefined : raceLook(race, key, place);
   const slot = key === null ? undefined : race.games?.[key];
   const found = useGameText(game);
@@ -73,9 +74,9 @@ export default function StripesTab({ race, games, stripe, onStripe, onRace }: {
     <div className="ga-col-edit-group">
       <label className="ga-path-control">
         <span>{t("studioPickGame")}</span>
-        <input type="search" value={query} placeholder={t("studioSearch")} disabled={!genre} onChange={event => setQuery(event.target.value)} />
+        <input type="search" value={query} placeholder={t("studioSearch")} onChange={event => setQuery(event.target.value)} />
       </label>
-      {!genre ? <p className="ga-hint">{t("studioNeedGenre")}</p> : !list.length ? <p className="ga-hint">{t("studioNoGames")}</p> : <ul className="ga-studio-games">
+      {!list.length ? <p className="ga-hint">{t("studioNoGames")}</p> : <ul className="ga-studio-games">
         {list.map(item => {
           const at = stripes.indexOf(gameKey(item));
           return <li key={item.id}>

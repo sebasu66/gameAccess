@@ -69,6 +69,8 @@
 /* Sin `fill` acá: lo pone el degradé con los colores del borde de la carátula (LibraryHive.tsx). Una regla
    de CSS le gana al atributo del SVG, y por eso el relleno se veía oscuro aunque el color estuviera bien. */
 .ga-hive-game:not(:has(.ga-hive-art)) .ga-hive-game-back { fill: var(--ga-hive-face); }
+/* A logo has no cover to take colours from: it sits on the palette's own tone (--ga-hive-logo-back). */
+.ga-hive-game:has(.ga-hive-logo) .ga-hive-game-back { fill: var(--ga-hive-logo-back); }
 .ga-hive-game-edge { fill: none; stroke: var(--ga-hive-edge); stroke-width: var(--ga-hive-edge-w); transition: stroke var(--ga-hive-time); }
 .ga-hive-game:hover .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
 .ga-hive-game image { opacity: var(--ga-hive-art); }

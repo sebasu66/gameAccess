@@ -71,7 +71,11 @@ export default function CollectionEditor({ collection, games }: { collection: Co
         <span className="ga-col-edit-head">{t("colEditLayout")}</span>
         <div className="ga-col-edit-choices">
           {COLLECTION_LAYOUTS.map(layout => <button key={layout} type="button" className="ga-col-edit-choice"
-            aria-pressed={collection.layout === layout} onClick={() => setCollectionLayout(collection.id, layout)}>
+            aria-pressed={collection.layout === layout} onClick={() => {
+              setCollectionLayout(collection.id, layout);
+              // Las barras diagonales traen su diseño (6 barras y el banner): se ve y se elige ahí mismo, en el editor de la plantilla.
+              if (layout === "carreras" && collection.layout !== "carreras") { openCollectionStudio(collection.id); openCollectionEditor(null); }
+            }}>
             {t(LAYOUT_LABEL[layout])}
           </button>)}
         </div>

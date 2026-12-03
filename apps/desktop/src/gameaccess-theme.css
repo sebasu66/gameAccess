@@ -46,7 +46,7 @@
 }
 
 /* La colmena: el panal de la biblioteca (library-hive/). */
-:root { --ga-hive-grid:#ffffff14; --ga-hive-face:#161b1ecc; --ga-hive-face-hover:#1e252999; --ga-hive-face-on:#20282c;
+:root { --ga-hive-logo-back: color-mix(in srgb, var(--ga-app-center, #2a3a40) 88%, #04070a); --ga-hive-grid:#ffffff14; --ga-hive-face:#161b1ecc; --ga-hive-face-hover:#1e252999; --ga-hive-face-on:#20282c;
   --ga-hive-edge:#ffffff26; --ga-hive-on:var(--ga-orange); --ga-hive-ink:var(--ga-white); --ga-hive-art:1;
   --ga-hive-name-ink:#d6dde4; --ga-hive-name-shadow:0 1px 3px #0b0e10;
   --ga-hive-sym-a:.92; --ga-hive-bloom-a:.5; --ga-hive-bloom-on:.85; --ga-hive-frame-a:.55; --ga-hive-frame-on:.9;
