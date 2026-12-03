@@ -3,19 +3,22 @@ import { ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import { featureArt } from "./components/ga/featureArt";
 import { GaArticle } from "./components/ga/Magazine";
+import { describeForAi, tasteSignals } from "./aiSuggestions";
 import { loadAiProfile, PREFERENCES_CHANGED_EVENT, PROFILE_TEXT_LIMIT, removeRating, saveAiProfile, type AiProfile } from "./aiProfile";
 import { queryCatalogCache } from "./catalogCache";
 import { useI18n } from "./i18n";
 import { buildTasteProfile, loadTasteNames, type Ratings } from "./tasteProfile";
 import { genreConceptIds, genreLabel } from "./libraryGenres";
 import { useLibraryScan } from "./libraryScan";
-import { importSteamWishlist } from "./steamWishlist";
 import type { CatalogGame } from "./types";
 import "./taste-profile.css";
 
 const readRatings = (): Ratings => { try { return JSON.parse(localStorage.getItem("gameaccess:preferences") || "{}") as Ratings; } catch { return {}; } };
 /** Cuántos juegos entran rodeando cada lado; el resto se ve en la lista completa. */
 const AROUND = 7;
+/** 500 characters take about seven lines: the field shows them all, not a slit. */
+const WORDS_ROWS = 9;
+const KIND_LABEL = { genre: "tasteKind_genre", tag: "tasteKind_tag", category: "tasteKind_category", developer: "tasteKind_developer" } as const;
 
 type Row = { id: number; rating: 1 | -1; game?: CatalogGame; name: string };
 
@@ -97,18 +100,12 @@ export default function TasteProfileScreen() {
   const scan = useLibraryScan();
   const [profile, setProfile] = useState<AiProfile>(loadAiProfile);
   const [all, setAll] = useState<1 | -1 | null>(null);
-  const update = (patch: Partial<AiProfile>) => { const next = { ...profile, ...patch }; setProfile(next); saveAiProfile(next); };
+  // The two texts are a draft until "Save changes": what is saved is what goes to the AI.
+  const [saved, setSaved] = useState<AiProfile>(profile);
+  const dirty = profile.positive !== saved.positive || profile.negative !== saved.negative;
+  const update = (patch: Partial<AiProfile>) => setProfile({ ...profile, ...patch });
+  const save = () => { saveAiProfile(profile); setSaved(profile); };
   const rows = useRatedGames();
-  const [wishlist, setWishlist] = useState<string>("");
-  const [reading, setReading] = useState(false);
-  const importWishlist = async () => {
-    setReading(true); setWishlist("");
-    try {
-      const done = await importSteamWishlist();
-      setWishlist(done.empty === done.accounts && !done.added ? t("tasteWishlistEmpty") : t("tasteWishlistDone", { added: done.added, kept: done.kept, missing: done.missing }));
-    } catch (error) { setWishlist(t(error instanceof Error && error.message === "no_steam_accounts" ? "tasteWishlistNone" : "tasteWishlistFail")); }
-    finally { setReading(false); }
-  };
   const art = featureArt("perfil-gustos");
 
   const item = (row: Row) => <>
@@ -122,7 +119,7 @@ export default function TasteProfileScreen() {
     const field = liked ? "positive" : "negative";
     return <label className="ga-taste-words ga-path-control" data-side={liked ? "liked" : "disliked"}>
       <span className="ga-taste-title">{liked ? <ThumbsUp aria-hidden="true" /> : <ThumbsDown aria-hidden="true" />}{t(liked ? "tasteLikes" : "tasteDislikes")}</span>
-      <textarea rows={2} maxLength={PROFILE_TEXT_LIMIT} value={profile[field]} placeholder={t(liked ? "aiProfilePositiveHint" : "aiProfileNegativeHint")} onChange={event => update({ [field]: event.target.value })} />
+      <textarea rows={WORDS_ROWS} maxLength={PROFILE_TEXT_LIMIT} value={profile[field]} placeholder={t(liked ? "aiProfilePositiveHint" : "aiProfileNegativeHint")} onChange={event => update({ [field]: event.target.value })} />
       <span className="ga-hint ga-taste-count">{profile[field].length} / {PROFILE_TEXT_LIMIT}</span>
     </label>;
   };
@@ -143,7 +140,17 @@ export default function TasteProfileScreen() {
   const taste = useMemo(() => buildTasteProfile(readRatings(), rows.flatMap(row => row.game ? [row.game] : [])), [rows]);
   const confidence = Math.round(taste.certainty * 100);
   const likedBars = useMemo(() => genreBars(rows, 1), [rows]), avoidedBars = useMemo(() => genreBars(rows, -1), [rows]);
-  const traits = taste.traits.slice(0, 8);
+  // "casual" is a genre and also a Steam tag: one chip per name, with the kinds it came from.
+  const traits = useMemo(() => {
+    const byName = new Map<string, { key: string; label: string; weight: number; kinds: string[] }>();
+    for (const trait of taste.traits) {
+      const name = trait.label.trim().toLowerCase(), kind = trait.key.slice(0, trait.key.indexOf(":"));
+      const found = byName.get(name);
+      if (found) { if (!found.kinds.includes(kind)) found.kinds.push(kind); } else byName.set(name, { ...trait, kinds: [kind] });
+    }
+    return [...byName.values()].slice(0, 8);
+  }, [taste]);
+  const context = useMemo(() => describeForAi(tasteSignals(readRatings(), undefined, undefined, undefined, saved)), [saved, rows]);
   // What was really started from Game Access: how many times and when last (the hours are not measured).
   const played = useMemo(() => scan.games.filter(game => (game.plays ?? 0) > 0).sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0)).slice(0, 5), [scan.games]);
   const owned = scan.games.filter(game => game.installed).length;
@@ -151,7 +158,6 @@ export default function TasteProfileScreen() {
   return <div className="ga-taste">
     <header className="ga-taste-head">
       <div className="ga-taste-head-text">
-        <span className="ga-taste-kicker">{t("tasteKicker")}</span>
         <h1 className="ga-taste-page-title">{t("tasteTitle")}</h1>
       </div>
       <p className="ga-taste-lead">{t("tasteLead")}</p>
@@ -172,7 +178,8 @@ export default function TasteProfileScreen() {
           </ol>
         </Section>
         <Section no="02" title={t("tasteTraits")}>
-          {traits.length ? <ul className="ga-taste-traits">{traits.map(trait => <li key={trait.key} data-side={trait.weight > 0 ? "liked" : "disliked"}>{trait.label}</li>)}</ul> : <p className="ga-hint">{t("tasteTraitsEmpty")}</p>}
+          <p className="ga-hint">{t("tasteTraitsNote")}</p>
+          {traits.length ? <ul className="ga-taste-traits">{traits.map(trait => <li key={trait.key} data-side={trait.weight > 0 ? "liked" : "disliked"} title={trait.kinds.map(kind => t(KIND_LABEL[kind as keyof typeof KIND_LABEL])).join(" · ")}>{trait.label}<small>{trait.kinds.map(kind => t(KIND_LABEL[kind as keyof typeof KIND_LABEL])).join(" · ")}</small></li>)}</ul> : <p className="ga-hint">{t("tasteTraitsEmpty")}</p>}
         </Section>
         <Section no="03" title={t("tasteGenresLiked")} side="liked"><Bars bars={likedBars} empty={t("tasteNoData")} /></Section>
       </div>
@@ -189,10 +196,15 @@ export default function TasteProfileScreen() {
           {words(1)}
           {words(-1)}
         </div>
-        <div className="ga-taste-import">
-          <GaButton onClick={() => void importWishlist()} disabled={reading}>{t(reading ? "tasteWishlistBusy" : "tasteWishlist")}</GaButton>
-          {wishlist ? <p className="ga-hint" role="status">{wishlist}</p> : null}
+        <div className="ga-taste-save">
+          <GaButton variant="primary" onClick={save} disabled={!dirty}>{t("tasteSave")}</GaButton>
+          <span className="ga-hint" role="status">{dirty ? t("tasteUnsaved") : t("tasteSaved")}</span>
         </div>
+        <details className="ga-disclosure ga-taste-context">
+          <summary>{t("tasteContext")}</summary>
+          <p className="ga-hint">{t("tasteContextNote")}</p>
+          <pre className="ga-taste-context-text">{context || t("tasteContextEmpty")}</pre>
+        </details>
       </div>
       <div className="ga-taste-col">
         <Section no="04" title={t("tasteGenresAvoided")} side="disliked"><Bars bars={avoidedBars} empty={t("tasteNoData")} /></Section>

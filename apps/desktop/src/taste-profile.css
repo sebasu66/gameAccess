@@ -16,7 +16,6 @@
 .ga-taste-head-text { display: grid; gap: var(--ga-space-1); }
 .ga-taste-page-title, .ga-taste-lead { margin: 0; }
 .ga-taste-lead { max-width: var(--ga-taste-lead-w); }
-.ga-taste-kicker { display: block; }
 .ga-taste-vitals { display: flex; gap: var(--ga-space-4); margin: 0; }
 .ga-taste-vitals > div { display: grid; gap: var(--ga-space-1); min-width: var(--ga-taste-vital-w); }
 .ga-taste-vitals dt, .ga-taste-vitals dd { margin: 0; }
@@ -76,4 +75,7 @@
 .ga-taste-words { display: grid; align-content: start; gap: var(--ga-space-2); padding: var(--ga-space-3); }
 .ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
 .ga-taste-count { justify-self: end; }
-.ga-taste-import { display: flex; align-items: center; justify-content: center; gap: var(--ga-space-3); padding-bottom: var(--ga-space-2); }
+.ga-taste-save { display: flex; align-items: center; justify-content: center; gap: var(--ga-space-3); padding-bottom: var(--ga-space-2); }
+.ga-taste-context { width: 100%; padding-bottom: var(--ga-space-2); }
+.ga-taste-context-text { margin: var(--ga-space-1) 0 0; padding: var(--ga-space-2); max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ga-taste-traits li small { display: block; opacity: .75; }

@@ -71,6 +71,9 @@ export const signalsSignature = (signals: TasteSignals) => JSON.stringify([...[s
 const language = () => getAppLocale() === "es" ? "Spanish (Rioplatense, using vos)" : "English";
 const systemPrompt = () => `You are the game recommender inside Game Access, a PC game launcher. Answer only with the JSON requested. Write every "why" and "reply" in ${language()}. A "why" is one short sentence in the second person that names one or two of the player's own games it relates to and what they share. Recommend real PC games that are on Steam. Never recommend a game the player already rated, owns or played, nor anything like the games, genres or characteristics they dislike.`;
 
+/** The exact text about the player that goes to the AI with every request (shown in the profile page). */
+export function describeForAi(signals: TasteSignals): string { return describe(signals); }
+
 function describe(signals: TasteSignals): string {
   const list = (title: string, games: string[]) => games.length ? `${title}: ${games.join("; ")}` : "";
   return [list("Liked", signals.liked), list("Disliked", signals.disliked), list("In their library", signals.library), list("Played lately", signals.played), ...describeProfile(signals.profile ?? EMPTY_PROFILE)].filter(Boolean).join("\n");
