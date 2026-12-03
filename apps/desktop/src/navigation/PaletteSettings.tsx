@@ -41,7 +41,7 @@ function GradientField({ label, value, onChange }: { label: string; value: Gradi
   </Field>;
 }
 
-export default function PaletteSettings() {
+export default function PaletteSettings({ part = "palette" }: { part?: "palette" | "nav" }) {
   const { t } = useI18n();
   const look = usePaletteLook();
   const [scope, setScope] = useState<string>(APP_SCOPE);
@@ -49,6 +49,21 @@ export default function PaletteSettings() {
 
   const write = (next: Partial<PaletteLook>) => savePalette({ ...look, ...next });
   const setPalette = (next: Palette) => write({ scopes: { ...look.scopes, [scope]: next } });
+
+  if (part === "nav") return <section className="ga-palette" aria-label={t("paletteNav")}>
+    <div>
+      <div className="ga-palette-nav">
+        {PLACES.map(place => <label key={place.id} className="ga-palette-nav-item">
+          <input type="color" value={navColor(look, place.id)} aria-label={t(place.label)}
+            onChange={event => write({ nav: { ...look.nav, [place.id]: event.target.value } })} />
+          <span>{t(place.label)}</span>
+        </label>)}
+      </div>
+    </div>
+    <div className="ga-palette-actions">
+      <GaButton variant="secondary" onClick={() => write({ nav: {} })}><RotateCcw aria-hidden="true" />{t("paletteNavReset")}</GaButton>
+    </div>
+  </section>;
 
   return <section className="ga-palette" aria-label={t("paletteTitle")}>
     <Field label={t("paletteScope")}>
@@ -81,18 +96,6 @@ export default function PaletteSettings() {
       }}><RotateCcw aria-hidden="true" />{t("paletteReset")}</GaButton>
     </div>
 
-    <Field label={t("paletteNav")}>
-      <div className="ga-palette-nav">
-        {PLACES.map(place => <label key={place.id} className="ga-palette-nav-item">
-          <input type="color" value={navColor(look, place.id)} aria-label={t(place.label)}
-            onChange={event => write({ nav: { ...look.nav, [place.id]: event.target.value } })} />
-          <span>{t(place.label)}</span>
-        </label>)}
-      </div>
-    </Field>
-    <div className="ga-palette-actions">
-      <GaButton variant="secondary" onClick={() => write({ nav: {} })}><RotateCcw aria-hidden="true" />{t("paletteNavReset")}</GaButton>
-    </div>
   </section>;
 }
 

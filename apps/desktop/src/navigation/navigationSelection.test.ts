@@ -42,11 +42,11 @@ describe("selección del nuevo panel", () => {
 
   it("Configuración: idioma e inicio (Opciones) en General, Estilo y Detalles en Apariencia, nada repetido ni perdido", () => {
     expect(settingsTabIds("general")).toEqual(["games", "steam", "ai", "mcp", "options"]);
-    expect(settingsTabIds("appearance")).toEqual(["style"]);
+    expect(settingsTabIds("appearance")).toEqual(["style", "navColors", "gameArt"]);
     const settings = SECONDARY.find(mode => mode.id === "settings")!;
     const all = settings.sections.flatMap(section => settingsTabIds(section.id));
     expect(new Set(all).size).toBe(all.length);
-    expect(all.sort()).toEqual(["ai", "games", "mcp", "options", "plugins", "steam", "style"]);
+    expect(all.sort()).toEqual(["ai", "gameArt", "games", "mcp", "navColors", "options", "plugins", "steam", "style"]);
   });
 });
 

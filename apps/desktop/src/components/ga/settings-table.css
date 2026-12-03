@@ -7,7 +7,7 @@
 .ga-settings-screen-table { display: flex; gap: var(--ga-space-4); height: 100%; min-height: 0; width: 100%; }
 .ga-settings-table { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ga-settings-col-w); gap: var(--ga-space-3); min-height: 0; }
 .ga-settings-block { min-width: 0; min-height: 0; overflow: auto; }
-.ga-settings-block-title { margin: 0 0 var(--ga-space-1); }
+.ga-settings-block-title { margin: 0 0 var(--ga-space-1); padding-inline: var(--ga-space-2); }
 .ga-setting-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ga-space-1); padding: var(--ga-space-2); }
 .ga-setting-name { display: grid; min-width: 0; }
 /* La explicación no ocupa la fila: se lee en el panel de ayuda. Sigue estando para quien usa lector de pantalla. */

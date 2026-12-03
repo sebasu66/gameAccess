@@ -32,7 +32,6 @@ export default function GameArtSettings() {
   };
 
   return <section className="ga-art-settings">
-    <h3>{t("artGridTitle")}</h3>
     <p>{t("artGridLead")}</p>
     <p className="ga-hint">{t("artGridOwnKey")}</p>
     {state.connected

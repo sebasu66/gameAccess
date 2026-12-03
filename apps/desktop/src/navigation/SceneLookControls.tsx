@@ -1,6 +1,6 @@
 /**
  * The controls of Escena's look (sceneLook.ts), shared by the right-click menus on the scene (SceneLookMenu) and by
- * Settings › Appearance (ShellLookSettings): a whole palette, one mode's gradient (a chosen one or two colours of the
+ * Right-click on the scene (SceneLookMenu): a whole palette, one mode's gradient (a chosen one or two colours of the
  * player's own), a mode's figure (their image, scale and position), the big word's font and the saved variations.
  * General pieces first (GaButton, ga-label, ga-hint, the settings fields); scene-look.css only lays them out.
  */

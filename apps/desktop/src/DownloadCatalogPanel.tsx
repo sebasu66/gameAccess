@@ -50,7 +50,7 @@ import type { CatalogGame } from "./types";
 import type { LibraryGame } from "./catalog/DigitalProcessManager";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import CatalogRefreshButton from "./CatalogRefreshButton";
-import { CLOSE_LIBRARY_MANAGER_EVENT, OPEN_LIBRARY_MANAGER_EVENT, setLibraryManagerShown } from "./libraryManagerNav";
+import { CLOSE_LIBRARY_MANAGER_EVENT, OPEN_LIBRARY_MANAGER_EVENT, setLibraryManagerShown, takePendingManagerOpen } from "./libraryManagerNav";
 import { setAppScreen } from "./appScreen";
 import CatalogSpotlight from "./CatalogSpotlight";
 import { useHideOwned } from "./hideOwned";
@@ -298,6 +298,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   useEffect(() => {
     const show = (event: Event) => {
       const appId = (event as CustomEvent<{ appId?: number }>).detail?.appId;
+      takePendingManagerOpen();
       setAppScreen("games");
       // Set again a moment later, so the same game asked twice still scrolls to its row and opens it.
       if (appId != null) { setManagerFocus(null); window.setTimeout(() => setManagerFocus(appId), 0); }
@@ -309,6 +310,8 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     window.addEventListener(CLOSE_LIBRARY_MANAGER_EVENT, hide);
     return () => { window.removeEventListener(OPEN_LIBRARY_MANAGER_EVENT, show); window.removeEventListener(CLOSE_LIBRARY_MANAGER_EVENT, hide); };
   });
+  // The manager was asked for while this panel was not mounted (from Settings, Home…): answer it now.
+  useEffect(() => { const asked = takePendingManagerOpen(); if (asked) window.dispatchEvent(new CustomEvent(OPEN_LIBRARY_MANAGER_EVENT, { detail: asked })); }, []);
   useEffect(() => { setLibraryManagerShown(showManager); }, [showManager]);
   useEffect(() => () => setLibraryManagerShown(false), []);
   useEffect(() => { if (view === "library" && pendingManager.current) { pendingManager.current = false; toggleManager(true); } }, [view]);

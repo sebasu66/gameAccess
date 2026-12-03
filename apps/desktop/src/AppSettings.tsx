@@ -20,7 +20,6 @@ import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import GameArtSettings from "./GameArtSettings";
-import ShellLookSettings from "./navigation/ShellLookSettings";
 import PaletteSettings from "./navigation/PaletteSettings";
 import { sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, useNavigationSelection } from "./navigation/navigationSelection";
 const copy = {
@@ -60,10 +59,11 @@ function SettingsScreen() {
    { id: "mcp", label: t("mcpTab"), content: <McpSettings /> },
    // The new shell puts language and start with Windows in General › Options (vault/Rediseño de navegación.md §2).
    { id: "options", label: t("navOptions"), content: options },
-   // The new shell's Appearance: Escena's gradients, figures, word font and saved variations (Seba 2026-11-16).
-   // Styles 2–4 and the "details" tab (mode bar, sections panel) are hidden and kept for later: ShellLookSettings.tsx.
-   { id: "style", label: t("navStyle"), content: <><PaletteSettings /><ShellLookSettings tab="style" /><GameArtSettings /></> },
-   // { id: "details", label: t("navDetails"), content: <ShellLookSettings tab="details" /> },
+   // Apariencia: la paleta, el color de cada lugar del menú y el arte de los juegos, cada uno en su columna.
+   // Escena (degradés por modo, figuras, palabra grande, variaciones) ya no está en la interfaz.
+   { id: "style", label: t("navStyle"), content: <PaletteSettings /> },
+   { id: "navColors", label: t("paletteNav"), content: <PaletteSettings part="nav" /> },
+   { id: "gameArt", label: t("artGridTitle"), content: <GameArtSettings /> },
    { id: "legacyStyle", label: c.tabStyle, content: <>
     <fieldset><legend>{c.background}</legend><label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.field} onChange={e => { const next = { ...style, field: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.field}</label>{style.field ? (["spd", "cob", "blink"] as StyleParam[]).map(slider) : <p className="ga-style-hint">{c.fieldHint}</p>}</fieldset>
     <fieldset><legend>{c.buttons}</legend>{(["ovar", "oled", "glass"] as StyleParam[]).map(slider)}</fieldset>

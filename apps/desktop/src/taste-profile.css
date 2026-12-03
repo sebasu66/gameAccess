@@ -77,4 +77,3 @@
 .ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
 .ga-taste-count { justify-self: end; }
 .ga-taste-import { display: flex; align-items: center; justify-content: center; gap: var(--ga-space-3); padding-bottom: var(--ga-space-2); }
-.ga-taste-import p { margin: 0; }
