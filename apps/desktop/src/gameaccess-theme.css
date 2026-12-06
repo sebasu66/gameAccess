@@ -46,9 +46,13 @@
 }
 
 /* La colmena: el panal de la biblioteca (library-hive/). */
-:root { --ga-hive-logo-back: color-mix(in srgb, var(--ga-app-center, #2a3a40) 88%, #04070a); --ga-hive-grid:#ffffff14; --ga-hive-face:#161b1ecc; --ga-hive-face-hover:#1e252999; --ga-hive-face-on:#20282c;
-  --ga-hive-edge:#ffffff26; --ga-hive-on:var(--ga-orange); --ga-hive-ink:var(--ga-white); --ga-hive-art:1;
+:root { --ga-hive-logo-back: color-mix(in srgb, var(--ga-app-center, #2a3a40) 88%, #04070a); --ga-hive-grid:#ffffff2e; --ga-hive-face:#161b1ecc; --ga-hive-face-hover:#1e252999; --ga-hive-face-on:#20282c;
+  --ga-hive-edge:#ffffff26; --ga-hive-on:var(--ga-orange); --ga-hive-mark-a: .85; --ga-hive-mark-bg-a: .5; --ga-hive-clear-face: #00000066; --ga-hive-mark-filter: grayscale(.95) brightness(1.2) contrast(1.35); --ga-hive-mark-filter-colour: brightness(1.15) contrast(1.25) saturate(1.1); --ga-hive-mark-in: .9s; --ga-hive-free-a: .5;
+  --ga-hive-ink:var(--ga-white); --ga-hive-art:1;
   --ga-hive-name-ink:#d6dde4; --ga-hive-name-shadow:0 1px 3px #0b0e10;
+  --ga-hive-glass-s: 62%; --ga-hive-glass-core-l: 52%; --ga-hive-glass-l: 40%; --ga-hive-glass-edge-l: 64%; --ga-hive-glass-a: .9; --ga-hive-glass-lit-l: 7%;
+  --ga-hive-led-s: 62%; --ga-hive-led-core-l: 60%; --ga-hive-led-mid-l: 50%; --ga-hive-led-rim-l: 40%; --ga-hive-led-lit-l: 7%; --ga-hive-spill-a: .22; --ga-hive-spill-on: .3; --ga-hive-ink: #f5f3ee; --ga-hive-texture-a: 1; --ga-hive-light-centre: #2aa9cc; --ga-hive-light-mid: #0a3a4d; --ga-hive-light-edge: #000; --ga-hive-away-time: .4s; --ga-hive-away-scale: .55; --ga-hive-away-step: 45ms; --ga-hive-game-step: 55ms; --ga-hive-game-wait: .25s; --ga-hive-back-a: .85; --ga-hive-logo-face: #0d1114; --ga-hive-tint-s: 42%; --ga-hive-tint-l: 17%; --ga-hive-off-face: #ffffff06; --ga-hive-rim: #000; --ga-hive-rim-a: .38; --ga-hive-rim-w: 12; --ga-hive-texture-blend: multiply; --ga-hive-halo-a: .38; --ga-hive-halo-on: .35; --ga-hive-line-glow: 3px;
+  --ga-hive-grain-a: .35; --ga-hive-circuit-l: 22%; --ga-hive-circuit-a: .3; --ga-hive-trim: #eef2f5; --ga-hive-trim-a: .4;
   --ga-hive-sym-a:.92; --ga-hive-bloom-a:.5; --ga-hive-bloom-on:.85; --ga-hive-frame-a:.55; --ga-hive-frame-on:.9;
   --ga-hive-fog-dark:#05070ad9; --ga-hive-mask-ink:#ffffff;
 
@@ -579,3 +583,5 @@ body:has(.ga-screen-header) .ga-global-language { display:none !important; }
 /* The top bar is see-through whenever the frame's navigation is on, not only while the games are drawn under it:
    with another screen on top (Home, Settings...) the games are not in the page, and an opaque bar hid the path. */
 html.ga-navigation-shell body .topbar { height: 80px; padding-inline: clamp(24px, 3vw, 48px); border: 0; background: transparent; backdrop-filter: none; box-shadow: none; }
+
+.ga-hive[data-light="green"] { --ga-hive-light-centre: #14703f; --ga-hive-light-mid: #062b17; --ga-hive-light-edge: #000; }

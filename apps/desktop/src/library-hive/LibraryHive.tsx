@@ -1,23 +1,27 @@
+import "../components/ga/HiveHex";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import BigPlayConfirm from "../BigPlayConfirm";
 import { gsap } from "../motion/gsap";
 import { useI18n } from "../i18n";
 import { setScreenMenu, clearScreenMenu } from "../navigation/screenMenu";
 import type { CatalogGame } from "../types";
+import genreConcepts from "../genreConcepts.json";
 import { useCovers } from "./covers";
 import { useEdgeColours } from "./edgeColours";
-import { HIVE_ART, MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveGenres, hiveMatches, setHiveArt, setHiveGenre, slotOfGame, useHiveArt, useHiveGenres, type Slot } from "./hive";
-import { GaSmoke } from "../components/ga/GaSmoke";
+import { hiveKey, hiveMorph, hivePip, setHiveSoundOn } from "./hiveSound";
+import { HIVE_ART, HIVE_LIGHT, MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveMatches, setHiveArt, setHiveLight, setHiveSound, slotOfGame, useHiveArt, useHiveGameArt, useHiveLight, useHiveSound } from "./hive";
+import GaFloat from "../components/ga/FloatPanel";
+import { GaPropGroup, GaPropSelect, GaPropToggle } from "../components/ga/Props";
+import HiveArtPicker from "./HiveArtPicker";
 import { GaEditToggle } from "../components/ga/EditToggle";
+import { edgeColors } from "../CatalogSpotlight";
 import "./library-hive.css";
 
 /**
- * La colmena: una forma de navegar los juegos (vault/Colmena.md, Seba 2026-11-22). En el centro, la biblioteca; a su
- * alrededor, seis hexágonos, uno por género. Al abrir uno, el género se extiende hacia afuera en sus juegos, cada
- * uno con su imagen, y la cámara panea en esa dirección. Del centro se vuelve tocando el centro o con Escape.
- *
- * No usa la «flor» del prototipo (`examples/colmena`), donde cada hexágono se abría en un abanico de paneles: acá lo
- * que se abre son juegos.
+ * La colmena: una forma de navegar los juegos (vault/Colmena.md, Seba 2026-11-22; rehecha el 2026-12-06). Cada género de
+ * la biblioteca es un hexágono, en espiral desde el centro y sin tope de cantidad. Al tocar uno, los demás géneros se
+ * apagan y los hexágonos que rodean al tocado se vuelven sus juegos, con una transición; el tocado pasa a decir «Volver».
+ * Al volver, la cámara se centra de nuevo en toda la colmena. Detrás va un degradé circular, más claro en el centro.
  */
 
 /* La geometría, en unidades del dibujo: el hexágono es de punta arriba, así que los vecinos de izquierda y derecha
@@ -31,9 +35,15 @@ const W = Math.sqrt(3) * S;
  * imágenes se leían como una sola mancha (Seba, 2026-11-22).
  */
 const FACE = 0.88;
-/** Cuánto del hexágono ocupan el símbolo del género y el marco de vidrio que va encima. */
-/** Cuánto de su celda ocupa la pieza del género: va un poco más adentro que el hexágono. */
-const HIVE_BADGE = 0.94;
+/** How far above the centre of the hexagon the genre symbol sits (fraction of its half size): over the name, where the old badges drew their glyph. */
+const HIVE_SYMBOL_LIFT = 0.11;
+/** How far the light of the background reaches from the active hexagon, in hexagons: there it has turned black. */
+const LIGHT_REACH = 4.5;
+/** Their glass: one hue per genre, so each hexagon has its own colour like the badges. */
+const GLASS_HUES = [24, 190, 330, 205, 150, 270, 48, 8, 168, 290, 96, 225];
+/** The first badges keep their colours: each genre concept that had one. */
+const GLASS_OF: Record<string, number> = { rpg: 24, adventure: 190, action: 330, shooter: 205, strategy: 48, racing: 8, horror: 290, puzzle: 270, platformer: 96 };
+const glassHue = (href: string) => { const id = href.split("/").pop()?.replace(".png", "") ?? ""; if (id in GLASS_OF) return GLASS_OF[id]; let sum = 0; for (const char of href) sum = (sum * 31 + char.charCodeAt(0)) >>> 0; return GLASS_HUES[sum % GLASS_HUES.length]; };
 const centre = (q: number, r: number) => ({ x: 1.5 * S * q, y: W * (r + q / 2) });
 const corners = (q: number, r: number, size = S * FACE) => {
   const c = centre(q, r);
@@ -46,27 +56,79 @@ const distance = (q: number, r: number) => (Math.abs(q) + Math.abs(q + r) + Math
 
 interface Cell { q: number; r: number }
 
+/** The watermark: the picture of a game, as tall as the games (and this much of a hexagon more), seen through the free hexagons at the side (Seba, 2026-12-06). */
+const MARK_MORE = .6;
+/** How much of the picture goes under the games (the rest is beyond them): the wide one on a wide screen, the almost square one on a narrower one. */
+const MARK_UNDER_WIDE = .3;
+const MARK_UNDER_TALL = .25;
+/** How far the picture is carried on past its right edge, in hexagon columns: the colour of that edge, fading out (as the store banner does). */
+const MARK_EXTEND = 3;
+/** The same at its left edge, under the games (hexagon columns). */
+const MARK_EXTEND_LEFT = 3;
+/** And above and below it (hexagon heights), so no edge of the picture is left hard. */
+const MARK_EXTEND_V = 1.5;
+/** Patches sampled along each edge of the picture: enough for the carried-on colour to meet the picture without a seam. */
+const EDGE_STEPS = 24;
+/** How many hexagons tall the screen shows at the closest zoom. */
+const ZOOM_NEAR = 3.5;
+/** The room the camera leaves around the hexagons: a little at the sides, and under them for the name of the one that is pointed at. */
+const FRAME_AIR = S * .15;
+const FRAME_BELOW = W * .25;
+
 /**
- * El abanico de un género: las celdas que salen del centro en esa dirección, de más cerca a más lejos y de las más
- * alineadas a las más al costado. Sale calculado y no escrito a mano, así entra cualquier cantidad de juegos.
+ * How many rows tall the cluster is for `total` hexagons on a screen of `width` × `height`: first the biggest size the camera can draw
+ * them (all of them inside), then the tallest column that does not make them noticeably smaller, so no place that is on the screen
+ * is left empty at the side of the picture.
  */
-function fanCells(slot: Slot, count: number): Cell[] {
-  const [dq, dr] = SLOTS[slot];
-  const aim = centre(dq, dr);
-  const base = Math.atan2(aim.y, aim.x);
-  const out: (Cell & { off: number })[] = [];
-  for (let n = 2; n <= 6 && out.length < count; n++) {
-    const ring: (Cell & { off: number })[] = [];
-    for (let q = -n; q <= n; q++) for (let r = -n; r <= n; r++) {
-      if (distance(q, r) !== n) continue;
-      const p = centre(q, r);
-      let off = Math.abs(Math.atan2(p.y, p.x) - base);
-      if (off > Math.PI) off = 2 * Math.PI - off;
-      if (off <= Math.PI / 4 + 0.01) ring.push({ q, r, off });
-    }
-    out.push(...ring.sort((a, b) => a.off - b.off));
+function bestRows(total: number, width: number, height: number) {
+  const scales: number[] = [];
+  for (let rows = 2; rows <= 9; rows++) {
+    const columns = Math.ceil(total / rows), across = (columns - 1) * 1.5 * S + 2 * S + 2 * FRAME_AIR, down = (rows - 1) * W + (columns > 1 ? W / 2 : 0) + W + 2 * FRAME_AIR + FRAME_BELOW;
+    scales[rows] = Math.min(width / across, height / down);
   }
-  return out.slice(0, count).map(({ q, r }) => ({ q, r }));
+  const biggest = Math.max(...scales.slice(2));
+  for (let rows = 9; rows >= 2; rows--) if (scales[rows] >= biggest * .8) return rows;
+  return 4;
+}
+/**
+ * The camera does not centre the games: it leaves them at the start of the view and keeps the rest (at least half as much again) free
+ * at the other side, where the watermark shows. `free` is where the free part begins.
+ */
+function shifted(frame: { x: number; y: number; w: number; h: number }, aspect: number, side = true) {
+  // The camera frames the hexagons, as always, never farther: it only takes the window's shape. With a side, the games sit a little
+  // to the start instead of in the middle (what the window has to spare is not split in two); the image is just a detail beyond them.
+  const w = Math.max(frame.w, frame.h * aspect), h = w / aspect, spare = w - frame.w;
+  const left = side ? Math.min(spare / 2, w * .03) : spare / 2;
+  return { x: frame.x - left, y: frame.y + frame.h / 2 - h / 2, w, h, free: frame.x + frame.w };
+}
+/**
+ * The picture beside the games, by the shape of the window: on a very wide screen the landscape one of the store (capsule_616x353,
+ * about 16:9), on a narrower one the almost square one (hero_capsule, 374 × 448). `ratio` is its width over its height.
+ */
+const LANDSCAPE_FROM = 2.1;
+const heroOf = (game: CatalogGame | null, landscape: boolean) => (!game ? "" : game.app_id
+  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/${landscape ? "capsule_616x353" : "hero_capsule"}.jpg`
+  : game.hero_image || "");
+
+/** El anillo que cubre una cantidad de hexágonos (para saber hasta dónde llegan). */
+const ringsOf = (count: number) => { let ring = 0; while (1 + 3 * ring * (ring + 1) < count) ring++; return ring; };
+
+/**
+ * The hexagons of a cluster around `origin` laid out in columns for a wide screen: the columns at the end (the side of the picture) are
+ * complete, `rows` tall, and the other side is left as it ends, ragged, even a triangle. `rows` is what fits in the height of the screen (hive size). The hexagon of the origin is in the cluster (and comes first when `withOrigin`; if not, it is left out); the
+ * rest come from the nearest to the farthest, so the first games are the ones around the genre.
+ */
+function wideCluster(origin: Cell, count: number, withOrigin: boolean, rows: number): Cell[] {
+  const total = withOrigin ? count : count + 1, here = centre(origin.q, origin.r);
+  const columns = Math.ceil(total / rows), last = origin.q + Math.floor(columns / 2), out: Cell[] = [];
+  for (let column = 0; column < columns; column++) {
+    const q = last - column, take = Math.min(rows, total - column * rows), list: (Cell & { d: number })[] = [];
+    for (let r = origin.r - rows - Math.ceil(Math.abs(q - origin.q) / 2) - 2; r <= origin.r + rows + Math.ceil(Math.abs(q - origin.q) / 2) + 2; r++) list.push({ q, r, d: Math.abs(centre(q, r).y - here.y) });
+    out.push(...list.sort((x, y) => x.d - y.d || x.r - y.r).slice(0, take).map(({ q, r }) => ({ q, r })));
+  }
+  const near = (cell: Cell) => { const p = centre(cell.q, cell.r); return Math.hypot(p.x - here.x, p.y - here.y); };
+  const rest = out.filter(cell => !(cell.q === origin.q && cell.r === origin.r)).sort((x, y) => near(x) - near(y));
+  return withOrigin ? [origin, ...rest] : rest;
 }
 
 /** El encuadre que entra todas esas celdas, con aire alrededor. */
@@ -84,14 +146,23 @@ function frameOf(cells: Cell[], air = S * 0.7, below = 0) {
  * El símbolo de cada género (public/ga/colmena/generos). Los géneros vienen de la ficha de Steam, así que la clave
  * se normaliza: sin acentos, sin mayúsculas y sin lo que sobra. El que no tenga símbolo muestra solo su nombre.
  */
+const PLAIN_ICON_IDS = new Set(["action", "adventure", "arcade", "card_and_board", "casual", "early_access", "fantasy", "fighting", "free_to_play", "hack_and_slash", "horror", "indie", "massively_multiplayer", "metroidvania", "moba", "music", "mystery", "open_world", "platformer", "point_and_click", "puzzle", "racing", "real_time_strategy", "roguelike", "rpg", "sandbox", "sci_fi", "shooter", "simulation", "sports", "stealth", "strategy", "survival", "tactical", "turn_based_strategy", "visual_novel"]);
+/** The names of the first badges and the concept whose symbol replaces them: all the pieces are now the same hexagon with a symbol over it. */
 const SYMBOLS: Record<string, string> = {
-  accion: "accion", aventura: "aventura", carreras: "carreras", disparos: "disparos", shooter: "disparos",
-  estrategia: "estrategia", terror: "terror", plataformas: "plataformas", puzzle: "puzzle", puzles: "puzzle",
+  accion: "action", aventura: "adventure", carreras: "racing", disparos: "shooter", shooter: "shooter",
+  estrategia: "strategy", terror: "horror", plataformas: "platformer", puzzle: "puzzle", puzles: "puzzle",
   rompecabezas: "puzzle", rpg: "rpg", "juegos de rol": "rpg", rol: "rpg",
 };
+const plainKey = (genre: string) => genre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+/** The genres that have only the plain white symbol (public/ga/generos, named by the genre concept): every spelling of the concept (Spanish, English, aliases) leads to it. */
+const PLAIN_SYMBOLS: Record<string, string> = {};
+for (const concept of genreConcepts.concepts) {
+  if (!PLAIN_ICON_IDS.has(concept.id)) continue;
+  for (const name of [concept.label, concept.canonical, ...concept.aliases]) PLAIN_SYMBOLS[plainKey(name)] ??= `/ga/generos/${concept.id}.png`;
+}
 const symbolOf = (genre: string) => {
-  const key = genre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
-  return SYMBOLS[key] ? `/ga/colmena/generos/${SYMBOLS[key]}.png` : "";
+  const key = plainKey(genre);
+  return PLAIN_SYMBOLS[key] ?? (SYMBOLS[key] ? `/ga/generos/${SYMBOLS[key]}.png` : "");
 };
 
 export interface LibraryHiveProps {
@@ -112,13 +183,29 @@ export interface LibraryHiveProps {
 
 export default function LibraryHive({ games, query = "", history = {}, onSelect, onPlay }: LibraryHiveProps) {
   const { t } = useI18n();
-  const picked = useHiveGenres();
-  const genres = useMemo(() => hiveGenres(games, picked), [games, picked]);
-  const all = useMemo(() => genresBySize(games), [games]);
-  const [open, setOpen] = useState<Slot | null>(null);
+  const genres = useMemo(() => genresBySize(games), [games]);
+  const svg = useRef<SVGSVGElement>(null);
+  // The shape of the window: the hexagons lie down to fill a wide screen (about 60% of its width) instead of making a flower.
+  const aspect = useRef(16 / 9);
+  const [wide, setWide] = useState(16 / 9);
+  const [size, setSize] = useState({ w: 1600, h: 800 });
+  useLayoutEffect(() => {
+    const node = svg.current;
+    if (!node) return;
+    const read = () => { if (node.clientWidth && node.clientHeight && Math.abs(node.clientWidth / node.clientHeight - aspect.current) > .02) { aspect.current = node.clientWidth / node.clientHeight; setWide(aspect.current); } if (node.clientWidth && node.clientHeight) setSize(old => (old.w === node.clientWidth && old.h === node.clientHeight ? old : { w: node.clientWidth, h: node.clientHeight })); };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, []);
+  const cells = useMemo(() => wideCluster({ q: 0, r: 0 }, genres.length, true, bestRows(genres.length, size.w, size.h)), [genres.length, size.w, size.h]);
+  const [open, setOpen] = useState<number | null>(null);
   const [tuning, setTuning] = useState(false);
+  // The pencil: while it is on, a game's hexagon opens the choice of its picture instead of asking to play.
+  const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState<CatalogGame | null>(null);
   // El último género que se abrió: lo que el menú marca cuando no hay ninguno abierto.
-  const [lastOpen, setLastOpen] = useState<Slot>(0);
+  const [lastOpen, setLastOpen] = useState(0);
   // La pregunta antes de jugar.
   const [asking, setAsking] = useState<CatalogGame | null>(null);
   const [lit, setLit] = useState<CatalogGame | null>(null);
@@ -127,8 +214,10 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
    * hasta que se escribe otra cosa. Es lo que hace que buscar sirva para encontrar y no para filtrar.
    */
   const [found, setFound] = useState<number | null>(null);
-  const svg = useRef<SVGSVGElement>(null);
   const box = useRef({ x: 0, y: 0, w: 0, h: 0 });
+  // Where the light is: the active hexagon; it moves with the camera.
+  const glow = useRef({ x: 0, y: 0 });
+  const glowAt = useRef<SVGRadialGradientElement>(null);
 
   const shown = open === null ? [] : gamesOfGenre(games, genres[open], history, MAX_PER_GENRE, found ?? undefined);
   // Lo que encontró el buscador y en qué hexágono se puede mostrar cada uno (hive.ts).
@@ -146,35 +235,135 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
   // La imagen de cada juego (covers.ts: la más cuadrada que tenga) y el color de sus bordes, con el que se rellena
   // lo que queda alrededor.
   const art = useHiveArt();
-  const cover = useCovers(shown, art);
+  const sound = useHiveSound();
+  const light = useHiveLight();
+  useEffect(() => { setHiveSoundOn(sound); }, [sound]);
+  // A genre turning into its games, and back: a soft blip for each hexagon that changes, in the order they appear.
+  const was = useRef<number | null>(null);
+  useEffect(() => {
+    if (was.current === open) return;
+    was.current = open;
+    const count = open === null ? 1 : Math.min(shown.length, 10);
+    const timers = Array.from({ length: count }, (_, index) => window.setTimeout(() => hiveMorph(index), 250 + index * 55));
+    return () => timers.forEach(window.clearTimeout);
+  }, [open, shown.length]);
+  const cover = useCovers(shown, art, useHiveGameArt());
   // Un logo es transparente: no tiene un color de borde con el que rellenar.
   const edges = useEdgeColours(shown.filter(game => !cover.isLogo(game)).map(cover));
-  const fan = useMemo(() => (open === null ? [] : fanCells(open, shown.length)), [open, shown.length]);
+  const fan = useMemo(() => (open === null || !cells[open] ? [] : wideCluster(cells[open], shown.length, false, bestRows(shown.length + 1, size.w, size.h))), [open, cells, shown.length, size.w, size.h]);
 
-  // El relleno del panal: las celdas vacías alrededor, para que el patrón cierre y se vea de dónde puede salir más.
+  // El relleno del panal: las celdas vacías alrededor de todos los géneros, hasta donde llega la luz (más allá todo es negro), para
+  // que la superficie no se corte a los costados. Se vuelven transparentes a medida que se alejan del hexágono activo.
+  const focus = open !== null && cells[open] ? cells[open] : { q: 0, r: 0 };
   const empties = useMemo(() => {
-    const used = new Set(["0:0", ...SLOTS.map(([q, r]) => `${q}:${r}`)]);
+    const reach = ringsOf(genres.length) + 8, near = LIGHT_REACH * W * 1.25;
+    const spots = cells.length ? cells.map(cell => centre(cell.q, cell.r)) : [centre(0, 0)];
     const out: Cell[] = [];
-    for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) {
-      if (distance(q, r) > 4 || used.has(`${q}:${r}`)) continue;
-      out.push({ q, r });
+    for (let q = -reach; q <= reach; q++) for (let r = -reach; r <= reach; r++) {
+      const p = centre(q, r);
+      if (spots.some(spot => Math.hypot(p.x - spot.x, p.y - spot.y) <= near)) out.push({ q, r });
     }
     return out;
-  }, []);
+  }, [genres.length, cells]);
+  const fade = (cell: Cell) => {
+    const a = centre(cell.q, cell.r), b = centre(focus.q, focus.r);
+    return Math.max(0, 1 - Math.hypot(a.x - b.x, a.y - b.y) / (LIGHT_REACH * W));
+  };
+
+  // The watermark: where it goes (the free part of the frame, six hexagons tall around the active one) and which hexagons let it through.
+  // The picture appears when a game is pointed at (or found), and stays until the genre closes; it never moves the camera.
+  const [hero, setHero] = useState<CatalogGame | null>(null);
+  useEffect(() => { if (named) setHero(named); }, [named]);
+  useEffect(() => { setHero(null); }, [open]);
+  const heroUrl = open === null ? "" : heroOf(hero, wide >= LANDSCAPE_FROM);
+  // The colours of the picture's right edge, to carry it on past its end.
+  const [edge, setEdge] = useState<{ left: string[]; right: string[]; top: string[]; bottom: string[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setEdge(null);
+    if (heroUrl) void edgeColors(heroUrl, .02, landscape ? 616 / 353 : .85, EDGE_STEPS).then(found => { if (live) setEdge(found ?? null); });
+    return () => { live = false; };
+  }, [heroUrl]);
+  const landscape = wide >= LANDSCAPE_FROM;
+  const mark = useMemo(() => {
+    if (open === null || !cells[open]) return null;
+    const used = [cells[open], ...fan], xs = used.map(cell => centre(cell.q, cell.r).x), ys = used.map(cell => centre(cell.q, cell.r).y);
+    // Glued to the games: it starts at the last (complete) column of hexagons (a part of it, MARK_UNDER_*, is under the games and the rest beyond them), a squarish picture six hexagons tall around the middle
+    // of the cluster; it only shows through the free hexagons.
+    const span = Math.max(...ys) - Math.min(...ys), height = span + W * (1 + MARK_MORE), mid = (Math.min(...ys) + Math.max(...ys)) / 2, across = height * (landscape ? 616 / 353 : .85), x0 = Math.max(...xs) + S * FACE - across * (landscape ? MARK_UNDER_WIDE : MARK_UNDER_TALL), x1 = x0 + across;
+    const hexes: Cell[] = [];
+    for (let q = Math.floor((x0 - MARK_EXTEND_LEFT * 1.5 * S) / (1.5 * S)) - 1; q <= Math.ceil((x1 + MARK_EXTEND * 1.5 * S) / (1.5 * S)) + 1; q++) {
+      for (let r = Math.floor((mid - height / 2) / W - q / 2 - MARK_EXTEND_V) - 1; r <= Math.ceil((mid + height / 2) / W - q / 2 + MARK_EXTEND_V) + 1; r++) {
+        const c = centre(q, r);
+        if (c.x + S * FACE > x0 - MARK_EXTEND_LEFT * 1.5 * S && c.x - S * FACE < x1 + MARK_EXTEND * 1.5 * S && c.y + W / 2 > mid - height / 2 - MARK_EXTEND_V * W && c.y - W / 2 < mid + height / 2 + MARK_EXTEND_V * W && !used.some(cell => cell.q === q && cell.r === r)) hexes.push({ q, r });
+      }
+    }
+    return { x: x0, y: mid - height / 2, w: x1 - x0, h: height, hexes, ext: MARK_EXTEND * 1.5 * S, extLeft: MARK_EXTEND_LEFT * 1.5 * S, extV: MARK_EXTEND_V * W };
+  }, [open, cells, fan, landscape]);
 
   /** La cámara: se interpola el encuadre, no la matriz ya resuelta, así el paneo y el acercamiento son uno solo. */
-  const aim = (cells: Cell[], instant = false, air?: number) => {
-    const open = cells.length > 0;
-    const next = frameOf(open ? cells : [{ q: 0, r: 0 }, ...SLOTS.map(([q, r]) => ({ q, r }))], air, open ? W * .5 : 0);
-    const paint = () => svg.current?.setAttribute("viewBox", `${box.current.x} ${box.current.y} ${box.current.w} ${box.current.h}`);
+  /** The light follows the active hexagon and reaches black at 4 hexagons and a half, or at the edge of what the camera shows if that is closer, so it is never cut. */
+  const shine = () => {
+    const el = glowAt.current;
+    if (!el) return;
+    const view = box.current, slack = view.h / 2 - Math.abs(glow.current.y - (view.y + view.h / 2));
+    el.setAttribute("cx", String(glow.current.x)); el.setAttribute("cy", String(glow.current.y));
+    el.setAttribute("r", String(Math.max(W, Math.min(LIGHT_REACH * W, slack || LIGHT_REACH * W))));
+  };
+  // The player's own zoom and pan over the camera (wheel and drag); the camera itself still frames the hexagons.
+  const user = useRef({ k: 1, x: 0, y: 0 });
+  const place = () => {
+    const base = box.current, { k, x, y } = user.current, w = base.w / k, h = base.h / k;
+    svg.current?.setAttribute("viewBox", `${base.x + base.w / 2 + x - w / 2} ${base.y + base.h / 2 + y - h / 2} ${w} ${h}`);
+  };
+  const aim = (targets: Cell[], instant = false, air?: number, below = 0) => {
+    const lit = centre(focus.q, focus.r);
+    if (instant) glow.current = { x: lit.x, y: lit.y }; else gsap.to(glow.current, { x: lit.x, y: lit.y, duration: .8, ease: "power3.inOut", onUpdate: shine });
+    const next = shifted(frameOf(targets.length ? targets : [{ q: 0, r: 0 }], air, below), aspect.current, open !== null);
+    const paint = () => { place(); shine(); };
     if (instant) { box.current = next; paint(); return; }
     gsap.to(box.current, { ...next, duration: .8, ease: "power3.inOut", onUpdate: paint });
   };
-  useLayoutEffect(() => { aim([], true); }, []);
+  // Cerrada: la cámara abarca toda la colmena y queda en su centro. Abierta: el género tocado y sus juegos.
+  useLayoutEffect(() => { aim(cells, true, FRAME_AIR); }, []);
+  // Zoom with the wheel (towards the pointer) and pan by dragging; opening or closing a genre brings the camera back to the hexagons.
+  const dragged = useRef(false);
+  useEffect(() => { user.current = { k: 1, x: 0, y: 0 }; place(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (open === null) aim([]);
-    else aim([{ q: SLOTS[open][0], r: SLOTS[open][1] }, ...fan], false, S * .18);
-  }, [open, fan]);
+    const node = svg.current;
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = node.getBoundingClientRect(), base = box.current, now = user.current;
+      const w = base.w / now.k, h = base.h / now.k, vx = base.x + base.w / 2 + now.x - w / 2, vy = base.y + base.h / 2 + now.y - h / 2;
+      const px = vx + (event.clientX - rect.left) / rect.width * w, py = vy + (event.clientY - rect.top) / rect.height * h;
+      // Near: no closer than ZOOM_NEAR hexagons of height on screen. Far: the grid with half a hexagon above and below.
+      const near = Math.max(1, base.h / (ZOOM_NEAR * W)), far = Math.min(1, base.h / (base.h + W));
+      const k = Math.min(near, Math.max(far, now.k * Math.exp(-event.deltaY * .0015))), nw = base.w / k, nh = base.h / k;
+      const nx = px - (px - vx) * (nw / w), ny = py - (py - vy) * (nh / h);
+      user.current = { k, x: nx + nw / 2 - (base.x + base.w / 2), y: ny + nh / 2 - (base.y + base.h / 2) };
+      place();
+    };
+    let from: { x: number; y: number; ux: number; uy: number; id: number } | null = null;
+    const down = (event: PointerEvent) => { if (event.button === 0) from = { x: event.clientX, y: event.clientY, ux: user.current.x, uy: user.current.y, id: event.pointerId }; };
+    const move = (event: PointerEvent) => {
+      if (!from) return;
+      const dx = event.clientX - from.x, dy = event.clientY - from.y;
+      if (!dragged.current && Math.hypot(dx, dy) < 6) return;
+      if (!dragged.current) { dragged.current = true; node.setPointerCapture(from.id); }
+      const rect = node.getBoundingClientRect(), base = box.current, k = user.current.k;
+      user.current = { k, x: from.ux - dx / rect.width * base.w / k, y: from.uy - dy / rect.height * base.h / k };
+      place();
+    };
+    const up = () => { from = null; window.setTimeout(() => { dragged.current = false; }, 0); };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    node.addEventListener("pointerdown", down); node.addEventListener("pointermove", move); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up);
+    return () => { node.removeEventListener("wheel", onWheel); node.removeEventListener("pointerdown", down); node.removeEventListener("pointermove", move); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (open === null || !cells[open]) aim(cells, false, FRAME_AIR);
+    else aim([cells[open], ...fan], false, FRAME_AIR, FRAME_BELOW);
+  }, [open, fan, cells, wide]);
 
   // Vista inmersiva: mientras la colmena está puesta, la barra de la grilla se queda con la búsqueda y el selector
   // de vista nada más (library-hive.css).
@@ -186,6 +375,10 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
   useEffect(() => { if (open !== null) setLastOpen(open); }, [open]);
   // Al cambiar lo que se busca, lo señalado deja de tener sentido.
   useEffect(() => { setFound(null); }, [query]);
+  // Viajar al juego solo sirve con uno: si el buscador deja exactamente uno, se abre su género y queda señalado.
+  const sole = searching && matches.length === 1 ? matches[0] : null;
+  const goToRef = useRef(goTo); goToRef.current = goTo;
+  useEffect(() => { if (sole) goToRef.current(sole); }, [sole?.id, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Escape vuelve al centro, como tocar el centro.
   useEffect(() => {
@@ -205,20 +398,14 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
       // (Seba, 2026-11-27). «Personalizar» no se marca nunca: es una acción, no un lugar.
       items: [...genres.map((genre, slot) => ({ id: String(slot), text: genre || t("hiveNoGenre"), current: (open ?? lastOpen) === slot })),
         { id: "tune", text: t("hiveCustomise") }],
-      pick: id => { if (id === "tune") setTuning(true); else setOpen(Number(id) as Slot); },
+      pick: id => { if (id === "tune") setTuning(true); else setOpen(Number(id)); },
     });
     return clearScreenMenu;
   }, [genres, open, lastOpen, t]);
 
-  /** La caja cuadrada de una imagen dentro de una celda, como fracción del hexágono. */
-  const boxOf = (cell: Cell, part: number) => {
-    const c = centre(cell.q, cell.r), side = 2 * S * part;
-    return { x: c.x - side / 2, y: c.y - side / 2, width: side, height: side };
-  };
-
-  /** El texto del centro, que no tiene símbolo: va al medio de la celda. */
-  const hubLabel = (body: React.ReactNode) => {
-    const c = centre(0, 0);
+  /** El texto del que no tiene símbolo: va al medio de la celda. */
+  const hubLabel = (body: React.ReactNode, cell: Cell = { q: 0, r: 0 }) => {
+    const c = centre(cell.q, cell.r);
     return <foreignObject x={c.x - S} y={c.y - W * .25} width={2 * S} height={W * .5}>
       <div className="ga-hive-label">{body}</div>
     </foreignObject>;
@@ -242,28 +429,45 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
   const hit = (cell: Cell, label: string, onClick: () => void, watch?: { enter: () => void; leave: () => void }) => {
     const c = centre(cell.q, cell.r);
     return <foreignObject className="ga-hive-hit" x={c.x - S * FACE} y={c.y - W / 2 * FACE} width={2 * S * FACE} height={W * FACE}>
-      <button type="button" aria-label={label} title={label} onClick={onClick}
-        onMouseEnter={watch?.enter} onMouseLeave={watch?.leave} onFocus={watch?.enter} onBlur={watch?.leave} />
+      <button type="button" aria-label={label} title={label} onClick={() => { hivePip(); onClick(); }}
+        onMouseEnter={() => { hiveKey(cell.q, cell.r); watch?.enter(); }} onMouseLeave={watch?.leave} onFocus={watch?.enter} onBlur={watch?.leave} />
     </foreignObject>;
   };
 
-  const hex = (cell: Cell, className: string, body: React.ReactNode, onClick?: () => void, label?: string) =>
+  /** The one hexagon of the hive (<ga-hive-hex>): the hub, a genre and a game are this piece, with what it shows given as parameters. */
+  const piece = (cell: Cell, props: Record<string, string | number | undefined>) => {
+    const c = centre(cell.q, cell.r);
+    return <foreignObject className="ga-hive-piece" x={c.x - S * FACE} y={c.y - W / 2 * FACE} width={2 * S * FACE} height={W * FACE}>
+      <ga-hive-hex {...props} />
+    </foreignObject>;
+  };
+
+  const hex = (cell: Cell, className: string, body: React.ReactNode, onClick?: () => void, label?: string, props: Record<string, string | number | undefined> = {}) =>
     <g className={className}>
-      <polygon points={corners(cell.q, cell.r)} />
+      {piece(cell, props)}
       {body}
       {onClick && label ? hit(cell, label, onClick) : null}
     </g>;
 
+  /** The picture carried on past its four edges: the colour of each edge, fading out away from the picture. */
+  const extension = mark && edge ? <>
+    <rect className="ga-hive-mark-ext" x={mark.x + mark.w - 1} y={mark.y} width={mark.ext + 1} height={mark.h} fill="url(#ga-hive-ext-colour)" mask="url(#ga-hive-ext-fade)" />
+    <rect className="ga-hive-mark-ext" x={mark.x - mark.extLeft} y={mark.y} width={mark.extLeft + 1} height={mark.h} fill="url(#ga-hive-ext-colour-left)" mask="url(#ga-hive-ext-fade-left)" />
+    <g mask="url(#ga-hive-ext-across-mask)">
+      <rect className="ga-hive-mark-ext" x={mark.x - mark.extLeft} y={mark.y - mark.extV} width={mark.extLeft + mark.w + mark.ext} height={mark.extV + 1} fill="url(#ga-hive-ext-colour-top)" mask="url(#ga-hive-ext-fade-up)" />
+      <rect className="ga-hive-mark-ext" x={mark.x - mark.extLeft} y={mark.y + mark.h - 1} width={mark.extLeft + mark.w + mark.ext} height={mark.extV + 1} fill="url(#ga-hive-ext-colour-bottom)" mask="url(#ga-hive-ext-fade-down)" />
+    </g>
+  </> : null;
+
   // El panal se mira en ángulo, como una mesa: la perspectiva va en el escenario y la inclinación en el tablero,
   // así la cámara (el viewBox) sigue siendo un paneo plano y las dos cosas no se pelean (Seba, 2026-11-22).
-  return <div className="ga-hive">
+  return <div className="ga-hive" data-light={light} data-editing={editing || undefined}>
     <div className="ga-hive-stage">
-    <svg ref={svg} className="ga-hive-board" role="group" aria-label={t("hiveAria")}>
+    <svg ref={svg} className="ga-hive-board" role="group" aria-label={t("hiveAria")} onClickCapture={event => { if (dragged.current) { event.stopPropagation(); event.preventDefault(); } }}>
       <defs>
-        {/* La sombra interior de cada celda: entra desde todos los bordes, que es lo que le da el vidrio. */}
-        <radialGradient id="ga-hive-inner" cx="50%" cy="50%" r="62%">
-          <stop className="ga-hive-inner-mid" offset="68%" />
-          <stop className="ga-hive-inner-edge" offset="100%" />
+        {/* La luz de atrás: del color en el centro a negro a los cuatro hexágonos y medio. */}
+        <radialGradient id="ga-hive-light" ref={glowAt} gradientUnits="userSpaceOnUse" r={LIGHT_REACH * W}>
+          <stop className="ga-hive-light-centre" offset="0" /><stop className="ga-hive-light-mid" offset=".45" /><stop className="ga-hive-light-edge" offset="1" />
         </radialGradient>
         {/* El halo del título: un óvalo que se apaga hacia afuera. En unidades de la propia caja, así una sola
             máscara sirve para todos. El desenfoque y el humo van adentro de ella, y por eso no tienen borde. */}
@@ -271,58 +475,59 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
           <stop className="ga-hive-fog-in" offset="38%" />
           <stop className="ga-hive-fog-out" offset="100%" />
         </radialGradient>
-        {/* Los costados de la carátula se apagan: así el color del relleno continúa el de la imagen en vez de
-            cortarse con una línea (Seba, 2026-11-22). */}
-        <linearGradient id="ga-hive-art-fade" x1="0" y1="0" x2="1" y2="0">
-          <stop className="ga-hive-fog-out" offset="0%" />
-          <stop className="ga-hive-fog-in" offset="13%" />
-          <stop className="ga-hive-fog-in" offset="87%" />
-          <stop className="ga-hive-fog-out" offset="100%" />
-        </linearGradient>
-        <mask id="ga-hive-art-edges" maskContentUnits="objectBoundingBox">
-          <rect x="0" y="0" width="1" height="1" fill="url(#ga-hive-art-fade)" />
+        {mark && edge ? <>
+          <linearGradient id="ga-hive-ext-colour" x1="0" y1="0" x2="0" y2="1">{edge.right.map((colour, index) => <stop key={index} offset={index / (edge.right.length - 1)} stopColor={colour} />)}</linearGradient>
+          <linearGradient id="ga-hive-ext-colour-left" x1="0" y1="0" x2="0" y2="1">{edge.left.map((colour, index) => <stop key={index} offset={index / (edge.left.length - 1)} stopColor={colour} />)}</linearGradient>
+          <linearGradient id="ga-hive-ext-in" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
+          <mask id="ga-hive-ext-fade-left" maskUnits="userSpaceOnUse" x={mark.x - mark.extLeft} y={mark.y} width={mark.extLeft} height={mark.h}><rect x={mark.x - mark.extLeft} y={mark.y} width={mark.extLeft} height={mark.h} fill="url(#ga-hive-ext-in)" /></mask>
+          <linearGradient id="ga-hive-ext-out" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
+          <mask id="ga-hive-ext-fade" maskUnits="userSpaceOnUse" x={mark.x + mark.w} y={mark.y} width={mark.ext} height={mark.h}><rect x={mark.x + mark.w} y={mark.y} width={mark.ext} height={mark.h} fill="url(#ga-hive-ext-out)" /></mask>
+          {/* Above and below: the colours of the top and bottom edges (the first and last one carry on to the corners), fading upwards and downwards, and across at the two ends. */}
+          <linearGradient id="ga-hive-ext-colour-top" gradientUnits="userSpaceOnUse" x1={mark.x} y1="0" x2={mark.x + mark.w} y2="0">{edge.top.map((colour, index) => <stop key={index} offset={index / (edge.top.length - 1)} stopColor={colour} />)}</linearGradient>
+          <linearGradient id="ga-hive-ext-colour-bottom" gradientUnits="userSpaceOnUse" x1={mark.x} y1="0" x2={mark.x + mark.w} y2="0">{edge.bottom.map((colour, index) => <stop key={index} offset={index / (edge.bottom.length - 1)} stopColor={colour} />)}</linearGradient>
+          <linearGradient id="ga-hive-ext-across" gradientUnits="userSpaceOnUse" x1={mark.x - mark.extLeft} y1="0" x2={mark.x + mark.w + mark.ext} y2="0">
+            <stop offset="0" stopColor="#000" /><stop offset={mark.extLeft / (mark.extLeft + mark.w + mark.ext)} stopColor="#fff" /><stop offset={(mark.extLeft + mark.w) / (mark.extLeft + mark.w + mark.ext)} stopColor="#fff" /><stop offset="1" stopColor="#000" />
+          </linearGradient>
+          <mask id="ga-hive-ext-across-mask" maskUnits="userSpaceOnUse" x={mark.x - mark.extLeft} y={mark.y - mark.extV} width={mark.extLeft + mark.w + mark.ext} height={mark.h + mark.extV * 2}><rect x={mark.x - mark.extLeft} y={mark.y - mark.extV} width={mark.extLeft + mark.w + mark.ext} height={mark.h + mark.extV * 2} fill="url(#ga-hive-ext-across)" /></mask>
+          <linearGradient id="ga-hive-ext-up" gradientUnits="userSpaceOnUse" x1="0" y1={mark.y - mark.extV} x2="0" y2={mark.y}><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
+          <mask id="ga-hive-ext-fade-up" maskUnits="userSpaceOnUse" x={mark.x - mark.extLeft} y={mark.y - mark.extV} width={mark.extLeft + mark.w + mark.ext} height={mark.extV}><rect x={mark.x - mark.extLeft} y={mark.y - mark.extV} width={mark.extLeft + mark.w + mark.ext} height={mark.extV} fill="url(#ga-hive-ext-up)" /></mask>
+          <linearGradient id="ga-hive-ext-down" gradientUnits="userSpaceOnUse" x1="0" y1={mark.y + mark.h} x2="0" y2={mark.y + mark.h + mark.extV}><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
+          <mask id="ga-hive-ext-fade-down" maskUnits="userSpaceOnUse" x={mark.x - mark.extLeft} y={mark.y + mark.h} width={mark.extLeft + mark.w + mark.ext} height={mark.extV}><rect x={mark.x - mark.extLeft} y={mark.y + mark.h} width={mark.extLeft + mark.w + mark.ext} height={mark.extV} fill="url(#ga-hive-ext-down)" /></mask>
+        </> : null}
+        {mark ? <>
+          <linearGradient id="ga-hive-colour-ramp" gradientUnits="userSpaceOnUse" x1={mark.x} y1="0" x2={mark.x + mark.w} y2="0"><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
+          <mask id="ga-hive-colour-in" maskUnits="userSpaceOnUse" x={mark.x} y={mark.y} width={mark.w} height={mark.h}><rect x={mark.x} y={mark.y} width={mark.w} height={mark.h} fill="url(#ga-hive-colour-ramp)" /></mask>
+        </> : null}
+        <mask id="ga-hive-mark-mask" maskUnits="userSpaceOnUse" x={-20000} y={-20000} width={40000} height={40000}>
+          {mark?.hexes.map(cell => <polygon key={`${cell.q}:${cell.r}`} points={corners(cell.q, cell.r, S * FACE * .96)} fill="#fff" />)}
         </mask>
         <mask id="ga-hive-fog" maskContentUnits="objectBoundingBox">
           <ellipse cx=".5" cy=".5" rx=".5" ry=".5" fill="url(#ga-hive-fog-fade)" />
         </mask>
-        {/* El reflejo del vidrio, de arriba hacia abajo. */}
-        <linearGradient id="ga-hive-glass" x1="0" y1="0" x2="0" y2="1">
-          <stop className="ga-hive-glass-top" offset="0%" />
-          <stop className="ga-hive-glass-bottom" offset="62%" />
-        </linearGradient>
-        {shown.map((game, index) => <clipPath key={game.id} id={`ga-hive-clip-${index}`}>
-          <polygon points={corners(fan[index]?.q ?? 0, fan[index]?.r ?? 0)} />
-        </clipPath>)}
-        {/* El relleno de cada celda: el color del borde izquierdo de su carátula a la izquierda, y el del derecho a
-            la derecha, que es donde quedan los huecos. */}
-        {shown.map((game, index) => {
-          const edge = edges.get(cover(game));
-          return edge ? <linearGradient key={`edge-${game.id}`} id={`ga-hive-edge-${index}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor={edge.left} /><stop offset="1" stopColor={edge.right} />
-          </linearGradient> : null;
-        })}
       </defs>
-      {empties.map(cell => <polygon key={`${cell.q}:${cell.r}`} className="ga-hive-empty" points={corners(cell.q, cell.r)} />)}
+      <rect className="ga-hive-light" x="-20000" y="-20000" width="40000" height="40000" fill="url(#ga-hive-light)" />
+      {mark && heroUrl ? <g key={`bg${heroUrl}`} className="ga-hive-mark-bg"><image href={heroUrl} x={mark.x} y={mark.y} width={mark.w} height={mark.h} preserveAspectRatio="xMidYMid slice" />{extension}</g> : null}
+      {empties.map(cell => <g key={`${cell.q}:${cell.r}`} className="ga-hive-empty" style={{ opacity: fade(cell) }}>{piece(cell, { off: "" })}</g>)}
+      {mark ? <>
+        {mark.hexes.filter(cell => !empties.some(other => other.q === cell.q && other.r === cell.r)).map(cell => <g key={`m${cell.q}:${cell.r}`} className="ga-hive-empty ga-hive-free">{piece(cell, { off: "" })}</g>)}
+        {heroUrl ? <g key={heroUrl} className="ga-hive-mark" mask="url(#ga-hive-mark-mask)"><image href={heroUrl} x={mark.x} y={mark.y} width={mark.w} height={mark.h} preserveAspectRatio="xMidYMid slice" /><image className="ga-hive-mark-colour" mask="url(#ga-hive-colour-in)" href={heroUrl} x={mark.x} y={mark.y} width={mark.w} height={mark.h} preserveAspectRatio="xMidYMid slice" />{extension}</g> : null}
+        {heroUrl ? mark.hexes.map(cell => <g key={`g${cell.q}:${cell.r}`} className="ga-hive-glass">{piece(cell, { off: "", clear: "" })}</g>) : null}
+      </> : null}
 
-      {/* El centro: la biblioteca, y la vuelta atrás cuando hay un género abierto. */}
-      {hex({ q: 0, r: 0 }, "ga-hive-hub", hubLabel(
-        <span className="ga-hive-title">{open === null ? t("hiveCentre") : t("hiveBack")}</span>),
-        () => setOpen(null), open === null ? t("hiveCentre") : t("hiveBack"))}
-
-      {/* Los seis géneros. */}
-      {genres.map((genre, slot) => {
-        const cell = { q: SLOTS[slot][0], r: SLOTS[slot][1] };
-        const count = gamesOfGenre(games, genre, history).length;
-        return <g key={slot} className={`ga-hive-genre${open === slot ? " is-open" : ""}`}>
-          {hex(cell, "ga-hive-cell", <>
-            {/* La pieza del género: el símbolo y el vidrio vienen juntos en la imagen. Una copia desenfocada debajo
-                la enciende, y la de arriba es el dibujo; las dos crecen al pasar el puntero (Seba, 2026-11-22). */}
-            {symbolOf(genre) ? <g className="ga-hive-sym">
-              <image className="ga-hive-sym-glow" href={symbolOf(genre)} {...boxOf(cell, HIVE_BADGE)} preserveAspectRatio="xMidYMid meet" />
-              <image className="ga-hive-sym-art" href={symbolOf(genre)} {...boxOf(cell, HIVE_BADGE)} preserveAspectRatio="xMidYMid meet" />
-            </g> : null}
-            {label(cell, <span className="ga-hive-title">{genre || t("hiveNoGenre")}</span>)}
-          </>, () => setOpen(open === slot ? null : (slot as Slot)), genre || t("hiveNoGenre"))}
+      {/* Los géneros: todos los que hay, en espiral. El que se abrió dice «Volver» en lugar de su símbolo; los demás se apagan. */}
+      {genres.map((genre, index) => {
+        const cell = cells[index];
+        if (!cell) return null;
+        const isOpen = open === index, away = open !== null && !isOpen;
+        const name = genre || t("hiveNoGenre");
+        return <g key={genre || "none"} className={`ga-hive-genre${isOpen ? " is-open" : ""}${away ? " is-away" : ""}`}
+          style={{ "--ga-hive-away": String(distance(cell.q - (open === null ? 0 : cells[open].q), cell.r - (open === null ? 0 : cells[open].r))) } as React.CSSProperties}>
+          {hex(cell, "ga-hive-cell", isOpen
+            ? hubLabel(<><span className="ga-hive-title">{name}</span><span className="ga-hive-back">{"\u2190 "}{t("hiveBack")}</span></>, cell)
+            : label(cell, <span className="ga-hive-title">{name}</span>),
+          () => setOpen(isOpen ? null : index), isOpen ? t("hiveBack") : name,
+          isOpen ? { hue: glassHue(symbolOf(genre) || genre || "none") }
+            : symbolOf(genre) ? { hue: glassHue(symbolOf(genre)), symbol: symbolOf(genre), lift: HIVE_SYMBOL_LIFT } : { hue: glassHue(genre || "none") })}
         </g>;
       })}
 
@@ -331,22 +536,10 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
         const cell = fan[index];
         if (!cell) return null;
         const c = centre(cell.q, cell.r);
-        return <g key={game.id} className={`ga-hive-game${game.id === found ? " is-found" : ""}`}>
-          <polygon className="ga-hive-game-back" points={corners(cell.q, cell.r)}
-            fill={edges.get(cover(game)) ? `url(#ga-hive-edge-${index})` : undefined} />
-          {cover.isLogo(game) ? <g clipPath={`url(#ga-hive-clip-${index})`}>
-            {/* El logo, al medio de la celda y sobre su cara: sin el apagado de los costados, que le comía letras. */}
-            <image className="ga-hive-logo" href={cover(game)} preserveAspectRatio={cover.aspect(game)}
-              x={c.x - S * .66} y={c.y - W * .28} width={1.32 * S} height={W * .56} />
-          </g> : cover(game) ? <g clipPath={`url(#ga-hive-clip-${index})`}>
-            {/* Adelante, la carátula entera: así se lee el título que viene dibujado en ella. */}
-            <image className="ga-hive-art" mask="url(#ga-hive-art-edges)" href={cover(game)} preserveAspectRatio={cover.aspect(game)}
-              x={c.x - S * .7} y={c.y - W / 2 + W * .12} width={1.4 * S} height={W * .84} />
-          </g> : null}
-          <polygon className="ga-hive-game-inner" points={corners(cell.q, cell.r)} fill="url(#ga-hive-inner)" />
-          <polygon className="ga-hive-game-glass" points={corners(cell.q, cell.r)} fill="url(#ga-hive-glass)" />
-          <polygon className="ga-hive-game-edge" points={corners(cell.q, cell.r)} />
-          {hit(cell, game.name, () => setAsking(game), { enter: () => setLit(game), leave: () => setLit(was => (was === game ? null : was)) })}
+        return <g key={game.id} className={`ga-hive-game${game.id === found ? " is-found" : ""}`} style={{ "--ga-hive-i": String(index) } as React.CSSProperties}>
+          {piece(cell, { art: cover(game) || undefined, fit: cover.isLogo(game) ? "logo" : undefined, shape: cover.shape(game) ? (({ x, y, w, h, width, height, lum }) => [x, y, w, h, width, height, Math.round(lum)].join(","))(cover.shape(game)!) : undefined, aspect: cover(game) ? cover.aspect(game) : undefined,
+            tint: open === null ? undefined : glassHue(symbolOf(genres[open]) || genres[open] || "none"), left: edges.get(cover(game))?.left, right: edges.get(cover(game))?.right })}
+          {hit(cell, game.name, () => (editing ? setPicking(game) : setAsking(game)), { enter: () => setLit(game), leave: () => setLit(was => (was === game ? null : was)) })}
         </g>;
       })}
 
@@ -371,51 +564,28 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
     {/* El buscador de la barra no filtra el panal: muestra a dónde ir. Cada resultado dice en qué hexágono está y
         lleva hasta él; el que no entra en ninguno de los seis géneros queda listado y apagado, porque mentirle al
         jugador con un botón que no lleva a ningún lado es peor (Seba, 2026-11-27). */}
-    {searching ? <aside className="ga-hive-find">
-      <p className="ga-hive-find-head">{matches.length ? t("hiveFindCount", { n: matches.length }) : t("hiveFindNone")}</p>
-      <ul className="ga-hive-find-list">
-        {matches.map(game => {
-          const slot = slotOfGame(game, genres);
-          const where = slot === null ? t("hiveFindOutside") : genres[slot] || t("hiveNoGenre");
-          return <li key={game.id}>
-            <button type="button" className="ga-hive-find-go" disabled={slot === null}
-              aria-current={game.id === found ? "true" : undefined}
-              title={slot === null ? t("hiveFindOutside") : t("hiveFindGo", { genre: where })}
-              onClick={() => goTo(game)}>
-              <span className="ga-hive-find-name">{game.name}</span>
-              <span className="ga-hive-find-where">{where}</span>
-            </button>
-          </li>;
-        })}
-      </ul>
+    {searching && !sole ? <aside className="ga-hive-find" role="status">
+      <p className="ga-hive-find-head">{t(matches.length ? "hiveFindMany" : "hiveFindNone")}</p>
     </aside> : null}
 
     {/* «Personalizar»: el lápiz de siempre, al costado del camino de la cabecera (components/ga/EditToggle.tsx). */}
-    <GaEditToggle editing={false} hint={t("hiveCustomise")} onToggle={() => setTuning(true)} />
+    <GaEditToggle editing={editing} hint={t("hiveEditHint")} onToggle={() => setEditing(on => !on)} />
+    {editing ? <div className="ga-hive-editbar" role="status">
+      <span>{t("hiveEditNote")}</span>
+      <button type="button" className="ga-hive-chip" onClick={() => setTuning(true)}>{t("hiveCustomise")}</button>
+    </div> : null}
+    {picking ? <HiveArtPicker game={picking} onClose={() => setPicking(null)} /> : null}
 
     {/* Un clic pregunta antes de jugar, igual que en Big Picture: es la misma pieza. */}
     {asking ? <BigPlayConfirm game={asking} onBack={() => setAsking(null)}
       onPlay={() => { const game = asking; setAsking(null); if (onPlay) void onPlay(game); else onSelect?.(game); }} /> : null}
 
-    {tuning ? <GaSmoke label={t("hiveCustomise")} onClose={() => setTuning(false)} className="ga-hive-tune">
-      <h2>{t("hiveCustomise")}</h2>
-      <p>{t("hiveCustomiseHint", { max: MAX_PER_GENRE })}</p>
-      <div className="ga-hive-art-choice">
-        <span className="ga-hive-slot-name">{t("hiveArt")}</span>
-        <div className="ga-hive-slot-choices">
-          {HIVE_ART.map(option => <button key={option} type="button" className="ga-hive-chip" aria-pressed={option === art}
-            onClick={() => setHiveArt(option)}>{t(option === "logo" ? "hiveArtLogo" : "hiveArtCover")}</button>)}
-        </div>
-      </div>
-      <ol className="ga-hive-slots">
-        {genres.map((genre, slot) => <li key={slot}>
-          <span className="ga-hive-slot-name">{t("hiveSlot", { n: slot + 1 })}</span>
-          <div className="ga-hive-slot-choices">
-            {all.map(option => <button key={option} type="button" className="ga-hive-chip" aria-pressed={option === genre}
-              onClick={() => setHiveGenre(slot as Slot, option)}>{option}</button>)}
-          </div>
-        </li>)}
-      </ol>
-    </GaSmoke> : null}
+    {tuning ? <GaFloat id="hive-tune" variant="inspector" title={t("hiveCustomise")} lead={t("hiveCustomiseHint", { max: MAX_PER_GENRE })} onClose={() => setTuning(false)}>
+      <GaPropGroup title={t("hiveCustomise")}>
+        <GaPropSelect label={t("hiveArt")} value={art} options={HIVE_ART.map(option => ({ value: option, label: t(option === "logo" ? "hiveArtLogo" : "hiveArtCover") }))} onChange={setHiveArt} />
+        <GaPropSelect label={t("hiveLight")} value={light} options={HIVE_LIGHT.map(option => ({ value: option, label: t(option === "cyan" ? "hiveLightCyan" : "hiveLightGreen") }))} onChange={setHiveLight} />
+        <GaPropToggle label={t("hiveSound")} checked={sound} onChange={setHiveSound} />
+      </GaPropGroup>
+    </GaFloat> : null}
   </div>;
 }

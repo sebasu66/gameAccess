@@ -108,6 +108,9 @@ fn source_of(shape: &str) -> Option<(&'static str, &'static str)> {
         "hex" => Some(("grids", SQUARE)),
         "header" => Some(("grids", "460x215,920x430")),
         "banner" => Some(("heroes", "1920x620,3840x1240,1600x650")),
+        // The logos (transparent) and the icons of a game, for the hexagons of the hive: any size.
+        "logo" => Some(("logos", "")),
+        "icon" => Some(("icons", "")),
         _ => None,
     }
 }
@@ -129,7 +132,8 @@ pub async fn steamgrid_list(app_id: u32, shape: String) -> Result<Vec<GridChoice
     tauri::async_runtime::spawn_blocking(move || {
         let (list, dimensions) = source_of(&shape).ok_or("bad_shape")?;
         let key = key_of().ok_or("no_key")?;
-        let url = format!("{API}/{list}/steam/{app_id}?dimensions={dimensions}&nsfw=false&humor=false&types=static&limit={CHOICES}");
+        let sizes = if dimensions.is_empty() { String::new() } else { format!("dimensions={dimensions}&") };
+        let url = format!("{API}/{list}/steam/{app_id}?{sizes}nsfw=false&humor=false&types=static&limit={CHOICES}");
         let client = reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(TIMEOUT_S)).build().map_err(|_| "unreachable")?;
         let response = client.get(url).bearer_auth(key).send().map_err(|_| "unreachable")?;
         match response.status().as_u16() {

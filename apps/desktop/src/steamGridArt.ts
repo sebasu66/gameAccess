@@ -69,6 +69,24 @@ export function gridList(appId: number, slot: ArtSlot): Promise<GridArt[]> {
   return found;
 }
 
+/** The logos and the icons SteamGridDB publishes for a game, for the hexagons of the hive. */
+export type GridKind = "logo" | "icon";
+export function gridKindList(appId: number, kind: GridKind): Promise<GridArt[]> {
+  if (gridDemo()) return Promise.resolve([["logo.png", 640, 360], ["logo_2x.png", 1280, 720]].map(([file, width, height]) => {
+    const url = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
+    return { url, thumb: url, width: Number(width), height: Number(height) };
+  }));
+  if (!hasTauriRuntime()) return Promise.resolve([]);
+  const key = `${appId}:${kind}`;
+  let found = listed.get(key);
+  if (!found) {
+    found = invoke<GridArt[]>("steamgrid_list", { appId, shape: kind });
+    found.catch(() => listed.delete(key));
+    listed.set(key, found);
+  }
+  return found;
+}
+
 /** Si hay clave puesta; se vuelve a preguntar cuando cambia en Configuración. */
 export const GRID_KEY_EVENT = "gameaccess:steamgrid-key";
 

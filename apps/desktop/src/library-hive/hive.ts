@@ -2,52 +2,70 @@ import { useSyncExternalStore } from "react";
 import type { CatalogGame } from "../types";
 
 /**
- * La colmena (vault/Colmena.md): una vista de la biblioteca donde cada uno de los seis hexágonos alrededor del
- * centro es un género, y al abrirlo se extiende hacia afuera en juegos, cada uno con su imagen (Seba, 2026-11-22).
- * Acá está el modelo —qué género va en cada hexágono y qué juegos entran—; el dibujo está en LibraryHive.tsx.
- *
- * Sale del prototipo `examples/colmena`, pero sin la «flor»: ahí los seis hexágonos se abrían en un abanico de
- * paneles. Acá lo que se abre son juegos.
+ * La colmena (vault/Colmena.md): una vista de la biblioteca donde **cada género** de los juegos del jugador es un hexágono,
+ * puestos en espiral desde el centro (el género con más juegos va en medio) y sin límite de cantidad. Al tocar uno, los
+ * hexágonos que lo rodean dejan de ser géneros y pasan a ser sus juegos, cada uno con su imagen (Seba, 2026-12-06).
+ * Acá está el modelo —qué géneros hay y qué juegos entran—; el dibujo está en LibraryHive.tsx.
  */
 
-/** Los seis lugares alrededor del centro, en coordenadas axiales de hexágono de punta arriba. */
+/** Las seis direcciones entre hexágonos vecinos, en coordenadas axiales, en orden de giro. */
 export const SLOTS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
-export type Slot = 0 | 1 | 2 | 3 | 4 | 5;
 /** Cuántos juegos muestra un género como máximo: la colmena es una vista, no la grilla entera. */
-export const MAX_PER_GENRE = 10;
+export const MAX_PER_GENRE = 18;
 
-const STORE = "gameaccess:colmena-generos";
-
-/**
- * El género de cada hexágono. La personalización es simple a propósito (Seba, 2026-11-22): se elige el género de
- * cada uno y nada más. Vacío quiere decir «el que corresponda por tamaño», que es lo que calcula `defaultGenres`.
- */
-let chosen: readonly string[] = read();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
-function read(): readonly string[] {
-  try {
-    const raw = localStorage.getItem(STORE);
-    const list = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(list) && list.every(item => typeof item === "string")) return list.slice(0, SLOTS.length);
-  } catch { /* sin memoria del navegador la colmena arranca con los géneros que más juegos tengan */ }
-  return [];
-}
-
 /**
  * Qué muestra cada juego en su hexágono (Seba, 2026-11-28): la carátula entera o **su logo**, el que publica Steam con
- * fondo transparente. El juego sin logo sigue con la carátula.
+ * fondo transparente. El juego sin logo sigue con la carátula. Por defecto va el logo: la carátula no queda bien (Seba, 2026-12-06).
  */
 export const HIVE_ART = ["cover", "logo"] as const;
 export type HiveArt = (typeof HIVE_ART)[number];
 const ART_STORE = "gameaccess:hive-art";
 
 function readArt(): HiveArt {
-  try { return localStorage.getItem(ART_STORE) === "logo" ? "logo" : "cover"; } catch { return "cover"; }
+  try { return localStorage.getItem(ART_STORE) === "cover" ? "cover" : "logo"; } catch { return "logo"; }
 }
 
 let art = readArt();
+/** What one game shows, when the player chose it hexagon by hexagon (edit mode); the rest follow the setting of the whole view. Key: gameCardKey. */
+const GAME_ART_STORE = "gameaccess:hive-art-game";
+let gameArt: Readonly<Record<string, HiveArt>> = (() => { try { return JSON.parse(localStorage.getItem(GAME_ART_STORE) || "{}"); } catch { return {}; } })();
+export const getHiveGameArt = () => gameArt;
+export const useHiveGameArt = () => useSyncExternalStore(subscribe, getHiveGameArt, getHiveGameArt);
+export function setHiveGameArt(key: string, next: HiveArt | null): void {
+  const copy = { ...gameArt };
+  if (next) copy[key] = next; else delete copy[key];
+  gameArt = copy;
+  try { localStorage.setItem(GAME_ART_STORE, JSON.stringify(copy)); } catch { /* se pierde al cerrar, no es grave */ }
+  listeners.forEach(listener => listener());
+}
+
+/** The light behind the hexagons: a cyan glow (the default) or the dark green of the first design (Seba, 2026-12-06). */
+export const HIVE_LIGHT = ["cyan", "green"] as const;
+export type HiveLight = (typeof HIVE_LIGHT)[number];
+const LIGHT_STORE = "gameaccess:hive-light";
+let light: HiveLight = (() => { try { return localStorage.getItem(LIGHT_STORE) === "green" ? "green" : "cyan"; } catch { return "cyan"; } })();
+export const getHiveLight = () => light;
+export const useHiveLight = () => useSyncExternalStore(subscribe, getHiveLight, getHiveLight);
+export function setHiveLight(next: HiveLight): void {
+  light = next;
+  try { localStorage.setItem(LIGHT_STORE, next); } catch { /* se pierde al cerrar, no es grave */ }
+  listeners.forEach(listener => listener());
+}
+
+/** The sounds of the view (hiveSound.ts): on unless the player turned them off. */
+const SOUND_STORE = "gameaccess:hive-sound";
+let sound = (() => { try { return localStorage.getItem(SOUND_STORE) !== "off"; } catch { return true; } })();
+export const getHiveSound = () => sound;
+export const useHiveSound = () => useSyncExternalStore(subscribe, getHiveSound, getHiveSound);
+export function setHiveSound(next: boolean): void {
+  sound = next;
+  try { localStorage.setItem(SOUND_STORE, next ? "on" : "off"); } catch { /* se pierde al cerrar, no es grave */ }
+  listeners.forEach(listener => listener());
+}
+
 export const getHiveArt = () => art;
 export const useHiveArt = () => useSyncExternalStore(subscribe, getHiveArt, getHiveArt);
 
@@ -57,32 +75,11 @@ export function setHiveArt(next: HiveArt): void {
   listeners.forEach(listener => listener());
 }
 
-export const getHiveGenres = () => chosen;
-export const useHiveGenres = () => useSyncExternalStore(subscribe, getHiveGenres, getHiveGenres);
-
-export function setHiveGenre(slot: Slot, genre: string): void {
-  const next = [...chosen];
-  while (next.length < SLOTS.length) next.push("");
-  next[slot] = genre;
-  chosen = next;
-  try { localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* se pierde al cerrar, no es grave */ }
-  listeners.forEach(listener => listener());
-}
-
 /** Todos los géneros de la biblioteca, del que más juegos tiene al que menos. */
 export function genresBySize(games: readonly CatalogGame[]): string[] {
   const count = new Map<string, number>();
   for (const game of games) for (const genre of game.genres ?? []) count.set(genre, (count.get(genre) ?? 0) + 1);
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).map(([genre]) => genre);
-}
-
-/** Los seis géneros que se muestran: los elegidos, y donde no hay elección, los que más juegos tengan. */
-export function hiveGenres(games: readonly CatalogGame[], picked: readonly string[] = chosen): string[] {
-  const ranked = genresBySize(games);
-  const taken = new Set(picked.filter(Boolean));
-  const rest = ranked.filter(genre => !taken.has(genre));
-  let next = 0;
-  return SLOTS.map((_, slot) => picked[slot] || rest[next++] || ranked[slot] || "");
 }
 
 /**
@@ -119,13 +116,13 @@ export function hiveMatches(games: readonly CatalogGame[], query: string, max = 
 }
 
 /**
- * En qué hexágono se puede mostrar un juego: el de su género principal si está puesto, y si no, el primero de los
- * seis que ese juego incluya. `null` quiere decir que con estos seis géneros no hay dónde mostrarlo.
+ * En qué hexágono se puede mostrar un juego: el de su género principal si está entre los géneros, y si no, el primero
+ * que ese juego incluya. `null` quiere decir que el juego no tiene género.
  */
-export function slotOfGame(game: CatalogGame, genres: readonly string[]): Slot | null {
+export function slotOfGame(game: CatalogGame, genres: readonly string[]): number | null {
   const own = game.genres ?? [];
   const main = own[0] ? genres.indexOf(own[0]) : -1;
-  if (main >= 0) return main as Slot;
+  if (main >= 0) return main;
   const any = genres.findIndex(genre => Boolean(genre) && own.includes(genre));
-  return any >= 0 ? (any as Slot) : null;
+  return any >= 0 ? any : null;
 }

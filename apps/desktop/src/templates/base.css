@@ -208,10 +208,10 @@
   --ga-art-settings-gap: 12px;
   /* The pictures of one game (game-images.css). */
   --ga-game-images-w: 1200px; --ga-game-images-tile-h: 140px; --ga-game-images-thumb: 104px;
-  --ga-hive-min-h: 420px; --ga-hive-grid-w: 1.5; --ga-hive-edge-w: 2.5; --ga-hive-edge-on-w: 5; --ga-hive-time: .25s;
+  --ga-hive-min-h: 420px; --ga-hive-grid-w: 1.5; --ga-hive-edge-w: 2.5; --ga-hive-edge-on-w: 3; --ga-hive-time: .25s;
   /* La cámara: la vista se mira en ángulo, desde un poco más arriba que el centro. */
   --ga-hive-bleed: 0 calc(-1 * var(--ga-space-4)) calc(-1 * var(--ga-space-4));
-  --ga-hive-perspective: 1400px; --ga-hive-eye: 32%; --ga-hive-tilt: 26deg; --ga-hive-zoom: 1.12;
+  --ga-hive-perspective: 1400px; --ga-hive-eye: 32%; --ga-hive-tilt: 0deg; --ga-hive-zoom: 1;
   --ga-hive-dull: .86; --ga-hive-dim: 1;
   --ga-hive-sym-grow: 1.12; --ga-hive-bloom: 7px;
   --ga-hive-label: 22px;

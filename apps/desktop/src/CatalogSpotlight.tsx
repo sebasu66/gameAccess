@@ -34,34 +34,39 @@ function readableImage(url: string): Promise<HTMLImageElement | null> {
 
 const EDGE_ROWS = 5;
 /**
- * The colours of the picture's two straight edges (the picture is shown whole): a small patch at each of `EDGE_ROWS`
- * heights, on the left and on the right. Null when unreadable.
+ * The colours of the picture's four straight edges (the picture is shown whole): a small patch at each of `EDGE_ROWS`
+ * heights on the left and on the right, and at each of `EDGE_ROWS` widths at the top and at the bottom (`steps` patches when given).
+ * `aspect` (width / height) is the shape the picture is cropped to when it is shown (`slice`): the edges are then those of the visible part.
+ * Null when unreadable.
  */
-async function edgeColors(url: string): Promise<{ left: string[]; right: string[] } | null> {
+export async function edgeColors(url: string, inset = 0, aspect?: number, steps = EDGE_ROWS): Promise<{ left: string[]; right: string[]; top: string[]; bottom: string[] } | null> {
   const image = await readableImage(url);
   if (!image) return null;
   try {
-    const { naturalWidth: width, naturalHeight: height } = image;
+    const { naturalWidth: fullWidth, naturalHeight: fullHeight } = image;
+    // The part of the picture that shows: all of it, or what is left after it is cropped to `aspect`.
+    const width = aspect && fullWidth / fullHeight > aspect ? fullHeight * aspect : fullWidth;
+    const height = aspect && fullWidth / fullHeight < aspect ? fullWidth / aspect : fullHeight;
+    const left = (fullWidth - width) / 2, top = (fullHeight - height) / 2;
     const patch = Math.max(2, Math.round(width / 160));
     const canvas = document.createElement("canvas");
     canvas.width = patch; canvas.height = patch;
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return null;
-    const side = (x: number) => {
-      const colors: string[] = [];
-      for (let row = 0; row < EDGE_ROWS; row++) {
-        const y = Math.max(0, Math.min(height - patch, height * (row + .5) / EDGE_ROWS - patch / 2));
-        context.clearRect(0, 0, patch, patch);
-        context.drawImage(image, x, y, patch, patch, 0, 0, patch, patch);
-        const { data } = context.getImageData(0, 0, patch, patch);
-        let r = 0, g = 0, b = 0;
-        for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
-        const n = data.length / 4;
-        colors.push(`rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
-      }
-      return colors;
+    const average = (x: number, y: number) => {
+      context.clearRect(0, 0, patch, patch);
+      context.drawImage(image, left + x, top + y, patch, patch, 0, 0, patch, patch);
+      const { data } = context.getImageData(0, 0, patch, patch);
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
+      const n = data.length / 4;
+      return `rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`;
     };
-    return { left: side(0), right: side(width - patch) };
+    const clamp = (value: number, size: number) => Math.max(0, Math.min(size - patch, value));
+    const side = (x: number) => Array.from({ length: steps }, (_, row) => average(x, clamp(height * (row + .5) / steps - patch / 2, height)));
+    const line = (y: number) => Array.from({ length: steps }, (_, col) => average(clamp(width * (col + .5) / steps - patch / 2, width), y));
+    const away = Math.round(width * inset), awayY = Math.round(height * inset);
+    return { left: side(away), right: side(width - patch - away), top: line(awayY), bottom: line(height - patch - awayY) };
   } catch { return null; }
 }
 

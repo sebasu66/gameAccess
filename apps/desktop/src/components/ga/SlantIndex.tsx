@@ -1,4 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
+import GaFloat from "./FloatPanel";
+import { GaPropColor, GaPropGroup } from "./Props";
 import { Check, ImagePlus, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { GaEditToggle } from "./EditToggle";
 import "@fontsource/archivo-black/400.css";
@@ -175,17 +177,18 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
     {badge ? <div className="ga-slant-badge" aria-hidden="true">{badge}</div> : null}
     {editable ? <div className="ga-slant-editbar">
       <GaEditToggle editing={editing} hint={t(editing ? "slantEditHint" : "slantEdit")} onToggle={() => (editing ? cancelEdit() : startEdit())} />
-      {editing ? <div className="ga-slant-paper" role="group" aria-label={t("slantBackground")}>
-        {(["from", "to"] as const).map(side => <input key={side} type="color" aria-label={`${t("slantBackground")} (${side === "from" ? 1 : 2})`} title={t("slantBackground")}
-          value={paper?.[side] ?? cssColor(root.current, side === "from" ? "--ga-slant-paper" : "--ga-slant-paper-deep")}
-          onChange={event => setSlantBackground(artKey!, { from: paper?.from ?? cssColor(root.current, "--ga-slant-paper"), to: paper?.to ?? cssColor(root.current, "--ga-slant-paper-deep"), [side]: event.target.value })} />)}
-        <span className="ga-slant-paper-sample" aria-hidden="true" />
-        {paper ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantBackgroundReset")} title={t("slantBackgroundReset")} onClick={() => setSlantBackground(artKey!, null)} /> : null}
-      </div> : null}
-      {editing ? <div className="ga-slant-save">
-        <GaButton onClick={cancelEdit}>{t("editCancel")}</GaButton>
-        <GaButton variant="primary" icon={<Check size={16} aria-hidden="true" />} onClick={saveEdit}>{t("editSave")}</GaButton>
-      </div> : null}
+      {editing ? <GaFloat id="slant-edit" variant="inspector" title={t("slantBackground")} lead={t("slantEditHint")} onClose={cancelEdit}
+        foot={<>
+          <GaButton onClick={cancelEdit}>{t("editCancel")}</GaButton>
+          <GaButton variant="primary" icon={<Check size={16} aria-hidden="true" />} onClick={saveEdit}>{t("editSave")}</GaButton>
+        </>}>
+        <GaPropGroup title={t("slantBackground")}>
+          {(["from", "to"] as const).map(side => <GaPropColor key={side} label={`${t("slantBackground")} (${side === "from" ? 1 : 2})`}
+            value={paper?.[side] ?? cssColor(root.current, side === "from" ? "--ga-slant-paper" : "--ga-slant-paper-deep")}
+            onChange={value => setSlantBackground(artKey!, { from: paper?.from ?? cssColor(root.current, "--ga-slant-paper"), to: paper?.to ?? cssColor(root.current, "--ga-slant-paper-deep"), [side]: value })} />)}
+          {paper ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantBackgroundReset")} title={t("slantBackgroundReset")} onClick={() => setSlantBackground(artKey!, null)} /> : null}
+        </GaPropGroup>
+      </GaFloat> : null}
       <input ref={picker} type="file" accept="image/*" hidden onChange={event => { replace(target.current, event.target.files?.[0]); event.target.value = ""; }} />
     </div> : null}
     <ul className="ga-slant-list">

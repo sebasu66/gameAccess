@@ -3,20 +3,24 @@
 
 /* La vista ocupa todo lo que puede: es un lugar donde mirar, no una lista (Seba, 2026-11-22). Se come el relleno
    del panel con márgenes negativos en vez de pelearse con él. */
-.ga-hive { position: relative; width: 100%; height: 100%; min-height: var(--ga-hive-min-h); margin: var(--ga-hive-bleed); }
+.ga-hive { position: absolute; inset: 0; }
 /* El ángulo subjetivo: la perspectiva va acá y la inclinación en el tablero, así la cámara sigue siendo un paneo
    plano del viewBox y las dos cosas no se pelean. */
 .ga-hive-stage { position: absolute; inset: 0; perspective: var(--ga-hive-perspective); perspective-origin: 50% var(--ga-hive-eye); }
 .ga-hive-board { display: block; width: 100%; height: 100%; transform: rotateX(var(--ga-hive-tilt)) scale(var(--ga-hive-zoom)); transform-origin: 50% 54%; }
 
 /* El panal de fondo: las celdas donde todavía no hay nada, apenas marcadas. */
-.ga-hive-empty { fill: none; stroke: var(--ga-hive-grid); stroke-width: var(--ga-hive-grid-w); }
 
-/* El centro y los géneros comparten cuerpo: la cara del hexágono y su borde. */
-.ga-hive-hub polygon, .ga-hive-cell polygon {
-  fill: var(--ga-hive-face); stroke: var(--ga-hive-edge); stroke-width: var(--ga-hive-edge-w);
-  transition: fill var(--ga-hive-time), stroke var(--ga-hive-time);
-}
+/* Every hexagon is the same piece, <ga-hive-hex> (components/ga/HiveHex.ts). Here only its place and when it is lit: the pointer or the
+   keyboard on its button, an open genre, the game the search led to. The piece does the rest (edge, glow, symbol) with --ga-hive-lit. */
+.ga-hive-piece { overflow: visible; pointer-events: none; }
+ga-hive-hex { width: 100%; height: 100%; }
+.ga-hive-cell, .ga-hive-game { --ga-hive-face-now: var(--ga-hive-face); }
+.ga-hive-cell:hover, .ga-hive-game:hover { --ga-hive-face-now: var(--ga-hive-face-hover); }
+.ga-hive-genre.is-open .ga-hive-cell { --ga-hive-face-now: var(--ga-hive-face-on); }
+.ga-hive-cell:hover ga-hive-hex, .ga-hive-game:hover ga-hive-hex,
+.ga-hive-cell:has(button:focus-visible) ga-hive-hex, .ga-hive-game:has(button:focus-visible) ga-hive-hex,
+.ga-hive-genre.is-open ga-hive-hex, .ga-hive-game.is-found ga-hive-hex { --ga-hive-lit: 1; }
 /* El clic y el foco los toma un botón con forma de hexágono (LibraryHive.tsx: `hit`). En un elemento del SVG,
    Chromium dibuja su propio anillo de foco rectangular y no hay CSS que lo apague; en un botón de HTML sí, y el
    recorte deja el área sensible con la forma del hexágono (Seba, 2026-11-22). */
@@ -26,20 +30,7 @@
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 }
 .ga-hive-hit button:focus, .ga-hive-hit button:focus-visible { outline: none; }
-/* Lo que marca el foco es el propio hexágono, no un recuadro. */
-.ga-hive-hub:has(button:focus-visible) polygon, .ga-hive-cell:has(button:focus-visible) polygon { stroke: var(--ga-hive-on); }
-.ga-hive-game:has(button:focus-visible) { filter: none; }
-.ga-hive-game:has(button:focus-visible) .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
-.ga-hive-hub:hover polygon, .ga-hive-cell:hover polygon { fill: var(--ga-hive-face-hover); stroke: var(--ga-hive-on); }
-.ga-hive-genre.is-open .ga-hive-cell polygon { fill: var(--ga-hive-face-on); stroke: var(--ga-hive-on); }
 
-/* El símbolo del género, encendido: la copia de abajo va desenfocada y hace el halo (el bloom), la de arriba es el
-   dibujo. Las dos crecen juntas al pasar el puntero, que es lo único que se mueve de la celda. */
-.ga-hive-sym { transform-box: fill-box; transform-origin: center; transform: scale(1); transition: transform var(--ga-hive-time) ease-out; }
-.ga-hive-cell:hover .ga-hive-sym, .ga-hive-cell:focus-visible .ga-hive-sym { transform: scale(var(--ga-hive-sym-grow)); }
-.ga-hive-sym-glow { filter: blur(var(--ga-hive-bloom)); opacity: var(--ga-hive-bloom-a); }
-.ga-hive-sym-art { opacity: var(--ga-hive-sym-a); }
-.ga-hive-cell:hover .ga-hive-sym-glow { opacity: var(--ga-hive-bloom-on); }
 /* El marco de vidrio: va encima de todo menos del texto, y no toma el puntero. */
 .ga-hive-frame { opacity: var(--ga-hive-frame-a); pointer-events: none; mix-blend-mode: screen; }
 .ga-hive-cell:hover .ga-hive-frame { opacity: var(--ga-hive-frame-on); }
@@ -61,19 +52,6 @@
    puntero toma color, se adelanta y recién ahí aparece su nombre (Seba, 2026-11-22). */
 .ga-hive-game { transition: filter var(--ga-hive-time); filter: saturate(var(--ga-hive-dull)) brightness(var(--ga-hive-dim)); }
 .ga-hive-game:hover { filter: none; }
-.ga-hive-game-inner, .ga-hive-game-glass { pointer-events: none; }
-.ga-hive-inner-mid { stop-color: var(--ga-hive-inner); stop-opacity: 0; }
-.ga-hive-inner-edge { stop-color: var(--ga-hive-inner); stop-opacity: var(--ga-hive-inner-a); }
-.ga-hive-glass-top { stop-color: var(--ga-hive-sheen); stop-opacity: var(--ga-hive-sheen-a); }
-.ga-hive-glass-bottom { stop-color: var(--ga-hive-sheen); stop-opacity: 0; }
-/* Sin `fill` acá: lo pone el degradé con los colores del borde de la carátula (LibraryHive.tsx). Una regla
-   de CSS le gana al atributo del SVG, y por eso el relleno se veía oscuro aunque el color estuviera bien. */
-.ga-hive-game:not(:has(.ga-hive-art)) .ga-hive-game-back { fill: var(--ga-hive-face); }
-/* A logo has no cover to take colours from: it sits on the palette's own tone (--ga-hive-logo-back). */
-.ga-hive-game:has(.ga-hive-logo) .ga-hive-game-back { fill: var(--ga-hive-logo-back); }
-.ga-hive-game-edge { fill: none; stroke: var(--ga-hive-edge); stroke-width: var(--ga-hive-edge-w); transition: stroke var(--ga-hive-time); }
-.ga-hive-game:hover .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
-.ga-hive-game image { opacity: var(--ga-hive-art); }
 
 
 /* Personalizar: una fila por hexágono y los géneros como fichas (GaSmoke, que es para esto: corto y finito). */
@@ -119,7 +97,6 @@
 /* El juego al que llevó el buscador queda señalado: a color, con el borde encendido y su nombre puesto, hasta que se
    escriba otra cosa. Sin esto, llegar al hexágono y no saber cuál era no servía de nada (Seba, 2026-11-27). */
 .ga-hive-game.is-found { filter: none; }
-.ga-hive-game.is-found .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
 
 /* La lista de a dónde ir: apoyada al costado derecho de la vista, por encima del panal. */
 .ga-hive-find {
@@ -150,3 +127,37 @@
 body.ga-hive-on .ga-library-pills,
 body.ga-hive-on .ga-strip-info,
 body.ga-hive-on .library-catalog-filter-actions { display: none !important; }
+
+/* Los géneros que no son el abierto se apagan, de los más cerca del abierto a los más lejos; al volver, reaparecen. */
+.ga-hive-genre { transform-box: fill-box; transform-origin: center; transition: opacity var(--ga-hive-away-time) ease, transform var(--ga-hive-away-time) ease; }
+.ga-hive-genre.is-away { opacity: 0; transform: scale(var(--ga-hive-away-scale)); pointer-events: none; transition-delay: calc(var(--ga-hive-away) * var(--ga-hive-away-step)); }
+/* El género abierto: su nombre y debajo «Volver» con la flecha. */
+.ga-hive-back { color: var(--ga-hive-ink); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; opacity: var(--ga-hive-back-a); }
+/* Los juegos nacen en el lugar de los géneros que se apagaron, uno tras otro. */
+.ga-hive-game { transform-box: fill-box; transform-origin: center; animation: ga-hive-game-in var(--ga-hive-away-time) ease-out both; animation-delay: calc(var(--ga-hive-i) * var(--ga-hive-game-step) + var(--ga-hive-game-wait)); }
+@keyframes ga-hive-game-in { from { opacity: 0; transform: scale(var(--ga-hive-away-scale)); } }
+
+/* El fondo de la pantalla entera: un degradé circular verde oscuro, un poco más claro en el centro y casi negro en las esquinas. */
+/* The table of the play screens is the page's own background (--ga-play-table): behind the hive it is black, and the light is drawn in the board. */
+body.ga-hive-on { --ga-play-table: #000; }
+.ga-hive-light { pointer-events: none; }
+.ga-hive-light-centre { stop-color: var(--ga-hive-light-centre); }
+.ga-hive-light-mid { stop-color: var(--ga-hive-light-mid); }
+.ga-hive-light-edge { stop-color: var(--ga-hive-light-edge); }
+/* The empty hexagons fade out as they get away from the active one. */
+.ga-hive-empty { transition: opacity .8s ease; }
+
+/* Edit mode (the pencil): a bar says what to do, and the games' hexagons look touchable. */
+.ga-hive-editbar { position: absolute; left: 50%; bottom: var(--ga-hive-find-top); z-index: 1; transform: translateX(-50%); display: flex; align-items: center; gap: var(--ga-hive-row-gap); padding: var(--ga-hive-find-row-pad) var(--ga-hive-find-pad); border: var(--ga-nav-line-w) solid var(--ga-card-ring); border-radius: var(--ga-card-radius); background: var(--ga-card-bg); color: var(--ga-muted); font: var(--ga-label-font); }
+.ga-hive[data-editing] .ga-hive-game ga-hive-hex { --ga-hive-lit: .55; }
+
+/* The watermark: the hero image of the game, seen through the free hexagons at the side of the games. */
+.ga-hive-mark, .ga-hive-mark-bg { pointer-events: none; }
+.ga-hive-mark image, .ga-hive-mark-bg image, .ga-hive-mark-ext { filter: var(--ga-hive-mark-filter); }
+/* Towards the far edge the picture gets its colour back: this layer is the same picture, fading in with a ramp. */
+.ga-hive-mark image.ga-hive-mark-colour { filter: var(--ga-hive-mark-filter-colour); }
+.ga-hive-mark-bg { opacity: var(--ga-hive-mark-bg-a); animation: ga-hive-mark-in var(--ga-hive-mark-in) ease both; }
+.ga-hive-mark { opacity: var(--ga-hive-mark-a); animation: ga-hive-mark-in var(--ga-hive-mark-in) ease both; }
+.ga-hive-glass { pointer-events: none; }
+.ga-hive-free { opacity: var(--ga-hive-free-a); }
+@keyframes ga-hive-mark-in { from { opacity: 0; } }
