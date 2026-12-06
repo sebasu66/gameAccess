@@ -5,6 +5,8 @@ import { GaButton } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
 import { requestParentKey } from "./accessRole";
 import McpOnline from "./McpOnline";
+import { beginMcpWork } from "./mcp/activity";
+import { BUDDIES, BUDDY_SOUNDS, buddyArt, setBuddy, setBuddySound, useBuddy, useBuddySound } from "./mcp/buddy";
 import "./mcp-settings.css";
 
 interface McpState { enabled: boolean; running: boolean; port: number; url: string; confirm: boolean; developer: boolean; error: string }
@@ -25,6 +27,8 @@ export default function McpSettings() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [copied, setCopied] = useState("");
+  const buddy = useBuddy();
+  const buddySound = useBuddySound();
 
   const refresh = useCallback(async () => {
     if (!hasTauri()) { setState({ enabled: false, running: false, port: 38160, url: "http://127.0.0.1:38160/mcp", confirm: true, developer: false, error: "" }); return; }
@@ -79,6 +83,27 @@ export default function McpSettings() {
     </div>
 
     <McpOnline />
+
+    <div className="ga-settings-group ga-mcp-card ga-mcp-buddy">
+      <div className="ga-mcp-text">
+        <span className="ga-label">{t("mcpBuddyTitle")}</span>
+        <p className="ga-hint">{t("mcpBuddyHint")}</p>
+      </div>
+      <div className="ga-mcp-actions">
+        {BUDDIES.map(id => <button key={id} type="button" className="ga-settings-choice ga-mcp-buddy-choice" aria-pressed={buddy === id} onClick={() => setBuddy(id)}>
+          <img src={buddyArt(id, "idle")} alt="" draggable={false} />{t(`mcpBuddy_${id}`)}
+        </button>)}
+        <button type="button" className="ga-settings-choice" aria-pressed={buddy === "off"} onClick={() => setBuddy("off")}>{t("mcpBuddy_off")}</button>
+        <GaButton disabled={buddy === "off"} onClick={() => { const end = beginMcpWork("library_search", "Search the library"); window.setTimeout(() => end(true), 2600); }}>{t("mcpBuddyTest")}</GaButton>
+      </div>
+      <div className="ga-mcp-text">
+        <span className="ga-label">{t("mcpBuddySoundTitle")}</span>
+        <p className="ga-hint">{t("mcpBuddySoundHint")}</p>
+      </div>
+      <div className="ga-mcp-actions">
+        {BUDDY_SOUNDS.map(id => <button key={id} type="button" className="ga-settings-choice" aria-pressed={buddySound === id} disabled={buddy === "off"} onClick={() => setBuddySound(id)}>{t(`mcpBuddySound_${id}`)}</button>)}
+      </div>
+    </div>
 
     {state.enabled ? <>
       <div className="ga-settings-group ga-mcp-card">

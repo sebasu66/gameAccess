@@ -56,15 +56,17 @@ export async function callTool(name: string, args: Record<string, unknown> = {},
   const tool = registry.get(name);
   if (!tool || (tool.developer && !developer)) return { content: [{ type: "text", text: tool ? `${name} is a developer tool: turn them on in Game Access › Settings › AI control.` : `Unknown tool: ${name}` }], isError: true };
   const end = beginMcpWork(tool.name, tool.title);
+  let ok = false;
   try {
     const result = await tool.run(args ?? {});
+    ok = true;
     if (result instanceof ToolContent) return { content: result.content };
     const structured = result && typeof result === "object" && !Array.isArray(result) ? result as Record<string, unknown> : { result };
     return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured };
   } catch (failure) {
     return { content: [{ type: "text", text: failureText(failure) }], isError: true };
   } finally {
-    end();
+    end(ok);
   }
 }
 

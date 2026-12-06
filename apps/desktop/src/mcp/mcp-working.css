@@ -1,9 +1,29 @@
-/* The card of what the AI is running (McpWorking.tsx): layout only. The card itself is ActivityCard's; sizes = base variables, colours = the flavor's roles. */
-.ga-ai-working {
-  position: fixed; z-index: var(--ga-toast-ask-layer); inset-inline: 0; margin-inline: auto; pointer-events: none;
-  bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-ai-working-bottom)); width: min(var(--ga-toast-w), calc(100vw - 2 * var(--ga-toast-edge)));
-  animation: ga-ai-working-in var(--ga-note-in) ease both;
+/* The robot of what the AI is running (McpWorking.tsx): layout only. Sizes and times = base variables, colours = the flavor's roles.
+   The box ends at the inner edge of the window frame and clips what goes past it, so the robot comes out from behind the edge. */
+.ga-ai-buddy {
+  position: fixed; z-index: var(--ga-toast-ask-layer); right: var(--ga-frame-right, 0px); bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-ai-buddy-bottom));
+  display: flex; align-items: flex-end; gap: var(--ga-space-1); overflow: hidden; pointer-events: none; padding: var(--ga-space-3) 0 var(--ga-space-1) var(--ga-space-3);
 }
-.ga-ai-working .ga-note-text { display: block; }
-.ga-ai-working-command { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ga-orange-ink); font: var(--ga-label-font); font-family: var(--ga-mono-family); }
-@keyframes ga-ai-working-in { from { opacity: 0; transform: translateY(var(--ga-space-2)); } }
+.ga-ai-buddy-art { flex: none; display: block; width: var(--ga-ai-buddy-size); height: var(--ga-ai-buddy-size); object-fit: contain; user-select: none;
+  transform: translateX(var(--ga-ai-buddy-tuck)); transition: transform var(--ga-ai-buddy-leave) ease-in; animation: ga-ai-buddy-in var(--ga-ai-buddy-enter) cubic-bezier(.2, 1.2, .4, 1) both; }
+.ga-ai-buddy[data-out] .ga-ai-buddy-art { transform: translateX(100%); animation: none; }
+.ga-ai-buddy[data-phase="running"] .ga-ai-buddy-art { animation: ga-ai-buddy-in var(--ga-ai-buddy-enter) cubic-bezier(.2, 1.2, .4, 1) both, ga-ai-buddy-work var(--ga-ai-buddy-beat) ease-in-out var(--ga-ai-buddy-enter) infinite; }
+.ga-ai-buddy[data-phase="ok"] .ga-ai-buddy-art { animation: ga-ai-buddy-hop var(--ga-ai-buddy-beat) ease-out; }
+.ga-ai-buddy[data-phase="error"] .ga-ai-buddy-art { animation: ga-ai-buddy-shake var(--ga-ai-buddy-beat) ease-in-out; }
+.ga-ai-buddy-plate {
+  display: grid; gap: var(--ga-space-1); align-self: center; min-width: var(--ga-ai-buddy-plate-min-w); max-width: var(--ga-ai-buddy-plate-w); padding: var(--ga-space-2) var(--ga-space-3);
+  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-smart-glass-a); backdrop-filter: blur(var(--ga-ai-buddy-blur));
+  transition: opacity var(--ga-ai-buddy-leave) ease, transform var(--ga-ai-buddy-leave) ease;
+}
+.ga-ai-buddy[data-out] .ga-ai-buddy-plate { opacity: 0; transform: translateX(var(--ga-space-3)); }
+.ga-ai-buddy-who { color: var(--ga-muted); font: var(--ga-label-font); letter-spacing: .14em; text-transform: uppercase; }
+.ga-ai-buddy-status { color: var(--ga-white); font: var(--ga-hint-font); }
+.ga-ai-buddy[data-phase="ok"] .ga-ai-buddy-status { color: var(--ga-nav-ok); }
+.ga-ai-buddy[data-phase="error"] .ga-ai-buddy-status { color: var(--ga-nav-bad); }
+.ga-ai-buddy[data-phase="waiting"] .ga-ai-buddy-status { color: var(--ga-orange-ink); }
+.ga-ai-buddy-command { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ga-orange-ink); font: var(--ga-label-font); font-family: var(--ga-mono-family); }
+@keyframes ga-ai-buddy-in { from { transform: translateX(100%); } }
+@keyframes ga-ai-buddy-work { 50% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-1) * -.5)); } }
+@keyframes ga-ai-buddy-hop { 40% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-2) * -1)); } }
+@keyframes ga-ai-buddy-shake { 20%, 60% { transform: translateX(calc(var(--ga-ai-buddy-tuck) - var(--ga-space-1))); } 40%, 80% { transform: translateX(calc(var(--ga-ai-buddy-tuck) + var(--ga-space-1))); } }
+@media (prefers-reduced-motion: reduce) { .ga-ai-buddy-art, .ga-ai-buddy[data-phase] .ga-ai-buddy-art { animation: none; } }

@@ -10,3 +10,7 @@
 .ga-mcp-clients { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
 /* The old settings sheet gives every group its own margins; in the list only the list's gap counts. */
 .ga-mcp-clients > .ga-settings-group { margin: 0; }
+
+/* The companion of the AI (mcp/McpWorking.tsx): the three drawings to choose from, each with its picture. */
+.ga-mcp-buddy-choice { display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+.ga-mcp-buddy-choice img { width: var(--ga-ai-buddy-pick); height: var(--ga-ai-buddy-pick); object-fit: contain; }
