@@ -1,0 +1,7 @@
+/* Ghost (Ghost.tsx): layout only. How blurred and how faint = base variables; colours = the flavor's roles. */
+.ga-ghost { display: grid; gap: var(--ga-space-2); margin: 0; min-width: 0; }
+.ga-ghost-caption { color: var(--ga-hud); font: var(--ga-label-font); letter-spacing: .2em; text-transform: uppercase; }
+.ga-ghost-body { min-width: 0; filter: blur(var(--ga-ghost-blur)); opacity: var(--ga-ghost-a); pointer-events: none; user-select: none; }
+.ga-ghost-body * { pointer-events: none; }
+/* The cover of a game that is not there: the colours of the flavor, in a soft slant. */
+.ga-ghost-art { display: block; width: 100%; height: 100%; background: linear-gradient(160deg, color-mix(in srgb, var(--ga-orange) 45%, var(--ga-bg)) 0, color-mix(in srgb, var(--ga-hud) 30%, var(--ga-bg)) 55%, color-mix(in srgb, var(--ga-orange) 18%, var(--ga-bg)) 100%); }

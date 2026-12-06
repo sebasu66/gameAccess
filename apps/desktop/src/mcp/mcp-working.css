@@ -1,0 +1,9 @@
+/* The card of what the AI is running (McpWorking.tsx): layout only. The card itself is ActivityCard's; sizes = base variables, colours = the flavor's roles. */
+.ga-ai-working {
+  position: fixed; z-index: var(--ga-toast-ask-layer); inset-inline: 0; margin-inline: auto; pointer-events: none;
+  bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-ai-working-bottom)); width: min(var(--ga-toast-w), calc(100vw - 2 * var(--ga-toast-edge)));
+  animation: ga-ai-working-in var(--ga-note-in) ease both;
+}
+.ga-ai-working .ga-note-text { display: block; }
+.ga-ai-working-command { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ga-orange-ink); font: var(--ga-label-font); font-family: var(--ga-mono-family); }
+@keyframes ga-ai-working-in { from { opacity: 0; transform: translateY(var(--ga-space-2)); } }

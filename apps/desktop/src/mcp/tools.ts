@@ -4,6 +4,8 @@
  * disagree. Names, descriptions and answers are in English for the AI; it talks to the player in their language.
  */
 
+import { beginMcpWork } from "./activity";
+
 /** A JSON Schema for a tool's arguments (MCP `inputSchema`). */
 export type JsonSchema = { type: "object"; properties: Record<string, unknown>; required?: string[]; additionalProperties?: boolean };
 
@@ -53,6 +55,7 @@ export function listTools(developer = false) {
 export async function callTool(name: string, args: Record<string, unknown> = {}, developer = false) {
   const tool = registry.get(name);
   if (!tool || (tool.developer && !developer)) return { content: [{ type: "text", text: tool ? `${name} is a developer tool: turn them on in Game Access › Settings › AI control.` : `Unknown tool: ${name}` }], isError: true };
+  const end = beginMcpWork(tool.name, tool.title);
   try {
     const result = await tool.run(args ?? {});
     if (result instanceof ToolContent) return { content: result.content };
@@ -60,6 +63,8 @@ export async function callTool(name: string, args: Record<string, unknown> = {},
     return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured };
   } catch (failure) {
     return { content: [{ type: "text", text: failureText(failure) }], isError: true };
+  } finally {
+    end();
   }
 }
 

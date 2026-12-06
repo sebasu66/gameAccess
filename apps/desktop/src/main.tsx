@@ -32,6 +32,7 @@ import { repairShortcutIcons } from "./shortcutIcons";
 import { startSteamGuide } from "./steamGuide";
 import { startSmokeStage } from "./components/ga/smokeStage";
 import { startMcpBridge } from "./mcp/bridge";
+import McpWorking from "./mcp/McpWorking";
 import AccessPass, { AccountBadge } from "./AccessPass";
 import { PluginIndicator } from "./PluginIndicator";
 import PixelAppearance from "./PixelAppearance";
@@ -188,7 +189,7 @@ void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => 
     ReactDOM.createRoot(root).render(<><GameLibraryManager embedded onClose={() => undefined} /><GaNotice /></>);
   } else ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <WindowChrome /><PixelAppearance /><AmbientBackground /><ActivityConsole /><GaNotice /><AutoScrollbars /><ParentKeyDialog /><CentralDialogView /><NativeAccessBoundary />
+      <WindowChrome /><PixelAppearance /><AmbientBackground /><ActivityConsole /><GaNotice /><McpWorking /><AutoScrollbars /><ParentKeyDialog /><CentralDialogView /><NativeAccessBoundary />
       <AppCrashBoundary><UpdateGate><ActivationGate><RuntimeGate><CatalogShell /></RuntimeGate></ActivationGate></UpdateGate></AppCrashBoundary>
     </React.StrictMode>,
   );
