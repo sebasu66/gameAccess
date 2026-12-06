@@ -1325,7 +1325,6 @@ export const en: Record<keyof typeof es, string> = {
   languageNameEs: "Español",
   languageNameEn: "English",
   spotlightLabel: "Featured on Steam",
-  spotlightFeatured: "Featured on Steam",
   spotlightNew: "New on Steam",
   spotlightToday: "New on Steam · today",
   spotlightOneDay: "New on Steam · 1 day ago",

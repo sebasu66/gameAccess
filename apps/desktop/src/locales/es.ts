@@ -1323,7 +1323,6 @@ export const es = {
   languageNameEs: "Español",
   languageNameEn: "English",
   spotlightLabel: "Destacados en Steam",
-  spotlightFeatured: "Destacado en Steam",
   spotlightNew: "Nuevo en Steam",
   spotlightToday: "Nuevo en Steam · hoy",
   spotlightOneDay: "Nuevo en Steam · hace 1 día",

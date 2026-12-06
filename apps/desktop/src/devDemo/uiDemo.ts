@@ -89,9 +89,6 @@ export const demoCatalog: CatalogGame[] = /* @__PURE__ */ Array.from({ length: M
   return copy ? { ...base, id: base.id * 1000 + copy, name: `${base.name} ${copy + 1}`, slug: `${base.slug}-${copy + 1}` } : base;
 });
 
-/** What the sample Steam store features (catalog banner); 999999 is a featured game the catalog does not have. */
-export const demoFeaturedAppIds = [553850, 999999, 1245620, 1086940, 2215430, 1091500, 1174180];
-
 /**
  * La biblioteca del jugador de muestra: **dos de cada tres juegos del catálogo** (Seba, 2026-11-28). Antes eran
  * nueve, y con nueve juegos la grilla, los mazos y la colmena no se miden: ningún mazo llegaba a tener cuerpo y

@@ -71,8 +71,7 @@ export async function edgeColors(url: string, inset = 0, aspect?: number, steps 
 }
 
 /**
- * Banner at the top of the catalog: the games the Steam store features now (or, without them, the ones that came out
- * these days), one at a time. The slides (game and a wide image that really loads) are fetched early
+ * Banner at the top of the catalog: the games that came out lately, the most played first, one at a time. The slides (game and a wide image that really loads) are fetched early
  * (spotlightSlides.ts), so the banner is complete when the catalog appears. The visible layer is never replaced (no flicker); the title enters letter by letter.
  */
 export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: CatalogGame) => boolean; onOpen: (game: CatalogGame) => void }) {
@@ -194,7 +193,7 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
 
   if (!game) return null;
   const days = daysSinceRelease(game.release_date);
-  const eyebrow = slide.featured ? t("spotlightFeatured") : days === null ? t("spotlightNew") : days === 0 ? t("spotlightToday") : days === 1 ? t("spotlightOneDay") : t("spotlightDays", { days });
+  const eyebrow = days === null ? t("spotlightNew") : days === 0 ? t("spotlightToday") : days === 1 ? t("spotlightOneDay") : t("spotlightDays", { days });
   return (
     <section ref={root} className="ga-spotlight" aria-label={t("spotlightLabel")} onPointerMove={drift}>
       {layers.map((url, layer) => url ? <div key={layer} className="ga-spotlight-layer" data-url={url} data-front={layer === front || undefined}><i className="ga-spotlight-wash" /><div className="ga-spotlight-art"><img className="ga-spotlight-image" src={url} alt="" /><i className="ga-spotlight-wash-right" /></div></div> : null)}
