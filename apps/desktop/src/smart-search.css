@@ -21,6 +21,3 @@
 .ga-smart-critics { margin: 0; color: var(--ga-muted); font: var(--ga-hint-font); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ga-smart-similar { display: flex; align-items: center; gap: var(--ga-space-1); margin: 0; color: var(--ga-orange-ink); font: var(--ga-hint-font); }
 .ga-smart-rate { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); margin-top: var(--ga-space-1); }
-/* The drawing of a result (the screen while the AI has sent nothing): the cover's outline at the card's proportion and the panel's boxes stacked beside it. */
-.ga-smart-bp-cover { align-self: start; aspect-ratio: var(--ga-smart-bp-ratio); }
-.ga-smart-bp-panel { display: grid; gap: var(--ga-space-1); min-width: 0; }

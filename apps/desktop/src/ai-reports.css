@@ -84,13 +84,6 @@
 }
 /* The drawing of a report (the screen while the AI has sent nothing): the rail of saved reports and, beside it, the page's 12-column grid. */
 .ga-reports-empty { align-content: start; }
-.ga-report-bp .ga-blueprint-paper { display: grid; grid-template-columns: var(--ga-report-rail-w) minmax(0, 1fr); gap: var(--ga-space-3); }
-.ga-report-bp-rail { position: relative; display: grid; align-content: start; gap: var(--ga-space-1); padding-top: var(--ga-space-3); }
-.ga-report-bp-rail > .ga-blueprint-label { top: 0; left: 0; }
-.ga-report-bp-page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ga-space-2); min-width: 0; }
-.ga-report-bp-title { grid-column: 1 / -1; }
-.ga-report-bp-cover { grid-column: 1 / span 3; min-height: var(--ga-report-bp-cover-h); }
-.ga-report-bp-trailer { grid-column: 4 / -1; aspect-ratio: 16 / 9; }
-.ga-report-bp-half { grid-column: span 6; }
-.ga-report-bp-full { grid-column: 1 / -1; }
-@media (max-width: 1100px) { .ga-report-bp .ga-blueprint-paper { grid-template-columns: minmax(0, 1fr); } .ga-report-bp-rail { display: none; } }
+
+/* The drawing of what a report will look like (the screen while the AI has sent nothing): the whole screen, out of focus; it keeps its own room. */
+.ga-report-ghost .ga-reports { min-height: 0; height: auto; }

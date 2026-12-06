@@ -2,7 +2,7 @@ import { ArrowRight, Trash2, ThumbsDown, ThumbsUp, Play, Sparkles, ExternalLink 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadDetails } from "./api";
 import { setAppScreen } from "./appScreen";
-import { GaBlueprint, GaBlueprintBox, GaBlueprintLines, GaBlueprintPills } from "./components/ga/Blueprint";
+import { GaGhost } from "./components/ga/Ghost";
 import { GaButton } from "./components/ga/Buttons";
 import { GaTags, type GaTagItem } from "./components/ga/Tags";
 import { playModes } from "./gameModes";
@@ -158,6 +158,48 @@ function Report({ pick, preference, onRate, onOpenGame }: { pick: McpSuggestion;
 }
 
 /**
+ * What the screen will look like once the AI writes a report, drawn with the real pieces and made-up content, out of focus
+ * (components/ga/Ghost.tsx): the list of reports on the left and, on the right, the open one with its panels. No game in it.
+ */
+const GHOST_AFFINITY = 86;
+function ReportGhost() {
+  const { t } = useI18n();
+  const name = t("smartGhostName"), text = t("smartGhostWhy"), critics = t("smartGhostCritics");
+  const tags = (labels: string[]): GaTagItem[] => labels.map(label => ({ key: label, label }));
+  return <section className="ga-reports">
+    <nav className="ga-report-rail">
+      <h3 className="ga-report-rail-title">{t("aiReportsTitle")}</h3>
+      <ul>{[0, 1, 2].map(item => <li key={item}>
+        <button type="button" className="ga-report-mini" aria-current={item === 0 || undefined} tabIndex={-1}>
+          <span className="ga-report-mini-art"><span className="ga-ghost-art" /></span>
+          <span><b>{name}</b><small>{`${t("smartGhostYear")} · ${GHOST_AFFINITY - item * 7}%`}</small>{item === 0 ? <i>{t("aiReportNew")}</i> : null}</span>
+        </button>
+      </li>)}</ul>
+    </nav>
+    <article className="ga-report">
+      <div className="ga-report-page">
+        <header className="ga-report-title-row" data-row="0">
+          <h3 className="ga-report-title">{name}</h3>
+          <p className="ga-report-sub">{text}</p>
+        </header>
+        <div className="ga-report-cover" data-row="0"><span className="ga-ghost-art" /></div>
+        <div className="ga-report-trailer" data-row="0"><span className="ga-ghost-art" /></div>
+        <Panel row={1} span={6} title={t("aiReportAffinity")} kicker={t("aiReportAffinityOf")}>
+          <div className="ga-report-affinity">
+            <div className="ga-report-ring" style={{ ["--ga-p" as string]: GHOST_AFFINITY }}><div><b>{`${GHOST_AFFINITY}%`}</b></div></div>
+            <div className="ga-report-axes">{[t("smartGhostTag1"), t("smartGhostTag2"), t("smartGhostTag3")].map((label, index) => <div key={label} className="ga-report-axis"><span>{label}</span><div className="ga-report-bar"><i style={{ width: `${GHOST_AFFINITY - index * 12}%` }} /></div><b>{GHOST_AFFINITY - index * 12}</b></div>)}</div>
+          </div>
+        </Panel>
+        <Panel row={1} span={6} title={t("aiReportWhy")}><p>{text}</p></Panel>
+        <Panel row={2} span={6} tone="good" title={t("aiStudyGood")}><p>{text}</p><p className="ga-report-numbers">{critics}</p></Panel>
+        <Panel row={2} span={6} tone="bad" title={t("aiStudyBad")}><p>{text}</p></Panel>
+        <Panel row={3} span={12} title={t("aiReportHow")}><GaTags items={tags([t("smartGhostMode1"), t("smartGhostMode2")])} label={t("aiStudyModes")} /></Panel>
+      </div>
+    </article>
+  </section>;
+}
+
+/**
  * Explorar › Sugerencias IA (Seba, 2026-12-04): the player's own AI studies a game and writes a report through the MCP
  * door. On the left, the list of reports (dated, with the affinity and "new" until opened); on the right the open one:
  * the game's art, big, with panels over it (affinity, why, good, bad, how it plays, pictures, videos, links) on a grid,
@@ -179,24 +221,7 @@ export default function AiReports({ onOpenGame, preferences, onPreference }: { o
   if (!current) return <section className="ga-reports-empty" aria-labelledby="ga-reports-title">
     <h3 id="ga-reports-title" className="ga-home-card-title"><Sparkles size={20} aria-hidden="true" />{t("aiSuggestTitle")}</h3>
     <p className="ga-hint">{t("aiSuggestEmpty")}</p>
-    <GaBlueprint caption={t("bpCaption")} className="ga-report-bp">
-      <div className="ga-report-bp-rail">
-        <span className="ga-blueprint-label">{t("bpRail")}</span>
-        {[0, 1, 2].map(item => <GaBlueprintBox key={item} label={`${t("bpReport")} ${item + 1}`} className="ga-report-bp-mini"><GaBlueprintLines sizes={["m", "s"]} /></GaBlueprintBox>)}
-      </div>
-      <div className="ga-report-bp-page">
-        <GaBlueprintBox label={t("bpTitle")} className="ga-report-bp-title"><GaBlueprintLines sizes={["m", "l"]} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("bpGame")} className="ga-report-bp-cover" />
-        <GaBlueprintBox label={t("aiReportTrailer")} className="ga-report-bp-trailer" />
-        <GaBlueprintBox label={t("aiReportAffinity")} className="ga-report-bp-half"><GaBlueprintLines sizes={["l", "m", "s"]} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("aiReportWhy")} className="ga-report-bp-half"><GaBlueprintLines sizes={["l", "l", "m"]} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("aiStudyGood")} tone="good" className="ga-report-bp-half"><GaBlueprintLines sizes={["l", "m"]} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("aiStudyBad")} tone="bad" className="ga-report-bp-half"><GaBlueprintLines sizes={["l", "m"]} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("aiReportHow")} className="ga-report-bp-half"><GaBlueprintPills count={3} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("aiReportWatch")} className="ga-report-bp-half"><GaBlueprintLines sizes={["l", "s"]} /></GaBlueprintBox>
-        <GaBlueprintBox label={t("aiReportMore")} className="ga-report-bp-full"><GaBlueprintPills count={2} /></GaBlueprintBox>
-      </div>
-    </GaBlueprint>
+    <GaGhost caption={t("bpCaption")} className="ga-report-ghost"><ReportGhost /></GaGhost>
   </section>;
   const clear = async () => {
     const sure = await confirmNotice({ title: t("aiSuggestClearTitle", { count: picks.length }), text: t("aiSuggestClearText"), confirmLabel: t("aiSuggestClear"), cancelLabel: t("noticeCancel"), kind: "danger" });
