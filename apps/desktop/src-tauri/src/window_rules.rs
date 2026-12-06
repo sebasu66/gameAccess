@@ -47,9 +47,63 @@ pub fn apply<R: Runtime>(window: &Window<R>) {
     let _ = (webview, wanted);
 }
 
+/// While the edge or corner is dragged, brings the window's rectangle (left, top, right, bottom) back inside the shapes
+/// the interface is drawn for (3:2 to 3.8:1). The edge being dragged gives way, so the window never takes a shape the
+/// rules would have to hide behind bands (Seba, 2026-12-04). `edge` is the WMSZ_* value of WM_SIZING.
+fn keep_shape(edge: u32, (left, top, right, bottom): (i32, i32, i32, i32)) -> (i32, i32, i32, i32) {
+    let (w, h) = (f64::from(right - left), f64::from(bottom - top));
+    if w <= 0.0 || h <= 0.0 { return (left, top, right, bottom); }
+    let shape = w / h;
+    if (NARROWEST..=WIDEST).contains(&shape) { return (left, top, right, bottom); }
+    let target = shape.clamp(NARROWEST, WIDEST);
+    let (mut l, mut t, mut r, mut b) = (left, top, right, bottom);
+    // Dragging a side edge: the height follows. Dragging the top or bottom: the width follows. A corner: the height follows.
+    let by_width = matches!(edge, 1 | 2 | 4 | 5 | 7 | 8);
+    if by_width {
+        let height = (w / target).round() as i32;
+        if matches!(edge, 3 | 4 | 5) { t = bottom - height; } else { b = top + height; }
+    } else {
+        let width = (h * target).round() as i32;
+        if matches!(edge, 1 | 4 | 7) { l = right - width; } else { r = left + width; }
+    }
+    (l, t, r, b)
+}
+
+#[cfg(windows)]
+unsafe extern "system" fn shape_proc(hwnd: windows::Win32::Foundation::HWND, message: u32, wparam: windows::Win32::Foundation::WPARAM, lparam: windows::Win32::Foundation::LPARAM, _id: usize, _data: usize) -> windows::Win32::Foundation::LRESULT {
+    use windows::Win32::UI::{Shell::DefSubclassProc, WindowsAndMessaging::WM_SIZING};
+    if message == WM_SIZING && lparam.0 != 0 {
+        let rect = &mut *(lparam.0 as *mut windows::Win32::Foundation::RECT);
+        let (l, t, r, b) = keep_shape(wparam.0 as u32, (rect.left, rect.top, rect.right, rect.bottom));
+        rect.left = l; rect.top = t; rect.right = r; rect.bottom = b;
+    }
+    DefSubclassProc(hwnd, message, wparam, lparam)
+}
+
+/// Makes dragging the window's edges respect the shapes above. Snapping and maximizing skip the resize handles, so
+/// `apply` still keeps the view inside them for those.
+pub fn lock_shape<R: Runtime>(window: &Window<R>) {
+    #[cfg(windows)]
+    if let Ok(hwnd) = window.hwnd() {
+        unsafe { let _ = windows::Win32::UI::Shell::SetWindowSubclass(hwnd, Some(shape_proc), 0x6761, 0); }
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dragging_keeps_the_window_inside_the_shapes() {
+        // Too square by dragging the right edge: the height gives way (bottom edge moves).
+        assert_eq!(keep_shape(2, (0, 0, 1000, 1000)), (0, 0, 1000, 667));
+        // Too square by dragging the bottom edge: the width grows.
+        assert_eq!(keep_shape(6, (0, 0, 1000, 1000)), (0, 0, 1500, 1000));
+        // Inside the shapes nothing moves.
+        assert_eq!(keep_shape(8, (0, 0, 1600, 900)), (0, 0, 1600, 900));
+    }
 
     #[test]
     fn a_wide_screen_is_used_whole() {

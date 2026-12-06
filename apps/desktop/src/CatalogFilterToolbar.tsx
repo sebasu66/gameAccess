@@ -12,6 +12,7 @@ import { useI18n } from "./i18n";
 import { GaIconButton } from "./components/ga/Buttons";
 import { GaSwitch } from "./components/ga/Switch";
 import { setAiSearchMode, useAiSearch } from "./aiSuggestions";
+import { OPENROUTER_ENABLED } from "./aiFlags";
 import { setHideOwned, useHideOwned } from "./hideOwned";
 import { OPEN_PREMIUM_EVENT } from "./PremiumEntry";
 
@@ -23,6 +24,7 @@ export function AiSearchSwitch() {
   const { t } = useI18n();
   const ai = useAiSearch();
   const tipId = useId();
+  if (!OPENROUTER_ENABLED) return null;
   const label = t("aiSearchLabel");
   if (!ai.plus) return <span className="ga-ai-gate">
     <GaSwitch label={label} checked={false} locked aria-describedby={tipId} onChange={() => undefined} />

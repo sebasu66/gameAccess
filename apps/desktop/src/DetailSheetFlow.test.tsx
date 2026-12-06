@@ -14,24 +14,14 @@ vi.mock("./CooptimusDetails", () => ({
   loadCooptimusDetails: async () => ({ state: "ready", online_players_max: 4 }),
   CoopFacts: () => <p>4 jugadores</p>,
 }));
-vi.mock("./aiSuggestions", async importOriginal => {
-  const actual = await importOriginal<typeof import("./aiSuggestions")>();
-  return {
-    ...actual,
-    aiWhy: () => null,
-    aiCompare: async () => "Comparte la exploración y el ritmo de tus partidas anteriores.",
-    aiAsk: async () => {
-      const { demoCatalog } = await import("./devDemo/uiDemo");
-      return { reply: "Encontré otra aventura con exploración y combates similares.", picks: [
-        { game: demoCatalog[1], why: "Combina exploración y combates." },
-      ] };
-    },
-    useAiSearch: () => ({ plus: true, connected: true, on: false }),
-    useTasteSignals: () => ({}),
-  };
+vi.mock("./catalogCache", async importOriginal => {
+  const actual = await importOriginal<typeof import("./catalogCache")>();
+  const { demoCatalog } = await import("./devDemo/uiDemo");
+  // A neighbour of the same genre: the related tab ranks what the catalog returns by what it shares.
+  return { ...actual, queryCatalogCache: async () => ({ total: 1, items: [{ ...demoCatalog[1], genres: demoCatalog[0].genres }] }) };
 });
 
-it("keeps the sidebar optional, routes co-op and related games to tabs, and renders both simulated AI replies", async () => {
+it("keeps the sidebar optional, routes co-op and related games to tabs, with no AI panel", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   const host = document.body.appendChild(document.createElement("div"));
@@ -50,20 +40,14 @@ it("keeps the sidebar optional, routes co-op and related games to tabs, and rend
     expect(Number(sheet.style.getPropertyValue("--ga-detail-pointer-x"))).toBeCloseTo(0.4);
     expect(Number(sheet.style.getPropertyValue("--ga-detail-pointer-y"))).toBeCloseTo(-0.3);
     expect(host.querySelector(".ga-sheet-extras")).toBeNull();
-    expect(host.querySelector(".ga-sheet-rows")?.textContent).toContain("App ID");
-    await act(async () => findButton(/Co-Optimus/i)!.click());
+    expect(host.querySelector("[role=tabpanel]")?.textContent).toContain("Release");
+    await act(async () => findButton(/^Detalles$|^Details$/i)!.click());
+    expect(host.querySelector("[role=tabpanel] .ga-sheet-rows")?.textContent).toContain("App ID");
     expect(host.querySelector("[role=tabpanel]")?.textContent).toContain("4 jugadores");
-    await act(async () => findButton(/Consultar IA|Ask AI/i)!.click());
-    expect(host.querySelector(".ga-sheet-panel.is-ai")).not.toBeNull();
-    await act(async () => findButton(/Se parece|like others/i)!.click());
-    expect(host.querySelector(".ga-sheet-extras")?.textContent).toContain("Comparte la exploración");
-    await act(async () => findButton(/Más como este|More like this/i)!.click());
-    expect(host.querySelector(".ga-sheet-extras")?.textContent).toContain("Encontré otra aventura");
     await act(async () => findButton(/Relacionados|Related games/i)!.click());
-    await act(async () => host.querySelector<HTMLButtonElement>(".ga-sheet-panels .ga-ai-pick")!.click());
-    expect(onOpenGame).toHaveBeenCalledWith(demoCatalog[1]);
-    await act(async () => findButton(/Consultar IA|Ask AI/i)!.click());
-    expect(host.querySelector(".ga-sheet-extras")).toBeNull();
+    await act(async () => host.querySelector<HTMLButtonElement>(".ga-sheet-tabs .ga-ai-pick")!.click());
+    expect(onOpenGame).toHaveBeenCalled();
+    expect(findButton(/Consultar IA|Ask AI/i)).toBeUndefined();
   } finally {
     await act(async () => root.unmount());
     host.remove();

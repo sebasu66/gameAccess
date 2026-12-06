@@ -8,7 +8,7 @@ import KidModePanel from "./KidModePanel";
 import AreaTabs, { AreaButtons } from "./AreaTabs";
 import DownloadsScreen from "./DownloadsScreen";
 import { startAutoFreeze } from "./autoFreeze";
-import { useParentalState } from "./ParentalControlSection";
+import { useEffectiveParentalPolicy } from "./ParentalControlSection";
 import RenderProbe from "./RenderProbe";
 import {invoke} from "@tauri-apps/api/core";
 import {listen} from "@tauri-apps/api/event";
@@ -366,7 +366,7 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
   useEffect(() => { if (getCatalogMode() === "digital") void recoverFreezes(); guardAppClose(); }, []);
 
   // The shelves are asked again when the parental policy changes (queryCatalogCache applies it).
-  const parentalPolicy = useParentalState().policy;
+  const parentalPolicy = useEffectiveParentalPolicy();
   useEffect(() => {
     if (loading) return;
     void queryCatalogCache({ sort_by: "release-date", sort_direction: "desc", limit: 10 })
@@ -705,7 +705,7 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
         <AreaTabs />
         <div className="catalog-header-controls" ref={setToolbarTarget} />
         <div className="topbar-actions ga-header-utilities">
-          <HomeScreen dockTarget={dockTarget} games={games} onOpenGame={openGame} /><AreaButtons dockTarget={dockTarget} /><DownloadsScreen games={games} onPlay={launchGame} onOpenGame={openGame} /><AppSettings dockTarget={dockTarget} /><KidModePanel dockTarget={dockTarget} />
+          <HomeScreen dockTarget={dockTarget} games={games} onOpenGame={openGame} preferences={preferences} onPreference={setPreference} /><AreaButtons dockTarget={dockTarget} /><DownloadsScreen games={games} onPlay={launchGame} onOpenGame={openGame} /><AppSettings dockTarget={dockTarget} /><KidModePanel dockTarget={dockTarget} />
         </div>
       </header>
 

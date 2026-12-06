@@ -109,6 +109,9 @@ function state(): KidState {
   return snapshot;
 }
 
+/** The same state without a hook (the AI's parental tools read it). */
+export const getKidState = (): KidState => state();
+
 export function useKidState(): KidState {
   return useSyncExternalStore(subscribe, state, state);
 }

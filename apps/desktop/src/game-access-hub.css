@@ -7,7 +7,7 @@
 .ga-hub-logo { width: calc(var(--ga-slant-cell) * .5); height: auto; opacity: .55; }
 .ga-hub-title, .ga-hub-lead { margin: 0; }
 .ga-hub-title { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-1); }
-.ga-hub-greet, .ga-hub-who { display: block; }
+.ga-hub-greet { display: block; }
 .ga-hub-brand { display: flex; flex-direction: column; gap: var(--ga-hub-brand-gap); width: var(--ga-hub-brand-w); }
 .ga-hub-word { display: block; width: 100%; height: auto; overflow: visible; }
 .ga-hub-lead { padding-top: var(--ga-space-1); }

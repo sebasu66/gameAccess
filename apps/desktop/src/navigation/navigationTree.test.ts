@@ -9,6 +9,7 @@ describe("árbol de navegación", () => {
     expect(NAVIGATION.map(mode => mode.id)).toEqual(["play", "explore", "manage"]);
     expect(NAVIGATION.map(mode => mode.sections.map(section => section.id))).toEqual([
       ["all", "decks", "hive", "collections"],
+      // Sin OpenRouter (aiFlags.ts) no están la búsqueda inteligente ni las sugerencias: esa IA va por el MCP.
       ["catalog", "smartSearch", "aiSuggestions", "tasteProfile", "newGames"],
       ["inventory", "downloads", "space"],
     ]);

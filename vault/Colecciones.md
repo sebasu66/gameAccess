@@ -241,3 +241,15 @@ Es el caso de referencia para la especificación y la primera maqueta:
 - **Al pasar el cursor, la barra se expande** y muestra la imagen completa, **sin salir de la diagonal**, con los botones de Jugar y alguno más.
 
 Nada más que eso: la gracia está en la diagonal y en que se expanda.
+
+---
+
+## Diseño de la página de una colección como JSON (Seba, 2026-12-05)
+
+La página de un mosaico se describe con **un documento JSON** (`collections/design.ts`): `{format, version, name, layout:"mosaico", grid, mosaic:{banner,left,right,grid}}`, con los mismos datos que cambia el editor (marcos con fondo, borde, tamaño y elementos con todas sus propiedades). Se guarda y se carga desde el inspector (grupo «Diseño en archivo» de la raíz) y **la IA lo escribe por MCP** sin tocar la pantalla.
+
+- **Archivos:** `%LOCALAPPDATA%\gameAccess\collections\designs\<nombre>.json` y las imágenes subidas en `...\collections\assets\` (`src-tauri/src/collection_designs.rs`; en la vista previa del navegador lo guarda en el almacenamiento de la página, `collections/designStore.ts`). Lo que se instala con la app y no se puede cambiar: los ejemplos y la guía, en `public/collection-designs/` (`index.json`, `carreras.json`, `minimo.json`, `GUIDE.md`).
+- **Imágenes:** `gallery:<juego>/<tipo>/<nombre>` (las de `src/assets/colecciones/`, que entran en el instalador) o `asset:<archivo>` (subidas). Una ruta de un archivo de una PC no viaja en un diseño.
+- **Herramientas MCP** (`mcp/designTools.ts`, sin modo desarrollador): `collection_design_guide` (leer primero), `collection_design_list`, `collection_design_get`, `collection_design_check`, `collection_design_set` (aplica a una colección o crea una, abre la página y devuelve `warnings`), `collection_asset_upload` y `collection_preview` (captura de la ventana).
+- **Cómo aprende la IA:** la guía la sirve la propia herramienta (versionada con la app, sirve a cualquier cliente MCP, no una skill aparte) más un ejemplo real: `carreras`, hecho solo con la galería incluida.
+- **Pendiente:** otros layouts (carreras con franjas, portada, domo) como plantillas del mismo árbol; efectos reales de la grilla de evento y fondo `game`/`image`; el paquete ZIP de [[Formato de paquetes de colección]] podría envolver este JSON más adelante.

@@ -16,7 +16,7 @@ import KidModePanel from "./KidModePanel";
 import ParentKeyDialog from "./ParentKeyDialog";
 import { getAppScreen, setAppScreen } from "./appScreen";
 import { setKidDraft, NEW_KID, resetKidMode } from "./kidMode";
-import { getAdminKey, resetAccessRoleForTests, setAdminKey, setPlusGraceDays, setPlusLapsed, settleKeyRequest } from "./accessRole";
+import { enterAsParent, getAdminKey, lockAsParent, resetAccessRoleForTests, setAdminKey, setPlusGraceDays, setPlusLapsed, settleKeyRequest } from "./accessRole";
 
 let root: Root; let host: HTMLDivElement;
 const panel = () => document.querySelector(".ga-kid-panel")!;
@@ -81,22 +81,20 @@ describe("Niños en casa", () => {
     expect(button(/Siguiente: filtro|Next: content filter/)!.disabled).toBe(true);
     await type(panel().querySelector<HTMLInputElement>(".ga-kid-step input")!, "perro");
     await press(/Siguiente: filtro|Next: content filter/);
-    // The key is kept only when the wizard finishes: leaving it halfway leaves nothing the opening asks for.
-    expect(getAdminKey()).toEqual({ enabled: false, length: 0 });
+    // The key is kept as soon as it is chosen (Seba, 2026-12-05): parental control is on with it, the child's account comes after.
+    expect(getAdminKey()).toEqual({ enabled: true, length: 5 });
     // 2. The filter takes the key's place: still one step on screen (the dialog does not grow) and step 1 is marked done.
     expect(panel().querySelectorAll(".ga-kid-step")).toHaveLength(1);
     expect(panel().querySelector(".ga-kid-step h3")!.textContent).toMatch(/Filtro de contenido|content filter/i);
     expect(panel().querySelectorAll(".ga-kid-progress .is-done")).toHaveLength(1);
-    // Back: step 1 again, with the word still typed; Back once more: the page that explains.
+    // Back: step 1 again, which says there is a key already; Back once more: the page that explains.
     await press(/^Atrás|^Back/);
-    expect(panel().querySelector<HTMLInputElement>(".ga-kid-step input")!.value).toBe("perro");
+    expect(panel().querySelector(".ga-kid-step input")).toBeNull();
     await press(/^Atrás|^Back/);
     expect(panel().querySelector(".ga-kid-step")).toBeNull();
     expect(panel().querySelector(".ga-kid-intro")).not.toBeNull();
-    // Start again: no key was kept, so it asks for it again, and the word is still there.
+    // Start again: the key exists, so the wizard goes straight to the filter.
     await press(/^Empezar|^Start/);
-    expect(panel().querySelector<HTMLInputElement>(".ga-kid-step input")!.value).toBe("perro");
-    await press(/Siguiente: filtro|Next: content filter/);
     await press(/Siguiente: la cuenta|Next: your child/);
     // 3. The account: Next waits for a valid name.
     expect(button(/Siguiente: sus juegos|Next: their games/)!.disabled).toBe(true);
@@ -162,23 +160,17 @@ describe("Niños en casa", () => {
     expect(text()).toMatch(/Hay cambios sin aplicar|not applied yet/);
   });
 
-  it("con la clave puesta, Control parental la pide al abrir y cancelar no entra", async () => {
+  it("con la clave puesta y sin haber entrado con ella, Control parental queda cerrado y no pide nada; con la clave abre", async () => {
     await open();
     await finishWizard();
-    await act(async () => { setAppScreen("games"); setAdminKey({ enabled: true, length: 5 }); });
-    // Changing screen is animated: the kids screen has to be gone before its button asks again.
+    await act(async () => { setAppScreen("games"); setAdminKey({ enabled: true, length: 5 }); lockAsParent(); });
     await act(async () => { await vi.waitFor(() => expect(getAppScreen()).toBe("games")); });
     const fab = () => document.querySelector<HTMLButtonElement>(".ga-kid-fab")!;
-    const dialog = () => document.querySelector('[role="alertdialog"]');
     await act(async () => { fab().click(); });
-    expect(dialog()?.textContent).toMatch(/clave de padre|parent's key/);
-    expect(document.querySelector(".ga-kid-panel")).toBeNull();
-    await act(async () => { [...dialog()!.querySelectorAll("button")].find(item => /Cancelar|Cancel/.test(item.textContent ?? ""))!.click(); });
-    expect(dialog()).toBeNull();
-    expect(document.querySelector(".ga-kid-panel")).toBeNull();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(getAppScreen()).toBe("games");
+    await act(async () => { enterAsParent(); });
     await act(async () => { fab().click(); });
-    await act(async () => { settleKeyRequest(true); });
-    expect(dialog()).toBeNull();
     await act(async () => { await vi.waitFor(() => expect(getAppScreen()).toBe("kids")); });
     expect(text()).toContain("Juan");
   });

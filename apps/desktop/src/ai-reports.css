@@ -1,0 +1,96 @@
+/* Explorar › Sugerencias IA (AiReports.tsx): layout only. Finish = the flavor's roles (--ga-hud*, --ga-report-*); sizes = base variables.
+   The report sits on a 12-column grid: one margin, one gutter, rows of panels of the same height, so everything aligns. */
+.ga-reports { display: grid; grid-template-columns: var(--ga-report-rail-w) minmax(0, 1fr); height: 100%; min-height: 0; }
+.ga-reports-empty { display: grid; gap: var(--ga-space-2); padding: var(--ga-space-3); }
+.ga-reports-empty .ga-home-card-title { color: var(--ga-orange-ink); }
+
+/* The list of reports. */
+.ga-report-rail { position: relative; z-index: 3; display: flex; flex-direction: column; gap: var(--ga-space-2); min-height: 0; overflow: auto; padding: var(--ga-space-4) var(--ga-space-2) var(--ga-space-3) var(--ga-space-4); background: linear-gradient(90deg, var(--ga-smart-glass-a) 0, var(--ga-smart-glass-b) 70%, transparent 100%); }
+.ga-report-rail-title { margin: 0; color: var(--ga-orange-ink); font: var(--ga-report-head-font); letter-spacing: .03em; }
+.ga-report-rail ul { display: grid; gap: var(--ga-space-1); margin: 0; padding: 0; list-style: none; }
+.ga-report-mini { display: grid; grid-template-columns: var(--ga-report-mini-w) minmax(0, 1fr); gap: var(--ga-space-2); align-items: center; width: 100%; padding: var(--ga-space-1); text-align: start; color: var(--ga-text-ink); cursor: pointer; border: 1px solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-surface-2); }
+.ga-report-mini[aria-current] { border-color: var(--ga-orange); background: var(--ga-orange-tint); }
+.ga-report-mini:is(:hover, :focus-visible) { border-color: var(--ga-orange-line); }
+.ga-report-mini-art { display: block; aspect-ratio: 5 / 7; overflow: hidden; border-radius: var(--ga-radius-s); }
+.ga-report-mini-art > * { width: 100%; height: 100%; object-fit: cover; }
+.ga-report-mini b, .ga-report-mini small, .ga-report-mini i { display: block; overflow-wrap: anywhere; }
+.ga-report-mini small { color: var(--ga-muted); }
+.ga-report-mini i { color: var(--ga-ok); font-style: normal; }
+
+/* The open report: the game's art behind and the page of panels over it. */
+.ga-report { position: relative; isolation: isolate; min-width: 0; min-height: 0; overflow: auto; }
+.ga-report-art { position: absolute; top: 0; left: 0; z-index: -2; width: 100%; height: var(--ga-report-hero-h); object-fit: cover; object-position: 62% 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, var(--ga-shade) 0, var(--ga-shade) 50%, transparent 100%), linear-gradient(90deg, transparent 0, var(--ga-shade) 14%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, var(--ga-shade) 0, var(--ga-shade) 50%, transparent 100%), linear-gradient(90deg, transparent 0, var(--ga-shade) 14%); mask-composite: intersect; }
+.ga-report::before { content: ""; position: absolute; top: 0; left: 0; z-index: -1; width: 100%; height: var(--ga-report-hero-h); pointer-events: none; background: var(--ga-report-veil); -webkit-mask-image: linear-gradient(180deg, var(--ga-shade) 0, var(--ga-shade) 50%, transparent 100%); mask-image: linear-gradient(180deg, var(--ga-shade) 0, var(--ga-shade) 50%, transparent 100%); }
+.ga-report-page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ga-space-3); max-width: var(--ga-report-max-w); margin-inline: auto; padding: var(--ga-space-4); }
+.ga-report-page > * { min-width: 0; }
+[data-row] { translate: 0 var(--ga-report-dy, 0px); transition: translate .6s ease-out; will-change: translate; }
+
+.ga-report-title-row { grid-column: 1 / -1; display: grid; gap: var(--ga-space-1); }
+.ga-report-eyebrow { display: flex; align-items: center; gap: var(--ga-space-2); margin: 0; color: var(--ga-hud); font: var(--ga-label-font); letter-spacing: .24em; text-transform: uppercase; }
+.ga-report-eyebrow b { padding: 5px var(--ga-space-1); border-radius: var(--ga-radius-s); background: var(--ga-orange); color: var(--ga-bg); letter-spacing: .1em; }
+.ga-report-title { margin: 0; font: var(--ga-report-title-font); letter-spacing: .03em; color: var(--ga-text-ink); text-shadow: 0 6px 40px var(--ga-shade); overflow-wrap: anywhere; }
+.ga-report-sub { max-width: 60ch; margin: 0; color: var(--ga-text-ink); font: var(--ga-report-body-font); text-shadow: 0 2px 12px var(--ga-shade); }
+.ga-report-sub small { display: block; color: var(--ga-muted); font: var(--ga-hint-font); }
+
+.ga-report-cover { grid-column: 1 / span 3; align-self: stretch; overflow: hidden; border-radius: var(--ga-radius-m); box-shadow: var(--ga-report-cover-shadow); }
+.ga-report-cover { position: relative; }
+.ga-report-cover > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover !important; /* SteamCover sets contain inline; here the cover fills the box so it ends where the trailer ends */ }
+.ga-report-trailer { grid-column: 4 / -1; align-self: start; position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--ga-hud-line); box-shadow: 0 0 50px var(--ga-hud-glow); background: var(--ga-shade); }
+.ga-report-trailer > video, .ga-report-trailer > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* A panel: faint glass with light corners; no box. */
+.ga-report-panel { position: relative; display: grid; align-content: start; gap: var(--ga-space-2); height: 100%; padding: var(--ga-space-3); border: 1px solid var(--ga-hud-line); background: var(--ga-hud-glass); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); box-shadow: 0 0 40px var(--ga-hud-glow); }
+.ga-report-panel[data-span="5"] { grid-column: span 5; } .ga-report-panel[data-span="6"] { grid-column: span 6; } .ga-report-panel[data-span="7"] { grid-column: span 7; } .ga-report-panel[data-span="12"] { grid-column: 1 / -1; }
+.ga-report-panel::before, .ga-report-panel::after, .ga-report-trailer::before, .ga-report-trailer::after { content: ""; position: absolute; width: var(--ga-report-corner); height: var(--ga-report-corner); border: 2px solid var(--ga-hud); pointer-events: none; }
+.ga-report-panel::before, .ga-report-trailer::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+.ga-report-panel::after, .ga-report-trailer::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+.ga-report-panel[data-tone="good"] { border-color: var(--ga-ok); background: var(--ga-hud-glass-ok); }
+.ga-report-panel[data-tone="bad"] { border-color: var(--ga-danger); background: var(--ga-hud-glass-bad); }
+.ga-report-panel[data-tone="good"]::before, .ga-report-panel[data-tone="good"]::after { border-color: var(--ga-ok); }
+.ga-report-panel[data-tone="bad"]::before, .ga-report-panel[data-tone="bad"]::after { border-color: var(--ga-danger); }
+.ga-report-head { display: flex; align-items: baseline; gap: var(--ga-space-1); margin: 0; color: var(--ga-hud); font: var(--ga-report-head-font); letter-spacing: .08em; }
+.ga-report-head span { color: var(--ga-muted); font: var(--ga-label-font); letter-spacing: .2em; }
+.ga-report-panel[data-tone="good"] .ga-report-head { color: var(--ga-ok); }
+.ga-report-panel[data-tone="bad"] .ga-report-head { color: var(--ga-danger); }
+.ga-report-panel { --ga-p-size: var(--ga-report-body-size); }
+.ga-report-panel p { max-width: none; color: var(--ga-text-ink); }
+.ga-report-panel ul:not(.ga-tags) { display: grid; gap: var(--ga-space-1); margin: 0; padding-inline-start: var(--ga-space-3); font: var(--ga-report-body-font); }
+.ga-report-panel .ga-report-numbers { color: var(--ga-muted); font: var(--ga-hint-font); }
+
+.ga-report-affinity { display: flex; align-items: center; gap: var(--ga-space-3); }
+.ga-report-ring { display: grid; place-items: center; flex: none; width: var(--ga-report-ring); height: var(--ga-report-ring); border-radius: 50%; background: conic-gradient(var(--ga-hud) calc(var(--ga-p) * 1%), var(--ga-hud-line) 0); }
+.ga-report-ring > div { display: grid; place-items: center; width: var(--ga-report-ring-inner); height: var(--ga-report-ring-inner); border-radius: 50%; background: var(--ga-bg); }
+.ga-report-ring b { color: var(--ga-hud); font: var(--ga-report-head-font); }
+.ga-report-axes { display: grid; flex: 1; gap: var(--ga-space-1); min-width: 0; }
+.ga-report-axis { display: grid; grid-template-columns: var(--ga-report-axis-label) minmax(0, 1fr) auto; gap: var(--ga-space-1); align-items: center; color: var(--ga-text-ink); font: var(--ga-hint-font); }
+.ga-report-bar { height: var(--ga-report-bar-h); background: var(--ga-hud-line); }
+.ga-report-bar i { display: block; height: 100%; background: var(--ga-hud); }
+
+.ga-report-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ga-space-1); }
+.ga-report-shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--ga-hud-line); }
+.ga-report-video { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ga-space-2); align-items: center; padding: var(--ga-space-1); text-align: start; color: var(--ga-text-ink); cursor: pointer; border: 1px solid var(--ga-hud-line); background: var(--ga-surface-2); }
+.ga-report-video:is(:hover, :focus-visible) { border-color: var(--ga-hud); }
+.ga-report-video > span { display: grid; place-items: center; width: calc(2 * var(--ga-space-4)); aspect-ratio: 16 / 9; border: 1px solid var(--ga-hud-line); color: var(--ga-hud); }
+
+/* Like / Dislike / Open: always in reach at the bottom of the report. */
+.ga-report-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ga-space-1); max-width: var(--ga-report-max-w); margin-inline: auto; padding: var(--ga-space-2) var(--ga-space-4); background: linear-gradient(180deg, transparent 0, var(--ga-smart-glass-b) 60%); }
+
+@media (max-width: 1000px) {
+  .ga-reports { grid-template-columns: minmax(0, 1fr); }
+  .ga-report-cover, .ga-report-trailer, .ga-report-panel[data-span] { grid-column: 1 / -1; }
+  .ga-report-axis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+}
+/* The drawing of a report (the screen while the AI has sent nothing): the rail of saved reports and, beside it, the page's 12-column grid. */
+.ga-reports-empty { align-content: start; }
+.ga-report-bp .ga-blueprint-paper { display: grid; grid-template-columns: var(--ga-report-rail-w) minmax(0, 1fr); gap: var(--ga-space-3); }
+.ga-report-bp-rail { position: relative; display: grid; align-content: start; gap: var(--ga-space-1); padding-top: var(--ga-space-3); }
+.ga-report-bp-rail > .ga-blueprint-label { top: 0; left: 0; }
+.ga-report-bp-page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ga-space-2); min-width: 0; }
+.ga-report-bp-title { grid-column: 1 / -1; }
+.ga-report-bp-cover { grid-column: 1 / span 3; min-height: var(--ga-report-bp-cover-h); }
+.ga-report-bp-trailer { grid-column: 4 / -1; aspect-ratio: 16 / 9; }
+.ga-report-bp-half { grid-column: span 6; }
+.ga-report-bp-full { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .ga-report-bp .ga-blueprint-paper { grid-template-columns: minmax(0, 1fr); } .ga-report-bp-rail { display: none; } }

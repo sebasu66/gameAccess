@@ -4,6 +4,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { hasTauriRuntime } from "./native";
 import { uiDemo } from "./devDemo/uiDemo";
+import { OPENROUTER_ENABLED } from "./aiFlags";
+export { OPENROUTER_ENABLED };
 
 /**
  * The player's AI connection: a free OpenRouter key (ai_connection.rs). The key stays in Rust, protected by Windows;
@@ -40,6 +42,7 @@ const setDemo = (next: AiState) => { demoState = next; try { sessionStorage.setI
 const demoEmit = (name: string, detail: unknown, ms: number) => window.setTimeout(() => window.dispatchEvent(new CustomEvent(name, { detail })), ms);
 
 export async function aiState(): Promise<AiState> {
+  if (!OPENROUTER_ENABLED) return { connected: false, ending: "", model: AI_DEFAULT_MODEL };
   if (demo()) return demoState;
   if (!hasTauriRuntime()) return { connected: false, ending: "", model: AI_DEFAULT_MODEL };
   return invoke<AiState>("ai_state");

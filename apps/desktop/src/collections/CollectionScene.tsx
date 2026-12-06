@@ -1,6 +1,7 @@
 import { useAdornEditing } from "../adorn/adorn";
 import CollectionAdorn, { adornKey } from "../adorn/CollectionAdorn";
 import { characterArt } from "./characters";
+import CollectionGear from "./CollectionGear";
 import type { Collection } from "./collections";
 import "./collection-scene.css";
 
@@ -19,12 +20,14 @@ export default function CollectionScene({ collection }: { collection: Collection
   const art = collection.art ?? characterArt(collection.character);
   const composing = useAdornEditing()?.key === adornKey(collection, "side");
   const adorned = composing || Boolean(collection.adorn?.side?.layers.length);
-  return <aside className="ga-col-scene" data-adorned={adorned || undefined} aria-hidden={!adorned}>
+  return <>
+    <CollectionGear collection={collection} part="panel" className="ga-col-gear-scene" />
+    <aside className="ga-col-scene" data-adorned={adorned || undefined} aria-hidden={!adorned}>
     <span className="ga-col-scene-glow" />
     {adorned ? <CollectionAdorn collection={collection} slot="side" /> : <>
       {art ? <img className="ga-col-scene-art" src={art} alt="" draggable={false} /> : null}
       <span className="ga-col-scene-smoke"><i /><b /></span>
     </>}
     <span className="ga-col-scene-word"><span>{collection.name}</span></span>
-  </aside>;
+  </aside></>;
 }

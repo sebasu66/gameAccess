@@ -5,7 +5,8 @@
 import { useSyncExternalStore } from "react";
 import { selectNavigationSection } from "./navigationSelection";
 
-export const GAME_ACCESS_CARDS = ["help", "news", "support", "account", "plan"] as const;
+/** El orden de la portada (Seba, 2026-12-05): 1 instrucciones y ayuda, 2 registro (para quien quiere PLUS), 3 obtener e ingresar la llave, 4 novedades, 5 soporte. */
+export const GAME_ACCESS_CARDS = ["help", "account", "plan", "news", "support"] as const;
 export type GameAccessCard = (typeof GAME_ACCESS_CARDS)[number];
 
 /** La sección del árbol de cada ficha: con ella la barra sabe que se está en Game Access. */

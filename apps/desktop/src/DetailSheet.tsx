@@ -8,6 +8,7 @@ import { askForPlus } from "./components/ga/PlusGate";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "./i18n";
+import { queryCatalogCache } from "./catalogCache";
 import { aiAsk, aiCompare, aiError, useAiSearch, useTasteSignals, type AiError, type AiPick } from "./aiSuggestions";
 import { AiPickTile, AiSearchAnswer } from "./AiPicks";
 import type { CatalogGame } from "./types";
@@ -184,6 +185,34 @@ export function MoreLikeThisAnswer({ game, state, connected, canShowRelated }: {
     <AiSearchAnswer busy={state.busy} reply={state.reply || t("detailMoreLikeFound", { name: game.name })} count={state.picks.length} error={state.error} idle={false} connected={connected || state.busy || state.picks.length > 0} />
     {canShowRelated && state.picks.length > 0 ? <p className="ga-hint">{t("detailSheetRelatedFound", { name: game.name })}</p> : null}
   </div>;
+}
+
+/**
+ * Games like this one without the AI (Seba, 2026-12-06): from the catalog itself, the same genre ranked by what they share
+ * (genres, tags, modes, the studio). The AI's own answer, when the player asks for it, replaces this list.
+ */
+export function useSimilarGames(game: CatalogGame): AiPick[] {
+  const { t } = useI18n();
+  const [picks, setPicks] = useState<AiPick[]>([]);
+  useEffect(() => {
+    const genres = game.genres ?? [];
+    if (!genres.length) { setPicks([]); return; }
+    let active = true;
+    void queryCatalogCache({ genres: [genres[0]], limit: 80, sort_by: "steam-popularity", sort_direction: "desc", released_only: true }).then(found => {
+      if (!active) return;
+      const mine = (list?: string[] | null) => new Set((list ?? []).map(value => value.toLowerCase()));
+      const myGenres = mine(game.genres), myTags = mine(game.tags), myModes = mine(game.categories), myMaker = mine(game.developers);
+      const shared = (list: string[] | null | undefined, set: Set<string>) => (list ?? []).filter(value => set.has(value.toLowerCase()));
+      const ranked = found.items.filter(item => item.id !== game.id).map(item => {
+        const common = [...shared(item.genres, myGenres), ...shared(item.tags, myTags)];
+        const score = shared(item.genres, myGenres).length * 3 + shared(item.tags, myTags).length * 2 + shared(item.categories, myModes).length + shared(item.developers, myMaker).length * 4;
+        return { item, score, common: [...new Set(common)].slice(0, 3) };
+      }).filter(entry => entry.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
+      setPicks(ranked.map(entry => ({ game: entry.item, why: entry.common.length ? t("detailSimilarWhy", { shared: entry.common.join(", ") }) : t("detailSimilarSameStudio") })));
+    }).catch(() => { if (active) setPicks([]); });
+    return () => { active = false; };
+  }, [game.id]);
+  return picks;
 }
 
 export function RelatedGames({ picks, onOpenGame }: { picks: AiPick[]; onOpenGame: (game: CatalogGame) => void }) {

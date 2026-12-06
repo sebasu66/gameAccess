@@ -15,6 +15,12 @@ import type { TranslationKey } from "../i18n";
 /** Donde abre la aplicación y a donde vuelve la tecla de inicio: la librería (Seba, 2026-11-26). */
 export const HOME_PLACE = "play" as const;
 
+// Smart search and AI suggestions are the player's own AI through the MCP (mcpSuggestions.ts), not OpenRouter: always there.
+const AI_SECTIONS: readonly NavSection[] = [
+  { id: "smartSearch", label: "navSmartSearch", desc: "navDescSmartSearch", tabs: [] },
+  { id: "aiSuggestions", label: "navAiSuggestions", desc: "navDescAiSuggestions", tabs: [{ id: "tasteProfile", label: "navTasteProfile" }] },
+];
+
 export const NAVIGATION = [
   {
     id: "play", label: "navModePlay", sections: [
@@ -31,10 +37,8 @@ export const NAVIGATION = [
   {
     id: "explore", label: "navModeExplore", sections: [
       { id: "catalog", label: "navExplore", desc: "navDescExplore", tabs: [] },
-      { id: "smartSearch", label: "navSmartSearch", desc: "navDescSmartSearch", tabs: [] },
-      { id: "aiSuggestions", label: "navAiSuggestions", desc: "navDescAiSuggestions", tabs: [
-        { id: "tasteProfile", label: "navTasteProfile" },
-      ] },
+      // OpenRouter apagado (aiFlags.ts): la búsqueda inteligente y las sugerencias de IA vuelven con el interruptor.
+      ...AI_SECTIONS,
       // El perfil de gustos tiene su pantalla (Seba, 2026-11-30): ya no es una pestaña escondida.
       { id: "tasteProfile", label: "navTasteProfile", desc: "navDescTaste", tabs: [] },
       { id: "newGames", label: "navNewGames", desc: "navDescNewGames", tabs: [
@@ -141,7 +145,7 @@ export function placeSections(place: NavigationPlaceId, collections: readonly Co
   const base = [...NAVIGATION, ...SECONDARY].find(item => item.id === place)?.sections as readonly NavSection[] | undefined;
   if (!base) return [];
   if (place !== "play") return base;
-  const made: NavSection[] = collections.map(collection => ({
+  const made: NavSection[] = collections.filter(collection => !collection.draft).map(collection => ({
     id: collectionSectionId(collection.id), label: "navPlayCollections", desc: "navDescPlayCollections", tabs: [], text: collection.name,
   }));
   const last = base.filter(item => item.id === NEW_COLLECTION_SECTION);
@@ -158,7 +162,7 @@ export type LegacyDestination = GameSection | Exclude<AppScreen, "games">;
  * has one (checked by the type: a missing section or a destination that does not exist does not compile).
  */
 export const LEGACY_DESTINATIONS = {
-  explore: { catalog: "catalog", smartSearch: "catalog", aiSuggestions: "home", tasteProfile: "home", newGames: "home" },
+  explore: { catalog: "catalog", smartSearch: "home", aiSuggestions: "home", tasteProfile: "home", newGames: "home" },
   play: { all: "play", decks: "play", hive: "play", collections: "play" },
   manage: { inventory: "manager", downloads: "downloads", space: "manager" },
   gameAccess: { news: "home", support: "home", subscription: "home" },

@@ -1,0 +1,4 @@
+[
+  { "name": "carreras", "title": "Carreras", "summary": "Racing page: checkered-flag banner with a car cut-out and a big outlined title, a driver on the left and a wheel on the right. Uses only the built-in gallery (carreras)." },
+  { "name": "minimo", "title": "Minimal", "summary": "The smallest useful design: a gradient banner with a title and no columns. Start here." }
+]

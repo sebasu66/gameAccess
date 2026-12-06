@@ -1,6 +1,6 @@
 import { genreLabels } from "./libraryGenres";
 import OwnArt from "./gameImages";
-import { ChevronDown, ChevronUp, Download, ExternalLink, Store } from "lucide-react";
+import { Download, ExternalLink, Store } from "lucide-react";
 import { isSteamOwned } from "./steamLibrary";
 import { digitalCatalogService } from "./catalog/DigitalCatalog";
 import { useLibraryEntry } from "./libraryScan";
@@ -8,8 +8,6 @@ import { notify } from "./toasts";
 import { openSteamStore } from "./native";
 import { usePluginReady } from "./usePluginReady";
 import { CoopFacts, loadCooptimusDetails, type CoopDetails } from "./CooptimusDetails";
-import { AiReasonPanel } from "./AiPicks";
-import { aiWhy } from "./aiSuggestions";
 import PluginDownloadButton from "./PluginDownloadButton";
 import { getPluginSources, type PluginSource } from "./catalog/PluginSources";
 import { cacheMediaImage, useMediaPoster } from "./mediaPosterCache";
@@ -25,7 +23,7 @@ import { selectSteamTrailer, steamTrailerSource } from "./steamTrailer";
 import { useSteamTrailer } from "./useSteamTrailer";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { Check, ChevronLeft, ChevronRight, Clock, Cpu, FileText, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, Sparkles, Tags, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Building2, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Code2, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
 import { hasTauriRuntime } from "./native";
 import { gameMatchesLibraryFeature, normalizeSearchText, type LibraryFeatureKey } from "./librarySearch";
 
@@ -50,11 +48,14 @@ import "./game-detail-wide.css";
 import DetailDownloads from "./DetailDownloads";
 import { GaPadButton } from "./components/ga/PadButton";
 import { DetailEditorial } from "./DetailEditorial";
-import { GameLogo, SheetPanel, SheetRows, SheetScore, AskDetailAi, useDetailAiReady, useMoreLikeThis, RelatedGames } from "./DetailSheet";
+import { GameLogo, SheetRows, SheetScore, useSimilarGames, RelatedGames } from "./DetailSheet";
 
+import { demoShots, uiDemo } from "./devDemo/uiDemo";
+import { PanelMoulding } from "./components/ga/FrameShape";
 import GaTabs from "./GaTabs";
+import TasteAffinity from "./TasteAffinity";
+import { useUltraWide } from "./useUltraWide";
 import GaBreadcrumb from "./components/ga/Breadcrumb";
-import { GaButton } from "./components/ga/Buttons";
 
 const SCREENSHOT_HOLD_MS = 8_000;
 
@@ -109,7 +110,8 @@ function fallbackArtwork(game: CatalogGame, details: GameDetails | null): string
 }
 
 function screenshotImages(details: GameDetails | null): string[] {
-  return normalizeDetailImages(details?.steam?.screenshots?.map((shot) => shot.full ?? shot.thumbnail) ?? []);
+  const shots = normalizeDetailImages(details?.steam?.screenshots?.map((shot) => shot.full ?? shot.thumbnail) ?? []);
+  return shots.length || !uiDemo() ? shots : demoShots;
 }
 
 function sanitizeSteamRichHtml(value?: string | null): string {
@@ -204,6 +206,17 @@ export interface FeaturePanelProps {
   moreOpen?: boolean;
   /** Opens another game's detail (the AI's "more like this" answers). */
   onOpenGame?: (game: CatalogGame) => void;
+  /** Browsing a list of games (a collection, the grid): the detail steps to the one before or after without going back (Seba, 2026-12-04). */
+  step?: { onPrevious: () => void; onNext: () => void; position: number; total: number; previous?: CatalogGame; next?: CatalogGame };
+}
+
+/** On a very wide window, the game before or after in the list shows blurred at the side of the file; a click goes to it. */
+function GamePeek({ side, game, label, onGo }: { side: "prev" | "next"; game: CatalogGame; label: string; onGo: () => void }) {
+  const source = game.hero_image || game.header_image || (game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/header.jpg` : game.capsule_image) || undefined;
+  return <button type="button" className={`ga-sheet-peek is-${side}`} tabIndex={-1} aria-label={`${label}: ${game.name}`} onClick={onGo}>
+    {source ? <img src={source} alt="" draggable={false} /> : null}
+    <span className="ga-sheet-peek-name">{game.name}</span>
+  </button>;
 }
 
 /** The new detail's keys (Seba, 2026-11-17; docs/GUI_DESIGN.md §4.42): pads with a black hairline and a soft shadow
@@ -346,7 +359,8 @@ function useDesktopMedia(game: CatalogGame, details: GameDetails | null): MediaC
   const videoRef = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<DetailMediaSequenceState>(() => createDetailMediaSequence({ videoSrc, images, reducedMotion }));
   useSteamTrailer(videoRef, videoSrc, state.phase === "video" && state.videoAvailable, game.app_id, () => setState((current) => disableDetailVideo(current)));
-  const currentImage = state.phase === "image" ? (state.images[state.imageIndex] ?? fallback) : fallback;
+  // While the trailer loads (or plays) the picture behind it is the first screenshot, a sharper one than the cover.
+  const currentImage = state.phase === "image" ? (state.images[state.imageIndex] ?? fallback) : (state.images[0] ?? fallback);
   const artwork = useCrossfadeArtwork(currentImage);
   useEffect(() => {
     setReadyVideo(false);
@@ -458,6 +472,40 @@ function useExpandedMedia() {
   return { expanded, toggle };
 }
 
+/** A triangle in two pieces (a black base and a lit face over it) with a little moulding; `down` turns it over. */
+function PictureTriangle({ down, side }: { down?: boolean; side?: "left" | "right" }) {
+  return <svg className={side ? `ga-tri is-${side}` : down ? "ga-tri is-down" : "ga-tri"} viewBox="0 0 44 30" aria-hidden="true" focusable="false">
+    <polygon className="ga-tri-base" points="2,29 22,1 42,29" strokeWidth="1" />
+    <polygon className="ga-tri-face" points="10,26 22,9 34,26" />
+    <polygon className="ga-tri-shade" points="22,9 34,26 22,26" />
+    <path className="ga-tri-mold" d="M5 29H13M31 29H39M22 3.5V6" strokeWidth="1.6" strokeLinecap="round" />
+    <path className="ga-tri-mold" d="M15.5 21.5 22 13.5 28.5 21.5" strokeWidth="1" fill="none" />
+  </svg>;
+}
+
+/** The pictures under the trailer: one row that shows as many as fit, with an arrow at each end to move along it (the arrows only show when some do not fit). */
+function ThumbStrip({ count, children }: { count: number; children: ReactNode }) {
+  const { t } = useI18n();
+  const row = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const element = row.current;
+    if (!element) return;
+    const measure = () => setMore(element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [count]);
+  const move = (delta: number) => row.current?.scrollBy({ left: delta * row.current.clientWidth * .8, top: delta * row.current.clientHeight * .8, behavior: "smooth" });
+  if (!count) return null;
+  return <div className={more ? "ga-media-strip has-more" : "ga-media-strip"}>
+    <button type="button" className="ga-media-strip-arrow" aria-label={t("mediaShotPrev")} title={t("mediaShotPrev")} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /><PictureTriangle /></button>
+    <div ref={row} className="ga-media-thumbnails">{children}</div>
+    <button type="button" className="ga-media-strip-arrow" aria-label={t("mediaShotNext")} title={t("mediaShotNext")} onClick={() => move(1)}><ChevronRight aria-hidden="true" /><PictureTriangle down /></button>
+  </div>;
+}
+
 /** `shots`: how many screenshots sit beside the trailer (the file sheet shows more on a wide screen and hides the rest in CSS). */
 function DesktopDetailMedia({ game, details, shots = 4 }: { game: CatalogGame; details: GameDetails | null; shots?: number }) {
   const { t } = useI18n();
@@ -494,12 +542,12 @@ function DesktopDetailMedia({ game, details, shots = 4 }: { game: CatalogGame; d
         <span className="ga-media-badge">{t("uiTrailerYCapturas")}</span>
         <span className="ga-media-caption"><ImageIcon aria-hidden="true" />{model.state.phase === "video" ? t("mediaTrailerCaption") : t("mediaShotsCaption")}</span>
         {slider ? <>
-          <button type="button" className="ga-media-arrow is-prev" aria-label={t("mediaShotPrev")} title={t("mediaShotPrev")} onClick={event => { event.stopPropagation(); step(-1); }}><ChevronLeft aria-hidden="true" /></button>
-          <button type="button" className="ga-media-arrow is-next" aria-label={t("mediaShotNext")} title={t("mediaShotNext")} onClick={event => { event.stopPropagation(); step(1); }}><ChevronRight aria-hidden="true" /></button>
+          <button type="button" className="ga-media-arrow is-prev" aria-label={t("mediaShotPrev")} title={t("mediaShotPrev")} onClick={event => { event.stopPropagation(); step(-1); }}><PictureTriangle side="left" /></button>
+          <button type="button" className="ga-media-arrow is-next" aria-label={t("mediaShotNext")} title={t("mediaShotNext")} onClick={event => { event.stopPropagation(); step(1); }}><PictureTriangle side="right" /></button>
         </> : null}
         <MediaControls model={model} expanded={expanded} onExpand={toggle} />
       </div>
-      <div className="ga-media-thumbnails">{model.state.images.slice(0, shots).map((source, index) => <button type="button" key={source} aria-label={t("mediaShotView", { n: index + 1 })} aria-pressed={model.state.phase === "image" && model.state.imageIndex === index} onClick={() => { model.setPaused(true); model.setState(current => ({ ...current, phase: "image", imageIndex: index })); if (!expanded) toggle(); }}><img src={source} alt="" /></button>)}</div>
+      <ThumbStrip count={Math.min(shots, model.state.images.length)}>{model.state.images.slice(0, shots).map((source, index) => <button type="button" key={source} aria-label={t("mediaShotView", { n: index + 1 })} aria-pressed={model.state.phase === "image" && model.state.imageIndex === index} onClick={() => { model.setPaused(true); model.setState(current => ({ ...current, phase: "image", imageIndex: index })); if (!expanded) toggle(); }}><img src={source} alt="" /></button>)}</ThumbStrip>
       <div className="ga-media-bottom"><span><ImageIcon aria-hidden="true" />{t("mediaShotCount", { count: model.state.images.length })}</span><span className="ga-media-pagination" aria-hidden="true">{model.state.images.slice(0, 4).map((source, index) => <i key={source} className={model.state.imageIndex === index ? "is-active" : ""} />)}</span></div>
     </div>
   );
@@ -674,19 +722,15 @@ function WideDetail(props: FeaturePanelProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
-  const downloadsRef = useRef<HTMLElement>(null);
   const pluginReady = usePluginReady() === true;
   const playable = props.actions.some(action => action.kind === "play");
   const [sources, setSources] = useState<PluginSource[] | null>(null);
   const [coop, setCoop] = useState<CoopDetails | null>(null);
-  const [aiSeen] = useState(() => !props.showcaseMode && Boolean(aiWhy(props.game.id)));
-  const aiReady = useDetailAiReady();
-  const canAskAi = !props.showcaseMode && aiReady;
-  const [aiOpen, setAiOpen] = useState(false);
-  const showAi = canAskAi && aiOpen;
-  const similar = useMoreLikeThis(props.game);
-  const related = similar.state?.picks ?? [];
-  const aiPanelId = `ga-detail-ai-${props.game.id}`;
+  const localSimilar = useSimilarGames(props.game);
+  // Games like this one come from the catalog itself; the AI has its own place, the smart search (Seba, 2026-12-06).
+  const related = localSimilar;
+  const [tabId, setTabId] = useState<string | undefined>(undefined);
+  const ultra = useUltraWide();
   useMagneticButtons(actionsRef);
 
   useEffect(() => {
@@ -744,8 +788,6 @@ function WideDetail(props: FeaturePanelProps) {
   const metacritic = steam?.metacritic?.score ?? props.game.metacritic_score ?? null;
   const criticUrl = /^https:\/\//.test(steam?.metacritic?.url ?? "") ? steam?.metacritic?.url : undefined;
   const inLibrary = Boolean(entry) || playable;
-  const [reading, setReading] = useState(false);
-  useEffect(() => setReading(false), [props.game.id]);
   const developer = steam?.developers?.[0] || props.game.developers?.[0] || "";
   const release = steam?.release_date ?? props.game.release_date ?? "";
   const year = /\d{4}/.exec(release)?.[0] ?? "";
@@ -767,20 +809,44 @@ function WideDetail(props: FeaturePanelProps) {
     ...(languages.length ? [{ icon: <Globe />, label: t("factLanguages"), value: languages.length > 3 ? `${languages.slice(0, 3).join(", ")} +${languages.length - 3}` : languages.join(", ") }] : []),
     ...(props.game.app_id ? [{ icon: <Info />, label: t("infoAppId"), value: String(props.game.app_id) }] : []),
   ].filter(row => row.value && row.value !== t("notReported"));
-  const extras = showAi || showDownloads;
-  const requirementsContent = requirements ? <SteamRichText html={requirements} /> :
-    <ul className="ga-sheet-checks">{tags.slice(0, 12).map(tag => <li key={tag}><Check aria-hidden="true" />{tag}</li>)}</ul>;
-  const requirementsLabel = requirements ? t("detailSheetRequirements") : t("uiEtiquetas");
+  const publisher = (steam?.publishers ?? props.game.publishers ?? []).slice(0, 2).join(" · ");
+  const facts = [
+    ...(release ? [{ icon: <CalendarDays />, label: t("factRelease"), value: release }] : []),
+    ...(developer ? [{ icon: <Code2 />, label: t("factDeveloper"), value: developer }] : []),
+    ...(publisher ? [{ icon: <Building2 />, label: t("factPublisher"), value: publisher }] : []),
+    ...(languages.length ? [{ icon: <Globe />, label: t("factLanguages"), value: languages.length > 3 ? `${languages.slice(0, 3).join(", ")} +${languages.length - 3}` : languages.join(", ") }] : []),
+  ];
   const detailsContent = <SheetRows rows={rows} />;
-  const downloadsTab = pluginReady && !playable ? { count: sources === null ? null : sources.length, open: () => { setAiOpen(false); requestAnimationFrame(() => downloadsRef.current?.scrollIntoView({ block: "nearest" })); } } : undefined;
+  const tagChips = <div className="ga-detail-modes ga-sheet-tags">{tags.slice(0, 10).map(tag => <span key={tag}>{tag}</span>)}</div>;
+  const sheetTabs = [
+    { id: "description", label: t("detailSheetDescription"), content: <div className="ga-sheet-cols">
+      <div className="ga-sheet-col is-text">{about ? <SteamRichText html={about} /> : <p className="ga-sheet-copy">{detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable")}</p>}
+        {tags.length ? tagChips : null}</div>
+      <div className="ga-sheet-col is-facts"><SheetRows rows={facts} /></div>
+    </div> },
+    ...(requirements ? [{ id: "requirements", label: t("detailSheetRequirements"), content: <SteamRichText html={requirements} /> }] : []),
+    ...(showDownloads ? [{ id: "downloads", label: sources ? `${t("downloadsTitle")} (${sources.length})` : t("downloadsTitle"), content: <DetailDownloads game={props.game} sources={sources} compact /> }] : []),
+    { id: "details", label: t("detailTabDetails"), content: coop
+      ? <div className="ga-sheet-cols"><div className="ga-sheet-col is-text">{detailsContent}</div><div className="ga-sheet-col is-facts"><CoopFacts data={coop} es={localeTag.startsWith("es")} /></div></div>
+      : detailsContent },
+    ...(related.length && props.onOpenGame ? [{ id: "related", label: t("detailSheetRelated"), content: <RelatedGames picks={related} onOpenGame={props.onOpenGame} /> }] : []),
+  ];
+  const downloadsTab = pluginReady && !playable ? { count: sources === null ? null : sources.length, open: () => setTabId("downloads") } : undefined;
 
-  return <article ref={stageRef} className={`ga-game-detail ga-game-detail-wide is-sheet${extras ? " has-extras" : ""}${reading ? " is-reading" : ""}`} onPointerMove={moveParallax} onPointerLeave={resetParallax}>
+  return <article ref={stageRef} className={`ga-game-detail ga-game-detail-wide is-sheet${ultra ? " is-ultra" : ""}`} onPointerMove={moveParallax} onPointerLeave={resetParallax}>
     <div className="ga-sheet-main">
       <div className="ga-sheet-stage" aria-hidden="true"><SteamHeaderArtwork game={props.game} details={details} /><div className="ga-sheet-shade" /><DetailEditorial /></div>
+      <div className="ga-sheet-top ga-frame is-clear" aria-hidden="true" />
+      <PanelMoulding className="ga-sheet-top-lines" delay={.2} />
       <div className="ga-sheet-bar">
         <GaBreadcrumb className="ga-sheet-path" label={t("detailSheetPath")}
           trail={[entry ? t("navModeLibrary") : t("navModeCatalog"), ...(genres[0] ? [genres[0]] : [])]}
           current={props.game.name} />
+        {props.step ? <span className="ga-sheet-position" aria-live="polite">{t("detailPosition", { position: props.step.position, total: props.step.total })}</span> : null}
+        <div className="ga-sheet-status">
+          {inLibrary ? <span className="ga-sheet-owned"><Check aria-hidden="true" />{t("detailSheetInLibrary")}</span> : null}
+          <p className="ga-sheet-played"><Clock aria-hidden="true" />{since ? t("detailSheetPlayedOn", { when: since }) : t("detailSheetNeverPlayed")}</p>
+        </div>
         <div className="ga-sheet-tools">
           {hasTauriRuntime() && props.game.app_id ? <button className="ga-steam-refresh" type="button" title={t("uiActualizarDatosDeSteam")} aria-label={t("uiActualizarDatosDeSteam")} disabled={!details || detailState.refreshingSteam} onClick={() => void detailState.refreshSteam()}><RotateCw className={detailState.refreshingSteam ? "is-refreshing" : undefined} aria-hidden="true" /></button> : null}
           {props.onMore ? <button type="button" className="ga-wide-more" aria-label={t("moreOptionsForAria", { name: props.game.name })} aria-haspopup="menu" aria-expanded={Boolean(props.moreOpen)} onClick={event => props.onMore?.(event.currentTarget.getBoundingClientRect())}><MoreHorizontal aria-hidden="true" /></button> : null}
@@ -793,7 +859,6 @@ function WideDetail(props: FeaturePanelProps) {
           <GameLogo appId={props.game.app_id} name={props.game.name} titleRef={titleRef} />
         </header>
         <div className="ga-sheet-summary">
-          <DetailPlayModes game={props.game} details={details} lead={inLibrary ? <span className="ga-sheet-owned"><Check aria-hidden="true" />{t("detailSheetInLibrary")}</span> : null} />
           {genres.length || year ? <p className="ga-sheet-genres">{[...genres.slice(0, 3), year].filter(Boolean).join(" · ")}</p> : null}
           <p className="ga-sheet-lead">{description || (detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable"))}</p>
         </div>
@@ -803,42 +868,23 @@ function WideDetail(props: FeaturePanelProps) {
           {score != null && metacritic != null ? (criticUrl
             ? <a className="ga-sheet-critic" href={criticUrl} target="_blank" rel="noopener noreferrer" title={t("detailSheetCriticOpen")}>{t("detailSheetCritic", { score: metacritic })}<ExternalLink aria-hidden="true" /></a>
             : <span className="ga-sheet-critic">{t("detailSheetCritic", { score: metacritic })}</span>) : null}
-          <p className="ga-sheet-played"><Clock aria-hidden="true" />{since ? t("detailSheetPlayedOn", { when: since }) : t("detailSheetNeverPlayed")}</p>
         </div>
+        <DetailPlayModes game={props.game} details={details} />
         <div ref={actionsRef} className="ga-wide-actions"><ActionButtons {...props} pad downloadsTab={downloadsTab} />
           <GaPadButton {...PAD_INK} toggle lit={props.preference === 1} label={t("uiMeGusta")} icon={<ThumbsUp fill="currentColor" />} onClick={() => props.onPreference(1)} />
           <GaPadButton {...PAD_INK} toggle lit={props.preference === -1} label={t("uiNoMeGusta")} icon={<ThumbsDown fill="currentColor" />} onClick={() => props.onPreference(-1)} />
-          {canAskAi ? <GaPadButton {...PAD_INK} toggle lit={showAi} label={t("detailSheetConsultAi")} icon={<Sparkles />}
-            aria-expanded={showAi} aria-controls={showAi ? aiPanelId : undefined} onClick={() => setAiOpen(open => !open)}>{t("detailSheetConsultAi")}</GaPadButton> : null}
         </div>
       </div>
       <section className="ga-sheet-media ga-wide-media" aria-label={t("uiVideosYCapturas")}><DesktopDetailMedia game={props.game} details={details} shots={6} /></section>
-      <div className="ga-sheet-panels">
-        <SheetPanel icon={<FileText />} title={t("detailSheetDescription")} className="is-description"
-          action={<button type="button" className="ga-sheet-fold" aria-expanded={reading} aria-label={reading ? t("detailSheetReadLess") : t("detailSheetReadMore")} title={reading ? t("detailSheetReadLess") : t("detailSheetReadMore")} onClick={() => { const stage = stageRef.current?.querySelector<HTMLElement>(".ga-sheet-stage"); if (!reading && stage) stageRef.current?.style.setProperty("--ga-sheet-stage-h", `${stage.offsetHeight}px`); setReading(open => !open); }}>{reading ? <ChevronDown aria-hidden="true" /> : <ChevronUp aria-hidden="true" />}</button>}>
-          {about ? <SteamRichText html={about} /> : <p className="ga-sheet-copy">{detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable")}</p>}
-        </SheetPanel>
-        <SheetPanel icon={requirements ? <Cpu /> : <Tags />} title={requirementsLabel} className="is-list">
-          {related.length && props.onOpenGame ? <GaTabs label={requirementsLabel} tabs={[
-            { id: "requirements", label: requirementsLabel, content: requirementsContent },
-            { id: "related", label: t("detailSheetRelated"), content: <RelatedGames picks={related} onOpenGame={props.onOpenGame} /> },
-          ]} /> : requirementsContent}
-        </SheetPanel>
-        <SheetPanel icon={<Info />} title={t("detailTabDetails")}>
-          {coop ? <GaTabs label={t("detailTabDetails")} tabs={[
-            { id: "details", label: t("detailTabDetails"), content: detailsContent },
-            { id: "coop", label: t("detailTabCoop"), content: <CoopFacts data={coop} es={localeTag.startsWith("es")} /> },
-          ]} /> : detailsContent}
-        </SheetPanel>
-      </div>
+      <TasteAffinity game={props.game} steam={steam} />
+      <div className="ga-sheet-tabs"><GaTabs frame label={t("detailSheetDescription")} tabs={sheetTabs} selectedId={tabId} onSelect={setTabId} /></div>
+
     </div>
-    {extras ? <aside className={showAi ? "ga-sheet-extras is-ai-open" : "ga-sheet-extras"} id={showAi ? aiPanelId : undefined} aria-label={t("detailSheetExtras")}>
-      {showAi ? <SheetPanel icon={<Sparkles />} title={t("detailSheetConsultAi")} className="is-ai"
-        action={showDownloads ? <GaButton onClick={() => setAiOpen(false)}>{t("downloadsTitle")}</GaButton> : undefined}>
-        {aiSeen ? <AiReasonPanel game={props.game} /> : null}
-        <AskDetailAi game={props.game} similar={similar} canShowRelated={Boolean(props.onOpenGame)} />
-      </SheetPanel> : null}
-      {showDownloads ? <div hidden={showAi}><SheetPanel panelRef={downloadsRef} icon={<Download />} title={t("downloadsTitle")}><DetailDownloads game={props.game} sources={sources} compact /></SheetPanel></div> : null}
-    </aside> : null}
+    {ultra && props.step?.previous ? <GamePeek side="prev" game={props.step.previous} label={t("detailPrevious")} onGo={props.step.onPrevious} /> : null}
+    {ultra && props.step?.next ? <GamePeek side="next" game={props.step.next} label={t("detailNext")} onGo={props.step.onNext} /> : null}
+    {props.step ? <nav className="ga-sheet-nav" aria-label={t("detailSheetPath")}>
+      <button type="button" className="ga-sheet-nav-btn is-prev" aria-label={t("detailPrevious")} title={t("detailPrevious")} onClick={props.step.onPrevious}><ChevronLeft aria-hidden="true" /></button>
+      <button type="button" className="ga-sheet-nav-btn is-next" aria-label={t("detailNext")} title={t("detailNext")} onClick={props.step.onNext}><ChevronRight aria-hidden="true" /></button>
+    </nav> : null}
   </article>;
 }

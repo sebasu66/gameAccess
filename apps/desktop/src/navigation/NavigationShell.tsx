@@ -44,17 +44,8 @@ function openExistingSection(place: NavigationPlaceId, asked: string) {
 }
 
 function openSectionNow(place: NavigationPlaceId, asked: string) {
-  // «+ Colección» no es un lugar donde quedarse: hace una y te deja parado en ella, con la segunda columna de la
-  // barra abierta para ponerle el nombre, la distribución y elegirle juegos tocándolos (Seba, 2026-11-27).
-  let section = asked;
-  if (place === "play" && section === NEW_COLLECTION_SECTION) {
-    // Si ya hay una recién hecha y todavía vacía, se vuelve a esa: tocar «+ Colección» dos veces no deja una ristra
-    // de colecciones sin nada adentro.
-    const blank = getCollections().find(item => !item.games.length && item.name === translate("colNewName"));
-    const made = blank ?? createCollection(translate("colNewName"));
-    openCollectionEditor(made.id);
-    section = collectionSectionId(made.id);
-  }
+  // «+ Colección» es la página para armar una nueva (collections/CollectionCreate.tsx): no crea nada hasta el final.
+  const section = asked;
   selectNavigationSection(place, section || FIRST_SECTION[place]);
   if (place === "play") openSection("play");
   else if (place === "manage") openSection(section === "downloads" ? "downloads" : "manager");
@@ -204,7 +195,7 @@ export default function NavigationShell() {
     <ContentHeader section={selectedSection} />
     {/* En una colección no va: la columna de la izquierda ya dice cuál es, y la página es del jugador —no se la
         invade con interfaz genérica— (Seba, 2026-11-27). */}
-    {mode === "play" && playCollection(navigationSelection) ? null : <SceneContentTitle mode={mode} section={selectedSection} onLocked={askForPlus} />}
+    {<SceneContentTitle mode={mode} section={selectedSection} onLocked={askForPlus} />}
     {/* La columna de la derecha se fue (Seba, 2026-11-27): reservar todo ese ancho para avisos era demasiado. Lo
         que pasa se cuenta arriba a la derecha, como toast apilables que se van solos, y el historial completo sigue
         en Game Access. */}

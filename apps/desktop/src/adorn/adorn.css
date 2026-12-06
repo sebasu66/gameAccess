@@ -26,11 +26,34 @@
 @keyframes ga-adorn-spin { to { rotate: 360deg; } }
 
 .ga-adorn-picture { position: relative; display: block; }
-.ga-adorn-picture[data-flip] { scale: -1 1; }
+.ga-adorn-body { display: block; }
 .ga-adorn-picture img { display: block; width: 100%; height: auto; }
 .ga-adorn-tint { position: absolute; inset: 0; mask-size: 100% 100%; }
 
 .ga-adorn-text { display: block; white-space: pre; font-size: calc(var(--ga-adorn-size) * 1cqh); }
+.ga-adorn-text[data-font="display"] { font-family: var(--ga-adorn-font-display); }
+.ga-adorn-text[data-font="text"] { font-family: var(--ga-adorn-font-text); }
+.ga-adorn-text[data-font="mono"] { font-family: var(--ga-adorn-font-mono); }
+.ga-adorn-text[data-font="scene"] { font-family: var(--ga-adorn-font-scene); }
+.ga-adorn-text[data-font="round"] { font-family: var(--ga-adorn-font-round); }
+.ga-adorn-text[data-font="tech"] { font-family: var(--ga-adorn-font-tech); }
+.ga-adorn-text[data-font="condensed"] { font-family: var(--ga-adorn-font-condensed); }
+.ga-adorn-text[data-font="narrow"] { font-family: var(--ga-adorn-font-narrow); }
+.ga-adorn-text[data-font="slab"] { font-family: var(--ga-adorn-font-slab); }
+.ga-adorn-text[data-font="sport"] { font-family: var(--ga-adorn-font-sport); }
+.ga-adorn-text[data-font="retro"] { font-family: var(--ga-adorn-font-retro); }
+.ga-adorn-text[data-font="ui"] { font-family: var(--ga-adorn-font-ui); }
+.ga-adorn-text[data-font="serif"] { font-family: var(--ga-adorn-font-serif); }
+.ga-adorn-text[data-font="script"] { font-family: var(--ga-adorn-font-script); }
+.ga-adorn-ink { position: relative; display: block; }
+.ga-adorn-ink[data-text]::after { content: attr(data-text); position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0; background-image: var(--ga-adorn-grad); -webkit-background-clip: text; background-clip: text; }
+/* The mirrored column: pictures come out inverted, texts stay readable. */
+.ga-adorn-canvas[data-mirror] { scale: -1 1; }
+.ga-adorn-canvas[data-mirror] .ga-adorn-text { scale: -1 1; }
+
+.ga-adorn-icon { display: block; color: var(--ga-adorn-color); }
+.ga-adorn-icon > svg { display: block; width: 100%; height: auto; }
+.ga-adorn-icon[data-fill] > svg { fill: currentColor; }
 
 .ga-adorn-smoke { position: relative; display: block; aspect-ratio: 2; overflow: hidden; }
 .ga-adorn-smoke i, .ga-adorn-smoke b {
@@ -45,3 +68,7 @@
 .ga-adorn-list .ga-col-edit-choice { width: 100%; }
 .ga-adorn-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ga-space-2); }
 .ga-adorn-wide { grid-column: 1 / -1; }
+
+/* A picture still without a file: a marked hole with its icon, only while the page is being built. */
+.ga-adorn-empty { display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--ga-adorn-empty-line); border-radius: var(--ga-radius-s); background: var(--ga-adorn-empty-fill); color: var(--ga-adorn-empty-line); }
+.ga-adorn-empty > svg { width: 40%; height: auto; }

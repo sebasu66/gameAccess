@@ -10,7 +10,7 @@
 .ga-midsheet-title { margin: 0; color: var(--ga-wizard-title-ink); font: var(--ga-wizard-title-font); }
 .ga-midsheet-lead { --ga-p-size: var(--ga-wizard-lead-size); margin: 0; max-width: var(--ga-home-measure); color: var(--ga-wizard-read); font: var(--ga-wizard-lead-font); }
 .ga-midsheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--ga-space-3); }
-.ga-midsheet-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--ga-space-2); padding-top: var(--ga-space-3); border-top: var(--ga-nav-line-w) solid var(--ga-wizard-line); }
+.ga-midsheet-foot { display: flex; align-items: center; justify-content: flex-start; gap: var(--ga-space-2); padding-top: var(--ga-space-3); border-top: var(--ga-nav-line-w) solid var(--ga-wizard-line); }
 
 /* A choice made of pills: one of them is the one in use. */
 .ga-midsheet-choice { display: flex; flex-wrap: wrap; gap: var(--ga-space-2); }
@@ -18,3 +18,14 @@
   border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-surface); color: var(--ga-muted); font: var(--ga-btn-font); cursor: pointer; }
 .ga-midsheet-choice button:hover { color: var(--ga-text-ink); }
 .ga-midsheet-choice button[aria-checked="true"] { border-color: var(--ga-orange); background: var(--ga-orange-tint); color: var(--ga-text-ink); }
+
+/* One block of a sheet (GaChoice): its name above in the label voice, the control below, at the sheet's own rhythm. */
+.ga-midsheet-block { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ga-midsheet-block > .ga-hint { margin: 0; }
+
+/* Docked (GaSheet docked): a column at the end of the window, not a dialog: no smoke, no dimming, the screen stays live
+   beside it and makes room for it. Same head, body and foot as the centred sheet. */
+.ga-sheet-dock { position: fixed; inset: calc(var(--window-chrome-height, 0px) + var(--ga-frame-offset, 0px) + var(--ga-frame-top, 0px)) var(--ga-frame-right, 0px) var(--ga-frame-bottom, 0px) auto; z-index: var(--ga-center-layer); display: flex; flex-direction: column; gap: var(--ga-space-3); width: var(--ga-dock-w); padding: var(--ga-midsheet-pad); box-sizing: border-box; overflow-y: auto; color: var(--ga-wizard-ink);
+  border-inline-start: var(--ga-nav-line-w) solid var(--ga-line); background: linear-gradient(var(--ga-surface-2), var(--ga-surface-2)), var(--ga-shade); }
+.ga-sheet-dock .ga-midsheet-title { font-size: var(--ga-dock-title-size); }
+html.ga-has-sheet-dock .library-room-catalog { width: calc(100% - var(--ga-dock-w)) !important; max-width: calc(100% - var(--ga-dock-w)) !important; }

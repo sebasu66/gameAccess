@@ -6,6 +6,10 @@ import { LOGO_SETTLED_EVENT } from "./centralDialog/openingSettled";
 import openingAudio from "../public/brand/opening-audio.json";
 import { loadStartup } from "./startupPreferences";
 import { SKETCH_GLYPHS } from "./brandGlyphs";
+import { hasTauriRuntime } from "./native";
+import { enterAsParent, loadAdminKey, needsParentKey, setChildSession, usePlusLapsed } from "./accessRole";
+import { readKidSession } from "./kidMode";
+import AdminKeyField, { useForgotAdminKey } from "./AdminKeyField";
 import "./admin-gate.css";
 // The lock is drawn and waits shut. Once access is settled it works as one mechanism (Seba, 2026-10-30): the sound
 // (splash.mp3) and the quarter turn start together, and the gate opens as the turn ends. Never the sound alone.
@@ -181,8 +185,7 @@ export function Leaf({ side, children }: { side: "left" | "right"; children?: Re
  * fixed to the right leaf, the maker's emblem (G·A) engraved in it; it turns a quarter to unlock and the backlit
  * padlock beside it goes out. Once access is settled, the cover opens on both sides like a gate, the lock leaving with its leaf, and the
  * app is there. The phases and callbacks are the opening flow's (ActivationGate): intro (the lock drawn, shut), hold
- * (shut while access is settled), dock (sound and turn together, then the gate). The parent's key is not asked here:
- * only parental control asks for it (ParentKeyDialog.tsx).
+ * (shut while access is settled or the parent's key is asked), dock (sound and turn together, then the gate).
  */
 export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocked }: Props) {
  const { t } = useI18n();
@@ -190,6 +193,23 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
  const [audioState, setAudioState] = useState("idle");
  const [opening, setOpening] = useState(false);
  const [landing, setLanding] = useState(false);
+ // With parental control on, the shut lock asks for the parent's key beside the padlock (no button: it checks itself).
+ // The child enters through their own Windows account and is never asked (accessRole.ts).
+ const [keyGate, setKeyGate] = useState<"checking" | "asking" | "done">(hasTauriRuntime() ? "checking" : "done");
+ const [keyLength, setKeyLength] = useState(0);
+ const forgot = useForgotAdminKey();
+ const lapsed = usePlusLapsed();
+ useEffect(() => { if (lapsed && keyGate === "asking") setKeyGate("done"); }, [lapsed, keyGate]);
+ useEffect(() => {
+  if (!hasTauriRuntime()) return;
+  let live = true;
+  Promise.all([loadAdminKey(), readKidSession()]).then(([state, kid]) => {
+   if (!live) return;
+   setChildSession(Boolean(kid));
+   if (needsParentKey()) { setKeyLength(state.length); setKeyGate("asking"); } else setKeyGate("done");
+  }).catch(() => { if (live) setKeyGate("done"); });
+  return () => { live = false; };
+ }, []);
  const reduced = !loadPixelStyle().animate;
  const [lock, setLock] = useState<"sealed" | "turning">(reduced ? "turning" : "sealed");
  const sound = useRef<HTMLAudioElement | null>(null);
@@ -218,6 +238,7 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
   void audio.play().catch(() => setAudioState("blocked"));
  };
  const turn = () => { setLock("turning"); play(); };
+ const unlock = () => { turn(); later(() => { enterAsParent(); setKeyGate("done"); }, reduced ? 0 : TURN_MS); };
  useEffect(() => {
   document.body.classList.add("ga-splash-active");
   return () => {
@@ -245,7 +266,7 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
    return () => clearTimeout(timer);
   }
   if (phase === "hold") {
-   onIntroReady();
+   if (keyGate === "done") onIntroReady();
    return;
   }
   if (started.current) return;
@@ -260,11 +281,11 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
   if (reduced || lock === "turning") { open(); return; }
   turn();
   later(open, TURN_MS + 100);
- }, [phase, reduced, lock, onIntroReady, onDockStart, finishDock]); // eslint-disable-line react-hooks/exhaustive-deps
- const cls = `gameaccess-splash gs-gate phase-${phase}${lock === "sealed" ? " is-sealed" : ""}${opening ? " is-opening" : ""}${landing ? " is-landing" : ""}${reduced ? " is-still" : ""}`;
+ }, [phase, reduced, keyGate, lock, onIntroReady, onDockStart, finishDock]); // eslint-disable-line react-hooks/exhaustive-deps
+ const cls = `gameaccess-splash gs-gate phase-${phase}${lock === "sealed" ? " is-sealed" : ""}${keyGate === "asking" && formed ? " is-asking" : ""}${opening ? " is-opening" : ""}${landing ? " is-landing" : ""}${reduced ? " is-still" : ""}`;
  return <div className={cls} data-phase={phase} data-opening-audio={audioState} role="status" aria-label={t("splashStarting")}
   style={{ "--gs-draw": lock === "turning" ? "0ms" : `${DRAW_MS}ms`, "--gs-turn": `${TURN_MS}ms`, "--gs-open": `${OPEN_MS}ms` } as React.CSSProperties}>
-  <Leaf side="left" />
+  <Leaf side="left">{keyGate === "asking" && formed ? <AdminKeyField length={keyLength} onSuccess={unlock} onForgot={forgot} /> : null}</Leaf>
   <Leaf side="right" />
  </div>;
 }

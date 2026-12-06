@@ -8,7 +8,7 @@ import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import GaScreen from "./components/ga/Screen";
 import { setAppScreen, useAppScreen } from "./appScreen";
 import { OPEN_PREMIUM_EVENT } from "./PremiumEntry";
-import { loadAdminKey, requestParentKey, useAdminKey, usePlusGraceDays, usePlusLapsed } from "./accessRole";
+import { isRestricted, loadAdminKey, requestParentKey, useAdminKey, usePlusGraceDays, usePlusLapsed } from "./accessRole";
 import { loadKidFamily, useKidState } from "./kidMode";
 import { libraryHasNoGames } from "./libraryScan";
 import { showNotice } from "./notice/notice";
@@ -68,6 +68,7 @@ export default function KidModePanel({ dockTarget = null }: { dockTarget?: HTMLE
     if (screen === "kids") return;
     // A child's profile picks from the installed games: with none there is nothing to set up (one already made stays reachable).
     if (!kidApplied && libraryHasNoGames()) { showNotice({ tone: "info", title: t("emptyLibraryTitle"), text: t("emptyLibraryKids"), timer: true }); return; }
+    if (isRestricted()) return; // entered without the parent's key: shut, nothing asks for it here
     void requestParentKey().then(ok => { if (ok) setAppScreen("kids"); });
   };
   const button = <GaIconButton className="ga-kid-fab" icon={<Baby size={20} aria-hidden="true" />} label={t("familyTitle")} pressed={screen === "kids"} onClick={open} />;

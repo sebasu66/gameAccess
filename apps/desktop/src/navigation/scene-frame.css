@@ -340,3 +340,8 @@ html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-t
 /* La fila elegida se dibuja por encima de la lupa: su nombre, su subítem y su icono nunca quedan tapados; todo lo
    demás del menú sí queda debajo (Seba, 2026-11-19). */
 .ga-scene-list > li:has(.ga-scene-section[aria-current="page"]) { z-index: var(--ga-scene-lens-layer); }
+
+/* The title row spans the whole content width over whatever is under it (the game search of the hive view sits in
+   that row): only its own head takes the pointer, or it covers the field and nobody can click or type in it. */
+.ga-nav-shell > .ga-scene-content-title { pointer-events: none; }
+.ga-nav-shell > .ga-scene-content-title > * { pointer-events: auto; }

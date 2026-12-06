@@ -7,8 +7,8 @@
 //! same code as the buttons and the screen follows what it does: a `tools/list` or `tools/call` is handed to the window
 //! as the "gameaccess:mcp-request" event and waits for its answer (`mcp_reply`).
 //!
-//! Who can come in: only this PC (127.0.0.1), only with the token (kept in a file Windows protects for this account,
-//! like the AI key), and never a web page: a request with an Origin header is refused, so a site open in a browser
+//! Who can come in: only this PC (127.0.0.1), with the token (kept in a file
+//! Windows protects for this account, like the AI key; the AI apps set up from Settings never hold it: see mcp_clients.rs), and never a web page: a request with an Origin header is refused, so a site open in a browser
 //! cannot reach the app even if it guesses the port.
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -227,6 +227,9 @@ fn serve(mut stream: TcpStream, token: &str) -> Result<(), String> {
     // A web page always sends Origin; an AI client never does. Refusing it closes the door to sites in a browser.
     if request.headers.contains_key("origin") { return respond(&mut stream, 403, "Forbidden", Some(&json!({ "error": "Web pages cannot use Game Access" }))); }
     if request.path != "/mcp" { return respond(&mut stream, 404, "Not Found", None); }
+    // The Host must be the loopback address: a name that points here from outside (DNS rebinding) is refused.
+    let host_ok = request.headers.get("host").map(|host| host.rsplit_once(':').map(|(name, _)| name).unwrap_or(host)).is_some_and(|name| matches!(name, "127.0.0.1" | "localhost" | "[::1]"));
+    if !host_ok { return respond(&mut stream, 403, "Forbidden", Some(&json!({ "error": "Game Access only answers on 127.0.0.1" }))); }
     let expected = format!("Bearer {token}");
     if request.headers.get("authorization").map(String::as_str) != Some(expected.as_str()) {
         return respond(&mut stream, 401, "Unauthorized", Some(&json!({ "error": "Missing or wrong Game Access token" })));
@@ -262,7 +265,7 @@ fn handle(message: &Value) -> Option<Value> {
                 "protocolVersion": version,
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": { "name": "game-access", "title": "Game Access", "version": env!("CARGO_PKG_VERSION") },
-                "instructions": "Game Access is the player's game library and catalog on this PC. Use these tools to find games for them, see what is installed and how much room it takes, and manage downloads and installs. Talk to the player in their language. Before deleting or uninstalling anything, say what and why.",
+                "instructions": "Game Access is a Windows desktop app: the player's game library and catalog on this PC. You are connected to the running app and what you do shows on the player's screen at once. START by calling the tool `game_access_guide` (no arguments): it returns the documentation (what the app is, vocabulary, how every tool answers, and the manual to design collection pages with JSON). Use `game_access_guide` with topic `tools` to list every tool. Every tool answers JSON: success has `ok:true` and a `status`; a failure is marked as an error and carries `error.code`, `error.message` and `error.hint`; `warnings` mean it worked but something is off. Read before you write, never guess ids, talk to the player in their language, and before deleting or uninstalling anything say what and why.",
             }))
         }
         "ping" => rpc_result(id, json!({})),
@@ -342,11 +345,13 @@ pub fn mcp_set_developer(developer: bool) -> Result<McpState, String> {
     Ok(state())
 }
 
-/// A picture of the window's page as PNG, base64 (developer tools): WebView2's own capture through its DevTools
+/// A picture of the window's page as PNG, base64 (needs the MCP on): WebView2's own capture through its DevTools
 /// protocol, so it works while the window is covered by another one.
 #[tauri::command]
 pub async fn mcp_screenshot(app: AppHandle) -> Result<String, String> {
-    if !read_settings().developer { return Err("The developer tools are off".into()); }
+    // Looking at the window is part of designing a collection page (collection_preview), so turning the MCP on is enough;
+    // the developer tools gate only the tools that are developer-only (src/mcp/devTools.ts).
+    if !read_settings().enabled { return Err("Game Access control by AI is off".into()); }
     devtools_call(&app, "Page.captureScreenshot", r#"{"format":"png"}"#)
         .and_then(|json| serde_json::from_str::<Value>(&json).map_err(|err| err.to_string()))
         .and_then(|value| value.get("data").and_then(Value::as_str).map(str::to_string).ok_or_else(|| "No picture came back".into()))
@@ -393,6 +398,83 @@ pub fn mcp_new_token() -> Result<McpAccess, String> {
     if was_running { stop(); start(port)?; }
     Ok(McpAccess { url: url_for(port), token })
 }
+
+// ---- MCP online (apps/mcp-relay, docs/MCP_ONLINE.md) ----
+// The window opens the WebSocket to the relay (src/mcp/online.ts); here live the two things only this side can do: keep the
+// app's own secret (DPAPI, like the local token) and receive the `gameaccess://connect-ai` link the consent page opens.
+
+#[derive(Serialize)]
+pub struct OnlineIdentity { install: String, secret: String }
+
+fn random_text(bytes: usize, hex: bool) -> String {
+    use rand::RngCore;
+    const ALPHABET: &[u8] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let mut raw = vec![0u8; bytes];
+    rand::thread_rng().fill_bytes(&mut raw);
+    if hex { raw.iter().map(|b| format!("{b:02x}")).collect() } else { raw.iter().map(|b| ALPHABET[*b as usize % ALPHABET.len()] as char).collect() }
+}
+
+/// This PC's name for the relay and its secret (made the first time, kept encrypted); the relay learns the secret on the first connection.
+fn online_identity(renew: bool) -> Result<OnlineIdentity, String> {
+    let path = folder()?.join("online.dpapi");
+    if !renew {
+        if let Ok(encrypted) = fs::read(&path) {
+            let plain = crate::access_activation::windows_protection::unprotect(&encrypted)?;
+            if let Ok(value) = serde_json::from_slice::<Value>(&plain) {
+                if let (Some(install), Some(secret)) = (value["install"].as_str(), value["secret"].as_str()) {
+                    return Ok(OnlineIdentity { install: install.into(), secret: secret.into() });
+                }
+            }
+        }
+    }
+    let identity = OnlineIdentity { install: random_text(32, false), secret: random_text(32, true) };
+    let dir = folder()?;
+    fs::create_dir_all(&dir).map_err(|err| format!("Cannot create the folder: {err}"))?;
+    let data = serde_json::to_vec(&json!({ "install": identity.install, "secret": identity.secret })).map_err(|err| err.to_string())?;
+    let encrypted = crate::access_activation::windows_protection::protect(&data)?;
+    let temp = dir.join("online.tmp");
+    fs::write(&temp, encrypted).map_err(|err| format!("Cannot save the online identity: {err}"))?;
+    fs::rename(&temp, &path).map_err(|err| format!("Cannot save the online identity: {err}"))?;
+    Ok(identity)
+}
+
+#[tauri::command]
+pub fn mcp_online_identity() -> Result<OnlineIdentity, String> { online_identity(false) }
+
+/// «Forget this PC» for the relay: a new name and secret, so every web AI set up before is cut off for good.
+#[tauri::command]
+pub fn mcp_online_renew() -> Result<OnlineIdentity, String> { online_identity(true) }
+
+#[derive(Serialize, Clone)]
+pub struct ConnectLink { request: String, relay: String }
+static LINK: Mutex<Option<ConnectLink>> = Mutex::new(None);
+
+/// `gameaccess://connect-ai?request=<id>&relay=<url>`, opened by the relay's consent page. The window decides (it checks the
+/// relay is the one it uses and asks the player); this only hands the link over.
+pub fn receive_link(args: &[String]) {
+    let Some(raw) = args.iter().find(|arg| arg.to_ascii_lowercase().starts_with("gameaccess://connect-ai")) else { return };
+    let query = raw.split_once('?').map(|(_, rest)| rest).unwrap_or("");
+    let mut request = String::new();
+    let mut relay = String::new();
+    for pair in query.split('&') {
+        let Some((key, value)) = pair.split_once('=') else { continue };
+        let value = crate::plugin_install::percent_decode(value.trim_end_matches('/')).unwrap_or_default();
+        if key == "request" { request = value } else if key == "relay" { relay = value }
+    }
+    if request.is_empty() || request.len() > 64 || !request.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') || !relay.starts_with("https://") { return }
+    let link = ConnectLink { request, relay };
+    *LINK.lock().unwrap() = Some(link.clone());
+    if let Some(app) = APP.get() {
+        use tauri::{Emitter, Manager};
+        crate::webview_rest::wake(app);
+        if let Some(window) = app.get_webview_window("main") { let _ = window.unminimize(); let _ = window.show(); let _ = window.set_focus(); }
+        let _ = app.emit("gameaccess:connect-ai", link);
+    }
+}
+
+/// The link that opened the app (or arrived before the window listened), once.
+#[tauri::command]
+pub fn mcp_online_take_link() -> Option<ConnectLink> { LINK.lock().unwrap().take() }
 
 /// Brings the window to the front, so the player sees what their AI asks to confirm (a delete, a big download).
 #[tauri::command]

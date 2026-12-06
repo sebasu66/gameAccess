@@ -8,10 +8,16 @@ import { accountTools } from "./accountTools";
 import { planTools } from "./planTools";
 import { actionTools } from "./actionTools";
 import { appearanceTools } from "./appearanceTools";
+import { designTools } from "./designTools";
+import { guideTools } from "./guideTools";
 import { devTools, startDevEvents } from "./devTools";
 import { discoverTools } from "./discoverTools";
 import { gameCardTools, libraryTools } from "./libraryTools";
-import { callTool, listTools, registerTools } from "./tools";
+import { diagnoseTools } from "./diagnoseTools";
+import { parentalTools } from "./parentalTools";
+import { startMcpOnline } from "./online";
+import { getActivationTier } from "../activation";
+import { callTool, listTools, registerTools, ToolError } from "./tools";
 
 interface McpRequest { id: number; method: "tools/list" | "tools/call"; params?: { name?: string; arguments?: Record<string, unknown> } }
 
@@ -21,7 +27,9 @@ const developerOn = async () => { try { return (await invoke<{ developer: boolea
 export async function answer(request: McpRequest, developer?: boolean): Promise<unknown> {
   const dev = developer ?? (isTauri() ? await developerOn() : false);
   if (request.method === "tools/list") return { tools: listTools(dev) };
-  return callTool(request.params?.name ?? "", request.params?.arguments ?? {}, dev);
+  // The AI control is part of PLUS (Seba, 2026-12-05): the list stays visible so the AI can tell the player why nothing runs.
+  if (isTauri() && getActivationTier() !== "plus") throw new ToolError("AI control is part of Game Access PLUS. Tell the player to activate PLUS in Game Access, then try again.", "needs_plus");
+  return callTool(request.params?.name ?? "",request.params?.arguments ?? {}, dev);
 }
 
 let started = false;
@@ -30,8 +38,9 @@ let started = false;
 export function startMcpBridge(): void {
   if (started || !isTauri()) return;
   started = true;
-  registerTools([...discoverTools, ...libraryTools, ...gameCardTools, ...accountTools, ...planTools, ...actionTools, ...appearanceTools, ...devTools]);
+  registerTools([...guideTools, ...discoverTools, ...libraryTools, ...gameCardTools, ...accountTools, ...planTools, ...actionTools, ...appearanceTools, ...designTools, ...diagnoseTools, ...parentalTools, ...devTools]);
   startDevEvents();
+  startMcpOnline(answer);
   void listen<McpRequest>("gameaccess:mcp-request", async event => {
     const request = event.payload;
     try {

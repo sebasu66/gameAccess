@@ -17,7 +17,7 @@ import { useI18n } from "./i18n";
 import GaScreen from "./components/ga/Screen";
 import { GaStage } from "./components/ga/Stage";
 import { featureArt } from "./components/ga/featureArt";
-import { aiTabRequested, clearAiTabRequest } from "./aiConnection";
+import { aiTabRequested, clearAiTabRequest, OPENROUTER_ENABLED } from "./aiConnection";
 import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
@@ -57,7 +57,7 @@ function SettingsScreen() {
  const tabs = [
    { id: "games", label: c.tabGames, content: <DigitalStorageSettings /> },
    { id: "steam", label: t("steamTitle"), content: <SteamSettings /> },
-   { id: "ai", label: t("aiTab"), content: <AiSettings /> },
+   ...(OPENROUTER_ENABLED ? [{ id: "ai", label: t("aiTab"), content: <AiSettings /> }] : []),
    { id: "mcp", label: t("mcpTab"), content: <McpSettings /> },
    // The new shell puts language and start with Windows in General › Options (vault/Rediseño de navegación.md §2).
    { id: "options", label: t("navOptions"), content: options },

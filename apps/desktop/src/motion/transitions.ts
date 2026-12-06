@@ -64,8 +64,15 @@ export function queueTransition(step: Step, label = "transition", maxMs = PROMIS
 /** True while some transition is running or waiting its turn. */
 export const transitionsBusy = () => pending > 0;
 
-/** Waits until the browser has drawn what React just rendered (a new screen) before animating it. */
+/**
+ * Waits until the browser has drawn what React just rendered (a new screen) before animating it.
+ * While the browser's page transition captures the page it does not draw and `requestAnimationFrame` does not fire
+ * until its callback is done, and that callback waits for this: a timer ends the wait so the two never wait for each
+ * other (they did, until the browser gave up after 4 s: leaving the store for Game Access took seconds, Seba 2026-12-04).
+ */
 export const nextFrame = () => new Promise<void>(resolve => {
-  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
-  else setTimeout(resolve, 16);
+  let done = false;
+  const finish = () => { if (!done) { done = true; resolve(); } };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(finish);
+  setTimeout(finish, 50);
 });

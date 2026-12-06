@@ -355,6 +355,8 @@ html.ga-navigation-shell body .library-room:not(.surface-tablet):not(.surface-di
  *
  * El Manager entra por la misma regla aunque viva dentro de la sala de la biblioteca: no tiene barra de grilla que
  * comparta renglón con el camino, y Espacio, que no tiene buscador, se le montaba encima. */
+/* A screen lies under the navigation shell (its rail labels, tips and breadcrumb), never over them (Seba, 2026-12-04). */
+html.ga-navigation-shell body .ga-screen { z-index: var(--ga-screen-layer); }
 html.ga-navigation-shell body :is(.ga-screen, .library-room:has(.ga-manager-view)) {
   --ga-nav-content-pad-top: max(0px, calc(var(--ga-scene-content-top, var(--ga-nav-head-h)) + var(--ga-scene-content-gap) - var(--ga-nav-content-top)));
 }

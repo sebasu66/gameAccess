@@ -10,6 +10,10 @@
 .gs-gate.is-sealed .gs-padlock-shackle { stroke: #f2f6fb; filter: drop-shadow(0 0 4px #dce9ffcc); transform: none; }
 .gs-gate.gs-reduced .gs-leaf { transition: none; }
 
+/* At the gate: set into the left leaf, beside the padlock; the gate asking for the key takes the clicks. */
+.gameaccess-splash.is-asking { pointer-events: auto; }
+.gs-gate .gs-keypad { position: absolute; z-index: 3; top: 50%; right: calc(var(--gs-lock) / 2 + 92px); transform: translateY(-24px); margin: 0; }
+@media (max-width: 1100px) { .gs-gate .gs-keypad { right: calc(var(--gs-lock) / 2 + 80px); width: 200px; } }
 /* Centred in the dialog, under its text. */
 .gs-keypad { display: grid; justify-items: center; gap: 6px; width: 224px; margin-inline: auto; animation: gs-keypad-in .5s ease-out both; }
 @keyframes gs-keypad-in { from { opacity: 0; } to { opacity: 1; } }

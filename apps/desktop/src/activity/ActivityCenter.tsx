@@ -27,13 +27,13 @@ export default function ActivityCenter() {
   const scroll = useRef<HTMLDivElement>(null);
   const notices = useMemo(() => noticesOf(entries), [entries]);
 
+  // Sin avisos no se muestra nada (Seba, 2026-12-04): ni columna ni mensaje de «todavía no pasó nada».
+  if (!notices.length) return null;
   return createPortal(<aside className="ga-center" aria-label={t("processesTitle")}>
     <div className="ga-center-scroll" ref={scroll}>
-      {notices.length
-        ? <ol className="ga-center-list">
-            {notices.map(notice => <li key={notice.id}><ActivityCard notice={notice} time={ago(notice.at)} /></li>)}
-          </ol>
-        : <p className="ga-center-empty">{t("activityEmpty")}</p>}
+      <ol className="ga-center-list">
+        {notices.map(notice => <li key={notice.id}><ActivityCard notice={notice} time={ago(notice.at)} /></li>)}
+      </ol>
       {/* La barra de desplazar de la casa: la línea fina con la perilla redonda (CircularScrollbar.tsx). */}
       <CircularScrollbar targetRef={scroll} label={t("processesTitle")} />
     </div>

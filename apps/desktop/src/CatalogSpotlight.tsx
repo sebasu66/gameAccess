@@ -34,35 +34,34 @@ function readableImage(url: string): Promise<HTMLImageElement | null> {
 
 const EDGE_ROWS = 5;
 /**
- * The colours of the picture's left edge **as the banner shows it** (it fills a box like CSS `cover`, so a wide box
- * cuts the height and a narrow one the width): a small patch at each of `EDGE_ROWS` heights. Null when unreadable.
+ * The colours of the picture's two straight edges (the picture is shown whole): a small patch at each of `EDGE_ROWS`
+ * heights, on the left and on the right. Null when unreadable.
  */
-async function edgeColors(url: string, boxAspect: number): Promise<string[] | null> {
+async function edgeColors(url: string): Promise<{ left: string[]; right: string[] } | null> {
   const image = await readableImage(url);
   if (!image) return null;
   try {
     const { naturalWidth: width, naturalHeight: height } = image;
-    const aspect = width / height;
-    // The part of the picture that shows: all the width when the box is wider than it, else the middle of it.
-    const shownW = boxAspect >= aspect ? width : height * boxAspect, shownH = boxAspect >= aspect ? width / boxAspect : height;
-    const left = (width - shownW) / 2, top = (height - shownH) / 2;
     const patch = Math.max(2, Math.round(width / 160));
     const canvas = document.createElement("canvas");
     canvas.width = patch; canvas.height = patch;
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return null;
-    const colors: string[] = [];
-    for (let row = 0; row < EDGE_ROWS; row++) {
-      const y = top + shownH * (row + .5) / EDGE_ROWS - patch / 2;
-      context.clearRect(0, 0, patch, patch);
-      context.drawImage(image, left, y, patch, patch, 0, 0, patch, patch);
-      const { data } = context.getImageData(0, 0, patch, patch);
-      let r = 0, g = 0, b = 0;
-      for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
-      const n = data.length / 4;
-      colors.push(`rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
-    }
-    return colors;
+    const side = (x: number) => {
+      const colors: string[] = [];
+      for (let row = 0; row < EDGE_ROWS; row++) {
+        const y = Math.max(0, Math.min(height - patch, height * (row + .5) / EDGE_ROWS - patch / 2));
+        context.clearRect(0, 0, patch, patch);
+        context.drawImage(image, x, y, patch, patch, 0, 0, patch, patch);
+        const { data } = context.getImageData(0, 0, patch, patch);
+        let r = 0, g = 0, b = 0;
+        for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
+        const n = data.length / 4;
+        colors.push(`rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
+      }
+      return colors;
+    };
+    return { left: side(0), right: side(width - patch) };
   } catch { return null; }
 }
 
@@ -122,29 +121,47 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
       // A little before the end of the search field (--ga-spotlight-art-shift), so the logo may just touch the picture.
       const shift = Number.parseFloat(getComputedStyle(box).getPropertyValue("--ga-spotlight-art-shift")) || 0;
       if (field) box.style.setProperty("--ga-spotlight-art-left", `${Math.max(0, Math.round(field.getBoundingClientRect().right - box.getBoundingClientRect().left - shift))}px`);
+      // The picture is shown whole: the banner is as tall as the picture is at its width, so a stretched window does not crop it.
+      const left = Number.parseFloat(box.style.getPropertyValue("--ga-spotlight-art-left")) || box.getBoundingClientRect().width * .38;
+      const [ratioW, ratioH] = getComputedStyle(box).getPropertyValue("--ga-spotlight-art-ratio").split("/").map(Number.parseFloat);
+      if (ratioW > 0 && ratioH > 0) box.style.setProperty("--ga-spotlight-art-h", `${Math.round((box.getBoundingClientRect().width - left) * ratioH / ratioW)}px`);
+      // Flush with the frame at the top, whatever the screen's own padding is: only while the room is not scrolled.
+      const room = box.closest<HTMLElement>(".library-room");
+      if (room && room.scrollTop === 0) {
+        const root = getComputedStyle(document.documentElement);
+        const frameTop = (Number.parseFloat(root.getPropertyValue("--ga-frame-offset")) || 0) + (Number.parseFloat(root.getPropertyValue("--ga-frame-top")) || 0);
+        const gap = Math.round(box.getBoundingClientRect().top - frameTop);
+        const lift = Number.parseFloat(box.style.getPropertyValue("--ga-spotlight-lift")) || 0;
+        if (Math.abs(gap) >= 1 && frameTop > 0) box.style.setProperty("--ga-spotlight-lift", `${Math.max(0, lift + gap)}px`);
+      }
     };
     place();
     const watch = new ResizeObserver(place);
     watch.observe(box);
     return () => watch.disconnect();
   }, [game?.id]);
-  const picture = layers[front];
+  // Each layer (a picture and the colour wash on its left) carries its own colours, so both fade in and out together.
   useEffect(() => {
     const box = root.current;
-    if (!box || !picture) return undefined;
+    if (!box) return undefined;
     let alive = true;
     const paint = () => {
-      const area = box.getBoundingClientRect(), left = Number.parseFloat(box.style.getPropertyValue("--ga-spotlight-art-left")) || area.width * .38;
-      void edgeColors(picture, Math.max(1, area.width - left) / Math.max(1, area.height)).then(colors => {
-        if (!alive || !colors) return;
-        colors.forEach((color, row) => box.style.setProperty(`--ga-spotlight-edge-${row}`, color));
+      box.querySelectorAll<HTMLElement>(".ga-spotlight-layer").forEach(layer => {
+        const url = layer.dataset.url;
+        if (!url) return;
+        void edgeColors(url).then(colors => {
+          if (!alive || !colors || layer.dataset.url !== url) return;
+          colors.left.forEach((color, row) => layer.style.setProperty(`--ga-spotlight-edge-${row}`, color));
+          colors.right.forEach((color, row) => layer.style.setProperty(`--ga-spotlight-redge-${row}`, color));
+          layer.dataset.ready = "";
+        });
       });
     };
     paint();
     const watch = new ResizeObserver(paint);
     watch.observe(box);
     return () => { alive = false; watch.disconnect(); };
-  }, [picture]);
+  }, [layers]);
   // A slow drift of the picture with the pointer: the letters of the fallback title show a different part of it.
   const drift = (event: React.PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -175,7 +192,7 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
   const eyebrow = slide.featured ? t("spotlightFeatured") : days === null ? t("spotlightNew") : days === 0 ? t("spotlightToday") : days === 1 ? t("spotlightOneDay") : t("spotlightDays", { days });
   return (
     <section ref={root} className="ga-spotlight" aria-label={t("spotlightLabel")} onPointerMove={drift}>
-      {layers.map((url, layer) => url ? <img key={layer} className="ga-spotlight-image" data-front={layer === front || undefined} src={url} alt="" /> : null)}
+      {layers.map((url, layer) => url ? <div key={layer} className="ga-spotlight-layer" data-url={url} data-front={layer === front || undefined}><i className="ga-spotlight-wash" /><div className="ga-spotlight-art"><img className="ga-spotlight-image" src={url} alt="" /><i className="ga-spotlight-wash-right" /></div></div> : null)}
       <button type="button" className="ga-spotlight-open" aria-label={`${t("spotlightOpen")}: ${game.name}`} onClick={() => onOpen(game)} />
       <div className="ga-spotlight-content">
         <span className="ga-spotlight-eyebrow">{eyebrow}{game.genres?.length ? ` · ${genreLabels(game.genres).slice(0, 2).join(" · ")}` : ""}</span>

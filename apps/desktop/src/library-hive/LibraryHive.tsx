@@ -8,7 +8,7 @@ import { useCovers } from "./covers";
 import { useEdgeColours } from "./edgeColours";
 import { HIVE_ART, MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveGenres, hiveMatches, setHiveArt, setHiveGenre, slotOfGame, useHiveArt, useHiveGenres, type Slot } from "./hive";
 import { GaSmoke } from "../components/ga/GaSmoke";
-import { GaButton } from "../components/ga/Buttons";
+import { GaEditToggle } from "../components/ga/EditToggle";
 import "./library-hive.css";
 
 /**
@@ -390,8 +390,8 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
       </ul>
     </aside> : null}
 
-    {/* «Personalizar» a la vista: el menú de la tecla del marco, que lo abría, está apagado. */}
-    <GaButton className="ga-hive-open-tune" onClick={() => setTuning(true)}>{t("hiveCustomise")}</GaButton>
+    {/* «Personalizar»: el lápiz de siempre, al costado del camino de la cabecera (components/ga/EditToggle.tsx). */}
+    <GaEditToggle editing={false} hint={t("hiveCustomise")} onToggle={() => setTuning(true)} />
 
     {/* Un clic pregunta antes de jugar, igual que en Big Picture: es la misma pieza. */}
     {asking ? <BigPlayConfirm game={asking} onBack={() => setAsking(null)}

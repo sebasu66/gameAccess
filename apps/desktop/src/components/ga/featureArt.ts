@@ -7,11 +7,12 @@ const files = import.meta.glob("../../assets/revista/*.{webp,png,jpg,jpeg,avif}"
 
 export type FeatureArtName = "control-parental" | "perfil-gustos" | "faq" | "novedades" | "soporte" | "cuenta" | "suscripcion" | "ayuda" | "configuracion";
 
-/** Dónde está el personaje, de 0 (borde izquierdo) a 100 (borde derecho): la franja cerrada, angosta, encuadra ahí. */
-const FOCUS: Partial<Record<FeatureArtName, string>> = { faq: "34% 50%", novedades: "25% 14cqh" };
-/** Cómo dejó Seba cada foto con el lápiz de la portada (2026-12-02): corrimiento en % de la portada y zoom. Es lo que se ve hasta que alguien la mueva. */
+/** Solo porcentajes, como en todas: una medida fija (px, cqh) haría que esta foto se adapte distinto al cambiar el tamaño de la ventana (Seba, 2026-12-05).
+ * Dónde está el personaje, de 0 (borde izquierdo) a 100 (borde derecho): la franja cerrada, angosta, encuadra ahí. */
+const FOCUS: Partial<Record<FeatureArtName, string>> = { faq: "34% 50%", novedades: "25% 50%" };
+/** Cómo dejó Seba cada foto con el lápiz de la portada (2026-12-02; Novedades, 2026-12-05): corrimiento en % de la portada y zoom. Es lo que se ve hasta que alguien la mueva. */
 const PLACE: Partial<Record<FeatureArtName, { dx: number; dy: number; zoom: number }>> = {
-  faq: { dx: 0.1, dy: 6.59, zoom: 1.3225 }, novedades: { dx: -2.03, dy: 22.69, zoom: 2.0114 }, soporte: { dx: -0.2, dy: 15.74, zoom: 1.3225 },
+  faq: { dx: 0.1, dy: 6.59, zoom: 1.3225 }, novedades: { dx: -6.77, dy: 45.02, zoom: 2.0114 }, soporte: { dx: -0.2, dy: 15.74, zoom: 1.3225 },
   cuenta: { dx: 0.27, dy: 10.8, zoom: 1.3225 }, suscripcion: { dx: -0.91, dy: 49.59, zoom: 2.3131 },
 };
 export const featureArtPlace = (name: FeatureArtName) => PLACE[name];

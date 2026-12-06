@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToBodyHtml as renderToStaticMarkup } from "./testRender";
 import AppDialog from "./AppDialog";
 
 const base = { title: "¿Desinstalar Magicka?", message: "Se borrarán los archivos.", tone: "warning" as const, onClose: () => {}, onConfirm: () => {} };

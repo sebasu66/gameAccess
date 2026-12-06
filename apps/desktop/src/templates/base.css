@@ -65,7 +65,7 @@
   --ga-scene-frame-inset: 8px; --ga-scene-frame-radius: 34px; --ga-scene-frame-width: 1.5px; --ga-scene-frame-first-stop: 30%; --ga-scene-frame-clear-stop: 55%;
   --ga-scene-dock-scallop-radius: 44px; --ga-scene-dock-scallop-offset: 29px; --ga-scene-dock-base-height: 54px; --ga-scene-active-scale: 1.08; --ga-scene-notice-notch-w: 26px; --ga-scene-notice-notch-h: 76px; --ga-scene-activity-mark: 42px; --ga-scene-dock-inset: 16px; --ga-scene-dock-button: 92px; --ga-scene-dock-gap: 8px; --ga-scene-dock-badge: 22px; --ga-scene-dock-focus: 2px;
   --ga-scene-dock-clear: 20px; --ga-scene-cut-radius: 27px; --ga-scene-panel-radius: 40px;
-  --ga-scene-radius: 34px; --ga-scene-inner: 16px; --ga-scene-plan-h: 48px; --ga-scene-plan-radius: 14px; --ga-slice-body-pad: 24px 44px 28px; --ga-slice-foot-inset: 24% 24% 22%; --ga-slice-foot-rise: calc(-40% + 3px); --ga-plan-cards-max: 1180px; --ga-plan-card-max: 460px; --ga-plan-card-min: 340px; --ga-plan-lead-size: 20px; --ga-plan-check-nudge: 2px;
+  --ga-scene-radius: 34px; --ga-scene-inner: 16px; --ga-scene-plan-h: 48px; --ga-scene-plan-radius: 14px; --ga-slice-body-pad: 24px 44px 28px; --ga-slice-foot-inset: 24% 24% 22%; --ga-slice-foot-rise: calc(-40% + 3px); --ga-study-cover-w: 300px; --ga-tag-h: 28px; --ga-smart-result-w: 680px; --ga-stack-h: 590px; --ga-report-rail-w: 260px; --ga-report-max-w: 1760px; --ga-report-title-size: 104px; --ga-report-head-size: 26px; --ga-report-body-size: 16px; --ga-report-corner: 16px; --ga-report-ring: 96px; --ga-report-ring-inner: 78px; --ga-report-axis-label: 104px; --ga-report-bar-h: 6px; --ga-report-mini-w: 50px; --ga-report-hero-h: 720px; --ga-stack-w: 1180px; --ga-stack-peek: 26px; --ga-stack-perspective: 1600px; --ga-plan-cards-max: 1180px; --ga-plan-card-max: 460px; --ga-plan-card-min: 340px; --ga-plan-lead-size: 20px; --ga-plan-check-nudge: 2px;
   /* The pad button (components/ga/pad-button.css, §4.42): size, edge, glow and how much of its colour each part takes. */
   --ga-pad-size: 112px; --ga-pad-round: .24; --ga-pad-edge-ratio: .02; --ga-pad-edge-lit-ratio: .013; --ga-pad-time: .18s; --ga-pad-lift: -1px; --ga-pad-glow: .125; --ga-pad-glow-hover: .18;
   --ga-pad-icon: .42; --ga-pad-label: .3; --ga-pad-gap: .18; --ga-pad-pad-x: .42; --ga-pad-engrave: 1px; --ga-pad-engrave-opacity: 1; --ga-pad-deboss-mix: 42%; --ga-pad-outline: 1px; --ga-pad-halo-inset: 26%; --ga-pad-halo-inset-wide: 24% 12%; --ga-pad-halo-blur: .14;
@@ -141,7 +141,7 @@
   --ga-note-text-max-h: 22vh; --ga-note-step: 14px; --ga-note-bar-h: 4px; --ga-note-log-h: 220px;
   /* La proporción de la imagen más ancha de Steam (`library_hero.jpg`, 1920 × 620): ni recorte ni deformación. */
   --ga-note-art-ratio: 1920 / 620; --ga-note-close: 22px; --ga-note-close-rest: .45;
-  --ga-center-w: 380px; --ga-center-layer: 9; --ga-center-edge: 14px; --ga-center-scroll-pad: 22px;
+  --ga-center-w: 380px; --ga-center-layer: 120; --ga-screen-layer: 40; --ga-col-create-name-w: 420px; --ga-col-create-fade: 56px; --ga-col-create-solid: 78%; --ga-col-create-cell-w: 120px; --ga-col-create-cell-max: 170px; --ga-col-create-about-w: 360px; --ga-col-create-thumb-ratio: 16 / 9; --ga-col-create-ghost: .5; --ga-col-create-cover-w: 150px; --ga-center-edge: 14px; --ga-center-scroll-pad: 22px;
   --ga-nav-bell: 19px; --ga-nav-bell-beat: 2.6s; --ga-nav-bell-count: 12px; --ga-float-history-w: 420px;
   --ga-nav-section-title-size: clamp(38px, 5.6vh, 64px); --ga-nav-title-overhang: 0px;
   --ga-nav-panel-shade-start: 8%; --ga-nav-panel-shade-end: 70%;
@@ -177,7 +177,7 @@
   --ga-lens-trigger-size: calc(var(--ga-scene-section-name) * .82); --ga-lens-trigger-edge: 1.5px; --ga-lens-trigger-inset: 30px; --ga-lens-trigger-max: 48%;
   --ga-lens-chevron: 16px; --ga-lens-rule-w: 1.5px;
   /* Los subítems sobre el arco del bulbo: su capa, su alto, su letra, el punto del anclaje y la línea que los une. */
-  --ga-edit-layer: 20; --ga-snap-pad: 16px; --ga-spotlight-h: clamp(180px, 25vh, 270px); --ga-spotlight-gap: 14px; --ga-spotlight-fade-x: 7%; --ga-spotlight-fade-y: 22%; --ga-spotlight-logo-h: clamp(70px, 16cqi, 160px); --ga-spotlight-name-size: clamp(22px, 3.8cqi, 52px); --ga-spotlight-drift: 24px; --ga-spotlight-art-ratio: 1920 / 620; --ga-spotlight-art-shift: 50px; --ga-spotlight-line-mix: 90%; --ga-spotlight-tint-mix: 55%; --ga-spotlight-line-w: 2px; --ga-spotlight-btn-h: 32px; --ga-spotlight-btn-size: 13px; --ga-spotlight-dark: rgb(17 20 22 / .9); --ga-spotlight-in-time: .8s; --ga-spotlight-in-rise: 26px; --ga-group-bar-h: 26px; --ga-group-glow-mix: 40%; --ga-group-glow-reach: .25; --ga-group-lift-reach: 25%; --ga-group-lift: .6; --ga-strip-side: 24px; --ga-card-hover-scale: 1.2; --ga-rate-size: 36px; --ga-rate-gap: 10px; --ga-rate-bottom: 14px; --ga-rate-in-time: .28s; --ga-rate-stamp-gap: 10px; --ga-rate-stamp-time: .45s; --ga-rate-stamp-delay: .5s; --ga-strip-arrow: 38px; --ga-group-light-white: 45%; --ga-group-slit-h: 2px; --ga-group-bar-glow-y: 6px; --ga-group-bar-glow-blur: 10px; --ga-group-bar-glow-cut: 2px; --ga-group-bar-glow-mix: 70%; --ga-group-glow-spread: 14px; --ga-strip-pad: 10px; --ga-col-edit-w: 560px; --ga-col-pick-cell: 88px; --ga-col-pick-h: 300px; --ga-pick-dot-icon: 12px; --ga-edit-label-w: 14em; --ga-lens-layer: 140; --ga-lens-row-h: clamp(26px, 3vh, 32px); --ga-lens-row-pad: 12px; --ga-lens-row-w: clamp(118px, 11vw, 168px); --ga-lens-row-radius: 5px; --ga-lens-row-pitch: clamp(34px, 4.4vh, 46px); --ga-lens-row-size: clamp(13px, 1.5vh, 16px);
+  --ga-edit-layer: 20; --ga-snap-pad: 16px; --ga-spotlight-h: clamp(180px, 25vh, 270px); --ga-spotlight-cap: 25vh; --ga-smart-bp-ratio: 5 / 7; --ga-report-bp-cover-h: 120px; --ga-spotlight-gap: 14px; --ga-spotlight-min-h: 180px; --ga-spotlight-fade-x: 7%; --ga-spotlight-fade-y: 22%; --ga-spotlight-logo-h: clamp(70px, 16cqi, 160px); --ga-spotlight-name-size: clamp(22px, 3.8cqi, 52px); --ga-spotlight-drift: 24px; --ga-spotlight-art-ratio: 1920 / 620; --ga-spotlight-art-shift: 50px; --ga-spotlight-line-mix: 90%; --ga-spotlight-tint-mix: 55%; --ga-spotlight-line-w: 2px; --ga-spotlight-btn-h: 32px; --ga-spotlight-btn-size: 13px; --ga-spotlight-dark: rgb(17 20 22 / .9); --ga-spotlight-in-time: .8s; --ga-spotlight-in-rise: 26px; --ga-group-bar-h: 26px; --ga-group-glow-mix: 40%; --ga-group-glow-reach: .25; --ga-group-lift-reach: 25%; --ga-group-lift: .6; --ga-strip-side: 24px; --ga-card-hover-scale: 1.2; --ga-rate-size: 36px; --ga-rate-gap: 10px; --ga-rate-bottom: 14px; --ga-rate-in-time: .28s; --ga-rate-stamp-gap: 10px; --ga-rate-stamp-time: .45s; --ga-rate-stamp-delay: .5s; --ga-strip-arrow: 38px; --ga-group-light-white: 45%; --ga-group-slit-h: 2px; --ga-group-bar-glow-y: 6px; --ga-group-bar-glow-blur: 10px; --ga-group-bar-glow-cut: 2px; --ga-group-bar-glow-mix: 70%; --ga-group-glow-spread: 14px; --ga-strip-pad: 10px; --ga-col-edit-w: 560px; --ga-col-pick-cell: 88px; --ga-col-pick-h: 300px; --ga-pick-dot-icon: 12px; --ga-edit-label-w: 14em; --ga-lens-layer: 140; --ga-lens-row-h: clamp(26px, 3vh, 32px); --ga-lens-row-pad: 12px; --ga-lens-row-w: clamp(118px, 11vw, 168px); --ga-lens-row-radius: 5px; --ga-lens-row-pitch: clamp(34px, 4.4vh, 46px); --ga-lens-row-size: clamp(13px, 1.5vh, 16px);
   --ga-lens-dot: 11px; --ga-lens-dot-ring: 2px; --ga-lens-guide-w: 0.75px; --ga-lens-behind-layer: 420; --ga-lens-haze-hold: 58%; --ga-lens-smoke-hold: 38%; --ga-lens-dot-gap: 10px; --ga-lens-thread-w: 1.5px; --ga-lens-rule-h: clamp(16px, 2vh, 24px); --ga-lens-rule-gap: 10px;
   /* Game Access's icon (components/ga/GaIcon.tsx): its own size, and how much bigger the disc is around it. */
   /* `--ga-icon-size` es lo que el icono OCUPA, lleve disco o no; con disco, el dibujo se mete adentro
@@ -227,6 +227,11 @@
   /* El panel que flota y se mueve (components/ga/float-panel.css). */
   --ga-float-layer: 60; --ga-float-w: 300px; --ga-float-max-h: 72vh; --ga-float-pad: var(--ga-space-2);
   --ga-float-title: clamp(18px, 2.2vh, 24px);
+  /* A properties panel (components/ga/props.css). */
+  --ga-prop-h: 28px; --ga-prop-label-w: 42%; --ga-prop-num-w: 52px; --ga-prop-swatch-w: 44px; --ga-prop-off: .45;
+  /* The properties window (components/ga/inspector.css, tree.css). */
+  --ga-insp-w: 320px; --ga-insp-max-h: 82vh; --ga-insp-radius: 6px; --ga-insp-bar-h: 30px; --ga-insp-tree-h: 190px; --ga-insp-btn-h: 30px; --ga-mosaic-banner-size: 22; --ga-mosaic-left-size: 15; --ga-mosaic-right-size: 15; --ga-insp-menu-w: 150px; --ga-prop-thumb-w: 56px; --ga-prop-thumbs-h: 150px;
+  --ga-tree-indent: 16px; --ga-prop-chevron-box: 18px; --ga-tree-selected-weight: 700; --ga-prop-chevron: 8px;
   --ga-col-edit-art-h: 150px; --ga-col-edit-face: 54px;
   /* Eligiendo los juegos de una colección en la grilla (library-bento.css). */
   --ga-pick-dim: .55; --ga-pick-ring-w: 2px; --ga-pick-dot: 16px; --ga-pick-dot-gap: 8px;
@@ -249,6 +254,10 @@
   --ga-race-logo-w: 42%; --ga-race-logo-h: calc(var(--ga-race-h) * .3);
   --ga-race-stripes-w: 110px; --ga-race-stripes-h: 26px; --ga-race-slash-w: clamp(18px, 2.4vw, 40px);
   --ga-race-flag-w: clamp(48px, 4.6vw, 84px); --ga-race-swatch: 30px;
+  /* The slider of games of a mosaic page (collections/collection-slider.css). */
+  --ga-slider-pad: var(--ga-space-1); --ga-slider-time: .42s; --ga-slider-dim: .78; --ga-slider-overscan: 1.08; --ga-slider-ease: ease-out; --ga-slider-ease-spring: cubic-bezier(.34, 1.45, .64, 1); --ga-slider-fade-time: .5s; --ga-slider-icon: 56px; --ga-slider-texture-size: 18px;
+  --ga-slider-parallax: -22px; --ga-slider-follow-time: .3s; --ga-slider-number-size: clamp(30px, 8cqmin, 70px); --ga-slider-label-size: clamp(13px, 2.4cqmin, 22px);
+  --ga-slider-logo-w: 60%; --ga-slider-logo-h: 24cqh; --ga-slider-text-w: 34ch; --ga-slider-text-lines: 5;
   /* El editor de una plantilla de colección (collections/studio/collection-studio.css). */
   --ga-studio-w: 1600px; --ga-studio-side-w: clamp(340px, 28vw, 460px); --ga-studio-list-h: 240px; --ga-studio-cover-w: 30px;
   --ga-studio-thumb-w: 96px; --ga-studio-stacked-h: 32vh;
@@ -318,22 +327,23 @@
   --ga-ed-inset: 6px; --ga-ed-hair: 1px; --ga-ed-bracket: 24px; --ga-ed-bracket-w: 2px; --ga-ed-bracket-round: 6px;
   --ga-ed-grid: 56px; --ga-ed-grid-reach: 1.6;
   /* The detail as a file (DetailSheet.tsx, §4.43). */
-  --ga-sheet-pad: clamp(18px, 2vw, 34px); --ga-sheet-gap: clamp(12px, 1.2vw, 20px); --ga-sheet-info-gap: 14px; --ga-sheet-section-pad: clamp(6px, 1vh, 14px); --ga-sheet-fade: clamp(16px, 4vmin, 64px); --ga-sheet-blur: 14px; --ga-sheet-parallax-travel: clamp(36px, 4vw, 110px); --ga-sheet-parallax-ease: 180ms;
+  --ga-sheet-pad: clamp(18px, 2vw, 34px); --ga-sheet-gap: clamp(12px, 1.2vw, 20px); --ga-sheet-info-gap: 14px; --ga-affinity-w: clamp(240px, 15.6vw, 340px); --ga-affinity-frame: 2px; --ga-affinity-pad: clamp(8px, .7vw, 14px); --ga-affinity-gap: clamp(4px, .5vw, 8px); --ga-affinity-title-size: 20px; --ga-affinity-art-dim: .6; --ga-affinity-head-pad: calc(2 * var(--ga-sheet-gap) + var(--ga-sheet-bar-h) + var(--ga-sheet-info-pad-y) + var(--ga-sheet-logo-h) + var(--ga-sheet-gap)); --ga-affinity-fade: 14%; --ga-affinity-scale: .85; --ga-sheet-tool-grow: 1.15; --ga-sheet-tool-edge-w: 1.5px; --ga-affinity-score-size: 24px; --ga-affinity-score-gap: 28px; --ga-affinity-foot-pad: calc(var(--ga-sheet-info-pad-y) * 1.5); --ga-affinity-title-gap: 6px; --ga-affinity-plate: var(--ga-detail-wide-glass); --ga-affinity-icon-stroke: 2.2; --ga-affinity-line: 1.5px; --ga-sheet-max-ratio: 16 / 9; --ga-sheet-peek-blur: 10px; --ga-sheet-peek-dim: .55; --ga-sheet-peek-lit: .8; --ga-sheet-related-min: 300px; --ga-sheet-info-pad-x: clamp(20px, 2.2vw, 40px); --ga-sheet-info-pad-y: clamp(14px, 2vh, 28px); --ga-sheet-info-row-gap: clamp(14px, 2.2vh, 26px);--ga-sheet-section-pad: clamp(6px, 1vh, 14px); --ga-sheet-fade: clamp(16px, 4vmin, 64px); --ga-sheet-blur: 14px; --ga-sheet-parallax-travel: clamp(36px, 4vw, 110px); --ga-sheet-parallax-ease: 180ms;
   --ga-sheet-info-w: clamp(360px, 33.3%, 720px); --ga-sheet-info-w-solo: clamp(360px, 33.3%, 720px); --ga-sheet-extras-w: clamp(300px, 22vw, 420px);
-  --ga-sheet-media-h: clamp(110px, 17vh, 220px); --ga-sheet-panels-h: clamp(190px, 25vh, 300px);
+  --ga-sheet-media-fr: 1.28fr; --ga-sheet-main-fr: 55fr; --ga-sheet-tabs-fr: 45fr; --ga-sheet-thumb-side-w: clamp(80px, 6.6vw, 150px); --ga-sheet-shots-col: 4; --ga-sheet-tri-w: 22px; --ga-sheet-tri-h: 14px; --ga-sheet-tri-hit-w: 44px; --ga-sheet-tri-hit-h: 30px; --ga-sheet-wm-saturate: .2; --ga-sheet-wm-blur: 8px; --ga-sheet-wm-bright: .5;
+  --ga-frame-cut: 18px; --ga-frame-tab-pad: 50px; --ga-frame-plate-h: calc(var(--ga-frame-tab-h) * 2.6); --ga-frame-dot-gap: 7px; --ga-frame-mould: 4px; --ga-frame-tick: clamp(28px, 3vw, 52px); --ga-frame-cap-w: 3px; --ga-frame-bracket-w: 2px; --ga-frame-lean: 22px; --ga-frame-line: 1px; --ga-frame-grid-size: 24px; --ga-frame-glow-r: 56px; --ga-frame-tab-gap: 6px; --ga-frame-tab-h: clamp(40px, 5.4vh, 56px); --ga-frame-ease: 160ms; --ga-frame-blur: 10px; --ga-sheet-tools-w: 190px; --ga-sheet-bar-h: 32px; --ga-sheet-info-lift: calc(var(--ga-sheet-bar-h) + 2 * var(--ga-sheet-gap)); --ga-sheet-nav-w: 44px; --ga-sheet-nav-h: 120px; --ga-sheet-nav-cut: 12px; --ga-sheet-nav-y: 80%; --ga-sheet-nav-icon: 28px; --ga-sheet-nav-stripes-h: 12px; --ga-sheet-thumbs-h: clamp(52px, 8vh, 96px); --ga-sheet-tab-h: clamp(40px, 5.4vh, 56px);
   --ga-sheet-art-solid-x: 88%; --ga-sheet-art-solid-y: 78%; --ga-sheet-art-focus: 50% 30%;
-  --ga-sheet-glow-size: 50% 45%; --ga-sheet-glow-at: 0 0; --ga-sheet-shade-y: 45%; --ga-sheet-shade-top: 22%; --ga-sheet-shade-right: 26%; --ga-sheet-shots: 4; --ga-sheet-shots-wide: 6;
+  --ga-sheet-glow-size: 50% 45%; --ga-sheet-glow-at: 0 0; --ga-sheet-shade-y: 45%; --ga-sheet-shade-top: 22%; --ga-sheet-shade-right: 26%; --ga-sheet-shots: 5; --ga-sheet-shots-wide: 6;
   --ga-sheet-radius: 16px; --ga-sheet-radius-s: 8px; --ga-sheet-line-w: 1px; --ga-sheet-active-ring: 2px;
   /* El camino (components/ga/crumbs.css), uno solo para toda la aplicación. */
   --ga-crumb-gap: 8px; --ga-crumb-icon: 14px;
   /* Cada parte del camino es un recuadro de lados inclinados (Seba, 2026-11-28). */
   --ga-crumb-h: 32px; --ga-crumb-pad: 18px; --ga-crumb-seg-gap: 2px; --ga-crumb-slant: -18deg; --ga-crumb-slant-room: 6px; --ga-crumb-line-w: 1px;
   --ga-sheet-crumb-gap: var(--ga-crumb-gap); --ga-sheet-crumb-icon: var(--ga-crumb-icon); --ga-sheet-chip-pad: 16px; --ga-sheet-maker-pad: 6px 12px;
-  --ga-sheet-logo-h: clamp(80px, 12vh, 184px); --ga-sheet-logo-ref-aspect: 2.6; --ga-sheet-fold: 24px; --ga-sheet-dl-cube: 40px; --ga-sheet-panels-open-h: 50vh; --ga-sheet-score-w: 420px; --ga-sheet-score-min: 260px; --ga-sheet-score-row-gap: 6px; --ga-sheet-score-bar-h: 14px; --ga-sheet-score-seg-gap: 4px; --ga-sheet-score-seg-round: 2px; --ga-sheet-art-narrow-h: clamp(160px, 30vh, 320px); --ga-sheet-side-head-pad: 10px 14px; --ga-sheet-side-head-icon: 18px; --ga-sheet-pick-cover: 44px; --ga-sheet-pick-pad: 8px; --ga-sheet-lead-lines: 3; --ga-sheet-media-min: 96px; --ga-sheet-panels-min: 150px;
+  --ga-sheet-logo-h: clamp(80px, 12vh, 184px); --ga-sheet-logo-ref-aspect: 2.6; --ga-sheet-fold: 24px; --ga-sheet-dl-cube: 40px; --ga-sheet-panels-open-h: 50vh; --ga-sheet-score-w: 420px; --ga-sheet-score-min: 260px; --ga-sheet-score-row-gap: 6px; --ga-sheet-score-bar-h: 14px; --ga-sheet-score-seg-gap: 4px; --ga-sheet-score-seg-round: 2px; --ga-sheet-art-narrow-h: clamp(160px, 30vh, 320px); --ga-sheet-side-head-pad: 10px 14px; --ga-sheet-side-head-icon: 18px; --ga-sheet-pick-cover: 44px; --ga-sheet-pick-pad: 8px; --ga-sheet-lead-lines: 3; --ga-sheet-media-min: 200px; --ga-sheet-panels-min: 170px;
   --ga-sheet-stat-icon: 18px; --ga-sheet-ai-h: 40px;
   --ga-sheet-head-gap: 10px; --ga-sheet-head-pad: 7px 16px; --ga-sheet-head-icon: 20px; --ga-sheet-body-pad: 14px 18px;
   --ga-sheet-stripes-w: 56px; --ga-sheet-stripes-h: 18px; --ga-sheet-stripe: 5px; --ga-sheet-stripes-angle: 120deg;
-  --ga-sheet-row-pad: 9px; --ga-sheet-row-label: 9.5em; --ga-sheet-check: 20px; --ga-sheet-check-pad: 3px;
+  --ga-sheet-row-pad: 13px; --ga-sheet-body-top: clamp(24px, 3.4vh, 40px); --ga-sheet-body-foot: clamp(20px, 2.6vh, 32px); --ga-sheet-body-gap: clamp(14px, 1.8vh, 22px); --ga-sheet-tag-gap: 10px; --ga-sheet-body-leading: 1.55; --ga-sheet-row-label: 9.5em; --ga-sheet-check: 20px; --ga-sheet-check-pad: 3px;
   --ga-sheet-dot: 10px; --ga-sheet-dot-ring: 2px; --ga-sheet-underline: 4px;
   --ga-detail-wide-action-lift: -2px; --ga-detail-wide-foot-gap: 22px;
   --ga-detail-wide-gauge-w: 128px; --ga-detail-wide-gauge-h: 110px; --ga-detail-wide-gauge-top: 33px; --ga-detail-wide-gauge-step: 22ms;
@@ -348,7 +358,7 @@
   --ga-media-arrow-size: 48px; --ga-media-arrow-icon: 26px; --ga-media-arrow-inset: 12px;
   /* Library manager: the filter of a grid column (library-manager/ColumnFilter.tsx). */
   /* A one-time process over the whole window (components/ga/Wizard.tsx, §4.37): its layer, margin to the window, width, padding and step marks. */
-  --ga-wizard-layer: var(--ga-smoke-layer); --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
+  --ga-wizard-layer: var(--ga-smoke-layer); --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-dock-w: 440px; --ga-lp-gap: 12px; --ga-lp-pad: 14px; --ga-lp-edge: 2px; --ga-lp-piece-w: 90px; --ga-lp-pieces-top: 44px; --ga-lp-skew: -12deg; --ga-lp-side-w: 22%; --ga-lp-banner-h: 22%; --ga-lp-cell: 32px; --ga-lp-fine-cell: 8px; --ga-lp-prop-gap: 6px; --ga-lp-prop-h: 22px; --ga-lp-image-h: 36px; --ga-lp-mini-cell: 8px; --ga-mosaic-banner-h: 22cqh; --ga-mosaic-col-w: 18cqw; --ga-mosaic-real-banner-h: 22vh; --ga-mosaic-real-col-w: 15vw; --ga-mosaic-ghost: .35; --ga-mosaic-off: .4; --ga-mosaic-title-size: 28px; --ga-mosaic-cards-top: 52px; --ga-lp-card-w: 96px; --ga-lp-mini-pad: 4px; --ga-lp-mini-gap: 3px; --ga-lp-mini-piece: 14px; --ga-dock-title-size: 36px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
   --ga-wizard-step-gap: 12px; --ga-wizard-lead-size: 18px; --ga-wizard-bar: 4px; --ga-wizard-mark: 28px; --ga-wizard-check: 16px;
   /* A disk drawn as a hard drive (library-manager/DiskCard.tsx, §4.38): where each layer sits on the art, and the Space grid. */
   --ga-hdd-platter-x: 4.516%; --ga-hdd-platter-y: 8.446%; --ga-hdd-platter-w: 28.41%; --ga-hdd-head-x: -1.25%; --ga-hdd-head-y: 37.84%; --ga-hdd-head-w: 23.44%;
@@ -401,7 +411,7 @@
 /* A short window: the downloads wizard's cover gets smaller so the card fits above its actions. */
 @media (max-height: 820px) { :root { --ga-wz-cover-w: 44px; } }
 /* A low screen: the game sheet's information packs tighter so the media strip keeps some height (§4.43). */
-@media (max-height: 960px) { :root { --ga-sheet-info-gap: 10px; --ga-sheet-logo-h: 80px; } }
+@media (max-height: 960px) { :root { --ga-sheet-info-gap: 10px; --ga-sheet-info-row-gap: 12px;--ga-sheet-logo-h: 80px; } }
 @media (max-width: 1100px) {
   :root {
     --ga-nav-mode-w: 76px; --ga-nav-sections-w: min(260px, 30vw); --ga-nav-activity-w: 0px;

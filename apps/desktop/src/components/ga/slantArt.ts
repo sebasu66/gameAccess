@@ -9,7 +9,20 @@ export interface SlantArtEdit { src?: string; dx: number; dy: number; zoom: numb
 
 const KEY = "ga.slantArt.v1";
 const read = (): Record<string, SlantArtEdit> => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } };
-let state = read();
+/** Novedades se encuadraba con una medida fija (`14cqh`) que ahora está en su corrimiento: lo que la persona guardó antes se corre lo mismo, una sola vez. */
+const MIGRATION = "ga.slantArt.focus-fix";
+const migrate = (saved: Record<string, SlantArtEdit>): Record<string, SlantArtEdit> => {
+  try {
+    if (localStorage.getItem(MIGRATION)) return saved;
+    localStorage.setItem(MIGRATION, "1");
+    const news = saved["game-access:news"];
+    if (!news) return saved;
+    const fixed = { ...saved, "game-access:news": { ...news, dy: news.dy + 24.22 } };
+    localStorage.setItem(KEY, JSON.stringify(fixed));
+    return fixed;
+  } catch { return saved; }
+};
+let state = migrate(read());
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin lugar: el cambio vale hasta cerrar */ } };

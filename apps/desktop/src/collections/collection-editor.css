@@ -60,3 +60,8 @@
   position: absolute; top: var(--ga-pick-dot-gap); right: var(--ga-pick-dot-gap); box-sizing: content-box; width: var(--ga-pick-dot-icon); height: var(--ga-pick-dot-icon);
   padding: var(--ga-space-1); border-radius: 50%; background: var(--ga-accent); color: var(--ga-accent-ink);
 }
+
+/* El engranaje de cada componente (CollectionGear.tsx): en la esquina de su panel, solo en modo edición. */
+.ga-col-gear-corner { position: absolute; top: var(--ga-space-1); right: var(--ga-space-1); z-index: 3; }
+.ga-col-gear-scene { position: absolute; top: var(--ga-space-1); left: var(--ga-space-1); z-index: 3; }
+.ga-race-board { position: relative; }

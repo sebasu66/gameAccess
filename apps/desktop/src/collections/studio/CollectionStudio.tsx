@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 import type { Adorn } from "../../adorn/adorn";
 import { GaButton } from "../../components/ga/Buttons";
-import { Seg } from "../../components/ga/SettingControls";
 import GaSheet from "../../components/ga/Sheet";
 import { useI18n } from "../../i18n";
 import type { CatalogGame } from "../../types";
 import CollectionPortada from "../CollectionPortada";
+import { PART_LABEL } from "../CollectionGear";
 import CollectionRace from "../CollectionRace";
 import { COLLECTION_ART_MAX, gameKey, gamesOfCollection, saveCollectionDesign, type Collection } from "../collections";
 import { RACE_DEFAULT_BARS, type RaceTemplate } from "../raceTemplate";
@@ -18,7 +18,7 @@ import "../collection-editor.css";
 import "./collection-studio.css";
 
 export interface Design { name: string; race: RaceTemplate; banner: Adorn }
-type Tab = "stripes" | "banner" | "view";
+export type Tab = "stripes" | "banner" | "view";
 
 /**
  * Cómo arranca el editor: lo que la colección ya tiene y, donde no tiene nada, el diseño de la plantilla (su género,
@@ -38,8 +38,10 @@ function firstDesign(collection: Collection, games: readonly CatalogGame[]): Des
  * derecha todo lo que se puede elegir, en tres partes (franjas, banner y ajustes). Se trabaja sobre un borrador y se
  * guarda con «Guardar».
  */
-export default function CollectionStudio({ collection, games, onClose }: {
+export default function CollectionStudio({ collection, games, part, onClose }: {
   collection: Collection;
+  /** Qué componente se ajusta: el engranaje que lo abrió (CollectionGear.tsx). Solo se ve esa parte. */
+  part: Tab;
   /** Los juegos que la colección puede mostrar: los instalados. */
   games: readonly CatalogGame[];
   onClose: () => void;
@@ -47,7 +49,7 @@ export default function CollectionStudio({ collection, games, onClose }: {
   const { t } = useI18n();
   const [initial] = useState(() => firstDesign(collection, games));
   const [design, setDesign] = useState(initial);
-  const [tab, setTab] = useState<Tab>("stripes");
+  const [tab, setTab] = useState<Tab>(part);
   const [stripe, setStripe] = useState(0);
   const [layer, setLayer] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -76,7 +78,7 @@ export default function CollectionStudio({ collection, games, onClose }: {
 
   // Las teclas del editor no son de la biblioteca de atrás.
   return <div onKeyDown={event => event.stopPropagation()}>
-    <GaSheet className="ga-studio-root" title={t("studioTitle", { name: design.name })} lead={t("studioLead")} onClose={leave} actions={actions}>
+    <GaSheet docked className="ga-studio-root" title={`${t(PART_LABEL[tab])} · ${design.name}`} lead={t("studioLead")} onClose={leave} actions={actions}>
       <div className="ga-studio">
         <div className="ga-studio-stage">
           <div className="ga-studio-preview">
@@ -89,9 +91,7 @@ export default function CollectionStudio({ collection, games, onClose }: {
           <p className="ga-hint">{t(tab === "banner" ? "studioDragHint" : "studioStageHint")}</p>
         </div>
         <div className="ga-studio-side">
-          {/* La portada no tiene banner ni ajustes de las barras: solo las franjas. */}
-          {portada ? null : <Seg<Tab> label={t("studioParts")} value={tab} onChange={setTab}
-            options={[["stripes", t("studioTabStripes")], ["banner", t("studioTabBanner")], ["view", t("studioTabView")]]} />}
+          {/* Cada componente tiene su engranaje: acá solo se ajusta el que se tocó, sin pestañas anidadas. */}
           {/* Cada parte arranca desde arriba. */}
           <div key={tab} className="ga-studio-controls ga-stack">
             {tab === "stripes" || portada ? <StripesTab race={design.race} games={games} stripe={stripe} onStripe={setStripe} onRace={race => change({ race })} />

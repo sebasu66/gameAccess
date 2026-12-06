@@ -55,6 +55,9 @@ function leaveAGhost(element: HTMLElement) {
   window.setTimeout(gone, GHOST_MS);
 }
 
+/** The roots the stack raised, with the z-index they had before. */
+const lifted = new Map<HTMLElement, string>();
+
 /** The layer the stack starts at (--ga-smoke-layer, templates/base.css): every dialog sits above the page and below the toasts. */
 function baseLayer(): number {
   const value = Number.parseInt(getComputedStyle(document.documentElement).getPropertyValue("--ga-smoke-layer"), 10);
@@ -88,7 +91,16 @@ export function isTopSmokeSurface(element: Element): boolean {
  */
 function stackLayers(): number {
   const base = baseLayer();
-  open.forEach((surface, index) => { rootOf(surface).style.zIndex = String(base + 2 * index); });
+  const now = new Set<HTMLElement>();
+  open.forEach((surface, index) => {
+    const root = rootOf(surface);
+    now.add(root);
+    // What the page had before (usually nothing) comes back when the dialog leaves: a layer left behind on a page's root
+    // would keep that page above the navigation (its breadcrumb and tips) for good.
+    if (!lifted.has(root)) lifted.set(root, root.style.zIndex);
+    root.style.zIndex = String(base + 2 * index);
+  });
+  for (const [root, before] of lifted) if (!now.has(root)) { root.style.zIndex = before; lifted.delete(root); }
   return base + 2 * (open.length - 1) - 1;
 }
 
@@ -122,8 +134,9 @@ function sync() {
     if (turn.returned) { push(turn.top, ghost, otherHeight); turn.top.classList.add("is-smoke-back"); ghost?.classList.add("is-smoke-down"); }
     stage.style.zIndex = String(stackLayers());
     stage.classList.add("is-on");
-  } else if (!leaving) {
-    leaving = window.setTimeout(() => { leaving = 0; stage?.classList.remove("is-on"); }, WAIT_FOR_NEXT_MS);
+  } else {
+    stackLayers(); // nobody is open: whatever it raised goes back down
+    if (!leaving) leaving = window.setTimeout(() => { leaving = 0; stage?.classList.remove("is-on"); }, WAIT_FOR_NEXT_MS);
   }
 }
 

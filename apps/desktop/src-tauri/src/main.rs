@@ -3,6 +3,7 @@
 mod automation;
 mod access_activation;
 mod admin_key;
+#[allow(dead_code)] // OpenRouter apagado: sus comandos están comentados en el registro (ver src/aiFlags.ts)
 mod ai_connection;
 mod steamgriddb;
 mod parental_lock;
@@ -15,6 +16,7 @@ mod game_lessons;
 mod download_lifecycle;
 mod game_uninstall;
 mod steam_artwork;
+mod collection_designs;
 
 mod activity_log;
 mod visual_debug;
@@ -45,6 +47,18 @@ mod mcp_clients;
 
 use std::{env, sync::Mutex};
 
+/// Window events around a game, in the activity log (area WINDOW), to find what freezes the view when a game ends. Repeats within 200 ms are dropped.
+fn window_trace<R: tauri::Runtime>(window: &tauri::Window<R>, what: &str) {
+    use std::sync::Mutex;
+    static LAST: Mutex<Option<(String, std::time::Instant)>> = Mutex::new(None);
+    if window.label() != "main" { return; }
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((text, at)) = last.as_ref() { if text == what && at.elapsed().as_millis() < 200 { return; } }
+    *last = Some((what.to_string(), std::time::Instant::now()));
+    let state = format!("{what}; minimized={} game_running={}", window.is_minimized().unwrap_or(false), webview_rest::game_running());
+    let _ = activity_log::append_narration_lines(vec![state], "WINDOW".into(), "INFO".into());
+}
+
 fn main() {
     // An AI app (Claude Desktop, Codex...) talking to the open Game Access (mcp_clients.rs): this process only relays.
     if env::args().any(|arg| arg == "--mcp-stdio") { mcp_clients::run_stdio_bridge(); return; }
@@ -66,6 +80,7 @@ fn main() {
             use tauri::{Emitter,Manager};
             launch_intent::receive(&args);
             plugin_install::receive(&args);
+            mcp_server::receive_link(&args);
             if let Some(window) = app.get_webview_window("main") { let _=window.unminimize(); let _=window.show(); let _=window.set_focus(); }
             // The page may be suspended while a game runs: wake it before asking it to launch.
             webview_rest::wake(app);
@@ -85,7 +100,7 @@ fn main() {
                 if *focused { window_fit::refit(window); }
             }
             // The view keeps to the window rules after every resize or change of scale (window_rules.rs).
-            tauri::WindowEvent::Resized(_) => { webview_rest::reconcile(window, None); window_rules::apply(window); }
+            tauri::WindowEvent::Resized(size) => { window_trace(window, &format!("resized={}x{}", size.width, size.height)); webview_rest::reconcile(window, None); window_rules::apply(window); }
             tauri::WindowEvent::ScaleFactorChanged { .. } => window_rules::apply(window),
             // In a child's account closing Game Access (Alt+F4 too) signs the child out (kid_mode.rs).
             tauri::WindowEvent::CloseRequested { .. } if kid_mode::kid_account().is_some() => kid_mode::sign_out(),
@@ -98,10 +113,12 @@ fn main() {
             let launch_args = env::args().collect::<Vec<_>>();
             launch_intent::receive(&launch_args);
             plugin_install::attach(app.handle().clone());
+            { use tauri::Manager; if let Some(main) = app.get_webview_window("main") { window_rules::lock_shape(&main.as_ref().window()); } }
             // The player's own AI, when they turned it on in Settings (mcp_server.rs). Never a test instance's.
             if !test_instance { mcp_server::attach(app.handle().clone()); }
             if !test_instance { plugin_install::register_protocol(); }
             plugin_install::receive(&launch_args);
+            mcp_server::receive_link(&launch_args);
             access_commands::start_access_watchdog(app.handle().clone());
             // A child's account: what Steam starts outside the child's games is closed (kid_mode.rs).
             kid_mode::start_guard(app.handle().clone());
@@ -142,17 +159,19 @@ fn main() {
             steamgriddb::steamgrid_forget,
             steamgriddb::steamgrid_art,
             steamgriddb::steamgrid_list,
-            ai_connection::ai_state,
-            ai_connection::ai_save_key,
-            ai_connection::ai_disconnect,
-            ai_connection::ai_oauth_connect,
-            ai_connection::ai_oauth_cancel,
-            ai_connection::ai_set_model,
-            ai_connection::ai_models,
-            ai_connection::ai_test,
-            ai_connection::ai_chat_json,
-            ai_connection::ai_guide_open,
-            ai_connection::ai_open_keys_in_browser,
+            // OpenRouter apagado (Seba, 2026-12-05; src/aiFlags.ts): la única IA por ahora es el MCP. Para volver, descomentar estas líneas
+            // y poner OPENROUTER_ENABLED = true.
+            // ai_connection::ai_state,
+            // ai_connection::ai_save_key,
+            // ai_connection::ai_disconnect,
+            // ai_connection::ai_oauth_connect,
+            // ai_connection::ai_oauth_cancel,
+            // ai_connection::ai_set_model,
+            // ai_connection::ai_models,
+            // ai_connection::ai_test,
+            // ai_connection::ai_chat_json,
+            // ai_connection::ai_guide_open,
+            // ai_connection::ai_open_keys_in_browser,
             admin_key::admin_key_check,
             admin_key::admin_key_set,
             admin_key::admin_key_clear,
@@ -214,6 +233,14 @@ fn main() {
             steam_artwork::steam_library_cover,
             steam_artwork::steam_featured_app_ids,
             steam_artwork::own_cover_picture,
+            collection_designs::collection_design_list,
+            collection_designs::collection_design_read,
+            collection_designs::collection_design_write,
+            collection_designs::collection_design_delete,
+            collection_designs::collection_asset_list,
+            collection_designs::collection_asset_save,
+            collection_designs::collection_asset_read,
+            collection_designs::collection_asset_delete,
             steam_commands::machine_profile,
             download_events::register_download_job,
             download_events::record_download_completion,
@@ -260,6 +287,9 @@ fn main() {
             mcp_server::mcp_bridge_ready,
             mcp_server::mcp_show_window,
             mcp_server::mcp_reply,
+            mcp_server::mcp_online_identity,
+            mcp_server::mcp_online_renew,
+            mcp_server::mcp_online_take_link,
             mcp_clients::mcp_clients,
             mcp_clients::mcp_client_setup
         ])

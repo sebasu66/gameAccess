@@ -25,13 +25,25 @@ export class ToolContent {
 }
 
 /** A tool's own refusal, said to the AI as it is (bad arguments, a game that is not there). */
-export class ToolError extends Error {}
+export class ToolError extends Error {
+  /** A stable code (`collection_not_found`) and a hint on how to fix it: with a code the answer is structured JSON. */
+  constructor(message: string, readonly code?: string, readonly hint?: string) { super(message); }
+}
+
+/** The answer of a failure: structured when the error has a code, plain text as it was otherwise. */
+const failureText = (failure: unknown): string => {
+  if (failure instanceof ToolError && failure.code) return JSON.stringify({ ok: false, error: { code: failure.code, message: failure.message, ...(failure.hint ? { hint: failure.hint } : {}) } });
+  return failure instanceof Error ? failure.message : String(failure);
+};
 
 const registry = new Map<string, McpTool>();
 
 export function registerTools(tools: McpTool[]): void {
   for (const tool of tools) registry.set(tool.name, tool);
 }
+
+/** Every tool as {name, title, description}, for the guide. */
+export const toolIndex = (developer = false) => [...registry.values()].filter(tool => developer || !tool.developer).map(({ name, title, description, annotations }) => ({ name, title, description, read_only: annotations.readOnlyHint }));
 
 export function listTools(developer = false) {
   return [...registry.values()].filter(tool => developer || !tool.developer).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations: { title, ...annotations } }));
@@ -47,8 +59,7 @@ export async function callTool(name: string, args: Record<string, unknown> = {},
     const structured = result && typeof result === "object" && !Array.isArray(result) ? result as Record<string, unknown> : { result };
     return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured };
   } catch (failure) {
-    const text = failure instanceof Error ? failure.message : String(failure);
-    return { content: [{ type: "text", text }], isError: true };
+    return { content: [{ type: "text", text: failureText(failure) }], isError: true };
   }
 }
 

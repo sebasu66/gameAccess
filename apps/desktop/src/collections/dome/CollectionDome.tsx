@@ -20,16 +20,19 @@ import "./collection-dome.css";
  */
 const steam = (appId: number, file: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
 /** Las imágenes que se prueban, en orden: la propia, la vertical de Steam, la del catálogo y la apaisada. */
-const artOf = (game: CatalogGame, own?: string): string[] => [
-  own, game.app_id ? steam(game.app_id, "library_600x900.jpg") : undefined, game.capsule_image ?? undefined,
-  game.header_image ?? undefined, game.app_id ? steam(game.app_id, "library_hero.jpg") : undefined,
-].filter((source): source is string => Boolean(source));
+const artOf = (game: CatalogGame, own?: string, wide = false): string[] => {
+  const tall = [game.app_id ? steam(game.app_id, "library_600x900.jpg") : undefined, game.capsule_image ?? undefined];
+  const flat = [game.header_image ?? undefined, game.app_id ? steam(game.app_id, "library_hero.jpg") : undefined];
+  return [own, ...(wide ? [...flat, ...tall] : [...tall, ...flat])].filter((source): source is string => Boolean(source));
+};
 
 interface Tile { root: HTMLButtonElement | null; image: HTMLImageElement | null; name: HTMLSpanElement | null; shade: HTMLSpanElement | null; index: number; pose: TilePose; sources: string[] }
 const emptyTile = (): Tile => ({ root: null, image: null, name: null, shade: null, index: -1, pose: { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0 }, sources: [] });
 
-export default function CollectionDome({ games, onPlay, onDetails }: {
+export default function CollectionDome({ games, art: artKind, onPlay, onDetails }: {
   games: readonly CatalogGame[];
+  /** Qué imagen se muestra: la portada vertical o la apaisada. */
+  art?: "cover" | "wide";
   onPlay?: (game: CatalogGame) => void | Promise<void>;
   onDetails?: (game: CatalogGame) => void;
 }) {
@@ -46,8 +49,8 @@ export default function CollectionDome({ games, onPlay, onDetails }: {
   const cards = useGameCards();
   const ownSources = games.map(game => cards[gameCardKey(game)]?.cover);
   const pictures = useOwnPictures(ownSources);
-  const art = useMemo(() => games.map((game, index) => artOf(game, ownSources[index] ? pictures.get(ownSources[index]!) || undefined : undefined)),
-    [games, pictures, cards]);
+  const art = useMemo(() => games.map((game, index) => artOf(game, ownSources[index] ? pictures.get(ownSources[index]!) || undefined : undefined, artKind === "wide")),
+    [games, pictures, cards, artKind]);
 
   useEffect(() => {
     const el = stage.current;

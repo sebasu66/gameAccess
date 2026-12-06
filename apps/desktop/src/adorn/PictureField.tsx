@@ -1,6 +1,31 @@
-import { useRef, type ChangeEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import SteamGridDialog from "./SteamGridDialog";
 import { useI18n } from "../i18n";
 import { hasTauriRuntime } from "../native";
+
+/**
+ * Una imagen guardada adentro de la colección tiene tope de peso (COLLECTION_ART_MAX). En vez de rechazar una foto grande,
+ * se achica: se redibuja más chica y se vuelve a comprimir hasta que entre (Seba, 2026-12-05). Los gif se dejan como están.
+ */
+const SHRINK_LIMIT = 700_000;
+export async function shrinkPicture(source: string): Promise<string> {
+  if (source.length <= SHRINK_LIMIT || source.startsWith("data:image/gif")) return source;
+  const image = new Image();
+  await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error("image")); image.src = source; }).catch(() => undefined);
+  if (!image.naturalWidth) return source;
+  let scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const png = source.startsWith("data:image/png") && attempt < 2;
+    const out = canvas.toDataURL(png ? "image/png" : "image/webp", .85);
+    if (out.length <= SHRINK_LIMIT) return out;
+    scale *= .75;
+  }
+  return source;
+}
 
 /** Elegir una imagen del disco: en la app queda su ruta; en la vista previa, la imagen misma. */
 export function usePicturePicker(onPick: (source: string) => void) {
@@ -17,9 +42,10 @@ export function usePicturePicker(onPick: (source: string) => void) {
     event.target.value = "";
     if (!chosen) return;
     const reader = new FileReader();
-    reader.onload = () => onPick(String(reader.result));
+    reader.onload = () => { void shrinkPicture(String(reader.result)).then(onPick); };
     reader.readAsDataURL(chosen);
   };
-  const input: ReactNode = <input ref={file} className="ga-visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={read} />;
-  return { pick: () => void pick(), input };
+  const [grid, setGrid] = useState(false);
+  const input: ReactNode = <><input ref={file} className="ga-visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={read} />{grid ? <SteamGridDialog onPick={url => { setGrid(false); onPick(url); }} onClose={() => setGrid(false)} /> : null}</>;
+  return { pick: () => void pick(), steamGrid: () => setGrid(true), input };
 }

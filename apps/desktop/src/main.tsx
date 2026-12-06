@@ -32,7 +32,7 @@ import { repairShortcutIcons } from "./shortcutIcons";
 import { startSteamGuide } from "./steamGuide";
 import { startSmokeStage } from "./components/ga/smokeStage";
 import { startMcpBridge } from "./mcp/bridge";
-import AccessPass from "./AccessPass";
+import AccessPass, { AccountBadge } from "./AccessPass";
 import { PluginIndicator } from "./PluginIndicator";
 import PixelAppearance from "./PixelAppearance";
 import AmbientBackground from "./AmbientBackground";
@@ -142,7 +142,7 @@ function CatalogShell() {
   }, [mode]);
   return <>
     <LibraryInputController mode={mode} onModeChange={changeMode} />
-    <PluginIndicator /><div className="catalog-bottom-actions" role="toolbar" aria-label={t("catalogActions")}><div className="ga-footer-left"><BackendStatus /><AccessPass /><PremiumEntry /></div><div className="catalog-scroll-action" ref={setActionsTarget} /><div className="ga-dock" ref={setDockTarget} role="group" aria-label={t("catalogActions")} /></div>
+    <PluginIndicator /><div className="catalog-bottom-actions" role="toolbar" aria-label={t("catalogActions")}><div className="ga-footer-left"><BackendStatus /><AccessPass /><AccountBadge /><PremiumEntry /></div><div className="catalog-scroll-action" ref={setActionsTarget} /><div className="ga-dock" ref={setDockTarget} role="group" aria-label={t("catalogActions")} /></div>
     {prepared ? <RenderProbe id="App"><App key={mode} actionsTarget={actionsTarget} dockTarget={dockTarget} catalogNavigation={<CatalogTabs mode={mode} onChange={changeMode} />} /></RenderProbe> : null}
   </>;
 }

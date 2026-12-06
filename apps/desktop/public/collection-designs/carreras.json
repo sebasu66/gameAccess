@@ -1,0 +1,43 @@
+{
+  "format": "gameaccess-collection-design",
+  "version": 1,
+  "name": "Carreras",
+  "layout": "mosaico",
+  "grid": { "order": "added", "size": "m", "art": "cover" },
+  "mosaic": {
+    "banner": {
+      "on": true, "size": 28,
+      "border": { "show": false, "color": "#ffffff", "width": 1 },
+      "bg": { "kind": "gradient", "color": "#3a0b0b", "color2": "#07090d", "angle": 100, "alpha": 1, "alpha2": 1 },
+      "adorn": { "focus": 0, "focusDepth": 60, "parallax": 1, "layers": [
+        { "id": "flag", "kind": "image", "src": "gallery:carreras/fondos/bandera", "x": 50, "y": 50, "size": 100, "depth": 10, "blend": "overlay", "opacity": 0.55, "motion": "sway", "time": 14 },
+        { "id": "car", "kind": "image", "src": "gallery:carreras/recortes/auto-27", "x": 72, "y": 58, "size": 46, "depth": 80, "rotate": -3, "motion": "float", "time": 5,
+          "shadowAlpha": 0.75, "shadowColor": "#000000", "shadowBlur": 22, "shadowX": 0, "shadowY": 14 },
+        { "id": "title", "kind": "text", "text": "CARRERAS", "x": 28, "y": 50, "size": 30, "depth": 65, "font": "sport", "weight": 800, "italic": true, "upper": true, "spacing": 6,
+          "color": "#ffffff", "gradient": 1, "color2": "#ff6a00", "angle": 90, "strokeWidth": 1.2, "strokeColor": "#000000", "skewX": -8,
+          "shadowAlpha": 0.8, "shadowColor": "#000000", "shadowBlur": 16, "shadowY": 6 }
+      ] }
+    },
+    "left": {
+      "on": true, "size": 15,
+      "border": { "show": false, "color": "#ffffff", "width": 1 },
+      "bg": { "kind": "gradient", "color": "#1b0707", "color2": "#07090d", "angle": 180, "alpha": 0.9, "alpha2": 0.5 },
+      "adorn": { "focus": 0, "focusDepth": 50, "parallax": 1, "layers": [
+        { "id": "driver", "kind": "image", "src": "gallery:carreras/recortes/piloto-27", "x": 50, "y": 52, "size": 95, "depth": 55, "shadowAlpha": 0.7, "shadowBlur": 18, "shadowY": 10 },
+        { "id": "label", "kind": "text", "text": "PILOTOS", "x": 50, "y": 90, "size": 5, "depth": 80, "font": "sport", "weight": 700, "upper": true, "spacing": 12, "color": "#ffffff",
+          "boxColor": "#d11a1a", "boxAlpha": 0.85, "boxPad": 2, "boxRadius": 6 }
+      ] }
+    },
+    "right": {
+      "on": true, "size": 15,
+      "border": { "show": false, "color": "#ffffff", "width": 1 },
+      "bg": { "kind": "gradient", "color": "#1b0707", "color2": "#07090d", "angle": 180, "alpha": 0.9, "alpha2": 0.5 },
+      "adorn": { "focus": 0, "focusDepth": 50, "parallax": 1, "layers": [
+        { "id": "wheel", "kind": "image", "src": "gallery:carreras/recortes/rueda-27", "x": 50, "y": 50, "size": 90, "depth": 55, "motion": "spin", "time": 12, "shadowAlpha": 0.7, "shadowBlur": 18, "shadowY": 10 },
+        { "id": "label", "kind": "text", "text": "NEUMÁTICOS", "x": 50, "y": 90, "size": 5, "depth": 80, "font": "sport", "weight": 700, "upper": true, "spacing": 12, "color": "#ffffff",
+          "boxColor": "#d11a1a", "boxAlpha": 0.85, "boxPad": 2, "boxRadius": 6 }
+      ] }
+    },
+    "grid": { "kind": "regular", "bg": "none" }
+  }
+}

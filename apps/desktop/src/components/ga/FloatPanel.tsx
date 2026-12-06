@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { useI18n } from "../../i18n";
 import { GaClose } from "./Buttons";
 import "./float-panel.css";
@@ -25,7 +26,11 @@ export interface GaFloatProps {
   foot?: ReactNode;
   /** Una clase para el panel entero, cuando una pieza necesita otro ancho o su propio relleno. */
   className?: string;
+  /** `inspector`: la ventana utilitaria de propiedades (inspector.css), con estilo propio y claro. */
+  variant?: "inspector";
   onClose: () => void;
+  /** Dónde ponerlo cuando cambia lo que se está haciendo (al lado de la parte que se edita); moverlo a mano sigue mandando entre un cambio y otro. */
+  place?: { x: number; y: number };
 }
 
 interface Spot { x: number; y: number }
@@ -47,7 +52,7 @@ const inside = (spot: Spot, panel: HTMLElement | null): Spot => {
   };
 };
 
-export default function GaFloat({ id, title, lead, children, foot, className, onClose }: GaFloatProps) {
+export default function GaFloat({ id, title, lead, children, foot, className, variant, onClose, place }: GaFloatProps) {
   const { t } = useI18n();
   const panel = useRef<HTMLElement>(null);
   const [spot, setSpot] = useState<Spot | null>(() => readSpot(id));
@@ -58,11 +63,25 @@ export default function GaFloat({ id, title, lead, children, foot, className, on
     if (spot || !panel.current) return;
     setSpot(inside({ x: Math.round(window.innerWidth * .12), y: Math.round(window.innerHeight * .28) }, panel.current));
   }, [spot]);
+  // Con un lugar pedido, va ahí cada vez que ese lugar cambia (y no se recuerda: no es donde lo dejó el jugador).
+  useEffect(() => { if (place) setSpot(inside(place, panel.current)); }, [place?.x, place?.y]);
   // Si la ventana cambia de tamaño, el panel vuelve adentro.
   useEffect(() => {
     const fit = () => setSpot(current => (current ? inside(current, panel.current) : current));
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
+  }, []);
+  // Si lo de adentro crece (un elemento elegido trae más controles), el panel también vuelve adentro.
+  useEffect(() => {
+    const node = panel.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(() => setSpot(current => {
+      if (!current) return current;
+      const next = inside(current, node);
+      return next.x === current.x && next.y === current.y ? current : next;
+    }));
+    watch.observe(node);
+    return () => watch.disconnect();
   }, []);
   // Escape lo cierra, como cualquier cosa que se abre. No se captura el evento: lo de atrás sigue vivo.
   const close = useRef(onClose); close.current = onClose;
@@ -95,11 +114,13 @@ export default function GaFloat({ id, title, lead, children, foot, className, on
   }, [id]);
 
   return createPortal(
-    <section ref={panel} className={className ? `ga-float ${className}` : "ga-float"} role="dialog" aria-label={title}
+    <section ref={panel} className={["ga-float", variant === "inspector" ? "ga-inspector" : "", className ?? ""].filter(Boolean).join(" ")} role="dialog" aria-label={title}
       style={spot ? { left: `${spot.x}px`, top: `${spot.y}px` } : { visibility: "hidden" }}>
       <header className="ga-float-bar" onPointerDown={start} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}>
         <span className="ga-float-title">{title}</span>
-        <GaClose label={t("close")} onClick={onClose} />
+        {variant === "inspector"
+          ? <button type="button" className="ga-inspector-close" aria-label={t("close")} onClick={onClose}><X size={14} aria-hidden="true" /></button>
+          : <GaClose label={t("close")} onClick={onClose} />}
       </header>
       {lead ? <p className="ga-float-lead">{lead}</p> : null}
       <div className="ga-float-body">{children}</div>

@@ -10,6 +10,7 @@ import { useI18n } from "../i18n";
 import { getSteamStoreMetadata } from "../native";
 import SteamCover from "../SteamCover";
 import type { CatalogGame } from "../types";
+import CollectionGear from "./CollectionGear";
 import { gameKey, openCollectionStudio, type Collection } from "./collections";
 import { RaceFlag, SteamMark } from "./raceMarks";
 import { RACE_DEFAULT_BARS, raceLook, raceStripes } from "./raceTemplate";
@@ -73,7 +74,7 @@ export default function CollectionRace({ collection, games, onPlay, onDetails, p
     setStart(next);
     setActive(opening(next));
   };
-  const edit = () => openCollectionStudio(collection.id);
+  const edit = () => openCollectionStudio(collection.id, "stripes");
 
   if (!preview && !ordered.length) return <div className="ga-race-empty ga-stack">
     <p>{t(assigned ? "colRaceEmptyStripes" : "colRaceEmpty")}</p>
@@ -99,11 +100,13 @@ export default function CollectionRace({ collection, games, onPlay, onDetails, p
           <GaIconButton icon={<ChevronLeft size={18} />} label={t("colRacePrev")} disabled={start === 0} onClick={() => move(-1)} />
           <GaIconButton icon={<ChevronRight size={18} />} label={t("colRaceNext")} disabled={start + page >= ordered.length} onClick={() => move(1)} />
         </> : null}
-        <GaIconButton icon={<LayoutTemplate size={18} />} label={t("studioOpen")} onClick={edit} />
+        <CollectionGear collection={collection} part="banner" />
+        <CollectionGear collection={collection} part="view" />
       </div>}
     </header>
 
     <div className="ga-race-board">
+      <CollectionGear collection={collection} part="stripes" className="ga-col-gear-corner" />
       {shown.map((game, slot) => {
         const index = first + slot;
         const on = index === active;

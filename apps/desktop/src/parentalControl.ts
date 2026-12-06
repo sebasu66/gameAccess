@@ -4,16 +4,18 @@
  * The policy decides what a locked installation may show. In the app it lives in
  * the native store (`parental_lock.rs`): one file protected by Windows for this
  * account, holding the policy together with its password hash, so clearing the
- * web storage cannot unlock it. The installer chooses whether it starts on (on by
- * default); the password is created at the first launch. Once a password exists,
- * every change needs it.
+ * web storage cannot unlock it. It is all PLUS and starts off (Seba, 2026-12-05):
+ * the player turns it on in the app, and the one password is the parent's key
+ * (accessRole.ts); this file's own password only remains for what was set before.
+ * Without PLUS the policy is stored but enforces nothing (`effectivePolicy`).
  *
- * Until the native store answers, the policy is the safe default (on). Outside
+ * Until the native store answers, the policy is the default (off). Outside
  * the app (a plain browser while developing) it falls back to localStorage,
  * without a password.
  */
 
 import { invoke } from "@tauri-apps/api/core";
+import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "./activation";
 import type { LibrarySearchFilters } from "./librarySearch";
 
 const STORAGE_KEY = "gameaccess:parental-control:v1";
@@ -45,9 +47,9 @@ export interface ParentalState {
   loaded: boolean;
 }
 
-/** On unless the installer was told otherwise. */
+/** Off: parental control is turned on in the app (PLUS and the parent's key). */
 export const DEFAULT_PARENTAL_POLICY: ParentalPolicy = {
-  enabled: true,
+  enabled: false,
   level: "adult-only",
   hideViolence: false,
 };
@@ -167,19 +169,34 @@ export function getParentalState(): ParentalState {
   return state;
 }
 
+const NO_POLICY: ParentalPolicy = { enabled: false, level: "off", hideViolence: false };
+let effectiveFrom: ParentalPolicy | null = null;
+let effectiveWas: ParentalPolicy = NO_POLICY;
+/** What is enforced: the stored policy with PLUS, nothing without it (in the app; a plain browser has no plans). The same object while nothing changes. */
+export function effectivePolicy(policy: ParentalPolicy = state.policy): ParentalPolicy {
+  const plus = !native() || getActivationTier() === "plus";
+  const next = plus ? policy : NO_POLICY;
+  if (next === NO_POLICY) return NO_POLICY;
+  if (effectiveFrom !== next) { effectiveFrom = next; effectiveWas = next; }
+  return effectiveWas;
+}
+
 export function getParentalPolicy(): ParentalPolicy {
-  return state.policy;
+  return effectivePolicy();
 }
 
 /** True when a policy is enforced, so discovery filters must be disabled. */
 export function isParentalLocked(): boolean {
-  return state.policy.enabled;
+  return effectivePolicy().enabled;
 }
 
 export function subscribeParentalPolicy(listener: () => void): () => void {
   listeners.add(listener);
+  // PLUS starting or ending changes what is enforced.
+  if (typeof window !== "undefined") window.addEventListener(ACTIVATION_CHANGED_EVENT, listener);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener(ACTIVATION_CHANGED_EVENT, listener);
   };
 }
 
@@ -205,7 +222,7 @@ export function resetParentalPolicyForTests(): void {
 }
 
 /** Descriptor ids hidden by the current policy, or an empty list when unlocked. */
-export function blockedDescriptorIds(policy: ParentalPolicy = state.policy): number[] {
+export function blockedDescriptorIds(policy: ParentalPolicy = effectivePolicy()): number[] {
   if (!policy.enabled || policy.level === "off") return [];
   const ids = [...DESCRIPTOR_IDS_ADULT_ONLY];
   if (policy.level === "strict") ids.push(...DESCRIPTOR_IDS_NUDITY);
@@ -214,7 +231,7 @@ export function blockedDescriptorIds(policy: ParentalPolicy = state.policy): num
 }
 
 /** The policy expressed as search filters, so one code path applies it. */
-export function parentalSearchFilters(policy: ParentalPolicy = state.policy): Partial<LibrarySearchFilters> {
+export function parentalSearchFilters(policy: ParentalPolicy = effectivePolicy()): Partial<LibrarySearchFilters> {
   if (!policy.enabled || policy.level === "off") return {};
   return {
     hideAdult: true,
@@ -230,7 +247,7 @@ export function parentalSearchFilters(policy: ParentalPolicy = state.policy): Pa
  * keys always win: a discovery tag selection must never reveal blocked content,
  * which is the only thing that makes the control more than cosmetic.
  */
-export function applyParentalPolicy(filters: LibrarySearchFilters, policy: ParentalPolicy = state.policy): LibrarySearchFilters {
+export function applyParentalPolicy(filters: LibrarySearchFilters, policy: ParentalPolicy = effectivePolicy()): LibrarySearchFilters {
   const enforced = parentalSearchFilters(policy);
   if (!Object.keys(enforced).length) return filters;
   return { ...filters, ...enforced };

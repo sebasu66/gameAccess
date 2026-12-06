@@ -7,9 +7,8 @@ import RenderProbe from "./RenderProbe";
 import { useLibraryGames } from "./libraryMembership";
 import { applyInstalledSnapshot, STORAGE_SNAPSHOT_EVENT } from "./libraryStorageSnapshot";
 import { playCollection, playLayout, selectNavigationSection, useNavigationSelection } from "./navigation/navigationSelection";
-import { NEW_COLLECTION_SECTION } from "./navigation/navigationTree";
-import { gamesOfCollection, openCollectionEditor, openCollectionStudio, useCollectionEditor, useCollections, useCollectionStudio } from "./collections/collections";
-import CollectionEditor from "./collections/CollectionEditor";
+import { collectionSectionId, findCollection, gamesOfCollection, getStudioPart, layoutHasGrid, openCollectionEditor, orderedForGrid, openCollectionStudio, useCollectionEditor, useCollections, useCollectionStudio } from "./collections/collections";
+import CollectionSettings from "./collections/CollectionSettings";
 import CollectionStudio from "./collections/studio/CollectionStudio";
 import { buildLibraryCollection, type CatalogSort, type LibraryLayout, type LibraryOrder, type LibraryView } from "./librarySections";
 import { useCatalogQuery } from "./useCatalogQuery";
@@ -21,7 +20,7 @@ import { usePlayHistory } from "./recentGames";
 import { GAME_STORAGE_STATE_CHANGED_EVENT } from "./gameStorage";
 import { DEFAULT_LIBRARY_FILTERS, findLibraryLetter, filterLibraryGames, LIBRARY_SEARCH_EVENT } from "./librarySearch";
 import { applyParentalPolicy } from "./parentalControl";
-import { useParentalState } from "./ParentalControlSection";
+import { useEffectiveParentalPolicy } from "./ParentalControlSection";
 import { useDesktopWindowMaximized } from "./useDesktopWindowMaximized";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -60,7 +59,7 @@ import type { LibrarySearchEventDetail, LibrarySearchFilters } from "./librarySe
 import { steamDownloadStatus } from "./native";
 import { digitalCatalogService } from "./catalog/DigitalCatalog";
 import { getCatalogMode } from "./catalogMode";
-import { opensOn, startScreenUsed } from "./startupPreferences";
+import { opensOn, startScreenUsed, takeStartCollection } from "./startupPreferences";
 import { digitalDownloadService } from "./catalog/DigitalDownloadService";
 import GameDetailMenu from "./GameDetailMenu";
 import GameInfoCard from "./GameInfoCard";
@@ -112,7 +111,9 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const [columns, setColumns] = useState(4);
   // A game opened from inside the catalog that is not in the grid (the banner's newest games) opens like an outside one.
   const [ownDetailGame, setOwnDetailGame] = useState<CatalogGame | null>(null);
-  const externalDetailGame = externalDetailGameProp ?? ownDetailGame;
+  // Stepping through the list picks the game itself (ownDetailGame); a game asked for from outside takes over again.
+  const externalDetailGame = ownDetailGame ?? externalDetailGameProp;
+  useEffect(() => { setOwnDetailGame(null); }, [externalDetailGameProp?.id]);
   const [detailOpen, setDetailOpen] = useState(Boolean(externalDetailGame));
   useEffect(() => {
     setDetailOpen(Boolean(externalDetailGame));
@@ -128,6 +129,11 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const [searchQuery, setSearchQuery] = useState("");
   const [libraryView, setLibraryView] = useState<LibraryView>(() => opensOn("library") ? (getCatalogMode() === "digital" ? "library" : "installed") : "catalog");
   useEffect(() => startScreenUsed("library"), []);
+  // La colección marcada como página de inicio: la primera vez que se abre la biblioteca, va a ella.
+  useEffect(() => {
+    const id = takeStartCollection();
+    if (id && findCollection(id)) selectNavigationSection("play", collectionSectionId(id));
+  }, []);
   // The Catalog and Library areas (gameArea.ts) are the two views of this grid: they are asked for and reported here.
   useEffect(() => { setGamesView(libraryView === "catalog" ? "catalog" : "library"); }, [libraryView]);
   useEffect(() => {
@@ -159,12 +165,11 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   // La segunda columna de la barra, abierta sobre la colección que se está cambiando. Se cierra sola al irse a otra
   // página: lo que edita ya no está a la vista.
   const editingId = useCollectionEditor();
-  const editing = editingId && editingId === openCollection ? collection : undefined;
   useEffect(() => { if (editingId && editingId !== openCollection) openCollectionEditor(null); }, [editingId, openCollection]);
   // El editor de la plantilla, un diálogo sobre la colección que se está mirando.
   const studioId = useCollectionStudio();
-  const designing = studioId && studioId === openCollection ? collection : undefined;
-  useEffect(() => { if (studioId && studioId !== openCollection) openCollectionStudio(null); }, [studioId, openCollection]);
+  const designing = studioId && studioId === openCollection ? collection : studioId ? collections.find(item => item.id === studioId && item.draft === true) : undefined;
+  useEffect(() => { if (studioId && studioId !== openCollection && !collections.some(item => item.id === studioId && item.draft)) openCollectionStudio(null); }, [studioId, openCollection, collections]);
   const isWindowMaximized = useDesktopWindowMaximized();
   const [confirmGame, setConfirmGame] = useState<CatalogGame | null>(null);
   /**
@@ -271,7 +276,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const activeQuery = bigScreen ? "" : (searchValue || searchQuery || "").trim();
   const genreNames = useCatalogGenreNames();
   // The parental policy wins over the player's filters in every view (catalog, library, favorites).
-  const parentalPolicy = useParentalState().policy;
+  const parentalPolicy = useEffectiveParentalPolicy();
   // Without a ready source plugin there are no download sources to filter by (librarySearch.withoutSourceFilters).
   const pluginReady = usePluginReady();
   const visibleFilters = useMemo(() => {
@@ -366,11 +371,10 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       };
     }
     // The library shows each game as the player's card says: its own name, and not in Play when it is hidden.
-    // Mientras se la está cambiando, la página de la colección muestra **toda** la biblioteca con los suyos
-    // marcados: si mostrara solo los que ya tiene, tocar un juego solo podría sacarlo (Seba, 2026-11-27).
-    const inPage = collection && !editing ? gamesOfCollection(playGames, collection) : playGames;
+    // Una colección muestra solo sus juegos que se pueden jugar; en modo edición también (lo que se ve es lo que queda).
+    const inPage = collection ? orderedForGrid(gamesOfCollection(playGames, collection), collection) : playGames;
     const nonCatalogGames = filterLibraryGames(inPage, activeQuery, visibleFilters);
-    return buildLibraryCollection(
+    const built = buildLibraryCollection(
       downloadManager.pinGames(nonCatalogGames, effectiveDownloads, trackedAppIds),
       effectiveDownloads,
       preferences,
@@ -381,7 +385,9 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       bigScreen ? "last-played" : libraryOrder,
       !bigScreen && favoritesOnly,
     );
-  }, [gameCards, libraryGames, playGames, collection, editing, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, catalogBase, aiMode, aiResult, bigScreen]);
+    // El orden de la grilla de una colección lo elige el jugador en sus ajustes: le gana al de la biblioteca.
+    return collection && layoutHasGrid(collection.layout) ? { ...built, games: orderedForGrid(built.games, collection) } : built;
+  }, [gameCards, libraryGames, playGames, collection, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, catalogBase, aiMode, aiResult, bigScreen]);
   const displayGames = catalogCollection.games;
   const selectedIndexRaw = displayGames.findIndex((game) => game.id === selectedGameId);
   const selectedIndex = selectedIndexRaw >= 0 ? selectedIndexRaw : 0;
@@ -766,6 +772,14 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const rootClass = `${libraryRoomClass(focusZone, showcaseMode, Boolean(selectedGame))} ${windowLayoutClass}`.trim();
   const pinnedAppIds = useMemo(() => new Set(trackedAppIds), [trackedAppIds]);
 
+  // Opened over a list of games (a collection, the grid, a search): previous and next walk that list, round the ends.
+  const detailPosition = selectedGame ? displayGames.findIndex(game => game.id === selectedGame.id) : -1;
+  const detailStep = detailPosition >= 0 && displayGames.length > 1 ? {
+    position: detailPosition + 1, total: displayGames.length,
+    previous: displayGames[(detailPosition - 1 + displayGames.length) % displayGames.length], next: displayGames[(detailPosition + 1) % displayGames.length],
+    onPrevious: () => setOwnDetailGame(displayGames[(detailPosition - 1 + displayGames.length) % displayGames.length]),
+    onNext: () => setOwnDetailGame(displayGames[(detailPosition + 1) % displayGames.length]),
+  } : undefined;
   const detailPanel = selectedGame ? (
     <FeaturePanel
       game={selectedGame}
@@ -784,6 +798,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       closeRef={detailCloseRef}
       moreOpen={Boolean(detailMenu)}
       onOpenGame={setOwnDetailGame}
+      step={detailStep}
       onMore={(anchor: DOMRect) => setDetailMenu(current => current ? null : { game: selectedGame, x: anchor.left, y: anchor.bottom + 6, status: selectedAppId ? effectiveDownloads[selectedAppId] : undefined })}
     />
   ) : null;
@@ -815,8 +830,12 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
         </>
       ) : <EmptyLibraryContent gridRef={gridRef} loading={loading} />}
       {/* Cambiar la colección: la segunda columna de la barra, al lado de la grilla donde se eligen los juegos. */}
-      {editing && libraryView !== "catalog" ? <CollectionEditor collection={editing} games={playGames} /> : null}
-      {designing && libraryView !== "catalog" ? <CollectionStudio key={designing.id} collection={designing} games={playGames} onClose={() => openCollectionStudio(null)} /> : null}
+      {designing && libraryView !== "catalog" ? (() => {
+        const part = getStudioPart();
+        return part === "banner" || part === "stripes" || part === "view"
+          ? <CollectionStudio key={`${designing.id}-${part}`} collection={designing} games={playGames} part={part} onClose={() => openCollectionStudio(null)} />
+          : <CollectionSettings key={`${designing.id}-${part}`} collection={designing} games={playGames} part={part} />;
+      })() : null}
       <LibraryHint />
     </section>
   );

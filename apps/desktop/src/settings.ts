@@ -188,10 +188,11 @@ function isLoopbackApi(url: string): boolean {
  * only says which server to try first: it must not hide the packaged settings, or the app goes
  * offline instead of using the hosted backend whenever the local server is down.
  */
+let settingsWarned = false;
 export async function runtimeSettingsFor(buildOverride: string | undefined, fetcher: Fetcher): Promise<GameAccessFrontendSettings> {
   if (buildOverride !== undefined && !isLoopbackApi(buildOverride)) return { api_url: buildOverride };
   const settings = await loadSettings(fetcher);
-  if (!settings) logBackend(`Could not read ${SETTINGS_PATH}; without it only the local server ${DEFAULT_LOCAL_API} is known.`, "WARN");
+  if (!settings && !settingsWarned) { settingsWarned = true; logBackend(`Could not read ${SETTINGS_PATH}; without it only the local server ${DEFAULT_LOCAL_API} is known.`, "WARN"); }
   return settings ?? {};
 }
 
@@ -266,19 +267,23 @@ export function resetBackendConnectionCache(): void {
   connectionPromise = null;
 }
 
+const FORCE_FLOOR_MS = 1500;
+let recentAsks: number[] = [];
+let stormReported = false;
+
+/** Whatever asks, the check runs one at a time and at most once per FORCE_FLOOR_MS: a caller in a tight loop used to start
+ *  hundreds a second (a log of thousands of lines, the view frozen) after a game closed (Seba, 2026-12-05). */
 export async function getBackendConnection(forceRefresh = false, signal?: AbortSignal): Promise<BackendConnection> {
   const now = Date.now();
-  if (!forceRefresh && cachedConnection && now - cachedAt < BACKEND_CACHE_MS) return cachedConnection;
-  if (!forceRefresh && connectionPromise) return connectionPromise;
-
-  if (forceRefresh) {
-    const connection = await resolveRuntimeBackend(boundedFetch(fetch, signal));
-    cachedConnection = connection;
-    cachedAt = Date.now();
-    return connection;
+  recentAsks = [...recentAsks.filter(at => now - at < 2000), now];
+  if (recentAsks.length > 40 && !stormReported) {
+    stormReported = true;
+    logBackend(`Backend check asked ${recentAsks.length} times in 2 s (forced=${forceRefresh}); answered from the last result. Caller: ${(new Error().stack ?? "").split(/\r?\n/).slice(2, 7).join(" | ").slice(0, 600)}`, "WARN");
   }
+  if (cachedConnection && now - cachedAt < (forceRefresh ? FORCE_FLOOR_MS : BACKEND_CACHE_MS)) return cachedConnection;
+  if (connectionPromise) return connectionPromise;
 
-  connectionPromise = resolveRuntimeBackendWithColdStart(boundedFetch(fetch, signal)).then((connection) => {
+  connectionPromise = (forceRefresh ? resolveRuntimeBackend(boundedFetch(fetch, signal)) : resolveRuntimeBackendWithColdStart(boundedFetch(fetch, signal))).then((connection) => {
     cachedConnection = connection;
     cachedAt = Date.now();
     return connection;

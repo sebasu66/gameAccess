@@ -18,7 +18,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--ga-sheet-gap);
-  padding: var(--ga-sheet-pad);
+  padding: var(--ga-sheet-gap) var(--ga-sheet-pad) var(--ga-sheet-pad);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -37,21 +37,16 @@
   mask-composite: intersect;
 }
 .ga-game-detail.ga-game-detail-wide.is-sheet.has-extras { grid-template-columns: minmax(0, 1fr) var(--ga-sheet-extras-w); }
-/* Reading the description (Seba): the panels grow up to about half the screen and push the media up over the art. */
-.ga-game-detail.ga-game-detail-wide.is-sheet.is-reading .ga-sheet-main { grid-template-rows: max-content minmax(0, 1fr) var(--ga-sheet-media-min) var(--ga-sheet-panels-open-h); }
-.ga-game-detail.is-sheet.is-reading .ga-sheet-info { visibility: hidden; }
-/* The art keeps its size (measured when the description opens) and the media and the panels (on a solid ground) go over it. */
-.ga-game-detail.is-sheet.is-reading .ga-sheet-stage { grid-row: 1 / -1; align-self: start; height: var(--ga-sheet-stage-h, auto); }
-.ga-game-detail.is-sheet.is-reading .ga-sheet-panels .ga-sheet-panel { background: var(--ga-sheet-panel-tint), var(--ga-detail-wide-deep); }
 /* Nothing for the right column: the main area takes the width and the information grows. */
-.ga-game-detail.ga-game-detail-wide.is-sheet:not(.has-extras) .ga-sheet-main { grid-template-columns: minmax(0, 1fr) var(--ga-sheet-info-w-solo); }
 
 .ga-sheet-main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--ga-sheet-info-w);
-  /* The information never gets cut: on a low screen the media strip and the panels give up height first. */
-  grid-template-rows: max-content minmax(min-content, 1fr) minmax(var(--ga-sheet-media-min), var(--ga-sheet-media-h)) minmax(var(--ga-sheet-panels-min), var(--ga-sheet-panels-h));
-  grid-template-areas: "bar bar" "art info" "media media" "panels panels";
+  /* Seba's plan (2026-12-06): the media panel (54% of the width, half the height) and the information panel side by side,
+     then the tabs with one wide panel under them. Redistribution only: the look is the same. */
+  grid-template-columns: minmax(0, var(--ga-sheet-media-fr)) minmax(0, 1fr);
+  /* The information never gets cut: on a low screen the tabs give up height first. */
+  grid-template-rows: max-content minmax(min-content, var(--ga-sheet-main-fr)) minmax(var(--ga-sheet-panels-min), var(--ga-sheet-tabs-fr));
+  grid-template-areas: "bar bar" "media info" "tabs tabs";
   gap: var(--ga-sheet-gap);
   min-width: 0;
   min-height: 0;
@@ -62,13 +57,13 @@
    protagonist) fills the box of the bar and the hero, from the frame's edge. It runs the whole width, so it is also
    seen behind the title and the information (Seba, 2026-11-19), and fades out near the right edge and into the media
    below; the shade underneath keeps the words readable over it. */
-.ga-sheet-stage { position: relative; grid-row: 1 / 3; grid-column: 1 / -1; z-index: 0; margin: calc(-1 * var(--ga-sheet-pad)) calc(-1 * var(--ga-sheet-pad)) 0 calc(-1 * var(--ga-sheet-pad)); pointer-events: none;
+.ga-sheet-stage { position: relative; grid-row: 1 / 3; grid-column: 1 / -1; z-index: 0; margin: calc(-1 * var(--ga-sheet-gap)) calc(-1 * var(--ga-sheet-pad)) 0 calc(-1 * var(--ga-sheet-pad)); pointer-events: none;
   -webkit-mask-image: linear-gradient(to right, transparent, var(--ga-detail-wide-mask-ink) var(--ga-sheet-fade), var(--ga-detail-wide-mask-ink) var(--ga-sheet-art-solid-x), transparent), linear-gradient(to bottom, transparent, var(--ga-detail-wide-mask-ink) var(--ga-sheet-fade), var(--ga-detail-wide-mask-ink) var(--ga-sheet-art-solid-y), transparent);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent, var(--ga-detail-wide-mask-ink) var(--ga-sheet-fade), var(--ga-detail-wide-mask-ink) var(--ga-sheet-art-solid-x), transparent), linear-gradient(to bottom, transparent, var(--ga-detail-wide-mask-ink) var(--ga-sheet-fade), var(--ga-detail-wide-mask-ink) var(--ga-sheet-art-solid-y), transparent);
   mask-composite: intersect; }
 /* Over the old detail's rule for the same art (gameaccess-theme.css): no border, the whole box. */
-.ga-game-detail .ga-sheet-stage .library-detail-header-art { position: absolute; inset: 0; overflow: hidden; border: 0; }
+.ga-game-detail .ga-sheet-stage .library-detail-header-art { position: absolute; inset: 0; overflow: hidden; border: 0; filter: saturate(var(--ga-sheet-wm-saturate)) brightness(var(--ga-sheet-wm-bright)) blur(var(--ga-sheet-wm-blur)); }
 .ga-game-detail.is-sheet .ga-sheet-stage .library-detail-header-art img {
   width: calc(100% + 2 * var(--ga-sheet-parallax-travel)); height: calc(100% + 2 * var(--ga-sheet-parallax-travel)); margin: calc(-1 * var(--ga-sheet-parallax-travel));
   object-fit: cover; object-position: var(--ga-sheet-art-focus);
@@ -83,12 +78,34 @@
   linear-gradient(180deg, var(--ga-sheet-art-top) 0, transparent var(--ga-sheet-shade-top)); }
 
 /* The bar: where the game is, then its tools (in your Steam library, refresh, options, close). */
-.ga-sheet-bar { grid-area: bar; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ga-sheet-gap); }
+.ga-sheet-bar { grid-area: bar; z-index: 3 !important; height: var(--ga-sheet-bar-h); display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--ga-sheet-gap); }
 /* El camino lo dibuja la pieza general (components/ga/crumbs.css); acá solo dónde va dentro de la ficha. */
-.ga-sheet-tools { display: flex; flex: none; align-items: center; gap: var(--ga-detail-wide-tool-gap); }
-.ga-sheet-tools button { display: grid; place-items: center; width: var(--ga-detail-wide-tool); height: var(--ga-detail-wide-tool); padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: var(--ga-detail-wide-tool-shadow); transition: background var(--ga-detail-wide-entry), color var(--ga-detail-wide-entry), scale var(--ga-detail-wide-entry); }
-.ga-sheet-tools svg { width: var(--ga-detail-wide-tool-icon); height: var(--ga-detail-wide-tool-icon); stroke-width: 2.6; }
-.ga-sheet-tools .ga-steam-refresh { position: static; background: var(--ga-detail-wide-deep); color: var(--ga-detail-wide-soft); }
+.ga-sheet-status { display: flex; align-items: center; gap: var(--ga-sheet-gap); margin-inline-start: auto; margin-inline-end: calc(2 * var(--ga-sheet-gap)); align-self: center; }
+.ga-sheet-status .ga-sheet-owned { height: var(--ga-detail-wide-chip-h); padding: 0 var(--ga-space-2); font: var(--ga-detail-wide-small-font); }
+.ga-sheet-tools { margin-inline-end: var(--ga-affinity-pad); z-index: 3; display: flex; flex: none; align-items: center; gap: var(--ga-detail-wide-tool-gap); }
+.ga-sheet-info > .ga-sheet-tools { padding: 0; border: 0; }
+/* The logo leaves the corner to the tools (previous, next, options, close). */
+.ga-sheet-hero { padding-inline-end: 0; }
+.ga-sheet-tools button { display: grid; place-items: center; width: calc(var(--ga-detail-wide-tool) * var(--ga-sheet-tool-grow)); height: calc(var(--ga-detail-wide-tool) * var(--ga-sheet-tool-grow)); padding: 0; border: var(--ga-sheet-tool-edge-w) solid var(--ga-sheet-tool-edge); border-radius: 50%; cursor: pointer; box-shadow: var(--ga-detail-wide-tool-shadow); transition: background var(--ga-detail-wide-entry), color var(--ga-detail-wide-entry), scale var(--ga-detail-wide-entry); }
+/* Previous and next game: two tall tabs with straight lines and bevelled inner corners, one at each side of the screen, at the middle
+   of the lower part and floating over everything; the arrow is part of the tab. They are not part of the tools. */
+.ga-game-detail.is-sheet .ga-sheet-nav { position: absolute; inset-inline: 0; top: var(--ga-sheet-nav-y); translate: 0 -50%; z-index: 6; display: flex; justify-content: space-between; pointer-events: none; }
+.ga-sheet-nav-btn { --ga-sheet-nav-clip: polygon(0 0, calc(100% - var(--ga-sheet-nav-cut)) 0, 100% var(--ga-sheet-nav-cut), 100% calc(100% - var(--ga-sheet-nav-cut)), calc(100% - var(--ga-sheet-nav-cut)) 100%, 0 100%);
+  position: relative; isolation: isolate; display: grid; place-items: center; width: var(--ga-sheet-nav-w); height: var(--ga-sheet-nav-h); padding: 0; border: 0; border-radius: 0;
+  background: var(--ga-frame-edge); clip-path: var(--ga-sheet-nav-clip); color: var(--ga-frame-dim); cursor: pointer; pointer-events: auto; transition: color var(--ga-detail-wide-entry); }
+.ga-sheet-nav-btn.is-next { --ga-sheet-nav-clip: polygon(var(--ga-sheet-nav-cut) 0, 100% 0, 100% 100%, var(--ga-sheet-nav-cut) 100%, 0 calc(100% - var(--ga-sheet-nav-cut)), 0 var(--ga-sheet-nav-cut)); }
+.ga-sheet-nav-btn::before { content: ""; position: absolute; inset: var(--ga-frame-line); z-index: -1; clip-path: var(--ga-sheet-nav-clip); background: var(--ga-frame-glass); transition: background var(--ga-frame-ease); }
+/* The moulding: stripes at the foot of the tab, like the panels' heads. */
+.ga-sheet-nav-btn::after { content: ""; position: absolute; inset-inline: var(--ga-sheet-nav-cut); inset-block-end: var(--ga-space-1); height: var(--ga-sheet-nav-stripes-h);
+  background: repeating-linear-gradient(var(--ga-sheet-stripes-angle), var(--ga-sheet-ink) 0 var(--ga-sheet-stripe), transparent var(--ga-sheet-stripe) calc(2 * var(--ga-sheet-stripe))); opacity: var(--ga-sheet-stripes-opacity); }
+.ga-sheet-nav-btn svg { width: var(--ga-sheet-nav-icon); height: var(--ga-sheet-nav-icon); stroke-width: 2.6; }
+.ga-sheet-nav-btn:hover { color: var(--ga-frame-bright); }
+.ga-sheet-nav-btn:hover::before { background: var(--ga-frame-tab-on); }
+.ga-sheet-nav-btn:focus-visible { outline: none; background: var(--ga-frame-bright); color: var(--ga-frame-bright); }
+.ga-sheet-position { align-self: center; color: var(--ga-detail-wide-soft); font: var(--ga-hint-font); white-space: nowrap; }
+.ga-sheet-tools svg { width: calc(var(--ga-detail-wide-tool-icon) * var(--ga-sheet-tool-grow)); height: calc(var(--ga-detail-wide-tool-icon) * var(--ga-sheet-tool-grow)); stroke-width: 2.6; }
+.ga-sheet-tools :is(.ga-steam-refresh, .ga-wide-more) { background: var(--ga-sheet-tool-bg); }
+.ga-sheet-tools .ga-steam-refresh { position: static; background: var(--ga-sheet-tool-bg); color: var(--ga-detail-wide-soft); }
 .ga-sheet-tools .ga-steam-refresh:hover:not(:disabled) { color: var(--ga-detail-wide-ink); }
 .ga-sheet-tools button:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-ink); outline-offset: var(--ga-space-1); }
 .ga-sheet-owned { display: inline-flex; align-items: center; gap: var(--ga-sheet-crumb-gap); height: var(--ga-detail-wide-tool); padding: 0 var(--ga-sheet-chip-pad); box-sizing: border-box;
@@ -97,11 +114,6 @@
 .ga-sheet-owned svg { width: var(--ga-sheet-crumb-icon); height: var(--ga-sheet-crumb-icon); color: var(--ga-sheet-ink); stroke-width: 3; }
 
 /* The maker and the logo (or the name) open the information, where the title belongs (Seba). */
-.ga-sheet-summary { display: grid; gap: var(--ga-sheet-info-gap); }
-.ga-sheet-info > :not(:first-child) {
-  padding-block-start: var(--ga-sheet-section-pad);
-  border-block-start: var(--ga-sheet-line-w) solid var(--ga-sheet-rule);
-}
 .ga-sheet-hero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-sheet-info-gap); }
 .ga-sheet-maker { margin: 0; padding: var(--ga-sheet-maker-pad); border-radius: var(--ga-sheet-radius-s); background: var(--ga-sheet-panel-bg); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-mono-font); letter-spacing: var(--ga-sheet-mono-track); text-transform: uppercase; }
 .ga-sheet-title { max-width: 100%; margin: 0; overflow: hidden; white-space: nowrap; text-align: center; color: var(--ga-detail-wide-ink); font: var(--ga-detail-wide-title-font); letter-spacing: var(--ga-detail-wide-title-track); text-shadow: var(--ga-detail-wide-title-shadow); }
@@ -114,7 +126,27 @@
   color: var(--ga-sheet-ink); font: var(--ga-sheet-name-font); letter-spacing: var(--ga-sheet-title-track); text-transform: uppercase; }
 
 /* The information: the file's number, genres, the short text, three stats, the keys and "more like this". */
-.ga-sheet-info { grid-area: info; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--ga-sheet-info-gap); min-height: 0; }
+.ga-sheet-info { grid-area: info; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content minmax(0, 1fr) max-content max-content max-content; align-content: stretch; row-gap: var(--ga-sheet-info-row-gap); min-height: 0; padding: var(--ga-sheet-info-pad-y) var(--ga-sheet-info-pad-x); box-sizing: border-box; overflow: auto; scrollbar-width: thin; }
+/* The frame of the whole upper half (grid, glass, blur): behind the video, the pictures and the information; it rises to the edge of the
+   window and its top melts into the shadow there. */
+/* The lines of the upper half (the same moulding as the tab panel's), drawn over its frame. */
+.ga-sheet-main > .ga-sheet-top-lines { grid-area: 1 / 1 / 3 / -1; z-index: 1; position: relative; inset: auto; width: 100%; height: 100%; margin-block-start: calc(-1 * var(--ga-sheet-gap)); }
+.ga-sheet-top-lines .ga-shape-notch { display: none; }
+.ga-sheet-main > .ga-sheet-top { grid-area: 1 / 1 / 3 / -1; z-index: 1; margin-block-start: calc(-1 * var(--ga-sheet-gap)); pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0, var(--ga-detail-wide-mask-ink) var(--ga-sheet-info-lift)); }
+/* Each part has its own row and the same left edge: the maker and the logo, the genres, the text (it takes what is left), the score, the modes and the buttons. */
+.ga-sheet-summary { display: contents; }
+.ga-sheet-info > .ga-sheet-hero { grid-row: 1; }
+.ga-sheet-info .ga-sheet-genres { grid-row: 2; }
+.ga-sheet-info .ga-sheet-lead { grid-row: 3; align-self: start; }
+.ga-sheet-info > .ga-sheet-rating { grid-row: 4; flex-wrap: nowrap; align-items: flex-end; justify-content: space-between; }
+/* The score keeps its label on one line and the "last played" note sits right under it: everything on the same left edge. */
+.ga-sheet-info > .ga-sheet-rating { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: var(--ga-sheet-crumb-gap); }
+.ga-sheet-info > .ga-sheet-rating > .ga-sheet-score { flex: none; }
+.ga-sheet-info > .ga-sheet-rating > .ga-sheet-score .ga-sheet-score-label { white-space: nowrap; }
+.ga-sheet-info > .ga-detail-modes { grid-row: 5; align-items: center; }
+.ga-sheet-info > .ga-wide-actions { grid-row: 6; }
+
 .ga-sheet-file { display: inline-flex; align-self: flex-start; align-items: center; gap: var(--ga-sheet-crumb-gap); margin: 0; padding: var(--ga-sheet-maker-pad); border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); border-radius: var(--ga-detail-wide-tool);
   background: var(--ga-sheet-panel-bg); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-mono-font); letter-spacing: var(--ga-sheet-mono-track); text-transform: uppercase; }
 .ga-sheet-file i { width: var(--ga-sheet-dot); height: var(--ga-sheet-dot); border: var(--ga-sheet-dot-ring) solid var(--ga-sheet-ink); border-radius: 50%; }
@@ -142,29 +174,79 @@ a.ga-sheet-critic:hover { text-decoration-color: currentColor; }
 a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-ink); outline-offset: var(--ga-space-1); }
 .ga-sheet-played { display: inline-flex; align-items: center; gap: var(--ga-sheet-crumb-gap); margin: 0; color: var(--ga-detail-wide-soft); font: var(--ga-sheet-mono-font); letter-spacing: var(--ga-sheet-mono-track); text-transform: uppercase; }
 .ga-sheet-played svg { flex: none; width: var(--ga-sheet-crumb-icon); height: var(--ga-sheet-crumb-icon); color: var(--ga-sheet-ink); }
-.ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions { grid-column: auto; grid-row: auto; flex-wrap: wrap; margin: 0; }
+.ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions { grid-column: auto; flex-wrap: wrap; justify-content: flex-start; align-items: center; margin: 0; }
+.ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions > :first-child { margin-inline-end: auto; }
 .ga-sheet-ask-link:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-ink); outline-offset: var(--ga-space-1); }
 
 /* The media as a strip: the trailer (or the chosen picture) and the screenshots beside it. */
-.ga-sheet-media { grid-area: media; min-height: 0; padding-top: var(--ga-sheet-gap); border-top: var(--ga-sheet-line-w) solid var(--ga-sheet-ink); }
-/* A row: the trailer at 16:9 from the strip's height, the pictures sharing the rest (a grid left a gap after the trailer). */
-.ga-game-detail.is-sheet .ga-sheet-media .library-detail-media { display: flex; flex-direction: row; gap: var(--ga-sheet-gap); height: 100%; max-height: none; }
-.ga-game-detail.is-sheet .ga-sheet-media .library-room-feature-media { flex: none; height: 100%; width: auto; min-width: 0; aspect-ratio: 16 / 9; border-radius: var(--ga-sheet-radius); box-shadow: 0 0 0 var(--ga-sheet-line-w) var(--ga-sheet-edge), var(--ga-sheet-active-glow); }
-.ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails { flex: 1 1 0; min-width: 0; grid-template-columns: repeat(var(--ga-sheet-shots), minmax(0, 1fr)); height: 100%; }
+.ga-sheet-media { grid-area: media; min-height: var(--ga-sheet-media-min); container-type: size; }
+/* A column: the trailer fills the panel and, under it, one row of pictures with an arrow at each end. */
+.ga-game-detail.is-sheet .ga-sheet-media .library-detail-media { display: flex; flex-direction: column; gap: var(--ga-sheet-gap); height: 100%; max-height: none; }
+.ga-game-detail.is-sheet .ga-sheet-media .library-room-feature-media { flex: 1 1 0; width: 100%; min-height: 0; aspect-ratio: auto; border-radius: var(--ga-sheet-radius); box-shadow: 0 0 0 var(--ga-sheet-line-w) var(--ga-sheet-edge), var(--ga-sheet-active-glow); }
+.ga-media-strip { display: flex; flex: none; align-items: stretch; gap: var(--ga-sheet-gap); height: var(--ga-sheet-thumbs-h); min-width: 0; }
+.ga-media-strip-arrow { display: none; place-items: center; flex: none; width: var(--ga-detail-wide-tool); padding: 0; border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); border-radius: var(--ga-sheet-radius-s); background: var(--ga-sheet-panel-bg); color: var(--ga-sheet-ink); cursor: pointer; }
+.ga-media-strip.has-more .ga-media-strip-arrow { display: grid; }
+/* The arrows of the picture and the thumbnail strip show only while the pointer (or the keyboard) is over the media, like the video's own controls. */
+.ga-game-detail.is-sheet .ga-sheet-media :is(.ga-media-arrow, .ga-media-strip-arrow) { opacity: 0; transition: opacity var(--ga-frame-ease); }
+.ga-game-detail.is-sheet .ga-sheet-media:is(:hover, :focus-within) :is(.ga-media-arrow, .ga-media-strip-arrow) { opacity: 1; }
+/* The arrows at each side of the picture are the same triangles, turned to the sides, floating without a button around them. */
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-arrow { display: grid; place-items: center; width: var(--ga-sheet-tri-hit-h); height: var(--ga-sheet-tri-hit-w); border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 0 var(--ga-space-1) var(--ga-detail-wide-void)) drop-shadow(0 var(--ga-space-1) var(--ga-space-2) var(--ga-detail-wide-void)); }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-arrow .ga-tri { position: absolute; width: var(--ga-sheet-tri-hit-w); height: var(--ga-sheet-tri-hit-h); inset: auto; translate: 0 0; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-arrow .ga-tri.is-left { rotate: -90deg; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-arrow .ga-tri.is-right { rotate: 90deg; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-arrow:hover { background: none; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-arrow:hover .ga-tri-face { fill: var(--ga-detail-wide-ink); }
+.ga-media-strip-arrow:hover { border-color: var(--ga-sheet-ink); background: var(--ga-sheet-ink-fill); }
+.ga-media-strip-arrow:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-ink); outline-offset: var(--ga-space-1); }
+.ga-media-strip-arrow svg { width: var(--ga-sheet-stat-icon); height: var(--ga-sheet-stat-icon); }
+.ga-media-strip-arrow .ga-tri { display: none; }
+/* The triangle's pieces: a dark base with an edge, the lit face, a shade on one half and the moulding. */
+.ga-tri-base { fill: var(--ga-detail-wide-void); stroke: var(--ga-sheet-edge); }
+.ga-tri-face { fill: var(--ga-sheet-ink); transition: fill var(--ga-detail-wide-entry); }
+.ga-tri-shade { fill: var(--ga-detail-wide-void); opacity: .25; }
+.ga-tri-mold { fill: none; stroke: var(--ga-sheet-ink); }
+/* Five pictures fit; a sixth and beyond are reached with the arrows (on a very wide screen, six fit). */
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails { display: grid; flex: 1 1 0; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - (var(--ga-sheet-shots) - 1) * var(--ga-sheet-gap)) / var(--ga-sheet-shots)); gap: var(--ga-sheet-gap); min-width: 0; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails::-webkit-scrollbar { display: none; }
 .ga-game-detail.is-sheet .ga-sheet-media .library-detail-media.is-expanded .library-room-feature-media { aspect-ratio: auto; }
-/* Four pictures; on a very wide screen (21:9 and up) six, so none gets stretched (Seba). */
-@media not (min-aspect-ratio: 2 / 1) { .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button:nth-child(n + 5) { display: none; } }
 @media (min-aspect-ratio: 2 / 1) { .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails { --ga-sheet-shots: var(--ga-sheet-shots-wide); } }
-.ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button { height: 100%; aspect-ratio: auto; border-radius: var(--ga-sheet-radius); }
-/* A thin, subtle edge on the trailer and each picture; the one shown takes the highlight (Seba). */
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button { height: 100%; aspect-ratio: auto; scroll-snap-align: start; border-radius: var(--ga-sheet-radius); }
+/* A thin, subtle edge on each picture; the one shown takes the highlight (Seba). */
 .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button { border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); }
 .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button[aria-pressed="true"] { border-color: var(--ga-sheet-ink); }
+/* A wide media area (the window is wide): the pictures stand in a column beside the trailer; otherwise they lie under it. */
+@container (min-aspect-ratio: 9 / 5) {
+  .ga-game-detail.is-sheet .ga-sheet-media .library-detail-media { flex-direction: row; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip { flex-direction: column; width: var(--ga-sheet-thumb-side-w); height: auto; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: calc((100% - (var(--ga-sheet-shots-col) - 1) * var(--ga-sheet-gap)) / var(--ga-sheet-shots-col)); width: 100%; height: auto; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; }
+  /* The arrows are small triangles floating over the first and the last picture, half of each beyond the column, so the pictures take the whole height. */
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip { position: relative; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow { position: absolute; inset-inline: 0; z-index: 2; width: var(--ga-sheet-tri-hit-w); height: var(--ga-sheet-tri-hit-h); margin-inline: auto; padding: 0; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 var(--ga-space-1) var(--ga-detail-wide-void)) drop-shadow(0 var(--ga-space-1) var(--ga-space-2) var(--ga-detail-wide-void)); }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:first-child { inset-block-start: calc(-0.5 * var(--ga-sheet-tri-hit-h)); }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:last-child { inset-block-end: calc(-0.5 * var(--ga-sheet-tri-hit-h)); }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow > svg:not(.ga-tri) { display: none; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow .ga-tri { display: block; width: 100%; height: 100%; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow .ga-tri.is-down { rotate: 180deg; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:hover { background: none; }
+  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:hover .ga-tri-face { fill: var(--ga-detail-wide-ink); }
+}
 /* No labels over the media: the trailer and the pictures speak for themselves (Seba). A picture opens full screen. */
 .ga-game-detail.is-sheet .ga-sheet-media :is(.ga-media-bottom, .ga-media-caption, .ga-media-badge) { display: none; }
 .ga-game-detail.is-sheet .ga-sheet-media .library-detail-media:not(.is-expanded) .library-room-feature-media:not(:has(.library-room-video)), .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button { cursor: zoom-in; }
 
-/* The panels: an icon, the title in the display type, stripes on the right; their content scrolls inside. */
-.ga-sheet-panels { grid-area: panels; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ga-sheet-gap); min-height: 0; }
+/* The tabs (GaTabs) over one wide panel: description beside its facts, requirements, details, related. */
+.ga-sheet-tabs { grid-area: tabs; display: flex; flex-direction: column; min-height: 0; }
+.ga-sheet-tabs .ga-tabs { flex: 1 1 0; }
+.ga-sheet-tabs .ga-tabs .ga-tabs-panel { flex: 1 1 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ga-sheet-edge) transparent; padding: var(--ga-sheet-body-top) var(--ga-sheet-pad) var(--ga-sheet-body-foot);
+  color: var(--ga-detail-wide-read); font: var(--ga-sheet-body-font); }
+.ga-sheet-tabs .steam-rich-text { color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
+.ga-sheet-tabs .steam-rich-text img { max-width: 100%; height: auto; border-radius: var(--ga-sheet-radius-s); }
+/* Related games in the wide panel: as many columns as fit. */
+.ga-sheet-tabs .ga-ai-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-sheet-related-min), 1fr)); gap: var(--ga-sheet-gap); }
+.ga-sheet-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: calc(2 * var(--ga-sheet-gap)); }
+.ga-sheet-col.is-facts { padding-inline-start: calc(2 * var(--ga-sheet-gap)); border-inline-start: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); }
+.ga-sheet-col.is-text .steam-rich-text :is(img, video, .bb_img_ctn) { display: none; }
 .ga-sheet-panel { display: flex; flex-direction: column; min-height: 0; border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); border-radius: var(--ga-sheet-radius); background: var(--ga-sheet-panel-tint); box-shadow: var(--ga-sheet-panel-shadow); overflow: hidden; }
 .ga-sheet-panel-head { display: flex; flex: none; align-items: center; gap: var(--ga-sheet-head-gap); margin: 0; padding: var(--ga-sheet-head-pad); border-bottom: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); background: var(--ga-sheet-head-tint);
   color: var(--ga-sheet-ink); font: var(--ga-sheet-title-font); letter-spacing: var(--ga-sheet-title-track); text-transform: uppercase; }
@@ -176,21 +258,20 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
   color: var(--ga-detail-wide-read); font: var(--ga-sheet-body-font); }
 .ga-sheet-panel-body .steam-rich-text { color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
 .ga-sheet-panel-body .steam-rich-text img { max-width: 100%; height: auto; border-radius: var(--ga-sheet-radius-s); }
-.ga-sheet-fold { display: grid; flex: none; place-items: center; width: var(--ga-sheet-fold); height: var(--ga-sheet-fold); margin-left: var(--ga-sheet-head-gap); padding: 0; border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); border-radius: var(--ga-sheet-radius-s); background: var(--ga-sheet-panel-bg); color: var(--ga-sheet-ink); cursor: pointer; }
-.ga-sheet-fold svg { width: var(--ga-sheet-stat-icon); height: var(--ga-sheet-stat-icon); }
-.ga-sheet-fold:hover { border-color: var(--ga-sheet-ink); background: var(--ga-sheet-ink-fill); }
-.ga-sheet-fold:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-ink); outline-offset: var(--ga-space-1); }
-.ga-game-detail.is-sheet:not(.is-reading) .ga-sheet-panel.is-description .steam-rich-text :is(img, video, .bb_img_ctn) { display: none; }
-.ga-sheet-copy { margin: 0; color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
+/* The content of a tab breathes: room under the moulding, a gap between the parts of a column and between the tags, and rows with air. */
+.ga-sheet-col { display: grid; align-content: start; row-gap: var(--ga-sheet-body-gap); }
+.ga-sheet-col.is-facts { column-gap: var(--ga-sheet-gap); }
+.ga-game-detail.is-sheet .ga-sheet-tabs .ga-sheet-tags { gap: var(--ga-sheet-tag-gap); }
+.ga-sheet-copy { margin: 0; line-height: var(--ga-sheet-body-leading); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
 .ga-sheet-panel-body > * + * { margin-top: var(--ga-sheet-info-gap); }
 .ga-game-detail.is-sheet .ga-sheet-summary .ga-detail-modes { gap: var(--ga-sheet-crumb-gap); }
 .ga-game-detail.is-sheet .ga-sheet-summary .ga-detail-modes .ga-sheet-owned { height: var(--ga-detail-wide-chip-h); padding: 0 var(--ga-space-2); font: var(--ga-detail-wide-small-font); }
 
 /* Lists: the requirements (Steam's own list), the tags with a check, the details with an icon. */
-.ga-sheet-panel.is-list .steam-rich-text :is(ul) { margin: 0; padding: 0; list-style: none; }
-.ga-sheet-panel.is-list .steam-rich-text li { padding: var(--ga-sheet-row-pad) 0; border-bottom: var(--ga-sheet-line-w) solid var(--ga-sheet-rule); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
-.ga-sheet-panel.is-list .steam-rich-text strong { color: var(--ga-sheet-ink); font-weight: inherit; }
-.ga-sheet-panel.is-list .steam-rich-text > strong:first-child, .ga-sheet-panel.is-list .steam-rich-text br { display: none; }
+.ga-sheet-tabs .steam-rich-text :is(ul) { margin: 0; padding: 0; list-style: none; }
+.ga-sheet-tabs .steam-rich-text li { padding: var(--ga-sheet-row-pad) 0; border-bottom: var(--ga-sheet-line-w) solid var(--ga-sheet-rule); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
+.ga-sheet-tabs .steam-rich-text strong { color: var(--ga-sheet-ink); font-weight: inherit; }
+.ga-sheet-tabs .steam-rich-text > strong:first-child, .ga-sheet-tabs .steam-rich-text br { display: none; }
 .ga-sheet-checks { display: grid; gap: var(--ga-sheet-row-pad); margin: 0; padding: 0; list-style: none; }
 .ga-sheet-checks li { display: flex; align-items: center; gap: var(--ga-sheet-head-gap); color: var(--ga-detail-wide-ink); font: var(--ga-sheet-body-font); }
 .ga-sheet-checks svg { flex: none; width: var(--ga-sheet-check); height: var(--ga-sheet-check); padding: var(--ga-sheet-check-pad); border-radius: 50%; background: var(--ga-sheet-ink); color: var(--ga-detail-wide-void); stroke-width: 3.5; }
@@ -237,10 +318,40 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
 /* A narrow window: one column that scrolls as a whole. */
 @media (max-width: 1100px) {
   .ga-game-detail.ga-game-detail-wide.is-sheet, .ga-game-detail.ga-game-detail-wide.is-sheet.has-extras { display: flex; flex-direction: column; gap: var(--ga-sheet-gap); }
-  .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-main { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content var(--ga-sheet-art-narrow-h) repeat(3, max-content); grid-template-areas: "bar" "art" "info" "media" "panels"; }
-  .ga-sheet-media { height: var(--ga-sheet-media-h); }
-  .ga-sheet-panels { grid-template-columns: minmax(0, 1fr); }
+  .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-main { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content var(--ga-sheet-art-narrow-h) repeat(3, max-content); grid-template-areas: "bar" "art" "info" "media" "tabs"; }
+  .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-media { height: calc(var(--ga-sheet-thumbs-h) * 6); }
+  .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-media .library-detail-media { height: auto; }
+  .ga-sheet-cols { grid-template-columns: minmax(0, 1fr); }
+  .ga-sheet-col.is-facts { padding-inline-start: 0; border-inline-start: 0; }
   .ga-game-detail.ga-game-detail-wide.is-sheet:not(.has-extras) .ga-sheet-main { grid-template-columns: minmax(0, 1fr); }
-  .ga-sheet-panel-body, .ga-sheet-extras { overflow: visible; }
+  .ga-sheet-panel-body, .ga-sheet-extras, .ga-sheet-info, .ga-sheet-tabs .ga-tabs .ga-tabs-panel { overflow: visible; }
   .ga-sheet-extras { flex: none; }
+}
+
+/* A very wide window (useUltraWide): the file keeps its shape (never wider than 16:9) and sits in the middle; the neighbouring games peek blurred at both sides. */
+.ga-game-detail.ga-game-detail-wide.is-sheet.is-ultra { grid-template-columns: minmax(0, 1fr) min(100%, calc(100vh * var(--ga-sheet-max-ratio))) minmax(0, 1fr); column-gap: 0; padding-inline: 0; }
+.is-ultra > .ga-sheet-main { grid-column: 2; padding-inline: var(--ga-sheet-gap); }
+.is-ultra .ga-sheet-stage { margin-inline: calc(-1 * var(--ga-sheet-gap)); }
+.ga-sheet-peek { position: relative; z-index: 1; display: block; align-self: stretch; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: hidden; cursor: pointer; color: var(--ga-detail-wide-ink); }
+.ga-sheet-peek.is-prev { grid-column: 1; grid-row: 1; }
+.ga-sheet-peek.is-next { grid-column: 3; grid-row: 1; }
+.ga-sheet-peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(var(--ga-sheet-peek-blur)) saturate(.6) brightness(var(--ga-sheet-peek-dim)); scale: 1.08; transition: filter var(--ga-frame-ease); }
+.ga-sheet-peek.is-prev img { mask-image: linear-gradient(to right, var(--ga-detail-wide-mask-ink), transparent); }
+.ga-sheet-peek.is-next img { mask-image: linear-gradient(to left, var(--ga-detail-wide-mask-ink), transparent); }
+.ga-sheet-peek:hover img, .ga-sheet-peek:focus-visible img { filter: blur(var(--ga-sheet-peek-blur)) saturate(.8) brightness(var(--ga-sheet-peek-lit)); }
+.ga-sheet-peek-name { position: absolute; inset-block-end: var(--ga-sheet-pad); inset-inline: var(--ga-sheet-pad); font: var(--ga-sheet-genre-font); letter-spacing: var(--ga-sheet-crumb-track); text-transform: uppercase; text-shadow: var(--ga-detail-wide-text-shadow); }
+.ga-sheet-peek.is-prev .ga-sheet-peek-name { text-align: start; }
+.ga-sheet-peek.is-next .ga-sheet-peek-name { text-align: end; }
+
+/* The fit with the player (TasteAffinity): a band along the right edge of the upper half, behind the tools, when the sheet is wide enough to hold it; otherwise it is not shown. */
+.ga-sheet-main { container-type: inline-size; }
+.ga-sheet-main > .ga-affinity { display: none; }
+@container (min-width: 1700px) {
+  .ga-sheet-info { padding-inline-end: calc(var(--ga-affinity-w) + var(--ga-sheet-info-pad-x) + var(--ga-sheet-gap)); }
+  /* The logo row is reserved: it runs under the whole width, over the band, so the logo can grow; the radar starts below it. */
+  .ga-sheet-info > .ga-sheet-hero { margin-inline-end: calc(-1 * (var(--ga-affinity-w) + var(--ga-sheet-gap))); position: relative; z-index: 2; }
+  .ga-sheet-main > .ga-affinity { z-index: 1; }
+  .ga-sheet-main > .ga-affinity { display: grid; grid-area: 1 / 2 / 3 / 3; justify-self: end; width: calc(var(--ga-affinity-w) + var(--ga-sheet-info-pad-x)); margin-block-start: calc(-1 * var(--ga-sheet-gap)); }
+  .ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions { column-gap: calc(var(--ga-sheet-gap) / 2); flex-wrap: nowrap; }
+  .ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions > :first-child { margin-inline-end: 0; }
 }

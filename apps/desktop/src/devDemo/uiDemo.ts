@@ -10,6 +10,10 @@ import { demoGames } from "../library-manager/demoData";
 
 export const uiDemo = () => import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("uiDemo");
 
+/** Sample screenshots for the game's detail in the preview (no Steam data there): plain coloured frames. */
+const shotFrame = (hue: number) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="hsl(${hue} 35% 30%)"/><circle cx="11" cy="3" r="2" fill="hsl(${hue} 50% 55%)"/></svg>`)}`;
+export const demoShots = [20, 60, 140, 200, 260, 310, 350].map(shotFrame);
+
 const art = (id: number, kind: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/${kind}`;
 const daysAgo = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 const sample: Array<[number, string, string[], number, number]> = [
@@ -68,11 +72,13 @@ const sample: Array<[number, string, string[], number, number]> = [
   [3059520, "F1 25: 2026 Season Pack", ["Carreras", "Deportes"], 80, 300],
   [2483190, "Forza Horizon 6", ["Carreras", "Simulación"], 90, 190], [1849250, "EA SPORTS WRC", ["Carreras", "Deportes"], 78, 1100],
 ];
+// Steam's play-mode categories, so the detail shows its mode chips in the preview.
+const demoModes = [["Un jugador", "Cooperativo en línea", "Multijugador"], ["Un jugador"], ["Un jugador", "Multijugador"]];
 const game = ([appId, name, genres, score, released]: (typeof sample)[number], index: number): CatalogGame => ({
   id: appId, app_id: appId, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name,
   credit_cost_per_hour: 0, copies_total: 1, copies_available: 1, availability_state: "ready",
   header_image: art(appId, "header.jpg"), capsule_image: art(appId, "library_600x900.jpg"), hero_image: art(appId, "library_hero.jpg"),
-  genres, tags: genres, steam_review_score: score, steam_review_count: 50000 - index * 1500, recommendation_count: 90000 - index * 3000,
+  genres, tags: genres, categories: demoModes[index % demoModes.length], steam_review_score: score, steam_review_count: 50000 - index * 1500, recommendation_count: 90000 - index * 3000,
   release_date: daysAgo(released), short_description: `${name}: un resumen breve de qué se trata el juego, en dos o tres líneas, para decidir si es el que querías abrir antes de que arranque.`, has_downloads: true, availableSourceCount: 2,
 });
 // `?uiDemo=1&demoCatalog=600` repeats the sample up to that many games (unique ids), to test scrolling a long catalog.

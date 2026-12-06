@@ -1,3 +1,4 @@
+import { playCollection, useNavigationSelection } from "./navigation/navigationSelection";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import GameInfoCard from "./GameInfoCard";
@@ -416,10 +417,12 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     pending: cards.filter(card => card.kind === "pending").length,
     deep: cards.filter(card => card.kind === "deep").length,
   };
+  // En la página de una colección el lápiz es el de la colección (DownloadCatalogPanel), no el de esta grilla.
+  const onCollectionPage = playCollection(useNavigationSelection()) !== null;
   // The counts live in the filter strip above (a section title would repeat the side label).
   const summary = <>
     <span className="ga-strip-count">{t("bentoCounts", { ready: counts.ready })}</span>
-    {bigPicture ? null : <GaEditToggle editing={editingGrid} hint={t("gridEdit")} onToggle={() => (editingGrid ? cancelGridEdit() : startGridEdit())} />}
+    {bigPicture || onCollectionPage ? null : <GaEditToggle editing={editingGrid} hint={t("gridEdit")} onToggle={() => (editingGrid ? cancelGridEdit() : startGridEdit())} />}
   </>;
   const renderSlot = (card: Card, style?: CSSProperties) => (
     <div key={card.key} className="ga-bento-slot" style={style}

@@ -75,7 +75,6 @@
 .ga-hive-game:hover .ga-hive-game-edge { stroke: var(--ga-hive-on); stroke-width: var(--ga-hive-edge-on-w); }
 .ga-hive-game image { opacity: var(--ga-hive-art); }
 
-.ga-hive-open-tune { position: absolute; right: var(--ga-space-3); bottom: var(--ga-space-3); z-index: 1; }
 
 /* Personalizar: una fila por hexágono y los géneros como fichas (GaSmoke, que es para esto: corto y finito). */
 /* La caja se dibuja a sí misma: son muchas fichas como para dejarlas sueltas sobre el humo. */

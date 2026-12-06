@@ -10,7 +10,7 @@ import type { NavigationPlaceId } from "./navigation/navigationTree";
 import { Check, Sparkles } from "lucide-react";
 import { SKETCH_GLYPHS } from "./brandGlyphs";
 import { sectionIcon, type SectionIconName } from "./components/ga/sectionIcons";
-import AccountCard, { activatePlus, useAccount } from "./AccountCard";
+import AccountCard, { activatePlus } from "./AccountCard";
 import { HelpContent } from "./AppHelp";
 import { AnnouncementBody, AnnouncementLine } from "./centralDialog/CentralDialogView";
 import { useNews } from "./centralDialog/useAnnouncements";
@@ -36,6 +36,9 @@ import plusBody from "./assets/plans/plan-card-plus-body.webp";
 import plusFoot from "./assets/plans/plan-card-plus-foot.webp";
 import "./home-screen.css";
 import "./game-access-hub.css";
+
+/** El fondo con que se instala la portada de Game Access: el que Seba dejó con el lápiz (2026-12-05). Lo que se elija en el modo de edición lo reemplaza. */
+const GAME_ACCESS_PAPER = { from: "#1e1518", to: "#6b430a" };
 
 // In English the free plan is BASIC: its card keeps the body and footer, with its own header.
 const PLAN_ART: Record<"base" | "basic" | "plus", SliceArt> = { base: { head: baseHead, body: baseBody, foot: baseFoot }, basic: { head: basicHead, body: baseBody, foot: baseFoot }, plus: { head: plusHead, body: plusBody, foot: plusFoot } };
@@ -171,17 +174,15 @@ function CardBody({ card }: { card: GameAccessCard }) {
 export default function GameAccessHub() {
   const { t } = useI18n();
   const open = useGameAccessCard();
-  const name = useAccount()?.name.trim();
   const palette = usePaletteLook();
   // La marca se traza como en el portón del inicio (mismas animaciones, en CSS) y cada tres minutos se desdibuja al revés y se vuelve a trazar.
   // Los tres minutos cuentan solo con la aplicación en foco; sin foco se detiene, pero con el logo ya trazado (useBrandCycle.ts).
   const { phase, paused } = useBrandCycle(5_000, 5_200, 180_000);
   return <div className="ga-hub">
-    <GaSlantIndex artKey="game-access" open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>
+    <GaSlantIndex artKey="game-access" paper={GAME_ACCESS_PAPER} open={open} onOpen={id => showGameAccessCard(id as GameAccessCard | null)} badge={<img className="ga-hub-logo" src="/brand/app-icon.png" alt="" draggable={false} />} intro={<>
       <h2 className="ga-hub-title">
         <span className="ga-hub-greet">{t("hubGreeting")}</span>
         <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={paused ? "" : undefined}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
-        {name ? <span className="ga-hub-who">{name}</span> : null}
       </h2>
       <p className="ga-hub-lead">
         {/* Marca de inicio de párrafo: un bloque macizo y tres trazos inclinados que se aflojan, como una señal de avance. */}

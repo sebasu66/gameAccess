@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToBodyHtml as renderToStaticMarkup } from "./testRender";
 import RenameGameDialog from "./RenameGameDialog";
 import { translate } from "./i18n";
 import type { CatalogGame } from "./types";

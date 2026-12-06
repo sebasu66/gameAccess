@@ -111,6 +111,22 @@
   --ga-nav-handle-bg: color-mix(in srgb, var(--ga-nav-shell-ink) 12%, transparent); --ga-nav-handle-ink: var(--ga-nav-shell-ink);
   --ga-nav-handle-inset-bg: color-mix(in srgb, var(--ga-scene-activity-ink) 14%, transparent); --ga-scene-activity-float-shadow: 0 10px 24px #0005;
   --ga-scene-severity-error: var(--ga-danger); --ga-scene-severity-warning: var(--ga-warn); --ga-scene-severity-done: var(--ga-ok); --ga-scene-severity-info: var(--ga-mode-acc);
+  /* Etiquetas (Tags.tsx): cómo se juega un juego y si cumple lo pedido. */
+  --ga-tag-line: var(--ga-line); --ga-tag-bg: var(--ga-surface-2); --ga-tag-ink: var(--ga-text-ink); --ga-tag-font: 600 14px/1 var(--ga-text-family);
+  --ga-tag-ok-line: var(--ga-ok); --ga-tag-ok-bg: color-mix(in srgb, var(--ga-ok) 16%, transparent); --ga-tag-ok-ink: var(--ga-ok);
+  --ga-tag-part-line: var(--ga-warn); --ga-tag-part-bg: color-mix(in srgb, var(--ga-warn) 16%, transparent); --ga-tag-part-ink: var(--ga-warn);
+  --ga-tag-no-line: var(--ga-danger); --ga-tag-no-bg: color-mix(in srgb, var(--ga-danger) 14%, transparent); --ga-tag-no-ink: var(--ga-danger);
+  /* La pila de tarjetas (CardStack.tsx): el velo de las de atrás, el barrido de luz y el grano. */
+  --ga-smart-edge: color-mix(in srgb, var(--ga-white) 40%, transparent); --ga-smart-glass-a: color-mix(in srgb, var(--ga-bg) 94%, transparent); --ga-smart-glass-b: color-mix(in srgb, var(--ga-bg) 86%, transparent); --ga-smart-glass-c: color-mix(in srgb, var(--ga-bg) 50%, transparent);
+  --ga-stack-base: var(--ga-bg); --ga-stack-veil: var(--ga-shade); --ga-stack-sheen: color-mix(in srgb, var(--ga-white) 30%, transparent); --ga-stack-grain: .07; --ga-stack-vignette: color-mix(in srgb, var(--ga-shade) 55%, transparent);
+  /* The AI report (AiReports.tsx): the game's art behind, panels of glass with light corners, like a head-up display. */
+  --ga-hud: #7fe3ff; --ga-hud-line: color-mix(in srgb, var(--ga-hud) 30%, transparent); --ga-hud-grid: color-mix(in srgb, var(--ga-hud) 7%, transparent); --ga-hud-glow: color-mix(in srgb, var(--ga-hud) 14%, transparent);
+  --ga-hud-glass: linear-gradient(135deg, color-mix(in srgb, var(--ga-hud) 9%, transparent), color-mix(in srgb, var(--ga-bg) 62%, transparent) 60%);
+  --ga-hud-glass-ok: linear-gradient(135deg, color-mix(in srgb, var(--ga-ok) 11%, transparent), color-mix(in srgb, var(--ga-bg) 62%, transparent) 60%);
+  --ga-hud-glass-bad: linear-gradient(135deg, color-mix(in srgb, var(--ga-danger) 11%, transparent), color-mix(in srgb, var(--ga-bg) 62%, transparent) 60%);
+  --ga-report-veil: radial-gradient(ellipse 80% 60% at 70% 20%, transparent 0, color-mix(in srgb, var(--ga-bg) 55%, transparent) 70%, color-mix(in srgb, var(--ga-bg) 85%, transparent) 100%), linear-gradient(90deg, color-mix(in srgb, var(--ga-bg) 94%, transparent) 0, color-mix(in srgb, var(--ga-bg) 40%, transparent) 38%, transparent 62%);
+  --ga-report-title-font: 400 var(--ga-report-title-size)/.9 var(--ga-display-family); --ga-report-head-font: 400 var(--ga-report-head-size)/1 var(--ga-display-family); --ga-report-body-font: 400 var(--ga-report-body-size)/1.55 var(--ga-text-family);
+  --ga-report-cover-shadow: 0 24px 70px var(--ga-shade), 0 0 0 1px color-mix(in srgb, var(--ga-white) 20%, transparent), 0 0 80px var(--ga-hud-glow);
   --ga-scene-severity: var(--ga-nav-shell-ink);
   --ga-nav-shell-ink: #f0f3f4; --ga-nav-shell-muted: #a4b0b7; --ga-nav-shell-line: #ffffff30;
   --ga-nav-panel-shade: #10191ff2; --ga-nav-panel-shade-clear: #10191f1a;
@@ -226,6 +242,20 @@
   --ga-detail-wide-body-font: 500 16px/1.6 var(--ga-scene-text-family);
   --ga-ed-ink: var(--ga-detail-wide-accent); --ga-ed-grid-line: #ffffff14;
   /* The file's highlight is the app's amber (Seba, 2026-11-17), a little brighter to read on dark glass. */
+  /* The framed tabs (components/ga/tab-frame.css): the blueprint's edge, grid, glass and glow, in the sheet's orange. */
+  --ga-frame-edge: color-mix(in srgb, var(--ga-sheet-ink) 80%, transparent); --ga-frame-grid: color-mix(in srgb, var(--ga-sheet-ink) 11%, transparent);
+  --ga-frame-glass: linear-gradient(160deg, transparent, color-mix(in srgb, var(--ga-sheet-ink) 18%, var(--ga-detail-wide-deep)) 45%, var(--ga-detail-wide-deep) 90%);
+  --ga-frame-glass-clear: linear-gradient(160deg, color-mix(in srgb, var(--ga-detail-wide-deep) 38%, transparent), color-mix(in srgb, var(--ga-sheet-ink) 14%, color-mix(in srgb, var(--ga-detail-wide-deep) 70%, transparent)) 70%);
+  --ga-frame-glow: color-mix(in srgb, var(--ga-sheet-ink) 34%, transparent);
+  --ga-frame-tab-glass: color-mix(in srgb, var(--ga-sheet-ink) 8%, var(--ga-detail-wide-deep)); --ga-frame-tab-glass-hover: color-mix(in srgb, var(--ga-sheet-ink) 20%, var(--ga-detail-wide-deep));
+  --ga-frame-tab-on: linear-gradient(180deg, color-mix(in srgb, var(--ga-sheet-ink) 62%, var(--ga-detail-wide-deep)), color-mix(in srgb, var(--ga-sheet-ink) 34%, var(--ga-detail-wide-deep)));
+  --ga-frame-tab-a: color-mix(in srgb, var(--ga-sheet-ink) 7%, var(--ga-detail-wide-deep)); --ga-frame-tab-b: color-mix(in srgb, var(--ga-sheet-ink) 2%, var(--ga-detail-wide-deep));
+  --ga-frame-tab-hover-a: color-mix(in srgb, var(--ga-sheet-ink) 22%, var(--ga-detail-wide-deep)); --ga-frame-tab-hover-b: color-mix(in srgb, var(--ga-sheet-ink) 8%, var(--ga-detail-wide-deep));
+  --ga-frame-tab-on-a: color-mix(in srgb, var(--ga-sheet-ink) 64%, var(--ga-detail-wide-deep)); --ga-frame-tab-on-b: color-mix(in srgb, var(--ga-sheet-ink) 26%, var(--ga-detail-wide-deep));
+  --ga-frame-plate: color-mix(in srgb, var(--ga-sheet-ink) 24%, var(--ga-detail-wide-deep)); --ga-frame-plate-ink: var(--ga-detail-wide-mask-ink);
+  --ga-frame-ring: color-mix(in srgb, var(--ga-sheet-ink) 30%, transparent); --ga-frame-line-bright: var(--ga-sheet-ink);
+  --ga-frame-dim: var(--ga-detail-wide-soft); --ga-frame-bright: var(--ga-detail-wide-ink);
+  --ga-frame-tab-font: italic 700 19px/1 var(--ga-scene-text-family); --ga-frame-tab-track: var(--ga-crumb-track);
   --ga-sheet-ink: color-mix(in srgb, var(--ga-orange) 72%, var(--ga-orange-ink)); --ga-sheet-ink-fill: color-mix(in srgb, var(--ga-sheet-ink) 16%, transparent);
   --ga-sheet-edge: color-mix(in srgb, var(--ga-sheet-ink) 42%, transparent); --ga-sheet-rule: color-mix(in srgb, var(--ga-sheet-ink) 16%, transparent);
   --ga-sheet-fog: color-mix(in srgb, var(--ga-detail-wide-void) 90%, var(--ga-detail-wide-deep));
@@ -247,7 +277,7 @@
   --ga-sheet-stat-font: 400 42px/1 var(--ga-scene-display-family); --ga-sheet-stat-unit-font: 400 24px/1 var(--ga-scene-display-family);
   --ga-sheet-title-font: 400 22px/1 var(--ga-scene-display-family);
   --ga-sheet-name-font: 400 clamp(32px, 5.2vh, 76px)/.95 var(--ga-scene-display-family);
-  --ga-sheet-score-good: var(--ga-nav-ok); --ga-sheet-score-mixed: var(--ga-wz-warn); --ga-sheet-score-poor: var(--ga-nav-bad); --ga-sheet-score-off: #ffffff1a;
+  --ga-sheet-score-good: var(--ga-nav-ok); --ga-affinity-user: #00ff41; --ga-affinity-game: #f3f3ee; --ga-affinity-core: #03140a; --ga-sheet-tool-bg: var(--ga-detail-wide-deep); --ga-sheet-tool-edge: var(--ga-detail-wide-ink); --ga-sheet-score-mixed: var(--ga-wz-warn); --ga-sheet-score-poor: var(--ga-nav-bad); --ga-sheet-score-off: #ffffff1a;
   --ga-sheet-score-glow: 0 0 8px color-mix(in srgb, var(--ga-sheet-score-ink) 55%, transparent); --ga-sheet-side-title-font: 400 19px/1 var(--ga-scene-display-family); --ga-sheet-title-track: .03em;
   --ga-sheet-body-font: 500 16px/1.5 var(--ga-scene-text-family); --ga-sheet-value-font: 700 16px/1.3 var(--ga-scene-text-family);
   --ga-detail-wide-lead-font: 500 var(--ga-detail-wide-lead-size)/1.5 var(--ga-scene-text-family);
@@ -297,6 +327,8 @@
   --ga-wizard-ink: var(--ga-white); --ga-wizard-read: var(--ga-text-ink); --ga-wizard-muted: var(--ga-muted); --ga-wizard-line: var(--ga-line); --ga-wizard-rest: var(--ga-surface-2);
   --ga-wizard-on: var(--ga-orange); --ga-wizard-on-ink: var(--ga-accent-ink); --ga-wizard-ok: var(--ga-ok); --ga-wizard-error: var(--ga-error); --ga-wizard-eyebrow-ink: var(--ga-orange); --ga-wizard-title-ink: var(--ga-orange);
   --ga-wizard-eyebrow-font: var(--ga-label-font); --ga-wizard-title-font: 400 52px/1 var(--ga-display-family); --ga-wizard-lead-font: 400 var(--ga-wizard-lead-size)/1.5 var(--ga-text-family);
+  --ga-lp-line: color-mix(in srgb, var(--ga-white) 38%, transparent); --ga-lp-ink: color-mix(in srgb, var(--ga-white) 78%, transparent); --ga-lp-paper: color-mix(in srgb, var(--ga-white) 5%, transparent); --ga-lp-fine: color-mix(in srgb, var(--ga-white) 3%, transparent);
+  --ga-lp-hue-a: var(--ga-orange-ink); --ga-lp-hue-b: var(--ga-violet); --ga-lp-hue-c: var(--ga-success); --ga-lp-hue-d: var(--ga-label-ink); --ga-lp-prop-font: 500 12px/1 var(--ga-text-family);
   --ga-wizard-step-font: 700 15px/1.2 var(--ga-text-family); --ga-wizard-mark-font: 800 13px/1 var(--ga-text-family); --ga-wizard-group-font: 700 20px/1.25 var(--ga-text-family); --ga-wizard-item-font: 400 16px/1.5 var(--ga-text-family);
   /* One colour per disk (by its letter: libraryDrives.driveColor), the same in Space, the Library Manager and the footer. */
   --ga-drive-1: #ff9f43; --ga-drive-2: #35c8e7; --ga-drive-3: #b38cff; --ga-drive-4: #6fcfb0; --ga-drive-5: #ff6fa8; --ga-drive-6: #e8d44d;
@@ -359,6 +391,21 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-race-board { -webkit-box-reflect: below 2px linear-gradient(transparent 72%, #0007); }
 .ga-race-floor { background: var(--ga-race-floor); }
 .ga-race[data-reflect="off"] .ga-race-board { -webkit-box-reflect: unset; }
+.ga-slider { color: var(--ga-race-ink); }
+.ga-slider-slice { border: 1px solid color-mix(in srgb, var(--ga-race-tone) 55%, transparent); background: var(--ga-race-stage); }
+.ga-slider-slice[data-on] { border: 2px solid var(--ga-race-hot); box-shadow: 0 0 24px color-mix(in srgb, var(--ga-race-hot) 65%, transparent); }
+.ga-slider-shade { pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--ga-race-tone) 22%, transparent), transparent 30%, color-mix(in srgb, var(--ga-race-tone) 30%, var(--ga-race-stage)) 96%); }
+.ga-slider-slice[data-on] .ga-slider-shade { background: linear-gradient(80deg, color-mix(in srgb, var(--ga-race-stage) 90%, transparent) 30%, color-mix(in srgb, var(--ga-race-stage) 55%, transparent) 72%, transparent 100%), linear-gradient(transparent 70%, var(--ga-race-stage)); }
+/* The container's background (the design's `back`): a texture over a colour, a gradient, the open game's own colours, or the reflection. */
+.ga-slider[data-back="gradient"] .ga-slider-back, .ga-slider[data-back="game"] .ga-slider-back { background: linear-gradient(var(--ga-slider-back-angle), var(--ga-slider-back-a), var(--ga-slider-back-b)); }
+.ga-slider[data-back="texture"] .ga-slider-back { background-color: var(--ga-slider-back-a); background-image: var(--ga-slider-texture); background-size: var(--ga-slider-texture-size) var(--ga-slider-texture-size); opacity: calc(var(--ga-slider-reflect) / 100); }
+.ga-slider[data-texture="stripes"] { --ga-slider-texture: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ga-slider-back-b) 80%, transparent) 0 2px, transparent 2px 9px); }
+.ga-slider[data-texture="dots"] { --ga-slider-texture: radial-gradient(circle, color-mix(in srgb, var(--ga-slider-back-b) 85%, transparent) 1.5px, transparent 2px); }
+.ga-slider[data-texture="grid"] { --ga-slider-texture: linear-gradient(color-mix(in srgb, var(--ga-slider-back-b) 80%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ga-slider-back-b) 80%, transparent) 1px, transparent 1px); }
+.ga-slider[data-texture="carbon"] { --ga-slider-texture: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ga-slider-back-b) 75%, transparent) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ga-slider-back-b) 75%, transparent) 0 2px, transparent 2px 7px); }
+.ga-slider[data-back="reflect"] .ga-slider-board { -webkit-box-reflect: below 2px linear-gradient(transparent 55%, color-mix(in srgb, #000 calc(var(--ga-slider-reflect) * 1%), transparent)); }
+.ga-slider-number { font: var(--ga-nav-display-style) 400 var(--ga-slider-number-size)/1 var(--ga-nav-display-family); text-shadow: var(--ga-hive-name-shadow); }
+.ga-slider-label { font-weight: 700; text-shadow: var(--ga-hive-name-shadow); }
 .ga-race-slice { border: 1px solid color-mix(in srgb, var(--ga-race-tone) 55%, transparent); background: var(--ga-race-stage); }
 .ga-race-slice[data-on] { border: 2px solid var(--ga-race-hot); box-shadow: 0 0 24px color-mix(in srgb, var(--ga-race-hot) 65%, transparent), inset 0 0 18px color-mix(in srgb, var(--ga-race-hot) 35%, transparent); }
 .ga-race-shade { pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--ga-race-tone) 22%, transparent), transparent 30%, color-mix(in srgb, var(--ga-race-tone) 30%, var(--ga-race-stage)) 96%); }
@@ -389,7 +436,8 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-race-name img { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ga-race-ink) 70%, transparent)) drop-shadow(0 2px 6px #000c); }
 .ga-race-banner::after { background: linear-gradient(90deg, var(--ga-race-stage) 6%, transparent 40%), linear-gradient(transparent 65%, var(--ga-race-stage)); }
 /* El adorno animado: la letra de su texto, el tinte y el humo (el mismo dibujo de la escena). */
-.ga-adorn-text { color: var(--ga-adorn-color); font-family: var(--ga-nav-display-family); font-style: var(--ga-nav-display-style); text-transform: var(--ga-nav-display-case); line-height: 1; text-shadow: var(--ga-hive-name-shadow); }
+/* The adorn's texts: their letter, case, shadow and outline are properties of each element now (adorn/layerStyle.ts); the flavor only gives the base. */
+.ga-adorn-text { color: var(--ga-adorn-color); line-height: 1; text-shadow: none; }
 .ga-adorn-tint { background: var(--ga-adorn-color); mix-blend-mode: color; }
 .ga-adorn-smoke { mask-image: radial-gradient(50% 50% at 50% 55%, var(--ga-white) 20%, transparent 100%); }
 .ga-adorn-smoke i { background: var(--ga-adorn-color); mask: var(--ga-scene-smoke-image) 0 0 / 420px 420px; }
@@ -533,7 +581,6 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-slant-badge > * { position: relative; }
 /* El saludo va del color del logo (blanco velado, como su relleno), para no quitarle protagonismo. */
 .ga-hub-greet { color: color-mix(in srgb, #fff 62%, transparent); text-transform: none; letter-spacing: .02em; }
-.ga-hub-who { color: var(--ga-slant-ink-soft); letter-spacing: .06em; }
 .ga-portada-title { display: block; font: 400 clamp(26px, 3.6cqw, 64px)/1 var(--ga-slant-number-family); letter-spacing: .06em; text-transform: uppercase; color: var(--ga-slant-ink); }
 .ga-hub-lead { font: 600 clamp(15px, 1.2cqw, 22px)/1.5 var(--ga-text-family); text-transform: none; color: var(--ga-slant-ink-soft); text-shadow: 0 1px 8px color-mix(in srgb, var(--ga-slant-coal) 38%, transparent), 0 0 18px color-mix(in srgb, var(--ga-slant-coal) 22%, transparent); }
 /* Las dos rayas de la grilla. */
@@ -697,3 +744,23 @@ html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-scene-content-t
 :root { color-scheme: dark; }
 select { color-scheme: dark; }
 select option, select optgroup { background-color: var(--ga-field-bg); color: var(--ga-field-ink); }
+
+/* The properties window: a black, utilitarian tool with a white outline, so it stands out from the screens behind it (inspector.css). */
+:root {
+  --ga-insp-bg: #0b0c0f; --ga-insp-head: #15171c; --ga-insp-field: #1b1e24; --ga-insp-ink: #f4f6f8; --ga-insp-muted: #9aa3b0;
+  --ga-insp-line: #343942; --ga-insp-edge: #f4f6f8; --ga-insp-select: #3a2a1a; --ga-tree-hover: #1b1e24;
+  --ga-insp-shadow: 0 0 0 1px rgb(0 0 0 / .8), 0 18px 44px rgb(0 0 0 / .75), 0 0 28px rgb(255 255 255 / .08);
+  --ga-insp-font: 500 12px/1.3 var(--ga-ui-family); --ga-insp-title-font: 700 13px/1.2 var(--ga-ui-family); --ga-insp-head-font: 700 11px/1.2 var(--ga-ui-family);
+}
+
+/* The empty picture of a frame while the page is built (adorn.css). */
+:root { --ga-adorn-empty-line: rgb(255 255 255 / .55); --ga-adorn-empty-fill: rgb(255 255 255 / .08); }
+
+/* The letters a text of the adorn can use (adorn.css): the app's own, a few more it already ships and the system's. */
+:root {
+  --ga-adorn-font-display: var(--ga-display-family); --ga-adorn-font-text: var(--ga-text-family); --ga-adorn-font-mono: var(--ga-mono-family);
+  --ga-adorn-font-scene: var(--ga-scene-display-family); --ga-adorn-font-round: var(--ga-scene-text-family); --ga-adorn-font-tech: "Audiowide", sans-serif;
+  --ga-adorn-font-condensed: "Barlow Condensed", sans-serif; --ga-adorn-font-narrow: "Saira Condensed", sans-serif; --ga-adorn-font-slab: "Teko", sans-serif;
+  --ga-adorn-font-sport: "Rajdhani Escena", sans-serif; --ga-adorn-font-retro: "Archivo Black", "Arial Black", sans-serif; --ga-adorn-font-ui: Inter, "Segoe UI", sans-serif;
+  --ga-adorn-font-serif: Georgia, "Times New Roman", serif; --ga-adorn-font-script: "Segoe Script", "Brush Script MT", cursive;
+}

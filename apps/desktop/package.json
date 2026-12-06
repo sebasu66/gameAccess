@@ -1,7 +1,7 @@
 {
   "name": "gameaccess-desktop",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 38148",
@@ -39,6 +39,7 @@
     "hls.js": "1.7.2",
     "lucide-react": "0.468.0",
     "react": "18.3.1",
+    "react-arborist": "5.0.0",
     "react-dom": "18.3.1",
     "react-hot-toast": "2.6.1",
     "recharts": "2.15.4",

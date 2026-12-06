@@ -136,7 +136,7 @@ fn fetch_json(url: &str) -> Option<serde_json::Value> {
 const OWN_COVER_MAX: usize = 12 * 1024 * 1024;
 
 /// The picture's media type by its first bytes; None when it is not a picture the card can show.
-fn picture_type(bytes: &[u8]) -> Option<&'static str> {
+pub(crate) fn picture_type(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(&[0x89, b'P', b'N', b'G']) { Some("image/png") }
     else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) { Some("image/jpeg") }
     else if bytes.len() > 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP" { Some("image/webp") }

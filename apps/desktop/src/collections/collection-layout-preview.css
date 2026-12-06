@@ -1,0 +1,51 @@
+/* Los layouts como plano (CollectionLayoutPreview.tsx): solo distribución. Los tonos, las líneas y el papel son variables de la vista. */
+.ga-lp { position: relative; display: grid; gap: var(--ga-lp-gap); width: 100%; height: 100%; box-sizing: border-box; container-type: size; padding: var(--ga-lp-gap);
+  background-image: linear-gradient(var(--ga-lp-paper) 1px, transparent 1px), linear-gradient(90deg, var(--ga-lp-paper) 1px, transparent 1px); background-size: var(--ga-lp-cell) var(--ga-lp-cell); }
+.ga-lp-widget { position: relative; display: grid; align-content: start; min-width: 0; min-height: 0; overflow: clip; padding: var(--ga-lp-pad); box-sizing: border-box;
+  border: var(--ga-lp-edge) dashed var(--ga-lp-line); border-radius: var(--ga-radius-m);
+  background: linear-gradient(var(--ga-lp-hue-soft), var(--ga-lp-hue-soft)), linear-gradient(var(--ga-lp-fine) 1px, transparent 1px), linear-gradient(90deg, var(--ga-lp-fine) 1px, transparent 1px);
+  background-size: auto, var(--ga-lp-fine-cell) var(--ga-lp-fine-cell), var(--ga-lp-fine-cell) var(--ga-lp-fine-cell); }
+.ga-lp-widget[data-widget="banner"] { --ga-lp-hue: var(--ga-lp-hue-b); }
+.ga-lp-widget[data-widget="side"] { --ga-lp-hue: var(--ga-lp-hue-c); }
+.ga-lp-widget[data-widget="grid"], .ga-lp-widget[data-widget="wall"] { --ga-lp-hue: var(--ga-lp-hue-d); }
+.ga-lp-widget { --ga-lp-hue: var(--ga-lp-hue-a); --ga-lp-hue-soft: color-mix(in srgb, var(--ga-lp-hue) 9%, transparent); }
+.ga-lp-name { color: var(--ga-lp-hue); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; }
+
+/* The pieces: each one is a slot of the part, with its properties drawn like the dimensions of a plan. */
+.ga-lp-pieces { position: absolute; inset: var(--ga-lp-pieces-top) var(--ga-lp-pad) var(--ga-lp-pad); display: grid; gap: var(--ga-lp-gap); overflow: clip; grid-template-columns: repeat(auto-fill, minmax(var(--ga-lp-piece-w), 1fr)); align-content: start; }
+.ga-lp-piece { --ga-lp-tone: var(--ga-lp-hue); position: relative; display: grid; align-content: start; gap: var(--ga-lp-prop-gap); padding: var(--ga-lp-prop-gap); box-sizing: border-box; aspect-ratio: 2 / 3; font-style: normal;
+  border: 1px dashed color-mix(in srgb, var(--ga-lp-tone) 70%, transparent); border-radius: var(--ga-radius-s); background: color-mix(in srgb, var(--ga-lp-tone) 14%, transparent); }
+.ga-lp-piece:nth-child(4n+2) { --ga-lp-tone: var(--ga-lp-hue-b); }
+.ga-lp-piece:nth-child(4n+3) { --ga-lp-tone: var(--ga-lp-hue-c); }
+.ga-lp-piece:nth-child(4n) { --ga-lp-tone: var(--ga-lp-hue-d); }
+.ga-lp-piece > s { display: flex; align-items: center; min-height: var(--ga-lp-prop-h); padding: 0 var(--ga-lp-prop-gap); text-decoration: none; box-sizing: border-box; overflow: clip; white-space: nowrap;
+  color: var(--ga-lp-ink); font: var(--ga-lp-prop-font); border: 1px dotted color-mix(in srgb, var(--ga-lp-tone) 80%, transparent); border-radius: var(--ga-radius-s); background: color-mix(in srgb, var(--ga-lp-tone) 10%, transparent); }
+/* The picture slots carry the cross of an empty frame in a plan. */
+.ga-lp-piece > s:is([data-prop="colPropImage"], [data-prop="colPropCover"], [data-prop="colPropLayer"]) { flex: 1; min-height: var(--ga-lp-image-h);
+  background-image: linear-gradient(to top right, transparent calc(50% - 1px), color-mix(in srgb, var(--ga-lp-tone) 55%, transparent), transparent calc(50% + 1px)), linear-gradient(to bottom right, transparent calc(50% - 1px), color-mix(in srgb, var(--ga-lp-tone) 55%, transparent), transparent calc(50% + 1px)); }
+.ga-lp-piece > s[data-prop="colPropText"] { min-height: calc(var(--ga-lp-prop-h) * 2); align-items: flex-start; padding-top: var(--ga-lp-prop-gap); }
+.ga-lp-piece:has(> s[data-prop="colPropCover"]) { grid-template-rows: 1fr auto; }
+
+/* The gears of a part. */
+.ga-lp-gears { position: absolute; inset-block-start: var(--ga-lp-pad); inset-inline-end: var(--ga-lp-pad); display: flex; gap: var(--ga-space-1); z-index: 1; }
+
+/* The places. Every layout is a grid of areas; the parts take their own. */
+.ga-lp[data-layout="mosaico"] { grid-template-columns: minmax(0, 1fr); }
+.ga-lp[data-layout="mosaico"]:has([data-widget="side"]) { grid-template-columns: var(--ga-lp-side-w) minmax(0, 1fr); }
+.ga-lp[data-layout="mosaico"] [data-widget="side"] { grid-column: 1; grid-row: 1; }
+.ga-lp[data-layout="mosaico"] [data-widget="grid"] { grid-row: 1; }
+.ga-lp[data-layout="carreras"] { grid-template-rows: var(--ga-lp-banner-h) minmax(0, 1fr); }
+.ga-lp-widget[data-widget="side"] .ga-lp-pieces { grid-template-columns: minmax(0, 1fr); }
+.ga-lp-widget[data-widget="banner"] .ga-lp-pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ga-lp-widget[data-widget="banner"] .ga-lp-piece, .ga-lp-widget[data-widget="side"] .ga-lp-piece { aspect-ratio: auto; height: 100%; }
+.ga-lp-widget[data-widget="stripes"] .ga-lp-pieces { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: stretch; }
+.ga-lp-widget[data-widget="stripes"] .ga-lp-piece { aspect-ratio: auto; height: 100%; border-style: none; background: none; }
+.ga-lp-widget[data-widget="stripes"] .ga-lp-piece::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--ga-lp-skew)); border: 1px dashed color-mix(in srgb, var(--ga-lp-tone) 70%, transparent); border-radius: var(--ga-radius-s); background: color-mix(in srgb, var(--ga-lp-tone) 14%, transparent); }
+.ga-lp-widget[data-widget="stripes"] .ga-lp-piece > s[data-prop="colPropImage"] { flex: 1; }
+.ga-lp-widget[data-widget="wall"] .ga-lp-piece { aspect-ratio: 2 / 3; }
+
+/* The thumbnail of the picker: the same plan, with no texts. */
+.ga-lp[data-mini="true"] { --ga-lp-pad: var(--ga-lp-mini-pad); --ga-lp-gap: var(--ga-lp-mini-gap); --ga-lp-edge: 1px; --ga-lp-piece-w: var(--ga-lp-mini-piece); --ga-lp-pieces-top: var(--ga-lp-mini-pad); --ga-lp-cell: var(--ga-lp-mini-cell); --ga-lp-fine-cell: var(--ga-lp-mini-cell); --ga-lp-prop-gap: 0px; --ga-lp-prop-h: 0px; --ga-lp-image-h: 0px; }
+.ga-lp[data-mini="true"] .ga-lp-name { display: none; }
+.ga-lp[data-mini="true"] .ga-lp-piece > s:not([data-prop="colPropImage"], [data-prop="colPropCover"], [data-prop="colPropLayer"]) { display: none; }
+.ga-lp[data-mini="true"] .ga-lp-piece > s { border: 0; background: none; }

@@ -6,9 +6,11 @@
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { useCollectionCover } from "./collections/collectionCovers";
 import { gameCardKey, useGameCards, type ArtFrame, type ArtSlot } from "./gameCard";
 import { hasTauriRuntime } from "./native";
 import { galleryUrl, isGalleryRef } from "./collections/gallery";
+import { readAsset } from "./collections/designStore";
 
 const read = new Map<string, Promise<string>>();
 export function readOwnPicture(source: string): Promise<string> {
@@ -18,6 +20,8 @@ export function readOwnPicture(source: string): Promise<string> {
     const url = galleryUrl(source);
     return url ? Promise.resolve(url) : Promise.reject(new Error("unknown gallery picture"));
   }
+  // One a design's author uploaded (collections/designStore.ts): `asset:<file>`.
+  if (source.startsWith("asset:")) return readAsset(source.slice(6));
   let found = read.get(source);
   if (!found) {
     // Without Tauri (browser preview) only a web address can be shown, as it is.
@@ -64,7 +68,8 @@ type Props = {
 
 export default function OwnArt(props: Props) {
   const card = useGameCards()[gameCardKey({ app_id: props.game.app_id ?? null, id: props.game.id ?? props.game.app_id ?? 0 })];
-  const source = card?.[props.slot];
+  const own = useCollectionCover(gameCardKey({ app_id: props.game.app_id ?? null, id: props.game.id ?? props.game.app_id ?? 0 }));
+  const source = (props.slot === "cover" ? own : undefined) ?? card?.[props.slot];
   return source ? <OwnPicture key={source} {...props} source={source} frame={card?.frame?.[props.slot]} /> : <>{props.fallback}</>;
 }
 

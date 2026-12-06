@@ -9,6 +9,7 @@ import { getSteamStoreMetadata } from "../native";
 import type { CatalogGame } from "../types";
 import { APP_SCOPE, paletteFor, usePaletteLook } from "../navigation/paletteLook";
 import { RaceLogo } from "./CollectionRace";
+import CollectionGear from "./CollectionGear";
 import { gameKey, openCollectionStudio, type Collection } from "./collections";
 import { RACE_DEFAULT_BARS, raceLook, raceStripes, type RaceTone } from "./raceTemplate";
 import "../game-access-hub.css";
@@ -70,7 +71,7 @@ export default function CollectionPortada({ collection, games, onPlay, onDetails
 
   if (!preview && !real.length) return <div className="ga-race-empty ga-stack">
     <p>{t(placed ? "colRaceEmptyStripes" : "colRaceEmpty")}</p>
-    <div className="ga-actions"><GaButton variant="primary" icon={<LayoutTemplate size={18} aria-hidden="true" />} onClick={() => openCollectionStudio(collection.id)}>{t("studioOpen")}</GaButton></div>
+    <div className="ga-actions"><GaButton variant="primary" icon={<LayoutTemplate size={18} aria-hidden="true" />} onClick={() => openCollectionStudio(collection.id, "stripes")}>{t("studioOpen")}</GaButton></div>
   </div>;
 
   const items: GaSlantItem[] = slots.map((game, index) => {
@@ -104,7 +105,7 @@ export default function CollectionPortada({ collection, games, onPlay, onDetails
         <span className="ga-portada-title">{setup.title ?? collection.name}</span>
       </h2>
       <p className="ga-hub-lead">{t("colPortadaLead", { n: real.length })}</p>
-      {preview ? null : <GaButton className="ga-portada-edit" icon={<LayoutTemplate size={16} aria-hidden="true" />} onClick={() => openCollectionStudio(collection.id)}>{t("studioOpen")}</GaButton>}
+      {preview ? null : <CollectionGear collection={collection} part="stripes" className="ga-portada-edit" />}
     </>} />
   </div>;
 }

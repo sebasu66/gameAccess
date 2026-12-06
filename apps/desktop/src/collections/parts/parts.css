@@ -1,0 +1,11 @@
+/* Las piezas de un marco (PartBackground.tsx, FrameFields.tsx): solo distribución. */
+.ga-part-bgwrap { position: absolute; inset: 0; }
+.ga-part-bgwrap[data-edge="right"] { --ga-part-fade-to: to right; }
+.ga-part-bgwrap[data-edge="left"] { --ga-part-fade-to: to left; }
+.ga-part-bgwrap[data-edge="bottom"] { --ga-part-fade-to: to bottom; }
+.ga-part-bgwrap[data-edge="top"] { --ga-part-fade-to: to top; }
+.ga-part-bgwrap { -webkit-mask-image: linear-gradient(var(--ga-part-fade-to), var(--ga-orange) calc(100% - var(--ga-part-fade)), transparent); mask-image: linear-gradient(var(--ga-part-fade-to), var(--ga-orange) calc(100% - var(--ga-part-fade)), transparent); }
+.ga-part-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-part-bg[data-kind="color"] { background: var(--ga-part-bg-a); }
+.ga-part-bg[data-kind="gradient"] { background: linear-gradient(var(--ga-part-bg-angle), var(--ga-part-bg-a), var(--ga-part-bg-b)); }
+.ga-part-fields { display: grid; gap: var(--ga-space-2); }

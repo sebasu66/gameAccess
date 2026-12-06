@@ -11,6 +11,7 @@ import { dur, gsap } from "./motion/gsap";
 import { registerScreenProbe, startMotionDebug } from "./motion/motionDebug";
 import { motionLog, nextFrame, queueTransition } from "./motion/transitions";
 import { opensOn } from "./startupPreferences";
+import { isRestricted } from "./accessRole";
 
 export type AppScreen = "games" | "home" | "kids" | "settings" | "downloads";
 
@@ -58,8 +59,14 @@ export function resetAppScreen(next: AppScreen = first): void {
   apply(next);
 }
 
+/** The places a child may not open (Seba, 2026-12-05): parental control, Settings, and the library manager's downloads. */
+const PARENT_ONLY: readonly AppScreen[] = ["kids", "settings", "downloads"];
+
 export function setAppScreen(next: AppScreen) {
   if (next === target) return;
+  // Control is on and the parent has not typed the key in this run: the key dialog first; the screen opens once it is typed.
+  // Entered without the parent's key while parental control is on: these sections are shut, nothing asks for the key here.
+  if (PARENT_ONLY.includes(next) && isRestricted()) return;
   target = next;
   if (typeof window !== "undefined") window.dispatchEvent(new Event(SCREEN_CHANGE_EVENT));
   void queueTransition(() => change(next), `screen:${next}`);
@@ -81,13 +88,25 @@ export async function screenSettled(): Promise<void> {
   }
 }
 
+/**
+ * Waits for a timeline to end, but never longer than it should take: a timeline whose targets another animation killed
+ * never resolves, and the queue then stood still for its whole time limit (4 s) before the next change of mode could
+ * start (Seba, 2026-12-04: leaving the store for Game Access took seconds).
+ */
+const finish = (timeline: gsap.core.Timeline, seconds: number) => new Promise<void>(resolve => {
+  const done = () => resolve();
+  timeline.eventCallback("onComplete", done);
+  timeline.eventCallback("onInterrupt", done);
+  window.setTimeout(done, (seconds + .3) * 1000);
+});
+
 /** One change of mode: the shown one leaves (0.2 s), the new one is put in place hidden, then comes in (0.5 s). */
 async function change(next: AppScreen): Promise<void> {
   if (screen === next) return;
   const out = shown(screen);
   motionLog("pantalla · sale", { de: screen, a: next, elementos: out.length });
   const quick = instant;
-  if (out.length && !quick) await gsap.timeline().to(out, { opacity: 0, y: -16, duration: dur(.2), ease: "power2.in" });
+  if (out.length && !quick) await finish(gsap.timeline().to(out, { opacity: 0, y: -16, duration: dur(.2), ease: "power2.in" }), dur(.2));
   // A newer request came while this one waited (the queue moves on after a time limit, so it may already have run and
   // found nothing to do): the newest one decides. Without this, a slow change to Home landed over big picture.
   if (next !== target) { gsap.set(out, { clearProps: "opacity,transform" }); if (target !== screen) void queueTransition(() => change(target), `screen:${target}`); return; }
@@ -104,5 +123,5 @@ async function change(next: AppScreen): Promise<void> {
   for (let frame = 0; frame < 10 && !into.length; frame += 1) { await nextFrame(); into = shown(next); }
   if (quick) { gsap.set(into, { clearProps: "opacity,transform" }); return; }
   if (!into.length) return;
-  await gsap.timeline().fromTo(into, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: dur(.5), ease: "expo.out", clearProps: "opacity,transform" });
+  await finish(gsap.timeline().fromTo(into, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: dur(.5), ease: "expo.out", clearProps: "opacity,transform" }), dur(.5));
 }

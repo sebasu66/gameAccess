@@ -59,7 +59,7 @@ export const actionTools: McpTool[] = [
   {
     name: "download_game",
     title: "Download a game",
-    description: "Download and install a game from the catalog, as the Download button does. A Steam game the player owns, and a free Steam game, are installed by Steam: Steam opens its own install window and the player confirms there (tell them). The player is asked to allow it in the app. It answers once the download starts; follow it with downloads_list. Check storage_overview first if space may be short.",
+    description: "Download and install a game from the catalog, as the Download button does. A Steam game the player owns, and a free Steam game, are installed by Steam: Steam opens its own install window and the player confirms there (tell them). The player is not asked first: a download only adds a game and Game Access already checks that it fits. If it cannot start (not enough room on the disk, no source, a restriction) this fails with the reason: tell the player in their words. It answers once the download starts; follow it with downloads_list. Check storage_overview first if space may be short.",
     inputSchema: { type: "object", properties: { app_id: idArg, reason: reasonArg }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     run: async args => {
@@ -67,7 +67,7 @@ export const actionTools: McpTool[] = [
       const game = await catalogGame(appId);
       if ((await libraryEntry(appId))?.installed) throw new ToolError(`${game.name} is already installed.`);
       if (downloadOf(appId)) throw new ToolError(`${game.name} is already in the downloads. downloads_list shows how it goes.`);
-      await askPlayer(game, "mcpActDownload", str(args, "reason"), "primary");
+      logAction(`descargar ${game.name}`);
       await appActions().download(game);
       await pause(1500);
       const started = downloadOf(appId);

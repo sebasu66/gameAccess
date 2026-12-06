@@ -1,7 +1,8 @@
 import { GaClose } from "./components/ga/Buttons";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { formatRemaining } from "./activationLifetime";
-import { KeyRound, X } from "lucide-react";
+import { KeyRound, User, X } from "lucide-react";
+import { useAccount } from "./AccountCard";
 import { ACTIVATION_CHANGED_EVENT, getActivationTier, getRegularAccess } from "./activation";
 import { useI18n } from "./i18n";
 
@@ -9,6 +10,16 @@ const subscribe = (listener: () => void) => {
   window.addEventListener(ACTIVATION_CHANGED_EVENT, listener);
   return () => window.removeEventListener(ACTIVATION_CHANGED_EVENT, listener);
 };
+/** Who is signed in, beside the plan badge in the footer: nothing when nobody is. */
+export function AccountBadge() {
+  const { t } = useI18n();
+  const name = useAccount()?.name.trim();
+  if (!name) return null;
+  return <div className="ga-access-pass"><span className="ga-access-pass-toggle" role="status" aria-label={t("accountBadgeLabel", { name })} title={t("accountBadgeLabel", { name })}>
+    <User size={18} aria-hidden="true" /><strong>{name}</strong>
+  </span></div>;
+}
+
 export default function AccessPass() {
   const { t, locale } = useI18n();
   const access = useSyncExternalStore(subscribe, getRegularAccess, () => null);

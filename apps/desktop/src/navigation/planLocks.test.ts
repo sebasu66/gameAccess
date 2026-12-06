@@ -12,9 +12,9 @@ describe("lo que BASE no incluye (§5.12)", () => {
   });
 
   it("con BASE llevan candado; con PLUS no; lo demás nunca", () => {
-    expect(planLocked(false, "aiSuggestions")).toBe(true);
+    expect(planLocked(false, "parental")).toBe(true);
     expect(planLocked(false, "general", "mcp")).toBe(true);
-    expect(planLocked(true, "aiSuggestions")).toBe(false);
+    expect(planLocked(true, "parental")).toBe(false);
     expect(planLocked(true, "general", "mcp")).toBe(false);
     expect(planLocked(false, "catalog")).toBe(false);
     expect(planLocked(false, "general", "steam")).toBe(false);

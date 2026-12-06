@@ -91,3 +91,6 @@ html body .library-room:not(.surface-display):not(.surface-tablet) .library-room
   .library-room:not(.surface-display):not(.surface-tablet) > .library-room-catalog { grid-column: 1; }
 }
 html body .library-room:not(.surface-display):not(.surface-tablet) .library-section-grid .library-room-card-shell:hover { position: relative; z-index: 5; }
+
+/* The empty view's message: at the screen's text size and inside the content's side air, never out of its container on the left. */
+html.ga-navigation-shell .library-section-empty { box-sizing: border-box; margin: 0; padding-inline: var(--ga-content-air); font-size: var(--ga-text-size); color: var(--ga-muted); overflow-wrap: anywhere; }

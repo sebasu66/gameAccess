@@ -1,4 +1,5 @@
 import { setAppScreen } from "./appScreen";
+import { isRestricted } from "./accessRole";
 import { useSyncExternalStore } from "react";
 
 /** Asks the library to show the Library Manager, on this game's row when given (the processes panel's tasks). */
@@ -12,6 +13,8 @@ let pending: { appId?: number } | null = null;
 export const takePendingManagerOpen = () => { const asked = pending; pending = null; return asked; };
 
 export function openLibraryManager(appId?: number): void {
+  // The manager changes things (uninstall, move, compress): with parental control on it is the parent's (accessRole.ts).
+  if (isRestricted()) return; // shut for whoever entered without the parent's key
   pending = { appId };
   setAppScreen("games"); // the manager lives in the games' panel: under another screen it is not in the page yet
   window.dispatchEvent(new CustomEvent<{ appId?: number }>(OPEN_LIBRARY_MANAGER_EVENT, { detail: { appId } }));
