@@ -31,18 +31,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "apps" / "api"))
 
 from app.catalog_snapshot import stable_json, write_snapshot  # noqa: E402
+from app.dataset_fill import PLAYER_CATEGORIES, player_categories  # noqa: E402,F401
 
 OUTPUT_DIR = REPO_ROOT / "deploy" / "catalog-cache"
 DEFAULT_DUMP = REPO_ROOT / ".cache" / "steamdb" / "steamdb.min.json.gz"
 LOG = logging.getLogger("gameaccess.steamdb")
 
-# Player-support categories as Steam's store names them. Kept as text because
-# that is what the catalog already stores and what the matcher reads.
-PLAYER_CATEGORIES = {
-    "multi-player", "single-player", "co-op", "shared/split screen",
-    "cross-platform multiplayer", "online pvp", "online co-op",
-    "shared/split screen co-op", "lan co-op", "pvp",
-}
 # Cap the community tags per game: the panel only ever shows a bounded list, and
 # an unbounded array would bloat every delta update.
 MAX_TAGS = 40
@@ -104,13 +98,6 @@ def iter_records(path: Path):
                 continue
             yield record
             buffer = buffer[end:]
-
-
-def player_categories(values) -> list[str]:
-    if not isinstance(values, list):
-        return []
-    return [value for value in values
-            if isinstance(value, str) and value.strip().lower() in PLAYER_CATEGORIES]
 
 
 def apply_record(game: dict, record: dict, report: dict) -> None:

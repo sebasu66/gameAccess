@@ -25,6 +25,8 @@ from .catalog_artwork import ArtworkResolver, apply_assets, is_adult_only
 from .catalog_snapshot import stable_json, steam_assets, write_snapshot
 from .catalog_updates import published_packages, publish_updates
 from .catalog_metadata import CATALOG_ALLOWED_PRODUCT_TYPES
+from .dataset_fill import fill_from_files, fill_game, new_report
+from .genre_normalization import canonical_genres, deduce_genres, drop_deduced_genres  # noqa: F401  (re-exported: the tests import them from here)
 
 # Whole games, plus the free demos the app shows only when its Demos filter is on (catalog_cache.rs).
 DISCOVERY_PRODUCT_TYPES = CATALOG_ALLOWED_PRODUCT_TYPES | {"demo"}
@@ -341,6 +343,10 @@ def merge_server_games(games: dict, db_path: Path) -> tuple[int, int]:
         platforms = [name for name, value in zip(("win", "mac", "linux"), row[25:28]) if value]
         if platforms:
             found["platforms"] = platforms
+        # Steam's own genres, when the server already asked for them: a game the search found has none yet.
+        genres = names.get(int(row[0]), {}).get("genres")
+        if genres:
+            found["genres"] = sorted(set(genres))
         return found
 
     filled = 0
@@ -376,6 +382,65 @@ def merge_server_games(games: dict, db_path: Path) -> tuple[int, int]:
             game[field] = sorted(set(values))
         games[app_id] = game
     return len(missing), filled
+
+
+def apply_dataset(games: dict, path: Path | None, report: dict) -> None:
+    """Genres, short descriptions and player categories from the Steam Games Dataset, for the games that lack them.
+
+    A missing or unreadable file never stops the refresh: what was filled before the failure stays, and the rest is
+    asked from Steam or deduced from tags below.
+    """
+    if path is None or not path.is_file():
+        report["dataset"] = "not used"
+        return
+    try:
+        report["dataset"] = fill_from_files(games, [path])
+    except (OSError, ValueError) as error:
+        LOG.warning("The dataset could not be read to the end (%s); continuing with what it gave", error)
+        report["dataset"] = "partial"
+        return
+    LOG.info("Dataset %s: %s", path.name, report["dataset"])
+
+
+DETAILS_RECHECK_DAYS = 30
+
+
+def fill_from_steam_details(remote, games: dict, limit: int, today: date) -> dict:
+    """Ask Steam's `appdetails` (one game per request) for the games the dataset did not fill, the most reviewed first.
+
+    A game asked once is not asked again for DETAILS_RECHECK_DAYS, whatever Steam answered (a game Steam no longer
+    sells has no details), so each day goes to new games and not to the same ones. A refusal or an error from Steam
+    ends the step: what was filled stays and the next day continues.
+    """
+    report = {"asked": 0, **new_report()}
+    if limit <= 0:
+        return report
+    recheck = (today - timedelta(days=DETAILS_RECHECK_DAYS)).isoformat()
+    candidates = sorted(
+        (game for game in games.values()
+         if game.get("app_id") and (not game.get("genres") or game.get("genre_source") == "tags")
+         and (game.get("details_checked") or "") < recheck),
+        key=lambda game: -(game.get("steam_review_count") or 0))
+    failures = 0
+    for game in candidates[:limit]:
+        try:
+            answer = remote.get(STORE + "/api/appdetails", {"appids": game["app_id"], "l": "english", "cc": "us"}, ttl=7 * 86400)
+        except Exception as error:  # noqa: BLE001 - Steam refused or was unreachable: stop and continue tomorrow
+            failures += 1
+            LOG.warning("appdetails for %s failed: %s", game["app_id"], error)
+            if failures >= 3:
+                break
+            continue
+        report["asked"] += 1
+        game["details_checked"] = today.isoformat()
+        entry = answer.get(str(game["app_id"])) if isinstance(answer, dict) else None
+        data = entry.get("data") if isinstance(entry, dict) and entry.get("success") else None
+        if not isinstance(data, dict):
+            continue
+        names = lambda key: [item.get("description") for item in data.get(key) or [] if isinstance(item, dict)]  # noqa: E731
+        report["matched"] += 1
+        fill_game(game, {"genres": names("genres"), "short_description": data.get("short_description"), "categories": names("categories")}, report)
+    return report
 
 
 def cooptimus_features(raw: str, app_id: int) -> dict | None:
@@ -449,6 +514,7 @@ def apply_enrichment(game: dict, row: dict):
 
 def refresh(args):
     games, details = load_seed(args.seed_dir)
+    drop_deduced_genres(games)
     today = date.fromisoformat(args.as_of) if args.as_of else datetime.now(timezone.utc).date()
     report = {"released_since": (today - timedelta(days=args.days)).isoformat(), "through": today.isoformat(),
               "popular_limit": args.popular_limit, "steam": "skipped" if args.no_steam else "queried"}
@@ -458,6 +524,7 @@ def refresh(args):
         if previous.exists():
             report = {**json.loads(previous.read_text(encoding="utf-8")), **report}
         report.setdefault("recent_count", 0)
+        apply_dataset(games, getattr(args, "dataset", None), report)
     else:
         with httpx.Client(timeout=40, follow_redirects=True, headers={
             "User-Agent": "GameAccess/1.0 discovery catalog (metadata only)",
@@ -473,6 +540,10 @@ def refresh(args):
                 demos, demo_report = discover_demos(remote, today, args.demo_limit)
                 merge_search(games, demos, names)
                 report.update(demo_report)
+            # The dataset first (it is free), then Steam's own details for what it did not cover.
+            apply_dataset(games, getattr(args, "dataset", None), report)
+            report["steam_details"] = fill_from_steam_details(remote, games, getattr(args, "details_limit", 0), today)
+            LOG.info("Steam details: %s", report["steam_details"])
             report["cooptimus"] = enrich_cooptimus(remote, games, args.cooptimus_limit)
             # Resolve real artwork and official age ratings once here, so no client
             # ever guesses a cover URL or decides adult content from user tags.
@@ -487,6 +558,9 @@ def refresh(args):
     report["server_games_added"], report["server_fields_filled"] = merge_server_games(games, args.server_db)
     LOG.info("Server database: added %s games, filled %s fields",
              report["server_games_added"], report["server_fields_filled"])
+    # Last, so Steam's own genres (from the server) win over the tags.
+    report["genres_deduced_from_tags"] = deduce_genres(games)
+    LOG.info("Genres deduced from tags for %s games without Steam's list", report["genres_deduced_from_tags"])
     if args.enrichment_file:
         for row in json.loads(args.enrichment_file.read_text(encoding="utf-8")):
             # Exact canonical Steam identity, never title similarity.
@@ -521,6 +595,10 @@ def main():
                         help="Server database whose real games are added when the catalog lacks them.")
     parser.add_argument("--no-steam", action="store_true",
                         help="Do not query Steam: republish the previous catalog plus the server's games.")
+    parser.add_argument("--dataset", type=Path,
+                        help="The Steam Games Dataset (games.json): fills missing genres, short descriptions and player categories.")
+    parser.add_argument("--details-limit", type=int, default=600,
+                        help="Games asked from Steam's appdetails per run, for what the dataset did not fill (0 turns it off).")
     parser.add_argument("--days", type=int, default=365)
     parser.add_argument("--as-of")
     parser.add_argument("--popular-limit", type=int, default=5000)
