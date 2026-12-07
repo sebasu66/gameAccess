@@ -205,3 +205,18 @@ a { color: inherit; }
 @keyframes guide-ring { 50% { box-shadow: 0 0 0 5px var(--ga-orange), 0 0 26px #ff6a00e6; } }
 @media (prefers-reduced-motion: reduce) { .ga-target { animation: none; } .install-guide > summary::after { transition: none; } }
 @media (max-width: 480px) { .install-guide > summary { padding: 16px; font-size: 15px; } .guide-body { padding: 0 16px 20px; } }
+
+/* /MCP: one reading column of cards */
+.doc-page { display: grid; gap: 20px; max-width: 900px; }
+.doc-head .lead { margin-bottom: 22px; }
+.doc-card { min-width: 0; margin: 0; padding: clamp(20px, 3vw, 36px); scroll-margin-top: 20px; }
+.doc-card h2 { margin: 0 0 14px; color: var(--ga-orange); font: 400 34px/1.05 "Bebas Neue", Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.doc-card h3 { margin: 28px 0 10px; font: 800 18px/1.3 Manrope, sans-serif; }
+.doc-card :is(p, ul, ol) { margin: 0 0 14px; color: #c9cdd1; font-size: 16px; }
+.doc-card :is(ul, ol) { display: grid; gap: 10px; padding-left: 22px; }
+.doc-card > :last-child { margin-bottom: 0; }
+.doc-card code { overflow-wrap: anywhere; font: 500 14px/1.6 Consolas, "Cascadia Mono", monospace; color: var(--ga-white); }
+.doc-card pre { margin: 10px 0 14px; padding: 14px 16px; border: 1px solid var(--ga-line); border-radius: 8px; background: #07090dcc; white-space: pre-wrap; text-shadow: none; user-select: all; }
+.doc-card .note { color: var(--ga-muted); font-size: 14px; }
+.doc-warning { border-color: var(--ga-orange); }
+p.doc-card.doc-warning { color: var(--ga-white); font-weight: 700; }
