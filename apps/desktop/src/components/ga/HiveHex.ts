@@ -1,4 +1,5 @@
 import css from "./hive-hex.css?inline";
+import { adoptStyles } from "./shadowStyles";
 
 /**
  * <ga-hive-hex>: THE hexagon of the hive — the hub, each genre and each game are this same piece, so they share one body, one
@@ -30,7 +31,7 @@ const esc = (text: string) => text.replace(/[&<>"]/g, char => ({ "&": "&amp;", "
 export class GaHiveHex extends HTMLElement {
   static observedAttributes = ["hue", "symbol", "lift", "art", "fit", "aspect", "left", "right", "off", "shape", "tint", "clear"];
   private drawn = "";
-  constructor() { super(); this.attachShadow({ mode: "open" }); }
+  constructor() { super(); adoptStyles(this.attachShadow({ mode: "open" }), css); }
   connectedCallback() { this.render(); }
   attributeChangedCallback() { this.render(); }
   private get = (name: string) => this.getAttribute(name) ?? "";
@@ -73,8 +74,7 @@ export class GaHiveHex extends HTMLElement {
     const box = `x="${(W / 2 - side / 2).toFixed(1)}" y="${at}" width="${side.toFixed(1)}" height="${side.toFixed(1)}"`;
     // The symbol is printed on the LED in opaque ink: the white picture is only the stencil, and the ink is a solid colour seen through it.
     const glyph = symbol ? `<mask id="stencil" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><image href="${esc(symbol)}" ${box}/></mask><g class="glyph"><rect class="ink" ${box} mask="url(#stencil)"/></g>` : "";
-    root.innerHTML = `<style>${css}</style>`
-      + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false" aria-hidden="true"><defs>`
+    root.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false" aria-hidden="true"><defs>`
       + `<radialGradient id="glass" cx=".5" cy=".62" r=".7"><stop class="glass-core" offset="0"/><stop class="glass-mid" offset=".55"/><stop class="glass-rim" offset="1"/></radialGradient>`
       + `<filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.5"/></filter><filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="22"/></filter><filter id="spill" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>`
       + `<linearGradient id="sides" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${esc(left || "#000")}"/><stop offset="1" stop-color="${esc(right || "#000")}"/></linearGradient>`

@@ -1,5 +1,6 @@
 import { gsap, motionOk } from "../../motion/gsap";
 import css from "./affinity-chart.css?inline";
+import { adoptStyles } from "./shadowStyles";
 
 /**
  * <ga-affinity-chart>: a web component, so the same piece can be shown anywhere (the game sheet, a card, a report) without React.
@@ -26,7 +27,7 @@ export class GaAffinityChart extends HTMLElement {
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
+    adoptStyles(this.attachShadow({ mode: "open" }), css);
   }
 
   get heading() { return this.state.heading; }
@@ -86,7 +87,7 @@ export class GaAffinityChart extends HTMLElement {
     }).join("");
     const score = percent >= 0 ? `<div class="score"><span>${esc(heading)}</span><b>${Math.round(percent)}%</b></div>` : "";
     const glow = (id: string) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${size / 2}" cy="${size / 2}" r="${radius}"><stop class="${id}-core" offset="0"/><stop class="${id}-mid" offset=".6"/><stop class="${id}-rim" offset="1"/></radialGradient>`;
-    root.innerHTML = `<style>${css}</style><div class="band"></div><div class="group">`
+    root.innerHTML = `<div class="band"></div><div class="group">`
       + `<svg class="radar" viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true"><defs>${glow("user")}${glow("game")}</defs>${rings}${spokes}`
       + `<polygon class="user" points="${this.shape(user, radius)}"/><polygon class="game" points="${this.shape(game, radius)}"/>${icons}</svg>${score}</div>`;
     if (first && motionOk()) gsap.from([...root.querySelectorAll(".game, .user")], { scale: 0, svgOrigin: `${size / 2} ${size / 2}`, duration: .9, ease: "back.out(1.4)", stagger: .15, delay: .5 });
