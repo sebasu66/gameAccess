@@ -5,10 +5,44 @@
 .ga-setup-places > li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2); padding: var(--ga-space-3); border: var(--ga-setup-line); border-radius: var(--ga-setup-radius); }
 .ga-setup-places p { flex: 1; }
 
-/* The companion: the robot and its plate are McpWorking's (mcp/mcp-working.css); this one has buttons and stays under dialogs. */
-.ga-ai-buddy.ga-companion { z-index: var(--ga-setup-companion-layer); --ga-ai-buddy-size: var(--ga-setup-buddy-size); padding-right: var(--ga-space-1); }
-/* Beside the first section of the cover: on the left, the robot first and the plate after it. */
-.ga-ai-buddy.ga-companion[data-side="left"] { right: auto; left: var(--ga-setup-companion-left); flex-direction: row-reverse; padding: var(--ga-space-3) 0 var(--ga-space-1); }
-.ga-ai-buddy.ga-companion[data-side="left"] .ga-ai-buddy-art { transform: none; animation: none; }
-.ga-ai-buddy-plate.ga-companion-plate { width: var(--ga-setup-companion-w); min-width: 0; max-width: none; gap: var(--ga-space-2); pointer-events: auto; }
-.ga-companion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
+/* The companion: the robot is McpWorking's (mcp/mcp-working.css) and it talks with a speech balloon; this one answers to
+   taps. The box is only the point where its head's centre is; the head and the balloon hang from it, so it can glide from
+   where it stands to its corner. */
+.ga-ai-buddy.ga-companion {
+  z-index: var(--ga-setup-companion-layer); --ga-orb-r: calc(var(--ga-ai-buddy-size) * (.5 + var(--ga-orb-room)));
+  display: block; overflow: visible; width: 0; height: 0; padding: 0; right: auto; bottom: auto; left: 50%; top: 50%;
+  transition: left var(--ga-ai-buddy-enter) cubic-bezier(.3, .8, .3, 1), top var(--ga-ai-buddy-enter) cubic-bezier(.3, .8, .3, 1);
+}
+.ga-ai-buddy.ga-companion[data-place="corner"] {
+  left: calc(100% - var(--ga-frame-right, 0px) - var(--ga-orb-r) - var(--ga-space-3));
+  top: calc(100% - var(--ga-nav-bottom, var(--ga-frame-bottom, 0px)) - var(--ga-orb-r) - var(--ga-space-1));
+}
+/* Asleep it is smaller. */
+.ga-ai-buddy.ga-companion[data-asleep] { --ga-ai-buddy-size: calc(var(--ga-setup-buddy-size) * var(--ga-companion-nap)); }
+/* As drawn on the left half (it looks right); mirrored on the right half, to look left. */
+.ga-ai-buddy.ga-companion { --ga-bot-flip: 1; }
+.ga-ai-buddy.ga-companion[data-facing="left"] { --ga-bot-flip: -1; }
+.ga-ai-buddy.ga-companion .ga-ai-buddy-art { transform: scaleX(var(--ga-bot-flip)); animation: none; transition: transform var(--ga-ai-buddy-enter) ease, width var(--ga-ai-buddy-enter) ease, height var(--ga-ai-buddy-enter) ease; }
+/* While the player drags it, it follows the hand at once. */
+.ga-ai-buddy.ga-companion[data-dragging] { transition: none; }
+.ga-ai-buddy.ga-companion .ga-balloon, .ga-companion-face { pointer-events: auto; }
+.ga-companion button.ga-companion-face {
+  position: absolute; left: calc(var(--ga-ai-buddy-size) * -.5); top: calc(var(--ga-ai-buddy-size) * -.5); display: block; width: var(--ga-ai-buddy-size); height: var(--ga-ai-buddy-size);
+  min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: grab; touch-action: none;
+  transition: left var(--ga-ai-buddy-enter) ease, top var(--ga-ai-buddy-enter) ease, width var(--ga-ai-buddy-enter) ease, height var(--ga-ai-buddy-enter) ease;
+}
+.ga-companion-face > .ga-ai-buddy-art { position: relative; }
+.ga-companion[data-dragging] .ga-companion-face { cursor: grabbing; }
+/* Its close mark, always at hand on an upper corner of the head: the one away from the arrow. */
+.ga-companion button.ga-bot-close { position: absolute; left: calc(var(--ga-ai-buddy-size) * .38); top: calc(var(--ga-ai-buddy-size) * -.38); translate: -50% -50%; pointer-events: auto; }
+.ga-companion[data-mark="left"] button.ga-bot-close { left: calc(var(--ga-ai-buddy-size) * -.38); }
+.ga-companion[data-asleep] button.ga-bot-close { --ga-answer-h: var(--ga-companion-leave-nap); --ga-answer-cut: calc(var(--ga-companion-leave-nap) * .3); }
+/* The balloon beside the head, past the orb. */
+.ga-ai-buddy.ga-companion .ga-balloon { position: absolute; top: 0; translate: 0 -50%; }
+.ga-ai-buddy.ga-companion[data-balloon="right"] .ga-balloon { left: calc(var(--ga-orb-r) + var(--ga-balloon-tail) + var(--ga-space-2)); }
+.ga-ai-buddy.ga-companion[data-balloon="left"] .ga-balloon { right: calc(var(--ga-orb-r) + var(--ga-balloon-tail) + var(--ga-space-2)); }
+.ga-ai-buddy.ga-companion[data-balloon="above"] .ga-balloon { left: 0; top: auto; bottom: calc(var(--ga-orb-r) + var(--ga-space-2)); translate: -50% 0; }
+.ga-ai-buddy.ga-companion[data-balloon="below"] .ga-balloon { left: 0; top: calc(var(--ga-orb-r) + var(--ga-balloon-tail) + var(--ga-space-1)); translate: -50% 0; }
+.ga-ai-buddy.ga-companion[data-place="corner"] .ga-balloon { top: auto; bottom: calc(var(--ga-orb-r) * -1); translate: none; }
+/* Nothing of it stays over the opening, a dialog or the visual editor. */
+body:has([role="dialog"], [role="alertdialog"], .ga-preload) :is(.ga-ai-buddy.ga-companion, .ga-spot), body.ga-splash-active :is(.ga-ai-buddy.ga-companion, .ga-spot) { display: none; }

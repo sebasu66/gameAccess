@@ -126,7 +126,7 @@ export const discoverTools: McpTool[] = [
   {
     name: "catalog_search",
     title: "Search the catalog",
-    description: "Search Game Access's game catalog like the catalog screen: text, genres, gameplay features (co-op, multiplayer, free, demo...), minimum review score, release years. features [\"demo\"] gives Steam's free demos and [\"free\"] free games (without demos unless demo is asked too); those are installed by Steam (installs_with). Parental controls apply. Each game says whether it is already installed and whether it can be downloaded. Use catalog_filters first to learn valid genre and feature names. genres match ANY of those given; for a theme such as survival or roguelike use tags (all must match).",
+    description: "Search Game Access's game catalog like the catalog screen: text, genres, gameplay features (co-op, multiplayer, free, demo...), minimum review score, release years. features [\"demo\"] adds Steam's free demos to the results (they are left out without it) and [\"free\"] keeps only free games; both kinds are installed by Steam (installs_with). Parental controls apply. Each game says whether it is already installed and whether it can be downloaded. Use catalog_filters first to learn valid genre and feature names. genres match ANY of those given; for a theme such as survival or roguelike use tags (all must match).",
     inputSchema: {
       type: "object",
       properties: {

@@ -130,7 +130,7 @@ export default function AccountLibraries({ onState }: {
         </div>
         <div className="ga-account-actions">
           {accounts.length ? <GaButton disabled={busy || linking !== null || !native} icon={<RefreshCw size={16} aria-hidden="true" />} onClick={() => void syncNow()}>{t("acctSyncNow")}</GaButton> : null}
-          <GaButton variant={linkVariant} disabled={linking !== null || !native} icon={<LogIn size={16} aria-hidden="true" />} onClick={() => void link()}>{accounts.length ? t("acctSteamLinkAnother") : t("acctSteamLink")}</GaButton>
+          <GaButton data-guide="steam" variant={linkVariant} disabled={linking !== null || !native} icon={<LogIn size={16} aria-hidden="true" />} onClick={() => void link()}>{accounts.length ? t("acctSteamLinkAnother") : t("acctSteamLink")}</GaButton>
         </div>
       </div>
       {linking !== null ? <div className="ga-account-waiting">

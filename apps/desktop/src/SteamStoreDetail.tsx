@@ -6,6 +6,7 @@ import type { SteamMetadata, SteamSearchResult } from "./types";
 import { useI18n, translate } from "./i18n";
 import "./steam-store-detail.css";
 import { GaClose } from "./components/ga/Buttons";
+import { openWebPage } from "./externalLinks";
 
 function stripHtml(value?: string) {
   return (value ?? "")
@@ -105,7 +106,7 @@ export default function SteamStoreDetail({ result, onClose }: Props) {
                 <ShoppingCart size={21} /> {t("actionBuy")}
               </button>
               {result.steam_url ? (
-                <button className="steam-store-icon-action" onClick={() => window.open(result.steam_url, "_blank", "noopener,noreferrer")} aria-label={t("uiAbrirEnSteam")}>
+                <button className="steam-store-icon-action" onClick={() => void openWebPage(result.steam_url ?? "")} aria-label={t("uiAbrirEnSteam")}>
                   <ExternalLink size={18} />
                 </button>
               ) : null}

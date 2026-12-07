@@ -756,6 +756,17 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
   --ga-insp-line: #343942; --ga-insp-edge: #f4f6f8; --ga-insp-select: #3a2a1a; --ga-tree-hover: #1b1e24;
   --ga-insp-shadow: 0 0 0 1px rgb(0 0 0 / .8), 0 18px 44px rgb(0 0 0 / .75), 0 0 28px rgb(255 255 255 / .08);
   --ga-insp-lift: drop-shadow(0 0 3px rgb(0 0 0 / .9)) drop-shadow(0 14px 28px rgb(0 0 0 / .85));
+  /* The companion's own look, silver and light blue, apart from the app's: its balloons (components/ga/Balloon.tsx), its Yes / No (YesNo.tsx), its orb and shades (Pointer.tsx). */
+  --ga-bot-light: #6fe0ff; --ga-bot-light-deep: #1597c4; --ga-bot-silver: linear-gradient(180deg, #f4f8fc, #b7c4d4); --ga-bot-sky: linear-gradient(180deg, #c9f4ff, #55cdf2); --ga-bot-edge: #7e8da1; --ga-bot-ink: #0d1b2c;
+  --ga-balloon-paper: rgb(224 234 245 / .88); --ga-balloon-mark-ink: var(--ga-bot-light-deep); --ga-balloon-hover: #c5d3e3; --ga-balloon-ink: var(--ga-bot-ink); --ga-balloon-detail: #2b3d55;
+  --ga-balloon-ok: #0f7a56; --ga-balloon-bad: #a8323f; --ga-balloon-ask: #0b6f95;
+  --ga-balloon-title-font: 700 var(--ga-hint-size)/var(--ga-t2-leading) var(--ga-text-family); --ga-balloon-text-font: 400 var(--ga-label-size)/var(--ga-text-leading) var(--ga-text-family);
+  --ga-balloon-ask-font: 700 var(--ga-label-size)/var(--ga-text-leading) var(--ga-text-family); --ga-balloon-lift: drop-shadow(0 0 1px rgb(111 224 255 / .9)) drop-shadow(0 10px 22px rgb(2 8 16 / .65));
+  --ga-answer-font: 700 var(--ga-label-size)/1 var(--ga-text-family); --ga-answer-track: .08em; --ga-answer-glow: drop-shadow(0 4px 8px rgb(2 8 16 / .6));
+  --ga-pointer-line: var(--ga-bot-light); --ga-pointer-hi: #f4fbff; --ga-pointer-low: var(--ga-bot-light-deep); --ga-pointer-lift: drop-shadow(0 0 4px rgb(111 224 255 / .7)) drop-shadow(0 0 3px rgb(2 8 16 / .95));
+  --ga-spot-shade: 0 0 0 1px rgb(111 224 255 / .7), 0 0 18px 6px rgb(111 224 255 / .28), 0 0 44px 28px rgb(2 8 16 / .6);
+  /* The light behind its head while it is awake (Pointer.tsx). */
+  --ga-bot-glow: #dcf9ff;
   --ga-insp-font: 500 12px/1.3 var(--ga-ui-family); --ga-insp-title-font: 700 13px/1.2 var(--ga-ui-family); --ga-insp-head-font: 700 11px/1.2 var(--ga-ui-family);
 }
 

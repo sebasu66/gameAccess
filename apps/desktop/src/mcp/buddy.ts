@@ -10,7 +10,7 @@ export type Buddy = BuddyId | "off";
 
 const KEY = "ga.mcp.buddy";
 const read = (): Buddy => {
-  try { const value = localStorage.getItem(KEY); return value === "off" || BUDDIES.includes(value as BuddyId) ? value as Buddy : "cute_robot"; } catch { return "cute_robot"; }
+  try { const value = localStorage.getItem(KEY); return value === "off" || BUDDIES.includes(value as BuddyId) ? value as Buddy : "robot_head"; } catch { return "robot_head"; }
 };
 
 let current = read();

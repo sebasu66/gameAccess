@@ -6,6 +6,7 @@ import { GaGhost } from "./components/ga/Ghost";
 import { GaButton } from "./components/ga/Buttons";
 import { GaTags, type GaTagItem } from "./components/ga/Tags";
 import { playModes } from "./gameModes";
+import { openWebPage } from "./externalLinks";
 import { useI18n } from "./i18n";
 import { clearMcpSuggestions, gameKey, markMcpSuggestionSeen, removeMcpSuggestion, useMcpSuggestions, type McpSuggestion } from "./mcpSuggestions";
 import { gsap, motionOk } from "./motion/gsap";
@@ -23,7 +24,7 @@ const SEEN_AFTER_MS = 4000;
 
 const paragraphs = (text?: string) => (text ?? "").split(/\n{2,}/).map(part => part.trim()).filter(Boolean);
 const heroOf = (game: CatalogGame) => game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/library_hero.jpg` : game.hero_image ?? game.header_image ?? undefined;
-const openLink = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
+const openLink = (url: string) => void openWebPage(url);
 
 /** What the game's own Steam page adds to the report: its trailer and its screenshots (loaded once the report is open). */
 function useSteamMedia(game: CatalogGame) {

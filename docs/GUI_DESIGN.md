@@ -726,9 +726,31 @@ Novedades es un registro de cambios que crece: de la versión instalada hacia at
 - **Aviso:** mientras no se haya sincronizado Steam y buscado juegos alguna vez (`gameaccess:setup:v1`), la franja **late**
   suave (`beat` de `GaSlantIndex`), sin carteles sobre el diseño. Quien ya tenía cuentas sincronizadas o juegos instalados
   no lo ve.
-- **El monigote** (`SetupCompanion`): flota sobre la pantalla que esté abierta, sin cambiar su distribución, con un globo
-  contextual («Empezá por acá», o el comentario del paso). En la portada se para junto a la primera franja; en el resto, abajo
-  a la derecha. Se cierra hasta la próxima apertura; «No avisarme más» es definitivo. Se aparta mientras la IA trabaja.
+- **El monigote** (`SetupCompanion`): por defecto la cabeza robótica; un dibujo ya elegido se respeta. Despierto **prefiere
+  el centro** de la pantalla y se acerca lo necesario para que su flecha llegue a lo señalado. En la mitad izquierda se
+  usa el dibujo tal cual; en la derecha va **espejado** (mira a la izquierda), también cuando muestra lo que hace la IA.
+  Gestos: «?» cuando pregunta, atento cuando explica un paso, ✓ cuando ya está hecho, en reposo dormido.
+- **Dormir:** sin uso (20 s a la vista) se achica a la mitad, va a la **esquina inferior derecha**, sin luz ni resalte, y a
+  los 15 s desaparece. Otro lugar o paso lo trae de nuevo. Tocarlo lo duerme o lo despierta.
+- **Del jugador:** se puede **arrastrar**, y tiene siempre una marca de cerrar (solo el símbolo, sin texto) en la esquina
+  superior del lado contrario a la flecha.
+- **Tamaño:** proporcional a la ventana (`--ga-setup-buddy-size`); **el diálogo y los botones no crecen con él**.
+- **Paleta propia**, plateada y celeste (`--ga-bot-*` en el sabor): no usa los colores ni los botones de la app.
+- **Globos** (`components/ga/Balloon.tsx`): `speech` (de cómic, con flecha a la cabeza) cuando le habla al jugador;
+  `thought` **solo** cuando la IA está usando funciones (`McpWorking`). Fondo claro semitransparente y solo las esquinas
+  marcadas. Va **en un lado que la flecha no usa** (izquierda, derecha, arriba o abajo): nunca se pisan.
+- **Preguntas** (`components/ga/YesNo.tsx`): primero el aviso, después la pregunta y dos botones chicos flotantes, siempre
+  «Sí» y «No». «Sí» lleva a Integración; «No» o la marca de cerrar lo cierran hasta la próxima apertura; «No avisarme
+  más» es definitivo. En los pasos no hay pregunta.
+- **Orbe** (`components/ga/Pointer.tsx`), solo despierto: una luz clara detrás de la cabeza, celeste del lado al que apunta
+  y apagándose del opuesto, medio aro de ese lado y una flecha de **tres molduras** (no muchos triángulos); detrás de lo
+  señalado, un sombreado suave. Se descartaron el marco cerrado y el glow parejo (no se veía bien sobre el arte).
+- **Cuando muestra lo que hace la IA** (`McpWorking`): mide lo mismo que el guía (`--ga-setup-buddy-size`). En su globo de pensamiento lista hasta cuatro funciones, cada una
+  con su signo (en curso, bien o error), la nueva abajo y las anteriores difuminándose. Cada llamada se ve al menos 2,5 s
+  aunque tarde un instante (la respuesta a la IA no se demora). Entre llamadas queda «Trabajando…»; tras 30 s sin ninguna
+  descansa chico en la esquina, sin globo, y a los 15 s se va. Su marca de cerrar (`GaBotClose`, la misma del guía) lo
+  oculta hasta el próximo trabajo.
+- Se aparta mientras la IA trabaja y no aparece sobre la portada de carga, los diálogos ni el editor.
 - **Para probarlo:** herramientas MCP `setup_state` y `setup_show`.
 
 ### 4.64 Icono animado (`<ga-animated-icon>`, Seba, 2026-12-07)

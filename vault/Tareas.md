@@ -14,6 +14,7 @@ actualizado: 2026-11-03
 ## Interfaz: pendientes en este orden (Seba, 2026-12-07)
 
 - [ ] **UI1 · Monigote guía**: cabeza robótica por defecto y que hable con una burbuja de cómic (hoy es un cuadro negro que además tapa el párrafo de la portada de Game Access).
+  - Hecho el 2026-12-07: cabeza robótica, globos, Sí/No, luz y flecha para señalar, dormir, arrastrar y cerrar (GUI_DESIGN §4.63). Falta que Seba lo apruebe a ojo.
 - [ ] **UI2 · Librería: un botón sin lugar** (queda mal posicionado). Después del monigote; falta identificar cuál con Seba o con una captura.
 - [ ] **UI3 · Página de Configuración**: probablemente mejor dibujada con componentes React en vez de HTML suelto, porque no queda bien. Se puede usar el mismo componente del diálogo flotante que aparece con el lápiz (`components/ga/FloatPanel.tsx` y `Props.tsx`). Después del monigote.
 - [ ] **UI4 · Reusar el barrido de luz del logo** (la línea de escaneado vertical) en la vista de las colecciones y en la ficha del juego. Hoy vive solo en el logo: `GameAccessHub.tsx` (`BrandWord`, `.ga-hub-word-scan`) y `templates/flavor-terminal.css` (`ga-hub-scan-*`). Hacerlo una pieza general **sin cambiar el logo**, que tiene su propia animación.
@@ -21,6 +22,25 @@ actualizado: 2026-11-03
 - [x] **UI6 · Un solo editor del lápiz** (Seba, 2026-12-07): «Editor visual», la misma ventana en todas partes (`components/ga/Inspector.tsx`): jerarquía arriba y propiedades abajo; tocar una parte en pantalla la elige. Hecho en la portada, las grillas, la colmena y las colecciones; borde fino por fuera, esquinas cortadas y sombra. **Sin ver en pantalla: colmena y colecciones** (la vista previa no tiene juegos instalados ni PLUS). El editor de adornos de colección (`adorn/AdornEditor.tsx`) usa la misma ventana pero todavía con lista de capas, sin árbol.
 - [ ] **UI7 · Configuración y Apariencia, rediseño** con componentes React como los del popup del lápiz (acordeones, pestañas, listas expandibles); de estilo, apenas letra, títulos y color de fondo (Seba, 2026-12-07).
 - [ ] **UI8 · Elegir el estándar de cada función** en el muestrario (Configuración › Apariencia › Muestrario) y después quitar las demás versiones. Ahí falta un componente general de pestañas.
+- [x] **UI10 · Los botones y links que abren páginas web no funcionan** (Seba, 2026-12-07; sigue después del monigote): por ejemplo, el botón de la tienda de Steam y los links dentro de los textos.
+  - Hecho el 2026-12-07 (llega con el próximo instalador): todo pasa por `externalLinks.ts` y `open_web_page`. «Ver en Steam» de la ficha no usa ese camino y en la prueba trajo Steam al frente; falta que Seba confirme que le anda.
+- [ ] **UI11 · Filtros de demos y acceso anticipado: suman, no restringen** (Seba, 2026-12-07): encenderlos agrega esos juegos a los resultados (juegos y demos), no muestra solo demos.
+  - Demos: hecho el 2026-12-07; falta verlo en la app de escritorio.
+  - Acceso anticipado: falta. Hoy es un género y se muestra siempre. A confirmar con Seba: apagado = no se muestran.
+- [ ] **UI12 · Instalar demos y juegos gratis desde Game Access** (Seba, 2026-12-07): `DigitalCatalog.download` ya los manda a la ventana de instalación de Steam, pero el botón solo aparece si la cuenta vinculada tiene el juego (`LibraryDetailPanel.tsx`) o si hay fuentes de descarga (`CatalogGameMenu.tsx`).
+
+## Fase 2 (no empezar todavía)
+
+> Seba, 2026-12-07: las notificaciones **siguen como hoy** hasta la fase 2, para no seguir agregando funciones ahora.
+
+- [ ] **UI9 · Monigote como centro de notificaciones** (idea de Seba, plan sin programar): un solo monigote, el mismo historial (`activity/activity.ts`) y las mismas tarjetas (`ActivityCard`); cambia cómo se muestran.
+  - Llega una novedad: se despierta abajo a la derecha, «Tenés N novedades» y la última, con **Ver** y **Ocultar**; sin respuesta se duerme con un número encima. Los errores no se van solos.
+  - La campanita lo trae a media altura a la derecha, espejado, y las tarjetas salen de él (con muchas, se desplazan).
+  - Por tarjeta **Leída** (al historial) y **Borrar**; abajo **Marcar todas** y **Borrar todas** (esta pregunta Sí/No). Vistas «Nuevas» e «Historial». Abrir la campanita deja de marcar todo como leído (hace falta leer y borrar de a una en `activity.ts`).
+  - Guía, trabajo de la IA y notificaciones pasan a ser un solo monigote con prioridades, para que no se pisen.
+  - Reemplaza los avisos de arriba a la derecha y la columna de la campanita; quedan de respaldo con el monigote desactivado, en pantalla grande y en la pantalla de un chico.
+  - Después, también las confirmaciones y los avisos con progreso o registro (`notice/GaNotice.tsx`).
+  - Herramientas MCP para probarlo.
 
 ## Colecciones de Librería
 

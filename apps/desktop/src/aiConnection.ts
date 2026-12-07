@@ -5,6 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { hasTauriRuntime } from "./native";
 import { uiDemo } from "./devDemo/uiDemo";
 import { OPENROUTER_ENABLED } from "./aiFlags";
+import { openWebPage } from "./externalLinks";
 export { OPENROUTER_ENABLED };
 
 /**
@@ -113,7 +114,7 @@ export async function aiGuideOpen(): Promise<void> {
 }
 
 export async function aiOpenKeysInBrowser(): Promise<void> {
-  if (demo()) { window.open(AI_KEYS_PAGE, "_blank", "noopener"); return; }
+  if (demo()) { await openWebPage(AI_KEYS_PAGE); return; }
   await invoke("ai_open_keys_in_browser");
 }
 

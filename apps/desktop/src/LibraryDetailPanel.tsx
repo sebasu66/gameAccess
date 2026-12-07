@@ -273,10 +273,11 @@ function SteamStoreButton({ game, primary, className, buttonRef, onFocus, pad }:
   const { t } = useI18n();
   const appId = game.app_id ?? 0;
   if (!appId) return null;
+  const open = () => void openSteamStore(appId).catch(error => notify(t("toastActionFailed", { error: String(error) }), { tone: "error" }));
   if (pad) return <GaPadButton {...PAD_INK} lit={primary} className={pad.className} ref={buttonRef} onFocus={onFocus} data-action="steam" label={t("detailViewOnSteam")}
-    icon={<Store />} onClick={() => void openSteamStore(appId)}>{primary ? t("detailViewOnSteam") : null}</GaPadButton>;
+    icon={<Store />} onClick={open}>{primary ? t("detailViewOnSteam") : null}</GaPadButton>;
   return <button type="button" ref={buttonRef} onFocus={onFocus} data-action="steam" title={t("detailViewOnSteam")} aria-label={t("detailViewOnSteam")}
-    className={primary ? className : "source-options-toggle steam-store-small"} onClick={() => void openSteamStore(appId)}>
+    className={primary ? className : "source-options-toggle steam-store-small"} onClick={open}>
     {primary ? <><span className="glass-action-icon"><Store size={23} /></span><span className="glass-action-label">{t("detailViewOnSteam")}</span></> : <Store size={20} />}
   </button>;
 }

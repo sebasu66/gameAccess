@@ -1435,6 +1435,10 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
 
     if let Some(ref features) = params.features {
         for feat in features {
+            // "demo" is not a requirement: it only lets demos into the results (below).
+            if feat == "demo" {
+                continue;
+            }
             if let Some(clause) = feature_clause(feat) {
                 where_clauses.push(clause);
             }
@@ -1494,7 +1498,7 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
         ));
     }
 
-    // Demos are in the catalog only for the Demos filter: every other search and shelf leaves them out. A lookup by
+    // Demos are left out unless the Demos filter is on, which adds them to the other results. A lookup by
     // id (the player's library, a game they opened) is left alone.
     let wants_demos = params.features.as_ref().is_some_and(|features| features.iter().any(|f| f == "demo"));
     let by_id = params.game_ids.is_some() || params.app_ids.as_ref().is_some_and(|ids| !ids.is_empty());
@@ -2388,7 +2392,7 @@ mod tests {
     }
 
     #[test]
-    fn test_catalog_query_free_and_demo_are_both_required() {
+    fn test_catalog_query_demo_adds_demos_to_the_results() {
         let target = temp_target();
         let conn = Connection::open(&target).unwrap();
         conn.execute_batch("
@@ -2414,9 +2418,9 @@ mod tests {
         assert_eq!(ids(&[]), vec![1, 2, 3, 5, 6]);
         let by_id = query_catalog_conn(&conn, &CatalogQueryParams { game_ids: Some(vec![4]), ..Default::default() }).unwrap();
         assert_eq!(by_id.items.len(), 1, "a demo the player opened is still found by its id");
-        assert_eq!(ids(&["demo"]), vec![4]);
-        // Both on: every result holds both.
-        assert_eq!(ids(&["free", "demo"]), vec![4]);
+        assert_eq!(ids(&["demo"]), vec![1, 2, 3, 4, 5, 6]);
+        // With Gratis too: the free games and the demos.
+        assert_eq!(ids(&["free", "demo"]), vec![2, 3, 4, 5]);
 
         drop(conn);
         let _ = fs::remove_dir_all(target.parent().unwrap());

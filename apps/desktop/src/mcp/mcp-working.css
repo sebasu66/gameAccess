@@ -1,29 +1,43 @@
 /* The robot of what the AI is running (McpWorking.tsx): layout only. Sizes and times = base variables, colours = the flavor's roles.
    The box ends at the inner edge of the window frame and clips what goes past it, so the robot comes out from behind the edge. */
 .ga-ai-buddy {
-  position: fixed; z-index: var(--ga-toast-ask-layer); right: var(--ga-frame-right, 0px); bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-ai-buddy-bottom));
+  --ga-bot-flip: -1; position: fixed; z-index: var(--ga-toast-ask-layer); right: var(--ga-frame-right, 0px); bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-ai-buddy-bottom));
   display: flex; align-items: flex-end; gap: var(--ga-space-1); overflow: hidden; pointer-events: none; padding: var(--ga-space-3) 0 var(--ga-space-1) var(--ga-space-3);
 }
-.ga-ai-buddy-art { flex: none; display: block; width: var(--ga-ai-buddy-size); height: var(--ga-ai-buddy-size); object-fit: contain; user-select: none;
-  transform: translateX(var(--ga-ai-buddy-tuck)); transition: transform var(--ga-ai-buddy-leave) ease-in; animation: ga-ai-buddy-in var(--ga-ai-buddy-enter) cubic-bezier(.2, 1.2, .4, 1) both; }
-.ga-ai-buddy[data-out] .ga-ai-buddy-art { transform: translateX(100%); animation: none; }
-.ga-ai-buddy[data-phase="running"] .ga-ai-buddy-art { animation: ga-ai-buddy-in var(--ga-ai-buddy-enter) cubic-bezier(.2, 1.2, .4, 1) both, ga-ai-buddy-work var(--ga-ai-buddy-beat) ease-in-out var(--ga-ai-buddy-enter) infinite; }
+.ga-ai-buddy-art { flex: none; display: block; width: var(--ga-ai-buddy-size); height: var(--ga-ai-buddy-size); object-fit: contain; user-select: none; }
+/* What the AI runs: the head and its close mark come out from behind the edge together (the face), and the drawing makes the
+   gesture of each moment (the art). The guide shares only the art. */
+.ga-ai-buddy-face { position: relative; flex: none; transition: transform var(--ga-ai-buddy-leave) ease-in; animation: ga-ai-buddy-in var(--ga-ai-buddy-enter) cubic-bezier(.2, 1.2, .4, 1) both; }
+.ga-ai-buddy[data-out] .ga-ai-buddy-face { transform: translateX(100%); animation: none; }
+.ga-ai-buddy.is-ai .ga-ai-buddy-art { transform: translateX(var(--ga-ai-buddy-tuck)) scaleX(var(--ga-bot-flip)); transition: width var(--ga-ai-buddy-enter) ease, height var(--ga-ai-buddy-enter) ease; }
+.ga-ai-buddy.is-ai button.ga-bot-close { position: absolute; top: calc(var(--ga-ai-buddy-size) * .12); left: calc(var(--ga-ai-buddy-size) * .12); translate: -50% -50%; pointer-events: auto; }
+.ga-ai-buddy[data-phase="running"] .ga-ai-buddy-art, .ga-ai-buddy[data-phase="working"] .ga-ai-buddy-art { animation: ga-ai-buddy-work var(--ga-ai-buddy-beat) ease-in-out infinite; }
 .ga-ai-buddy[data-phase="ok"] .ga-ai-buddy-art { animation: ga-ai-buddy-hop var(--ga-ai-buddy-beat) ease-out; }
 .ga-ai-buddy[data-phase="error"] .ga-ai-buddy-art { animation: ga-ai-buddy-shake var(--ga-ai-buddy-beat) ease-in-out; }
-.ga-ai-buddy-plate {
-  display: grid; gap: var(--ga-space-1); align-self: center; min-width: var(--ga-ai-buddy-plate-min-w); max-width: var(--ga-ai-buddy-plate-w); padding: var(--ga-space-2) var(--ga-space-3);
-  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-smart-glass-a); backdrop-filter: blur(var(--ga-ai-buddy-blur));
-  transition: opacity var(--ga-ai-buddy-leave) ease, transform var(--ga-ai-buddy-leave) ease;
-}
-.ga-ai-buddy[data-out] .ga-ai-buddy-plate { opacity: 0; transform: translateX(var(--ga-space-3)); }
-.ga-ai-buddy-who { color: var(--ga-muted); font: var(--ga-label-font); letter-spacing: .14em; text-transform: uppercase; }
-.ga-ai-buddy-status { color: var(--ga-white); font: var(--ga-hint-font); }
-.ga-ai-buddy[data-phase="ok"] .ga-ai-buddy-status { color: var(--ga-nav-ok); }
-.ga-ai-buddy[data-phase="error"] .ga-ai-buddy-status { color: var(--ga-nav-bad); }
-.ga-ai-buddy[data-phase="waiting"] .ga-ai-buddy-status { color: var(--ga-orange-ink); }
-.ga-ai-buddy-command { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ga-orange-ink); font: var(--ga-label-font); font-family: var(--ga-mono-family); }
+/* Resting: as the guide asleep, smaller and down in the corner. */
+.ga-ai-buddy.is-ai[data-phase="idle"] { --ga-ai-buddy-size: calc(var(--ga-setup-buddy-size) * var(--ga-companion-nap)); bottom: var(--ga-nav-bottom, var(--ga-frame-bottom, 0px)); }
+.ga-ai-buddy.is-ai[data-phase="idle"] button.ga-bot-close { --ga-answer-h: var(--ga-companion-leave-nap); --ga-answer-cut: calc(var(--ga-companion-leave-nap) * .3); }
+/* What it is running, in its thought balloon (components/ga/Balloon.tsx), a little above the head. */
+.ga-ai-buddy-balloon { margin-bottom: calc(var(--ga-ai-buddy-size) * .3); margin-right: calc(var(--ga-balloon-tail) * 1.6); transition: opacity var(--ga-ai-buddy-leave) ease, transform var(--ga-ai-buddy-leave) ease; }
+.ga-ai-buddy[data-out] .ga-ai-buddy-balloon { opacity: 0; transform: translateX(var(--ga-space-3)); }
+.ga-ai-buddy[data-phase="ok"] .ga-ai-buddy-status { color: var(--ga-balloon-ok); }
+.ga-ai-buddy[data-phase="error"] .ga-ai-buddy-status { color: var(--ga-balloon-bad); }
+.ga-ai-buddy[data-phase="waiting"] .ga-ai-buddy-status { color: var(--ga-balloon-ask); }
+/* The job's calls: each with its sign at the end; the newest at the bottom, the older ones fading. */
+.ga-ai-buddy-calls { display: flex; flex-direction: column; gap: calc(var(--ga-space-1) * .5); align-self: stretch; margin: 0; padding: 0; list-style: none; }
+.ga-ai-buddy-calls li { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-1); min-width: 0; transition: opacity var(--ga-ai-buddy-leave) ease; animation: ga-ai-buddy-call var(--ga-ai-buddy-enter) ease both; }
+.ga-ai-buddy-calls li:nth-last-child(2) { opacity: .65; }
+.ga-ai-buddy-calls li:nth-last-child(3) { opacity: .42; }
+.ga-ai-buddy-calls li:nth-last-child(4) { opacity: .24; }
+.ga-ai-buddy-calls svg { flex: none; color: var(--ga-balloon-detail); }
+.ga-ai-buddy-calls li[data-status="ok"] svg { color: var(--ga-balloon-ok); }
+.ga-ai-buddy-calls li[data-status="error"] svg { color: var(--ga-balloon-bad); }
+.ga-ai-buddy-calls li[data-status="running"] svg { animation: ga-ai-buddy-turn var(--ga-ai-buddy-beat) linear infinite; }
+@keyframes ga-ai-buddy-turn { to { rotate: 360deg; } }
+@keyframes ga-ai-buddy-call { from { opacity: 0; translate: 0 var(--ga-space-1); } }
+.ga-balloon .ga-ai-buddy-command { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ga-mono-family); }
 @keyframes ga-ai-buddy-in { from { transform: translateX(100%); } }
-@keyframes ga-ai-buddy-work { 50% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-1) * -.5)); } }
-@keyframes ga-ai-buddy-hop { 40% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-2) * -1)); } }
-@keyframes ga-ai-buddy-shake { 20%, 60% { transform: translateX(calc(var(--ga-ai-buddy-tuck) - var(--ga-space-1))); } 40%, 80% { transform: translateX(calc(var(--ga-ai-buddy-tuck) + var(--ga-space-1))); } }
-@media (prefers-reduced-motion: reduce) { .ga-ai-buddy-art, .ga-ai-buddy[data-phase] .ga-ai-buddy-art { animation: none; } }
+@keyframes ga-ai-buddy-work { 50% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-1) * -.5)) scaleX(var(--ga-bot-flip)); } }
+@keyframes ga-ai-buddy-hop { 40% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-2) * -1)) scaleX(var(--ga-bot-flip)); } }
+@keyframes ga-ai-buddy-shake { 20%, 60% { transform: translateX(calc(var(--ga-ai-buddy-tuck) - var(--ga-space-1))) scaleX(var(--ga-bot-flip)); } 40%, 80% { transform: translateX(calc(var(--ga-ai-buddy-tuck) + var(--ga-space-1))) scaleX(var(--ga-bot-flip)); } }
+@media (prefers-reduced-motion: reduce) { .ga-ai-buddy-face, .ga-ai-buddy[data-phase] .ga-ai-buddy-art { animation: none; } }

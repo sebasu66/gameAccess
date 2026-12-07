@@ -1,7 +1,7 @@
 /**
  * The first section of the Game Access page (docs/GUI_DESIGN.md §4.63): a short guided setup, every step optional. The page
  * already welcomes the player, so this only does things: link the Steam accounts, find the games of this PC, say where
- * everything is. The companion (SetupCompanion.tsx) comments on each step, floating over it. Steps 1 and 2 are the app's own screens (AccountLibraries and the Library Manager's ImportWizard).
+ * everything is. The companion (SetupCompanion.tsx) comments on each step, floating beside it and pointing at what each step asks (`data-guide`). Steps 1 and 2 are the app's own screens (AccountLibraries and the Library Manager's ImportWizard).
  */
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -54,10 +54,10 @@ export default function IntegrationCard({ games = [] }: { games?: CatalogGame[] 
         <p>{t("setupGamesText")}</p>
         {marks.games ? <p className="ga-status is-ok" role="status">{t("setupGamesDone")}</p> : null}
         <div className="ga-actions">
-          <GaButton variant="primary" icon={<ScanSearch size={16} aria-hidden="true" />} onClick={() => setSearching(true)}>{t(marks.games ? "setupSearchAgain" : "setupSearch")}</GaButton>
+          <GaButton data-guide="games" variant="primary" icon={<ScanSearch size={16} aria-hidden="true" />} onClick={() => setSearching(true)}>{t(marks.games ? "setupSearchAgain" : "setupSearch")}</GaButton>
         </div>
       </div>
-        : step === "move" ? <ul className="ga-setup-places">
+        : step === "move" ? <ul className="ga-setup-places" data-guide="move">
           {PLACES.map(place => <li key={place.name}>
             <b className="ga-heading">{t(place.name)}</b>
             <p>{t(place.text)}</p>
@@ -68,7 +68,7 @@ export default function IntegrationCard({ games = [] }: { games?: CatalogGame[] 
             <p>{t("setupDoneText", { n: installed })}</p>
             <p className="ga-hint">{t("setupTasteText")}</p>
             <div className="ga-actions">
-              <GaButton variant="primary" onClick={goPlay}>{t("setupGoPlay")}</GaButton>
+              <GaButton data-guide="done" variant="primary" onClick={goPlay}>{t("setupGoPlay")}</GaButton>
               <GaButton onClick={openTaste}>{t("navTasteProfile")}</GaButton>
             </div>
           </div>}

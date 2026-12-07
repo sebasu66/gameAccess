@@ -37,7 +37,7 @@ export default function CooptimusDetails({appId,name="",enabled=true}:{appId:num
  // Shown under the gallery only when Co-Optimus has a verified page for the game.
  if(!loading&&data?.state!=="ready")return null;
  return <section className="ga-detail-coop" aria-label={es?"Juego cooperativo":"Co-op play"}>
-  <div className="ga-detail-section-heading"><h3>{es?"Juego cooperativo":"Co-op play"}</h3><a href={pageUrl} target="_blank" rel="noreferrer" onClick={event=>{if(!hasTauriRuntime())return;event.preventDefault();invoke("open_cooptimus_page",{url:pageUrl}).catch(()=>void narrate("Co-Optimus page could not be opened",{area:"CATALOG",level:"WARN"}));}}>Co-Optimus ↗</a></div>
+  <div className="ga-detail-section-heading"><h3>{es?"Juego cooperativo":"Co-op play"}</h3><a href={pageUrl} target="_blank" rel="noreferrer">Co-Optimus ↗</a></div>
   {loading?<p role="status">{es?"Consultando detalles cooperativos…":"Loading co-op details…"}</p>:data?.state==="ready"?<>
    <CoopFacts data={data} es={es}/>
    {data.stale&&<small>{es?"Última consulta verificada; el sitio no respondió.":"Last verified result; site unavailable."}</small>}

@@ -232,7 +232,10 @@ fn serve(mut stream: TcpStream, token: &str) -> Result<(), String> {
     if !host_ok { return respond(&mut stream, 403, "Forbidden", Some(&json!({ "error": "Game Access only answers on 127.0.0.1" }))); }
     let expected = format!("Bearer {token}");
     if request.headers.get("authorization").map(String::as_str) != Some(expected.as_str()) {
-        return respond(&mut stream, 401, "Unauthorized", Some(&json!({ "error": "Missing or wrong Game Access token" })));
+        // An agent already working on this PC does not need the token: the bridge (mcp_clients.rs) reads it itself.
+        let bridge = env::current_exe().map(|path| path.to_string_lossy().to_string()).unwrap_or_else(|_| "gameaccess-desktop.exe".into());
+        let hint = format!("No token is needed from this Windows account: run \"{bridge}\" --mcp-stdio and send one JSON-RPC message per line on its input.");
+        return respond(&mut stream, 401, "Unauthorized", Some(&json!({ "error": "Missing or wrong Game Access token", "hint": hint })));
     }
     // No server-sent stream: every answer comes in the POST's own response (allowed by the Streamable HTTP transport).
     if request.method != "POST" { return respond(&mut stream, 405, "Method Not Allowed", None); }
