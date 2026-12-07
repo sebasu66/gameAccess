@@ -11,6 +11,7 @@ import { getSteamStoreMetadata } from "../native";
 import SteamCover from "../SteamCover";
 import type { CatalogGame } from "../types";
 import CollectionGear from "./CollectionGear";
+import { useCollectionPage } from "./collectionPageServices";
 import { gameKey, openCollectionStudio, type Collection } from "./collections";
 import { RaceFlag, SteamMark } from "./raceMarks";
 import { RACE_DEFAULT_BARS, raceLook, raceStripes } from "./raceTemplate";
@@ -26,8 +27,6 @@ import "./collection-race.css";
 export interface CollectionRaceProps {
   collection: Collection;
   games: readonly CatalogGame[];
-  onPlay?: (game: CatalogGame) => void | Promise<void>;
-  onDetails?: (game: CatalogGame) => void;
   /** Dentro del editor: se ven todas las franjas, las vacías también, y tocar una la elige. */
   preview?: RacePreview;
 }
@@ -43,7 +42,8 @@ export interface RacePreview {
 
 const steamHero = (appId: number) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
 
-export default function CollectionRace({ collection, games, onPlay, onDetails, preview }: CollectionRaceProps) {
+export default function CollectionRace({ collection, games, preview }: CollectionRaceProps) {
+  const services = useCollectionPage();
   const { t } = useI18n();
   const template = collection.race;
   const setup = template?.setup ?? {};
@@ -139,8 +139,8 @@ export default function CollectionRace({ collection, games, onPlay, onDetails, p
               {setup.text === false ? null : <RaceText key={`text-${game.id}`} game={game} own={look.text} />}
               {/* En la muestra del editor no hay nada que jugar: sin los botones, el texto entra. */}
               {preview ? null : <div className="ga-actions">
-                <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void onPlay?.(game)}>{t("flipPlay")}</GaButton>
-                <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => onDetails?.(game)}>{t("infoMenu")}</GaButton>
+                <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+                <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
               </div>}
             </div>
           </> : null}

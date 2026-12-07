@@ -32,7 +32,7 @@
 /* The PLUS look's gold (plus-look.css): lines, glows and the PLUS mark, only while PLUS is on. */
 /* La botonera del marco (components/ga/frame-tools.css) y la ventanita de sus teclas: el marco es otro hardware y
    tiene su propio color: los íconos encienden en dorado cobrizo (Seba, 2026-11-20). */
-:root { --ga-tools-led:#e0a44c; --ga-tools-key-shadow:0 2px 3px #000000b3; }
+/* (--ga-tools-led y --ga-tools-key-shadow viven en el sabor: templates/flavor-terminal.css.) */
 /* La tecla de Jugar enciende en verde: dice «andá» donde el rojo diría «pará» (Seba, 2026-11-21). */
 :root { --ga-modes-play-led:#7fe6a4; --ga-modes-groove-ink:#00000099; --ga-modes-rim-ink:#ffffff1f; --ga-modes-block-shadow:0 3px 7px #000000bf; }
 /* Las tiras de la pantalla de inicio: el degradé de cada modo y la capa satinada que va encima (slice-nav.css).
@@ -60,7 +60,7 @@
 :root { --ga-plus-gold:#e6bf6e; --ga-plus-gold-soft:#e6bf6e59; --ga-plus-gold-faint:#e6bf6e2e; --ga-plus-gold-line:#e6bf6e4d; --ga-plus-gold-line-faint:#e6bf6e2b;
   --ga-plus-gold-tint:#e6bf6e14; --ga-plus-gold-bright:#f5dc9c; --ga-plus-gold-label:#f0d48f; --ga-plus-glow:#d9a74a66; --ga-plus-glow-strong:#d9a74acc;
   --ga-plus-cut:#000a; --ga-plus-seam:#000000b3; --ga-plus-lip:#ffffff1a; }
-:root { --ga-btn-font:700 16px/1 Manrope,"Segoe UI",sans-serif; --ga-btn-case:none; --ga-btn-track:normal; --ga-btn-bg:var(--ga-orange); --ga-btn-bg-hover:#d69959; --ga-btn-ink:#140a02; --ga-frost:#a5cee9; --ga-orange:#cc8333; --ga-bg:#111416; --ga-white:#f4f4f2; --ga-muted:#929ba2; --ga-line:#ffffff20; --accent:var(--ga-orange); --ga-footer:50px; }
+:root { --ga-btn-font:700 14px/1 Manrope,"Segoe UI",sans-serif; --ga-btn-case:none; --ga-btn-track:normal; --ga-btn-bg:var(--ga-orange); --ga-btn-bg-hover:#d69959; --ga-btn-ink:#140a02; --ga-frost:#a5cee9; --ga-orange:#cc8333; --ga-bg:#111416; --ga-white:#f4f4f2; --ga-muted:#929ba2; --ga-line:#ffffff20; --accent:var(--ga-orange); --ga-footer:50px; }
 /* Colour and content tokens (docs/GUI_DESIGN.md §1 and §4.25): the content layer (components/ga/content.css) reads only these. */
 :root {
   --ga-orange-hover:#d69959; --ga-panel:rgba(21,25,29,.94);

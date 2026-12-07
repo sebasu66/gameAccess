@@ -48,8 +48,16 @@ def ownership_table(accounts: list[SteamAccount], installed: list[InstalledSteam
     return table
 
 
+def _count(value) -> int:
+    """Minutes or a Unix time from the server; 0 when an older server does not send it."""
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def fetch_owned_games(api_url: str, steam_ids: list[str], opener=urllib.request.urlopen, timeout: float = 60) -> dict:
-    """{"accounts": {id64: [{app_id, name}]}, "private": [id64], "errors": {id64: text}} from the GameAccess server, in
+    """{"accounts": {id64: [{app_id, name, playtime (minutes), last_played (Unix time)}]}, "private": [id64], "errors": {id64: text}} from the GameAccess server, in
     batches of 50 accounts. A private profile has no games and is listed in `private`."""
     if not api_url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
         raise ValueError("Dirección del servidor de Game Access inválida.")
@@ -61,8 +69,9 @@ def fetch_owned_games(api_url: str, steam_ids: list[str], opener=urllib.request.
         with opener(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
         for steam_id, games in (data.get("accounts") or {}).items():
-            result["accounts"][steam_id] = [{"app_id": int(g["app_id"]), "name": str(g.get("name") or "")} for g in games
-                                            if str(g.get("app_id", "")).isdigit()]
+            result["accounts"][steam_id] = [{"app_id": int(g["app_id"]), "name": str(g.get("name") or ""),
+                                             "playtime": _count(g.get("playtime")), "last_played": _count(g.get("last_played"))}
+                                            for g in games if str(g.get("app_id", "")).isdigit()]
         result["private"] += [str(i) for i in data.get("private") or []]
         result["errors"].update({str(k): str(v) for k, v in (data.get("errors") or {}).items()})
     return result

@@ -20,7 +20,8 @@ html.ga-navigation-shell[data-ga-rail] {
   /* El contenido arranca **pegado al riel** (Seba, 2026-11-28): el fondo del modo tiene que llegar hasta la columna
      de navegación, no quedarse a un palmo con el fondo de la aplicación asomando. El aire que había acá no se
      pierde: pasa a ser relleno adentro del contenido, así que los controles no se corren contra el borde. */
-  --ga-nav-content-left: calc(var(--ga-frame-left, 0px) + var(--ga-rail-edge) + var(--ga-rail-span));
+  /* La barra queda casi tocando el marco y lo que se gana ahí (`--ga-rail-air`) separa el contenido de ella (Seba, 2026-12-07). */
+  --ga-nav-content-left: calc(var(--ga-frame-left, 0px) + var(--ga-rail-edge) + var(--ga-rail-air) + var(--ga-rail-span));
 }
 
 .ga-rail {
@@ -160,3 +161,6 @@ html[data-ga-rail="wide"] .ga-rail-tip { display: none; }
   transition: transform var(--ga-nav-hover-time);
 }
 .ga-rail-group[data-open] > .ga-rail-place .ga-rail-corner { transform: rotate(180deg); }
+
+/* El icono animado del ítem elegido (<ga-animated-icon>) ocupa la misma caja que el dibujo que envuelve. */
+.ga-rail-icon > ga-animated-icon, .ga-rail-icon > ga-animated-icon > svg { width: 100%; height: 100%; }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 const ULTRA_WIDE = "(min-aspect-ratio: 21/10) and (min-width: 1900px)";
 
 export function useUltraWide(): boolean {
-  const query = () => typeof window.matchMedia === "function" ? window.matchMedia(ULTRA_WIDE) : null;
+  const query = () => typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(ULTRA_WIDE) : null;
   const [wide, setWide] = useState(() => query()?.matches ?? false);
   useEffect(() => {
     const media = query();

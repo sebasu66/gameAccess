@@ -37,13 +37,13 @@ export default function GameArtSettings() {
     {state.connected
       ? <div className="ga-art-settings-row">
           <span className="ga-art-settings-on">{t("artGridOn", { ending: state.ending })}</span>
-          <GaButton size="tall" disabled={busy} onClick={forget}>{t("artGridForget")}</GaButton>
+          <GaButton disabled={busy} onClick={forget}>{t("artGridForget")}</GaButton>
         </div>
       : <div className="ga-art-settings-row">
           <input type="password" className="ga-field" value={key} spellCheck={false} autoComplete="off"
             placeholder={t("artGridPlaceholder")} aria-label={t("artGridTitle")}
             onChange={event => { setKey(event.target.value); setBad(false); }} />
-          <GaButton variant="primary" size="tall" disabled={busy || key.trim().length < 16} onClick={save}>{t("artGridSave")}</GaButton>
+          <GaButton variant="primary" disabled={busy || key.trim().length < 16} onClick={save}>{t("artGridSave")}</GaButton>
         </div>}
     {bad ? <p className="ga-art-settings-bad">{t("artGridBad")}</p> : null}
   </section>;

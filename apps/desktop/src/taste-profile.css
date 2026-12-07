@@ -32,7 +32,7 @@
 .ga-taste-sec-title { display: flex; align-items: baseline; gap: var(--ga-space-2); margin: 0; padding-bottom: var(--ga-space-1); }
 .ga-taste-steps { margin: 0; padding-left: 1.2em; display: grid; gap: var(--ga-space-1); }
 .ga-taste-bars, .ga-taste-played, .ga-taste-traits { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ga-space-1); }
-.ga-taste-bars li { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 2ch; align-items: center; gap: var(--ga-space-2); }
+.ga-taste-bars li { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 4ch; align-items: center; gap: var(--ga-space-2); }
 .ga-taste-bars i, .ga-taste-played i { display: block; height: var(--ga-taste-meter-h); background: linear-gradient(to right, currentColor calc(var(--ga-taste-bar) * 100%), transparent 0); }
 .ga-taste-played li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; grid-template-areas: "name bar plays" "name bar when"; align-items: center; column-gap: var(--ga-space-2); }
 .ga-taste-played span { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

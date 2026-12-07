@@ -43,6 +43,10 @@ contenedor. Un campo es siempre **nombre arriba en `ga-label`, control abajo, lo
 del detalle del Manager usan la misma letra, el mismo ámbar y el mismo tamaño de ícono que los paneles de la ficha de
 juego (§4.43 y §4.50), porque son la misma familia.
 
+**Géneros (y su traducción):** un género se muestra o se compara solo a través de `libraryGenres.ts` (`genreView`,
+`genreLabels`, `genreConceptIds`); nunca se imprime el texto crudo de `game.genres` ni de un rasgo guardado, que viene en
+inglés. Detalle en `docs/CATALOG_GENRE_MAPPING.md`.
+
 **Se controla:** la pantalla nueva entra en `templates/flavor.test.ts`, y `npm run check:css` y `npm run check:i18n`
 pasan. Mirá el resultado en la vista previa antes de darlo por hecho.
 

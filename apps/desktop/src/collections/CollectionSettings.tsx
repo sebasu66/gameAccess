@@ -66,7 +66,7 @@ function PlainSettings({ collection, part, games }: { collection: Collection; pa
     : <GaButton variant="primary" onClick={close}>{t("colSettingsDone")}</GaButton>;
 
   return <>
-    <GaSheet docked className="ga-col-settings" title={t(PART_LABEL[part])} lead={part === "general" ? collection.name : undefined} onClose={close} actions={actions}>
+    <GaSheet docked noClose={part === "games"} className="ga-col-settings" title={t(PART_LABEL[part])} lead={part === "general" ? collection.name : undefined} onClose={close} actions={actions}>
       {part === "general" ? <div className="ga-stack">
         <label className="ga-path-control">
           <span>{t("colWizNameLabel")}</span>

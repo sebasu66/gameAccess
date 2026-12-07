@@ -4,7 +4,7 @@
  * mismo: no hay ventanas encima. Las fotos van en `assets/revista/` (featureArt.ts).
  */
 import type { CSSProperties, ReactNode } from "react";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { navColor, usePaletteLook } from "./navigation/paletteLook";
 import type { NavigationPlaceId } from "./navigation/navigationTree";
 import { Check, Sparkles } from "lucide-react";
@@ -23,6 +23,11 @@ import { GaSlantIndex } from "./components/ga/SlantIndex";
 import { useBrandCycle } from "./components/ga/useBrandCycle";
 import { GaSliceCard, type SliceArt } from "./components/ga/SliceCard";
 import { useI18n, type TranslationKey } from "./i18n";
+import IntegrationCard from "./integration/IntegrationCard";
+import { markSetup, setupPending, useSetupMarks } from "./integration/integrationState";
+import { useLibraryScan } from "./libraryScan";
+import { STEAM_MEMBERS_KEY } from "./steamLibrary";
+import type { CatalogGame } from "./types";
 import { PageSearch } from "./navigation/ContentHeader";
 import { GAME_ACCESS_CARDS, showGameAccessCard, useGameAccessCard, type GameAccessCard } from "./navigation/gameAccessCard";
 import { usePlanStatus } from "./planStatus";
@@ -93,15 +98,16 @@ const SectionIcon = ({ name }: { name: SectionIconName }) => <span className="ga
 
 /** Cómo se ve cada sección; el orden en la portada es el de `GAME_ACCESS_CARDS`. */
 /** De qué lugar de la navegación toma el color cada sección (la paleta de Configuración › Apariencia). */
-const PLACE: Record<GameAccessCard, NavigationPlaceId> = { help: "explore", news: "play", support: "manage", account: "gameAccess", plan: "settings" };
+const PLACE: Record<GameAccessCard, NavigationPlaceId> = { setup: "explore", news: "play", support: "manage", account: "gameAccess", plan: "settings" };
 
 const CARDS: Record<GameAccessCard, { title: TranslationKey; text: TranslationKey; art: FeatureArtName; icon: ReactNode; size: GaArticleSize }> = {
   news: { title: "navNews", text: "hubNewsText", art: "novedades", icon: <SectionIcon name="novedades" />, size: "regular" },
-  support: { title: "navSupport", text: "hubSupportText", art: "soporte", icon: <SectionIcon name="soporte" />, size: "narrow" },
+  // Ayuda y soporte en una sola franja, la última: instrucciones, preguntas y contacto (Seba, 2026-12-07).
+  support: { title: "hubSupportTitle", text: "hubSupportText", art: "soporte", icon: <SectionIcon name="soporte" />, size: "regular" },
   account: { title: "navMyAccount", text: "hubAccountText", art: "cuenta", icon: <SectionIcon name="cuenta" />, size: "narrow" },
   plan: { title: "navPlanPlus", text: "hubPlanText", art: "suscripcion", icon: <SectionIcon name="suscripcion" />, size: "wide" },
-  // Ayuda lleva adentro las guías y las preguntas frecuentes (Seba, 2026-12-02): es una sola franja, la primera.
-  help: { title: "hubHelpTitle", text: "hubHelpText", art: "faq", icon: <SectionIcon name="ayuda" />, size: "regular" },
+  // La primera: armar la librería y entender cómo se usa (integration/IntegrationCard.tsx).
+  setup: { title: "hubSetupTitle", text: "hubSetupText", art: "faq", icon: <SectionIcon name="integracion" />, size: "wide" },
 };
 
 /**
@@ -153,26 +159,34 @@ function News() {
   </>;
 }
 
-/** Las guías: la bienvenida (announcements.json, «welcome»). */
+/** Las guías: el texto de «welcome» de announcements.json, bajo «Instrucciones» (la portada ya da la bienvenida). */
 function Guides() {
+  const { t } = useI18n();
   const { welcome } = useNews();
   return <>{welcome.map(item => <div key={item.id} className="ga-home-welcome ga-home-welcome-body ga-stack" data-announcement-id={item.id}>
-    <h3 className="ga-heading">{item.title}</h3>
+    <h3 className="ga-heading">{t("navInstructions")}</h3>
     <AnnouncementBody text={item.body} />
   </div>)}</>;
 }
 
-function CardBody({ card }: { card: GameAccessCard }) {
+function CardBody({ card, games }: { card: GameAccessCard; games?: CatalogGame[] }) {
   if (card === "news") return <News />;
-  if (card === "help") return <div className="ga-home-help ga-stack" data-ga-search-root><Guides /><div data-no-autofocus><PageSearch section="support" /></div><HelpContent part="faq" /></div>;
+  if (card === "setup") return <IntegrationCard games={games} />;
   if (card === "plan") return <Plans />;
   if (card === "account") return <AccountCard />;
   // La búsqueda filtra las preguntas de esta ficha (ContentHeader.tsx).
-  return <div className="ga-home-help ga-stack"><HelpContent part="contact" /></div>;
+  return <div className="ga-home-help ga-stack" data-ga-search-root><Guides /><div data-no-autofocus><PageSearch section="support" /></div><HelpContent part="faq" /><HelpContent part="contact" /></div>;
 }
 
-export default function GameAccessHub() {
+export default function GameAccessHub({ games }: { games?: CatalogGame[] }) {
   const { t } = useI18n();
+  const marks = useSetupMarks();
+  // Quien ya tenía la app: sus cuentas sincronizadas y sus juegos instalados cuentan como hechos, sin avisarle nada.
+  const scan = useLibraryScan();
+  useEffect(() => {
+    try { if (JSON.parse(localStorage.getItem(STEAM_MEMBERS_KEY) || "[]").length) markSetup("steam"); } catch { /* nothing synced yet */ }
+    if (scan.games.some(game => game.installed)) markSetup("games");
+  }, [scan.games]);
   const open = useGameAccessCard();
   const palette = usePaletteLook();
   // La marca se traza como en el portón del inicio (mismas animaciones, en CSS) y cada tres minutos se desdibuja al revés y se vuelve a trazar.
@@ -184,14 +198,15 @@ export default function GameAccessHub() {
         <span className="ga-hub-greet">{t("hubGreeting")}</span>
         <span className="ga-hub-brand" role="img" aria-label="Game Access" data-phase={phase} data-paused={paused ? "" : undefined}><BrandWord word="GAME" line={0} /><BrandWord word="ACCESS" line={1} /></span>
       </h2>
-      <p className="ga-hub-lead">
+      <p className="ga-hub-lead" data-slant-wrap="">
         {/* Marca de inicio de párrafo: un bloque macizo y tres trazos inclinados que se aflojan, como una señal de avance. */}
         <svg className="ga-hub-mark" viewBox="0 0 40 12" aria-hidden="true"><path d="M3 0h8l-3 12H0z" /><path d="M14 0h3l-3 12h-3z" opacity=".75" /><path d="M20 0h2l-3 12h-2z" opacity=".5" /><path d="M25 0h1.5l-3 12H22z" opacity=".3" /><path d="M30 5.2h10v1.6H30z" opacity=".55" /></svg>
         {t("hubLead")}
       </p>
     </>} items={GAME_ACCESS_CARDS.map(id => ({
       id, icon: CARDS[id].icon, title: t(CARDS[id].title), text: t(CARDS[id].text), art: featureArt(CARDS[id].art), artFocus: featureArtFocus(CARDS[id].art), artPlace: featureArtPlace(CARDS[id].art), size: CARDS[id].size, tint: navColor(palette, PLACE[id]),
-      content: <CardBody card={id} />,
+      content: <CardBody card={id} games={games} />,
+      beat: id === "setup" && setupPending(marks),
     }))} />
   </div>;
 }

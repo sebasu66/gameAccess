@@ -1,6 +1,6 @@
 import { gsap, motionOk } from "../../motion/gsap";
 import css from "./affinity-chart.css?inline";
-import { adoptStyles } from "./shadowStyles";
+import { adoptStyles, ElementBase } from "./shadowStyles";
 
 /**
  * <ga-affinity-chart>: a web component, so the same piece can be shown anywhere (the game sheet, a card, a report) without React.
@@ -18,7 +18,7 @@ export interface AffinityAxis { id: string; label: string; art?: string; svg?: s
 const ICON_BASE = 41, GAP_BASE = 32, FALLBACK = 288;
 const esc = (text: string) => text.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] as string);
 
-export class GaAffinityChart extends HTMLElement {
+export class GaAffinityChart extends ElementBase {
   private state = { heading: "", label: "", percent: -1, axes: [] as AffinityAxis[], game: [] as number[], user: [] as number[] };
   private drawn = "";
   private size = 0;

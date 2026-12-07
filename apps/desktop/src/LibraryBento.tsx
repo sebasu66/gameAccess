@@ -19,7 +19,7 @@ import type { LibraryGame } from "./catalog/DigitalProcessManager";
 import SteamCover from "./SteamCover";
 import { GameWideArt } from "./GameArt";
 import { downloadManager } from "./downloadManager";
-import { bentoInWindow, bentoRowHeight, bentoRowTops, bentoSections, bigPictureBento, bigPictureGroups, featuredGames, nameGroup, type BentoGroupMark, type BentoKind } from "./bentoLayout";
+import { bentoInWindow, bentoRowHeight, bentoRowTops, bentoSections, bigPictureBento, bigPictureGroups, featuredGames, nameGroup, type BentoGroupMark, type BentoKind, type BigGroup } from "./bentoLayout";
 import { coverGap, coverMin, coverTracks } from "./overviewSizing";
 import type { DownloadMap } from "./LibraryRoomParts";
 import type { ManagedDownloadStatus } from "./downloadTypes";
@@ -29,6 +29,7 @@ import LibraryGridEditor from "./LibraryGridEditor";
 import LibraryStrip from "./LibraryStrip";
 import { setLibraryGridPrefs, useLibraryGridPrefs, type LibraryGridPrefs } from "./libraryGridPrefs";
 import "./library-bento.css";
+import { genreIcon, genreView } from "./libraryGenres";
 
 /** Library manager issues that are only notices (an older folder name, no history yet, a backup taking space): the
  *  game works, so its card carries no alert. Every other issue does (game_importer/importer.py, manager.py). */
@@ -42,6 +43,12 @@ const PORTRAIT_SPAN = 2, WIDE_SPAN = 3;
 /** Games from which a genre is one horizontal strip (Netflix style) instead of many lines. */
 const gridColumn = (kind: BentoKind, column: number, span = 1) => kind === "pending" ? `${(column - 1) * WIDE_SPAN + 1} / span ${WIDE_SPAN}` : `${(column - 1) * PORTRAIT_SPAN + 1} / span ${PORTRAIT_SPAN * span}`;
 /** Which group of the library is shown: all of them, or only one (the three buttons on the filter strip). */
+/** The first genre of a game as a group title (in the app's language) with its symbol; null when it has none. */
+function genreGroup(game: CatalogGame): { title: string; icon?: string } | null {
+  const view = game.genres?.map(genre => genreView(genre)).find(Boolean);
+  return view ? { title: view.label, icon: genreIcon(view.id) ?? undefined } : null;
+}
+
 export type LibraryPill = "all" | BentoKind;
 
 interface Props {
@@ -295,24 +302,28 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         return { placements, tracks, sections: [], marks };
       }
       // By letter ("#" first) or by genre (its first genre, so a game shows once; the ones without a genre last).
-      const groups = new Map<string, Card[]>();
+      const groups = new Map<string, BigGroup<Card>>();
       // Grouped, every game is a portrait: the wide ones belong to "last played".
       for (const card of found.map(item => (item.featured ? { ...item, featured: false } : item)).sort(byName)) {
-        const title = order === "name" ? nameGroup(card.game.name) : card.game.genres?.find(Boolean) ?? noGenre;
-        groups.set(title, [...(groups.get(title) ?? []), card]);
+        const own = order === "name" ? { title: nameGroup(card.game.name) } : genreGroup(card.game) ?? { title: noGenre };
+        const group = groups.get(own.title) ?? { ...own, values: [] };
+        group.values.push(card);
+        groups.set(own.title, group);
       }
       const rank = (title: string) => (order === "name" ? (title === "#" ? 0 : 1) : title === noGenre ? 1 : 0);
-      const list = [...groups].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
+      const list = [...groups.values()].sort((a, b) => rank(a.title) - rank(b.title) || a.title.localeCompare(b.title));
       return { ...bigPictureGroups(list, columns), sections: [] };
     }
     // Grouped by category (the pencil): one row of titles per genre, every game a portrait (as in big picture's genre order).
     if (gridPrefs.group === "genre") {
-      const groups = new Map<string, Card[]>();
+      const groups = new Map<string, BigGroup<Card>>();
       for (const card of cards) {
-        const title = card.game.genres?.find(Boolean) ?? noGenre;
-        groups.set(title, [...(groups.get(title) ?? []), card]);
+        const own = genreGroup(card.game) ?? { title: noGenre };
+        const group = groups.get(own.title) ?? { ...own, values: [] };
+        group.values.push(card);
+        groups.set(own.title, group);
       }
-      const list = [...groups].sort(([a], [b]) => Number(a === noGenre) - Number(b === noGenre) || a.localeCompare(b)).map(([title, values]) => ({ title, values }));
+      const list = [...groups.values()].sort((a, b) => Number(a.title === noGenre) - Number(b.title === noGenre) || a.title.localeCompare(b.title));
       return { ...bigPictureGroups(list, columns, { pack: true, oneRow: true }), sections: [] };
     }
     return { ...bentoSections(cards.map(card => ({ kind: card.kind, value: card })), columns, pill !== "all" ? new Set<BentoKind>() : collapsed, Math.floor(columns * PORTRAIT_SPAN / WIDE_SPAN)), marks: [] as BentoGroupMark[] };
@@ -461,6 +472,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
         )) : null}
         {layout.marks.map(mark => (
           <div key={`mark-${mark.title}`} className="ga-bento-divider ga-big-group-title" style={{ gridColumn: mark.column ? `${(mark.column - 1) * PORTRAIT_SPAN + 1} / span ${(mark.span ?? 1) * PORTRAIT_SPAN}` : "1 / -1", gridRow: mark.row }}>
+            {mark.icon ? <img className="ga-big-group-icon" src={mark.icon} alt="" aria-hidden="true" draggable={false} /> : null}
             <span>{mark.title}</span><span className="ga-bento-divider-count">({mark.count})</span>
           </div>
         ))}

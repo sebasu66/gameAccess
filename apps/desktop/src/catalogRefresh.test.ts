@@ -7,7 +7,7 @@ import i18nSource from "./locales/es.ts?raw";
 
 describe("GameAccess catalog refresh control", () => {
   it("exposes a visible refresh action that reloads catalog state from the backend", () => {
-    expect(source).toContain('<GaIconButton className="ga-catalog-refresh"');
+    expect(source).toContain('<GaIconButton tip className="ga-catalog-refresh"');
     expect(source).toContain('label={t("refreshGames")}');
     expect(source).toContain("captureLibraryUiState(mode);");
     expect(source).toContain("window.dispatchEvent(new Event(CATALOG_REFRESH_REQUEST))");

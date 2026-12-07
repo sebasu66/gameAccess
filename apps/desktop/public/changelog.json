@@ -3,6 +3,21 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.13.0", "date": "2026-12-07",
+      "summary": {
+        "es": "La colmena y el gráfico de afinidad se ven bien en la app instalada, la afinidad de un juego cuenta de verdad lo que te gusta y lo que jugaste, y el Perfil de gustos compara lo que buscás con lo que evitás.",
+        "en": "The hive and the affinity chart look right in the installed app, a game's affinity really counts what you like and what you played, and the Taste profile compares what you look for with what you avoid."
+      },
+      "changes": [
+        { "kind": "fixed", "es": "**Colmena y gráfico de afinidad**: en la app instalada los hexágonos y el gráfico se veían negros; ahora se ven como en el modo de desarrollo.", "en": "**Hive and affinity chart**: in the installed app the hexagons and the chart looked black; now they look as they do in development." },
+        { "kind": "improved", "es": "**Afinidad con un juego**: se calcula con la proporción de tus juegos favoritos que tocan cada tipo de juego (el género principal pesa más que los secundarios), no con un umbral que dejaba tus géneros favoritos en neutro.", "en": "**Affinity with a game**: it is worked out from the share of your liked games that touch each kind of game (the main genre weighs more than the side ones), not with a cut-off that left your favourite genres neutral." },
+        { "kind": "new", "es": "**Horas jugadas de Steam**: al sincronizar, cada cuenta de Steam vinculada trae las horas de cada juego; los juegos que jugaste muchas horas sin valorarlos cuentan como juegos que te gustan.", "en": "**Steam hours played**: when syncing, each linked Steam account brings the hours of each game; games you played for many hours without rating them count as games you like." },
+        { "kind": "improved", "es": "**Perfil de gustos**: los géneros que buscás y los que evitás se comparan entre sí (sí contra no, con porcentaje) y comparten escala; un solo juego que no te gusta ya no hace «evitado» a un género que tenés entre tus favoritos.", "en": "**Taste profile**: the genres you look for and the ones you avoid are compared with each other (yes against no, with a percentage) on one scale; a single game you dislike no longer makes a genre among your favourites an avoided one." },
+        { "kind": "fixed", "es": "**Descripción del juego**: ahora se lee en párrafos y los símbolos como & ya no salen codificados.", "en": "**Game description**: it now reads in paragraphs and symbols such as & no longer show encoded." },
+        { "kind": "improved", "es": "**Catálogo**: los géneros y las descripciones que faltaban se completan desde un conjunto de datos de Steam, con los géneros reales en lugar de los deducidos de las etiquetas.", "en": "**Catalog**: missing genres and descriptions are filled from a Steam data set, with the real genres instead of the ones deduced from tags." }
+      ]
+    },
+    {
       "version": "0.8.0", "date": "2026-11-30",
       "summary": {
         "es": "Armá tu colección de carreras desde la aplicación y recorré la nueva página de Game Access.",

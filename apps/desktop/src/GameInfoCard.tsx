@@ -40,7 +40,7 @@ export default function GameInfoCard({ game, onClose }: { game: CatalogGame; onC
           <button type="button" className="ga-info-copy" aria-label={t("infoCopy")} title={copied ? t("infoCopied") : t("infoCopy")} onClick={() => void copy()}>
             {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           </button>
-          <GaClose label={t("close")} size={16} onClick={onClose} />
+          <GaClose small label={t("close")} onClick={onClose} />
         </div>
         <span className="ga-info-eyebrow">{t("infoEyebrow")}</span>
         <dl className="ga-info-rows">

@@ -5,12 +5,12 @@
 import { useSyncExternalStore } from "react";
 import { selectNavigationSection } from "./navigationSelection";
 
-/** El orden de la portada (Seba, 2026-12-05): 1 instrucciones y ayuda, 2 registro (para quien quiere PLUS), 3 obtener e ingresar la llave, 4 novedades, 5 soporte. */
-export const GAME_ACCESS_CARDS = ["help", "account", "plan", "news", "support"] as const;
+/** El orden de la portada (Seba, 2026-12-07): 1 integración (armar la librería), 2 registro (para quien quiere PLUS), 3 obtener e ingresar la llave, 4 novedades, 5 ayuda y soporte. */
+export const GAME_ACCESS_CARDS = ["setup", "account", "plan", "news", "support"] as const;
 export type GameAccessCard = (typeof GAME_ACCESS_CARDS)[number];
 
 /** La sección del árbol de cada ficha: con ella la barra sabe que se está en Game Access. */
-const SECTION: Record<GameAccessCard, string> = { news: "news", support: "support", account: "subscription", plan: "subscription", help: "support" };
+const SECTION: Record<GameAccessCard, string> = { news: "news", support: "support", account: "subscription", plan: "subscription", setup: "support" };
 
 let open: GameAccessCard | null = null;
 const listeners = new Set<() => void>();

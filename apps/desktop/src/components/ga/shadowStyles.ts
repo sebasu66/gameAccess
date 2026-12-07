@@ -28,3 +28,10 @@ export function adoptStyles(root: ShadowRoot, css: string): void {
   }
   if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 }
+
+/**
+ * What a web component extends. Outside a browser (the unit tests render screens on the server, with no DOM) there is no
+ * HTMLElement and `extends HTMLElement` would stop the whole module from loading; an empty class stands in there, and the
+ * element is never created (the `customElements.define` of each component is guarded the same way).
+ */
+export const ElementBase = (typeof HTMLElement === "undefined" ? class {} : HTMLElement) as typeof HTMLElement;

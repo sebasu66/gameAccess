@@ -54,7 +54,7 @@ export default function SceneLookMenu({ request, onClose }: { request: SceneMenu
   const title = request.kind === "colors" ? t("lookMenuColors") : t("lookMenuFigure");
   return createPortal(<div ref={panel} className="ga-scene-look-menu" role="dialog" aria-label={title} tabIndex={-1} style={{ left: place?.left ?? 0, top: place?.top ?? 0, visibility: place ? undefined : "hidden" }}
     onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}>
-    <header className="ga-scene-look-menu-head"><span className="ga-label">{title}</span><GaClose label={t("close")} onClick={onClose} /></header>
+    <header className="ga-scene-look-menu-head"><span className="ga-label">{title}</span><GaClose small label={t("close")} onClick={onClose} /></header>
     {request.kind === "colors" && <PaletteControl />}
     <ModeChoice value={mode} onChange={setMode} />
     {request.kind === "colors" ? <GradientControl mode={mode} /> : <FigureControl mode={mode} />}

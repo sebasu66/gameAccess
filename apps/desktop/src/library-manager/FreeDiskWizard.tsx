@@ -70,7 +70,7 @@ export default function FreeDiskWizard({ drives, onClose }: { drives: LibraryDri
   }
   const count = plan?.moves?.length ?? 0;
   const short = plan && !plan.ok ? (plan.short ?? []).map(item => t("spaceFreeShortItem", { drive: item.drive, size: formatBytes(item.missing_bytes) })).join(", ") : "";
-  return <GaWizard className="ga-manager-scope ga-sys" process={t("spaceFreeProcess")} steps={steps} step={0} title={t("spaceFreePickTitle")} lead={t("spaceFreeLead")} onClose={close}
+  return <GaWizard className="ga-manager-scope ga-sys" process={t("spaceFreeProcess")} steps={steps} step={0} title={t("spaceFreePickTitle")} lead={t("spaceFreeLead")} onClose={close} noClose
     actions={<>
       <GaButton onClick={close}>{t("noticeCancel")}</GaButton>
       <GaButton variant="primary" disabled={!from || !targets.length || working || !count || Boolean(short)} onClick={() => void go()}>

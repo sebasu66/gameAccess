@@ -17,7 +17,7 @@ export default function LibraryStrip({ title, style, onKeyDown, children }: { ti
   const read = useCallback(() => {
     const el = strip.current;
     if (!el) return;
-    const before = el.scrollLeft > 2, after = el.scrollLeft < el.scrollWidth - el.clientWidth - 2;
+    const before = el.scrollLeft > 2, after = el.scrollLeft < el.scrollWidth - el.clientWidth - 2; // i18n-ignore: comparison, not text
     setMore(was => (was.before === before && was.after === after ? was : { before, after }));
   }, []);
   useEffect(() => {

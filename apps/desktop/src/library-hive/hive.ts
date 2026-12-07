@@ -1,3 +1,4 @@
+import { genreConceptId, genreConceptIds, genreIsSoftware, genreView } from "../libraryGenres";
 import { useSyncExternalStore } from "react";
 import type { CatalogGame } from "../types";
 
@@ -77,9 +78,26 @@ export function setHiveArt(next: HiveArt): void {
 
 /** Todos los géneros de la biblioteca, del que más juegos tiene al que menos. */
 export function genresBySize(games: readonly CatalogGame[]): string[] {
-  const count = new Map<string, number>();
-  for (const game of games) for (const genre of game.genres ?? []) count.set(genre, (count.get(genre) ?? 0) + 1);
-  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).map(([genre]) => genre);
+  // One hexagon per genre concept, whatever the spelling the catalog used ("Racing" and "Carreras" are one); it keeps the
+  // first spelling seen, which is only a key: what is shown comes from `genreName`.
+  const count = new Map<string, { spelling: string; games: number }>();
+  for (const game of games) {
+    const seen = new Set<string>();
+    for (const genre of game.genres ?? []) {
+      const id = genreConceptId(genre);
+      // Game Access is for games: the genres of software (modelling, design, video...) get no hexagon.
+      if (id === null || seen.has(id) || genreIsSoftware(id)) continue;
+      seen.add(id);
+      const found = count.get(id);
+      if (found) found.games++; else count.set(id, { spelling: genre, games: 1 });
+    }
+  }
+  return [...count.values()].sort((a, b) => b.games - a.games || a.spelling.localeCompare(b.spelling, "es")).map(item => item.spelling);
+}
+
+/** The name of a hexagon in the app's language (the catalog stores Steam's English text; the player reads his own). */
+export function genreName(genre: string): string {
+  return genreView(genre)?.label ?? genre;
 }
 
 /**
@@ -90,9 +108,10 @@ export function genresBySize(games: readonly CatalogGame[]): string[] {
 export function gamesOfGenre(games: readonly CatalogGame[], genre: string, history: Record<number, number> = {}, max = MAX_PER_GENRE, pin?: number): CatalogGame[] {
   if (!genre) return [];
   const played = (game: CatalogGame) => history[game.app_id ?? 0] || 0;
-  const rank = (game: CatalogGame) => ((game.genres ?? [])[0] === genre ? 0 : 1);
+  const id = genreConceptId(genre);
+  const rank = (game: CatalogGame) => (genreConceptId((game.genres ?? [])[0]) === id ? 0 : 1);
   const ordered = games
-    .filter(game => (game.genres ?? []).includes(genre))
+    .filter(game => genreConceptIds(game.genres).includes(id ?? ""))
     .sort((a, b) => rank(a) - rank(b) || played(b) - played(a) || a.name.localeCompare(b.name, "es"));
   // El juego al que se fue desde el buscador entra siempre, y entra primero: si no, el que quedaba afuera por ser
   // el once no aparecía en ningún lado y la búsqueda no servía para encontrarlo (Seba, 2026-11-27).
@@ -120,9 +139,10 @@ export function hiveMatches(games: readonly CatalogGame[], query: string, max = 
  * que ese juego incluya. `null` quiere decir que el juego no tiene género.
  */
 export function slotOfGame(game: CatalogGame, genres: readonly string[]): number | null {
-  const own = game.genres ?? [];
-  const main = own[0] ? genres.indexOf(own[0]) : -1;
+  const own = genreConceptIds(game.genres);
+  const slots = genres.map(genre => genreConceptId(genre));
+  const main = own[0] ? slots.indexOf(own[0]) : -1;
   if (main >= 0) return main;
-  const any = genres.findIndex(genre => Boolean(genre) && own.includes(genre));
+  const any = slots.findIndex(id => id !== null && own.includes(id));
   return any >= 0 ? any : null;
 }

@@ -177,9 +177,9 @@ def _server(answers: dict, calls: list | None = None, private=()):
 def test_fetch_owned_games_asks_the_gameaccess_server_in_batches():
     calls = []
     ids = [str(76561198000000100 + n) for n in range(120)]
-    result = fetch_owned_games(SERVER + "/", ids, _server({ids[0]: [{"app_id": 10, "name": "Alpha"}]}, calls, private={ids[1]}))
+    result = fetch_owned_games(SERVER + "/", ids, _server({ids[0]: [{"app_id": 10, "name": "Alpha", "playtime": 90, "last_played": 1700000000}]}, calls, private={ids[1]}))
     assert [len(batch) for _, batch in calls] == [50, 50, 20] and calls[0][0] == SERVER + "/steam/owned-games"
-    assert result["accounts"][ids[0]] == [{"app_id": 10, "name": "Alpha"}] and result["private"] == [ids[1]]
+    assert result["accounts"][ids[0]] == [{"app_id": 10, "name": "Alpha", "playtime": 90, "last_played": 1700000000}] and result["private"] == [ids[1]]
     with pytest.raises(ValueError):
         fetch_owned_games("file:///etc", ids, _server({}))
 

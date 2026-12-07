@@ -89,7 +89,7 @@ function Report({ pick, preference, onRate, onOpenGame }: { pick: McpSuggestion;
     const host = root.current;
     if (!host || !motionOk()) return;
     let last = 0, timer = 0;
-    const apply = (step: number) => host.querySelectorAll<HTMLElement>("[data-row]").forEach(part => part.style.setProperty("--ga-report-dy", `${-step * (ROW_FLOAT[Number(part.dataset.row)] ?? 0)}px`));
+    const apply = (step: number) => host.querySelectorAll<HTMLElement>("[data-row]").forEach(part => part.style.setProperty("--ga-report-dy", `${-step * (ROW_FLOAT[Number(part.dataset.row)] ?? 0)}px`)); // i18n-ignore: code, not text
     const onScroll = (event: Event) => {
       const target = event.target as HTMLElement | null;
       if (!target || !("scrollTop" in target) || !target.contains(host)) return;

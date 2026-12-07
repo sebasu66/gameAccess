@@ -148,7 +148,8 @@ export default function LaunchDialog({ session, onRetry, kid = false, text: kidT
   return (
     <div className="ga-dialog-backdrop ga-launch-backdrop" role="presentation" onPointerDown={event => event.stopPropagation()} onContextMenu={event => event.preventDefault()}>
       <section ref={ref} className={`ga-dialog ga-launch is-${mode}`} role="alertdialog" aria-modal="true" aria-busy={locked || undefined} aria-labelledby="ga-launch-title">
-        {locked ? null : <GaClose label={t("close")} className="ga-launch-close" onClick={close} data-dialog-initial />}
+        {/* The error mode ends in its own buttons (Cancel, or the child's way back): no cross beside them. */}
+        {locked || errorMode ? null : <GaClose small label={t("close")} className="ga-launch-close" onClick={close} data-dialog-initial />}
         <header>
           <LaunchArt mode={mode} />
           <div className="ga-launch-head">
@@ -180,7 +181,7 @@ export default function LaunchDialog({ session, onRetry, kid = false, text: kidT
           {session.autoFixed
             ? <GaButton variant="primary" disabled={busy} onClick={() => void work(async () => { await digitalProcessManager.openFolder(game, "exe"); })}>{t("launchDlgOpenExe")}</GaButton>
             : <GaButton variant="primary" disabled={busy || checks === null} onClick={autoFix} icon={busy ? <Loader2 size={16} className="ga-dialog-spin" aria-hidden="true" /> : <Wrench size={16} aria-hidden="true" />}>{t("launchDlgAutoFix")}</GaButton>}
-          <GaButton disabled={busy} onClick={close}>{t("noticeCancel")}</GaButton>
+          <GaButton disabled={busy} data-dialog-initial onClick={close}>{t("noticeCancel")}</GaButton>
         </footer> : null}
       </section>
     </div>

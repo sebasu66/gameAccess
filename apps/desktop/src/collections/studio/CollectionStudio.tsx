@@ -78,7 +78,7 @@ export default function CollectionStudio({ collection, games, part, onClose }: {
 
   // Las teclas del editor no son de la biblioteca de atrás.
   return <div onKeyDown={event => event.stopPropagation()}>
-    <GaSheet docked className="ga-studio-root" title={`${t(PART_LABEL[tab])} · ${design.name}`} lead={t("studioLead")} onClose={leave} actions={actions}>
+    <GaSheet docked noClose className="ga-studio-root" title={`${t(PART_LABEL[tab])} · ${design.name}`} lead={t("studioLead")} onClose={leave} actions={actions}>
       <div className="ga-studio">
         <div className="ga-studio-stage">
           <div className="ga-studio-preview">

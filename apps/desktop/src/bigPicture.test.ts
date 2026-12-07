@@ -57,7 +57,7 @@ describe("big picture mode", () => {
   it("groups by letter and lays each group under its title", () => {
     expect(["Ábzu", "7 Days", "hades"].map(nameGroup)).toEqual(["A", "#", "H"]);
     const { placements, tracks, marks } = bigPictureGroups([{ title: "A", values: [1, 2, 3] }, { title: "B", values: [] }, { title: "C", values: [4] }], 2);
-    expect(marks).toEqual([{ title: "A", row: 1, count: 3 }, { title: "C", row: 8, count: 1 }]);
+    expect(marks).toEqual([{ title: "A", row: 1, count: 3, rows: 7 }, { title: "C", row: 8, count: 1, rows: 4 }]);
     expect(placements.map(item => [item.value, item.column, item.row])).toEqual([[1, 1, 2], [2, 2, 2], [3, 1, 5], [4, 1, 9]]);
     expect(tracks.filter(track => track === "label")).toHaveLength(2);
     expect(tracks).toHaveLength(11);

@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import SteamCover from "../SteamCover";
 import type { CatalogGame } from "../types";
 import { RaceLogo, useGameText } from "./CollectionRace";
+import { useCollectionPage } from "./collectionPageServices";
 import { gameKey, type Collection } from "./collections";
 import { paletteOf, calm, type Rgb } from "../motion/palette";
 import { fitOf, SLIDER_DEFAULTS, SLIDER_PARTS, SLIDER_PLACES, type SliderPartName, type SliderPlace, type SliderSettings } from "./slider";
@@ -16,10 +17,9 @@ import "./collection-slider.css";
  * to show the logo, the description and the buttons. Diagonal and vertical bars lean sideways, horizontal ones are stacked.
  * Each game's picture is the wide one or the cover, as the collection says; a cover set for this collection wins (collectionCovers.tsx).
  */
-export default function CollectionSlider({ collection, games, onPlay, onDetails }: {
-  collection: Collection; games: readonly CatalogGame[]; onPlay?: (game: CatalogGame) => void | Promise<void>; onDetails?: (game: CatalogGame) => void;
-}) {
+export default function CollectionSlider({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
+  const services = useCollectionPage();
   const grid = collection.mosaic!.grid;
   const view = grid.view === "vertical" || grid.view === "horizontal" ? grid.view : "diagonal";
   const look: SliderSettings = grid.slider ?? SLIDER_DEFAULTS[view];
@@ -48,8 +48,8 @@ export default function CollectionSlider({ collection, games, onPlay, onDetails 
       icon: <span key="icon" className="ga-slider-icon"><GameThumb appId={game.app_id} image={game.capsule_image ?? game.header_image} /></span>,
       text: <SliderText key={`text-${gameKey(game)}`} game={game} />,
       buttons: <div key="buttons" className="ga-actions">
-        <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void onPlay?.(game)}>{t("flipPlay")}</GaButton>
-        <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => onDetails?.(game)}>{t("infoMenu")}</GaButton>
+        <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+        <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
       </div>,
     };
     const zones: Record<SliderPlace, ReactNode[]> = { top: [], center: [], bottom: [] };

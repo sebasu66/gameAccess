@@ -1,7 +1,7 @@
 """Owned Steam games of the accounts a user's Steam remembers, through GameAccess's own Steam Web API key.
 
 The desktop app never holds the key: its launcher sends the SteamIDs Steam remembers on that PC and gets back the
-games each one owns (Family Sharing loans excluded by Valve). The key lives only in the server's environment
+games each one owns, with the minutes played of each (Family Sharing loans excluded by Valve). The key lives only in the server's environment
 (`STEAM_WEB_API_KEY`). Answers are cached per SteamID for 12 hours and each address is limited, so all installs
 together stay far from Valve's 100,000 calls a day. A private profile answers with no games: it is reported apart."""
 from __future__ import annotations
@@ -52,7 +52,9 @@ def _fetch(client: httpx.Client, key: str, steam_id: str) -> dict[str, Any]:
                                                     "include_played_free_games": 0, "skip_unvetted_apps": 1, "format": "json"})
     response.raise_for_status()
     body = response.json().get("response") or {}
-    games = [{"app_id": int(g["appid"]), "name": str(g.get("name") or "")} for g in body.get("games") or [] if str(g.get("appid", "")).isdigit()]
+    # `playtime` is the minutes played in all (Steam's playtime_forever) and `last_played` the Unix time of the last session.
+    games = [{"app_id": int(g["appid"]), "name": str(g.get("name") or ""), "playtime": max(0, int(g.get("playtime_forever") or 0)),
+              "last_played": max(0, int(g.get("rtime_last_played") or 0))} for g in body.get("games") or [] if str(g.get("appid", "")).isdigit()]
     # An empty answer without game_count is a private profile (or game details hidden).
     return {"games": games, "private": "game_count" not in body}
 

@@ -72,7 +72,8 @@ export default function AiConnectWizard({ onDone }: { onDone: (connected: boolea
           <AlertDialogTitle className="ga-ai-title">{title}</AlertDialogTitle>
           <div className="ga-ai-steps" aria-hidden="true">{[1, 2, 3].map(index => <i key={index} className={index <= number ? "is-done" : undefined} />)}</div>
         </div>
-        <GaClose label={t("close")} onClick={close} />
+        {/* The first step already offers «Ahora no»: a cross would say the same. */}
+        {step === "intro" ? null : <GaClose label={t("close")} onClick={close} />}
       </header>
       <div className="ga-ai-scroll">
         {step === "intro" ? <>

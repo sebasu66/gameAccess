@@ -6,13 +6,15 @@ import { useI18n } from "../i18n";
 import { setScreenMenu, clearScreenMenu } from "../navigation/screenMenu";
 import type { CatalogGame } from "../types";
 import genreConcepts from "../genreConcepts.json";
+import { genreIcon } from "../libraryGenres";
 import { useCovers } from "./covers";
 import { useEdgeColours } from "./edgeColours";
 import { hiveKey, hiveMorph, hivePip, setHiveSoundOn } from "./hiveSound";
-import { HIVE_ART, HIVE_LIGHT, MAX_PER_GENRE, SLOTS, gamesOfGenre, genresBySize, hiveMatches, setHiveArt, setHiveLight, setHiveSound, slotOfGame, useHiveArt, useHiveGameArt, useHiveLight, useHiveSound } from "./hive";
-import GaFloat from "../components/ga/FloatPanel";
+import { HIVE_ART, HIVE_LIGHT, MAX_PER_GENRE, SLOTS, gamesOfGenre, genreName, genresBySize, hiveMatches, setHiveArt, setHiveLight, setHiveSound, slotOfGame, useHiveArt, useHiveGameArt, useHiveLight, useHiveSound } from "./hive";
+import GaInspector from "../components/ga/Inspector";
 import { GaPropGroup, GaPropSelect, GaPropToggle } from "../components/ga/Props";
-import HiveArtPicker from "./HiveArtPicker";
+import HiveArtFields from "./HiveArtPicker";
+import { Gamepad2, Hexagon, Image as ImageIcon } from "lucide-react";
 import { GaEditToggle } from "../components/ga/EditToggle";
 import { edgeColors } from "../CatalogSpotlight";
 import "./library-hive.css";
@@ -146,7 +148,6 @@ function frameOf(cells: Cell[], air = S * 0.7, below = 0) {
  * El símbolo de cada género (public/ga/colmena/generos). Los géneros vienen de la ficha de Steam, así que la clave
  * se normaliza: sin acentos, sin mayúsculas y sin lo que sobra. El que no tenga símbolo muestra solo su nombre.
  */
-const PLAIN_ICON_IDS = new Set(["action", "adventure", "arcade", "card_and_board", "casual", "early_access", "fantasy", "fighting", "free_to_play", "hack_and_slash", "horror", "indie", "massively_multiplayer", "metroidvania", "moba", "music", "mystery", "open_world", "platformer", "point_and_click", "puzzle", "racing", "real_time_strategy", "roguelike", "rpg", "sandbox", "sci_fi", "shooter", "simulation", "sports", "stealth", "strategy", "survival", "tactical", "turn_based_strategy", "visual_novel"]);
 /** The names of the first badges and the concept whose symbol replaces them: all the pieces are now the same hexagon with a symbol over it. */
 const SYMBOLS: Record<string, string> = {
   accion: "action", aventura: "adventure", carreras: "racing", disparos: "shooter", shooter: "shooter",
@@ -157,8 +158,9 @@ const plainKey = (genre: string) => genre.toLowerCase().normalize("NFD").replace
 /** The genres that have only the plain white symbol (public/ga/generos, named by the genre concept): every spelling of the concept (Spanish, English, aliases) leads to it. */
 const PLAIN_SYMBOLS: Record<string, string> = {};
 for (const concept of genreConcepts.concepts) {
-  if (!PLAIN_ICON_IDS.has(concept.id)) continue;
-  for (const name of [concept.label, concept.canonical, ...concept.aliases]) PLAIN_SYMBOLS[plainKey(name)] ??= `/ga/generos/${concept.id}.png`;
+  const icon = genreIcon(concept.id);
+  if (!icon) continue;
+  for (const name of [concept.label, concept.canonical, ...concept.aliases]) PLAIN_SYMBOLS[plainKey(name)] ??= icon;
 }
 const symbolOf = (genre: string) => {
   const key = plainKey(genre);
@@ -200,10 +202,10 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
   }, []);
   const cells = useMemo(() => wideCluster({ q: 0, r: 0 }, genres.length, true, bestRows(genres.length, size.w, size.h)), [genres.length, size.w, size.h]);
   const [open, setOpen] = useState<number | null>(null);
-  const [tuning, setTuning] = useState(false);
   // The pencil: while it is on, a game's hexagon opens the choice of its picture instead of asking to play.
   const [editing, setEditing] = useState(false);
-  const [picking, setPicking] = useState<CatalogGame | null>(null);
+  // The part the pencil window is showing: the hive (`hive`), the games as a whole (`games`) or one game (`game:<id>`).
+  const [part, setPart] = useState("hive");
   // El último género que se abrió: lo que el menú marca cuando no hay ninguno abierto.
   const [lastOpen, setLastOpen] = useState(0);
   // La pregunta antes de jugar.
@@ -220,6 +222,7 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
   const glowAt = useRef<SVGRadialGradientElement>(null);
 
   const shown = open === null ? [] : gamesOfGenre(games, genres[open], history, MAX_PER_GENRE, found ?? undefined);
+  const pickedGame = shown.find(game => `game:${game.id}` === part);
   // Lo que encontró el buscador y en qué hexágono se puede mostrar cada uno (hive.ts).
   const matches = useMemo(() => hiveMatches(games, query), [games, query]);
   const searching = query.trim().length >= 2;
@@ -396,9 +399,9 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
     setScreenMenu({
       // Siempre hay uno marcado, por definición del menú: con el abanico cerrado queda el último que se abrió
       // (Seba, 2026-11-27). «Personalizar» no se marca nunca: es una acción, no un lugar.
-      items: [...genres.map((genre, slot) => ({ id: String(slot), text: genre || t("hiveNoGenre"), current: (open ?? lastOpen) === slot })),
+      items: [...genres.map((genre, slot) => ({ id: String(slot), text: genre ? genreName(genre) : t("hiveNoGenre"), current: (open ?? lastOpen) === slot })),
         { id: "tune", text: t("hiveCustomise") }],
-      pick: id => { if (id === "tune") setTuning(true); else setOpen(Number(id)); },
+      pick: id => { if (id === "tune") setEditing(true); else setOpen(Number(id)); },
     });
     return clearScreenMenu;
   }, [genres, open, lastOpen, t]);
@@ -519,7 +522,7 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
         const cell = cells[index];
         if (!cell) return null;
         const isOpen = open === index, away = open !== null && !isOpen;
-        const name = genre || t("hiveNoGenre");
+        const name = genre ? genreName(genre) : t("hiveNoGenre");
         return <g key={genre || "none"} className={`ga-hive-genre${isOpen ? " is-open" : ""}${away ? " is-away" : ""}`}
           style={{ "--ga-hive-away": String(distance(cell.q - (open === null ? 0 : cells[open].q), cell.r - (open === null ? 0 : cells[open].r))) } as React.CSSProperties}>
           {hex(cell, "ga-hive-cell", isOpen
@@ -536,10 +539,10 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
         const cell = fan[index];
         if (!cell) return null;
         const c = centre(cell.q, cell.r);
-        return <g key={game.id} className={`ga-hive-game${game.id === found ? " is-found" : ""}`} style={{ "--ga-hive-i": String(index) } as React.CSSProperties}>
+        return <g key={game.id} data-picked={(editing && part === `game:${game.id}`) || undefined} className={`ga-hive-game${game.id === found ? " is-found" : ""}`} style={{ "--ga-hive-i": String(index) } as React.CSSProperties}>
           {piece(cell, { art: cover(game) || undefined, fit: cover.isLogo(game) ? "logo" : undefined, shape: cover.shape(game) ? (({ x, y, w, h, width, height, lum }) => [x, y, w, h, width, height, Math.round(lum)].join(","))(cover.shape(game)!) : undefined, aspect: cover(game) ? cover.aspect(game) : undefined,
             tint: open === null ? undefined : glassHue(symbolOf(genres[open]) || genres[open] || "none"), left: edges.get(cover(game))?.left, right: edges.get(cover(game))?.right })}
-          {hit(cell, game.name, () => (editing ? setPicking(game) : setAsking(game)), { enter: () => setLit(game), leave: () => setLit(was => (was === game ? null : was)) })}
+          {hit(cell, game.name, () => (editing ? setPart(`game:${game.id}`) : setAsking(game)), { enter: () => setLit(game), leave: () => setLit(was => (was === game ? null : was)) })}
         </g>;
       })}
 
@@ -569,23 +572,27 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
     </aside> : null}
 
     {/* «Personalizar»: el lápiz de siempre, al costado del camino de la cabecera (components/ga/EditToggle.tsx). */}
-    <GaEditToggle editing={editing} hint={t("hiveEditHint")} onToggle={() => setEditing(on => !on)} />
-    {editing ? <div className="ga-hive-editbar" role="status">
-      <span>{t("hiveEditNote")}</span>
-      <button type="button" className="ga-hive-chip" onClick={() => setTuning(true)}>{t("hiveCustomise")}</button>
-    </div> : null}
-    {picking ? <HiveArtPicker game={picking} onClose={() => setPicking(null)} /> : null}
+    <GaEditToggle editing={editing} hint={t("hiveEditHint")} onToggle={() => { setPart("hive"); setEditing(on => !on); }} />
 
     {/* Un clic pregunta antes de jugar, igual que en Big Picture: es la misma pieza. */}
     {asking ? <BigPlayConfirm game={asking} onBack={() => setAsking(null)}
       onPlay={() => { const game = asking; setAsking(null); if (onPlay) void onPlay(game); else onSelect?.(game); }} /> : null}
 
-    {tuning ? <GaFloat id="hive-tune" variant="inspector" title={t("hiveCustomise")} lead={t("hiveCustomiseHint", { max: MAX_PER_GENRE })} onClose={() => setTuning(false)}>
-      <GaPropGroup title={t("hiveCustomise")}>
-        <GaPropSelect label={t("hiveArt")} value={art} options={HIVE_ART.map(option => ({ value: option, label: t(option === "logo" ? "hiveArtLogo" : "hiveArtCover") }))} onChange={setHiveArt} />
-        <GaPropSelect label={t("hiveLight")} value={light} options={HIVE_LIGHT.map(option => ({ value: option, label: t(option === "cyan" ? "hiveLightCyan" : "hiveLightGreen") }))} onChange={setHiveLight} />
-        <GaPropToggle label={t("hiveSound")} checked={sound} onChange={setHiveSound} />
-      </GaPropGroup>
-    </GaFloat> : null}
+    {editing ? <GaInspector id="hive-tune" selected={pickedGame || part === "games" ? part : "hive"} onSelect={setPart} onClose={() => setEditing(false)}
+      nodes={[{ id: "hive", label: t("hivePart"), icon: <Hexagon size={14} aria-hidden="true" />, children: [{
+        id: "games", label: t("hivePartGames"), icon: <Gamepad2 size={14} aria-hidden="true" />,
+        children: shown.map(game => ({ id: `game:${game.id}`, label: game.name, icon: <ImageIcon size={14} aria-hidden="true" /> })),
+      }] }]}>
+      {pickedGame ? <HiveArtFields key={pickedGame.id} game={pickedGame} />
+        : part === "games" ? <GaPropGroup key="games" title={t("hivePartGames")}>
+          <GaPropSelect label={t("hiveArt")} value={art} options={HIVE_ART.map(option => ({ value: option, label: t(option === "logo" ? "hiveArtLogo" : "hiveArtCover") }))} onChange={setHiveArt} />
+          <p className="ga-hint">{t("hiveEditNote")}</p>
+        </GaPropGroup>
+        : <GaPropGroup key="hive" title={t("hivePart")}>
+          <GaPropSelect label={t("hiveLight")} value={light} options={HIVE_LIGHT.map(option => ({ value: option, label: t(option === "cyan" ? "hiveLightCyan" : "hiveLightGreen") }))} onChange={setHiveLight} />
+          <GaPropToggle label={t("hiveSound")} checked={sound} onChange={setHiveSound} />
+          <p className="ga-hint">{t("hiveCustomiseHint", { max: MAX_PER_GENRE })}</p>
+        </GaPropGroup>}
+    </GaInspector> : null}
   </div>;
 }

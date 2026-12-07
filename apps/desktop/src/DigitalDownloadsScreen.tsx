@@ -7,7 +7,7 @@ import {downloadMethodLabel, planLabel} from "./downloadMethod";
 import {downloadBars} from "./downloadBars";
 export {formatDownloadBytes} from "./downloadSize";
 import type { CatalogGame } from "./types";
-import { ArrowDown, ArrowDownToLine, ArrowUp, CircleCheck, CircleX, Download, ExternalLink, FolderOpen, Loader2, Pause, Play, Plus, RotateCcw, Search, X } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowUp, CircleCheck, CircleX, Download, ExternalLink, FileCheck, FolderOpen, Loader2, Pause, Play, Plus, RotateCcw, Search, X } from "lucide-react";
 import { closeDownloadFailureNotice } from "./DigitalDownloadErrorDialog";
 import { findAnotherSource } from "./sourceRescue";
 import { isTorrent } from "./downloadMethod";
@@ -148,6 +148,15 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
       const installStopped = snapshot.resumeStep === "extract";
       const viaServer = method === "accelerated" && isTorrent(record?.downloadSource ?? "");
       const retryLabel = installStopped ? t("downloadsResumeExtract") : viaServer ? t("downloadsRetryAccelerated") : t("downloadsRetry");
+      // The files are in the game's folder but the check did not find the program (or it stopped at the last step): the player
+      // points at the file that starts the game and the download ends with it remembered for Play (Seba, 2026-12-07).
+      const pickExecutable = async () => {
+        const where = await digitalProcessManager.gameOptions(currentGame);
+        const { open } = await import("@tauri-apps/plugin-dialog");
+        const picked = await open({ multiple: false, directory: false, defaultPath: where.folder, title: t("downloadsManualSetupPick", { name: game.name }),
+          filters: [{ name: t("downloadsManualSetupFilter"), extensions: ["exe", "bat", "cmd"] }] });
+        if (typeof picked === "string") await service.acceptExecutable(game, picked);
+      };
       const retryHint = installStopped ? t("downloadsResumeExtractHint") : snapshot.resumeStep === "download" ? t("downloadsResumeDownloadHint") : undefined;
       // Cancelling: one sign that it is under way, and no other button until it is over (Seba, 2026-11-16).
       const main = phase === "cancelling" ? act("cancelling", t("downloadCancelling"), <Loader2 size={16} className="spin" aria-hidden="true" />, async () => undefined)
@@ -158,6 +167,7 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
         others={[
           // Steam would not give it through DepotDownloader: Steam's own install, beside the retry.
           ...(fromSteam && stopped && snapshot.errorCode === "steam_install" ? [act("steam", t("dlDepotInstallWithSteam"), <Download size={16} aria-hidden="true" />, () => openSteamClientInstall(Number(record?.id ?? game.app_id ?? gameId)))] : []),
+          ...(stopped && installStopped && !fromSteam ? [act("exe", t("downloadsManualSetup"), <FileCheck size={16} aria-hidden="true" />, pickExecutable, undefined, t("downloadsManualSetupHint"))] : []),
           ...(stopped && viaServer && !installStopped ? [act("normal", t("downloadsRetryNormal"), <Download size={16} aria-hidden="true" />, () => service.retry(game, { directOnly: true }), undefined, t("downloadsRetryNormalHint"))] : []),
           ...(stopped && !fromSteam && !installStopped && snapshot.errorCode !== "no_space" ? [act("source", t("rescueTry"), <Search size={16} aria-hidden="true" />, () => findAnotherSource(currentGame), undefined, t("rescueTryHint"))] : []),
           act("cancel", stopped ? t("downloadsAbort") : t("downloadsCancel"), <X size={16} aria-hidden="true" />, async () => { await service.confirmCancel(game, gameId, stopped); }, t(stopped ? "downloadsAbortAria" : "downloadsCancelAria", { name: game.name }))]}

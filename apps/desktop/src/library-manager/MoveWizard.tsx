@@ -41,7 +41,7 @@ export function MoveWizard({ plans, c, run, onClose }: { plans: LibraryPlan[]; c
     <ul className="ga-wizard-results">{plans.map(plan => <li key={plan.app_id} className={moved.includes(plan.app_id) ? "is-ok" : "is-failed"}>{plan.name}</li>)}</ul>
   </GaWizard>;
   return (
-    <GaWizard className="ga-manager-scope" process={t("moveWzProcess")} steps={steps} step={0} title={c.planTitle} lead={c.planIntro} onClose={onClose}
+    <GaWizard className="ga-manager-scope" process={t("moveWzProcess")} steps={steps} step={0} title={c.planTitle} lead={c.planIntro} onClose={onClose} noClose
       back={<GaButton onClick={onClose}>{c.cancel}</GaButton>}
       actions={<GaButton variant="primary" data-dialog-initial disabled={plans.length === 0} onClick={() => void start()}>{t("moveWzRun", { count: plans.length })}</GaButton>}>
       <div className="relative min-h-0 rounded-md border border-border">

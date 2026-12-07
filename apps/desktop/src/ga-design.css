@@ -11,8 +11,14 @@ button.ga-close {
 }
 button.ga-close:hover { background: #d65c65; box-shadow: 0 0 20px #d65c65cc; }
 button.ga-close:focus-visible { outline: 2px solid #cc8333; outline-offset: 3px; }
+/* The small one (small dialogs, floating panels, notices, notifications): a quiet cross that only lights up when pointed at. */
+button.ga-close.is-small {
+  width: var(--ga-close-small); height: var(--ga-close-small); min-width: var(--ga-close-small); min-height: var(--ga-close-small);
+  border: 0; border-radius: var(--ga-radius-s); background: none; color: var(--ga-muted); box-shadow: none;
+}
+button.ga-close.is-small:is(:hover, :focus-visible) { background: var(--ga-surface-2); color: var(--ga-text-ink); box-shadow: none; }
 
-/* Every button uses one lettering (--ga-btn-font: the app's Manrope, bold 16 px, as written). */
+/* Every button uses one lettering (--ga-btn-font: the app's Manrope, bold 14 px, as written). */
 /* Every orange (primary) button looks the same, whatever component draws it: one fill, one ink, one lettering
    (docs/GUI_DESIGN.md §4.2). */
 :is(button.ga-btn-primary, .ga-detail-actions .glass-action, .ga-filter-dialog .ga-filter-apply,
@@ -57,10 +63,10 @@ button.ga-close:focus-visible { outline: 2px solid #cc8333; outline-offset: 3px;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; }
 
-/* Primary action: orange, 44 px high, dark text. */
+/* Primary action: orange, dark text. Every button takes its height and side padding from templates/base.css (--ga-btn-h…). */
 button.ga-btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 18px; border: 1px solid #cc8333; border-radius: 8px;
+  height: var(--ga-btn-h); padding: 0 var(--ga-btn-pad); border: 1px solid #cc8333; border-radius: 8px;
   background: #cc8333; color: #140a02; font: var(--ga-btn-font); letter-spacing: var(--ga-btn-track); text-transform: var(--ga-btn-case); box-shadow: none;
   cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease;
 }
@@ -75,7 +81,7 @@ button.ga-btn-primary:disabled { opacity: .45; cursor: not-allowed; }
  */
 button.ga-btn-danger {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 18px; border: 1px solid var(--ga-btn-danger-bg); border-radius: 8px;
+  height: var(--ga-btn-h); padding: 0 var(--ga-btn-pad); border: 1px solid var(--ga-btn-danger-bg); border-radius: 8px;
   background: var(--ga-btn-danger-bg); color: var(--ga-btn-danger-ink);
   font: var(--ga-btn-font); letter-spacing: var(--ga-btn-track); text-transform: var(--ga-btn-case); box-shadow: none;
   cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease;
@@ -85,7 +91,7 @@ button.ga-btn-danger:disabled { opacity: .45; cursor: not-allowed; }
 /* Secondary action: same height and shape as the primary one, quiet glass. */
 button.ga-btn-secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 18px; border: 1px solid var(--ga-btn2-border); border-radius: 8px;
+  height: var(--ga-btn-h); padding: 0 var(--ga-btn-pad); border: 1px solid var(--ga-btn2-border); border-radius: 8px;
   background: var(--ga-btn2-bg); color: var(--ga-btn2-ink); font: var(--ga-btn-font); letter-spacing: var(--ga-btn-track); text-transform: var(--ga-btn-case); cursor: pointer;
 }
 button.ga-btn-secondary:hover:not(:disabled) { background: var(--ga-btn2-bg-hover); }
@@ -121,7 +127,7 @@ button.ga-btn-secondary:disabled { opacity: .45; cursor: not-allowed; }
    Same height and corner radius as the thumbs in the game detail row, same red as the close control. */
 button.ga-back {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
-  height: 54px; min-height: 54px; padding: 0 18px;
+  height: var(--ga-btn-h); min-height: var(--ga-btn-h); padding: 0 var(--ga-btn-pad);
   border: 1px solid #e1898f; border-radius: 5px;
   background: #be4750; color: #fff; box-shadow: 0 0 14px #be475088;
   font: var(--ga-btn-font); letter-spacing: var(--ga-btn-track); text-transform: var(--ga-btn-case); cursor: pointer;
@@ -132,11 +138,11 @@ button.ga-back:focus-visible { outline: 2px solid #cc8333; outline-offset: 3px; 
 /* Danger and frost actions: same shape as the primary one. */
 button.ga-btn-danger, button.ga-btn-frost {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 18px; border-radius: 8px; font: var(--ga-btn-font); letter-spacing: var(--ga-btn-track); text-transform: var(--ga-btn-case); cursor: pointer;
+  height: var(--ga-btn-h); padding: 0 var(--ga-btn-pad); border-radius: 8px; font: var(--ga-btn-font); letter-spacing: var(--ga-btn-track); text-transform: var(--ga-btn-case); cursor: pointer;
 }
 button.ga-btn-frost { border: 1px solid #a5cee9; background: #a5cee9; color: #140a02; }
 button.ga-btn-danger:disabled, button.ga-btn-frost:disabled { opacity: .45; cursor: not-allowed; }
-button.ga-btn-tall { height: 54px; min-height: 54px; }
+button.ga-btn-tall { height: var(--ga-btn-h-tall); min-height: var(--ga-btn-h-tall); }
 button:is(.ga-btn-primary, .ga-btn-secondary, .ga-btn-danger, .ga-btn-frost):focus-visible { outline: 2px solid #cc8333; outline-offset: 3px; }
 
 /* Glass cube (docs/GUI_DESIGN.md §4.14): icon only; lights up and unfolds its name on hover or focus. */

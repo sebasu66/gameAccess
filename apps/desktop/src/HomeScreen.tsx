@@ -54,7 +54,7 @@ function Home({ games, onOpenGame, preferences, onPreference }: HomeProps) {
   </GaScreen>;
   // Game Access es una sola página: su centro de información (GameAccessHub.tsx).
   return <GaScreen id="ga-home" mode="home" title={t(greetingKey())} subtitle={t("homeSubtitle")} className="ga-home-screen">
-    <div className="ga-home-content ga-stack ga-stack-lg"><GameAccessHub /></div>
+    <div className="ga-home-content ga-stack ga-stack-lg"><GameAccessHub games={games} /></div>
   </GaScreen>;
 }
 

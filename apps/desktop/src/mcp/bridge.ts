@@ -12,6 +12,8 @@ import { designTools } from "./designTools";
 import { guideTools } from "./guideTools";
 import { devTools, startDevEvents } from "./devTools";
 import { discoverTools } from "./discoverTools";
+import { setupTools } from "./setupTools";
+import { showcaseTools } from "./showcaseTools";
 import { gameCardTools, libraryTools } from "./libraryTools";
 import { diagnoseTools } from "./diagnoseTools";
 import { parentalTools } from "./parentalTools";
@@ -38,7 +40,7 @@ let started = false;
 export function startMcpBridge(): void {
   if (started || !isTauri()) return;
   started = true;
-  registerTools([...guideTools, ...discoverTools, ...libraryTools, ...gameCardTools, ...accountTools, ...planTools, ...actionTools, ...appearanceTools, ...designTools, ...diagnoseTools, ...parentalTools, ...devTools]);
+  registerTools([...guideTools, ...discoverTools, ...setupTools, ...showcaseTools, ...libraryTools, ...gameCardTools, ...accountTools, ...planTools, ...actionTools, ...appearanceTools, ...designTools, ...diagnoseTools, ...parentalTools, ...devTools]);
   startDevEvents();
   startMcpOnline(answer);
   void listen<McpRequest>("gameaccess:mcp-request", async event => {

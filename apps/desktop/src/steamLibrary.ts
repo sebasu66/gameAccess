@@ -3,6 +3,8 @@ import { libraryMembership } from "./libraryMembership";
 import { libraryScanState, scanLibrary } from "./libraryScan";
 import { getApiBaseUrl } from "./settings";
 import type { CatalogGame } from "./types";
+import { rememberPlayedTraits, saveSteamPlaytime, type Played } from "./steamPlaytime";
+import { markSetup } from "./integration/integrationState";
 
 /** What the Steam Account Manager (apps/launcher/steam_account_manager) reports about the local Steam client. */
 export interface SteamAccountInfo { steam_id64: string; account_id: number; account_name: string; persona_name: string; remembered: boolean; active: boolean; owned_count: number; installed_count: number; private: boolean; error: string }
@@ -12,7 +14,7 @@ export interface SteamSuggestion { steam_id64: string; account_name: string; per
 export interface SteamStatus { found: boolean; path: string; active_id64: string; accounts: SteamAccountInfo[]; suggestions?: SteamSuggestion[]; libraries: string[]; installed_count: number; owned_count: number; owned_fetched_at: number; settings: SteamSettings }
 interface SyncedGame { app_id: number; name: string; owner_name?: string }
 /** `games`: every game of the registered accounts' libraries now (account_registry.py, steam_account_manager). */
-export interface SteamSyncResult { found: boolean; skipped?: boolean; linked: SyncedGame[]; owned: SyncedGame[]; removed?: number[]; games?: number[] }
+export interface SteamSyncResult { found: boolean; skipped?: boolean; linked: SyncedGame[]; owned: SyncedGame[]; removed?: number[]; games?: number[]; playtime?: Record<string, Played> }
 
 const hasTauriRuntime = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -81,6 +83,9 @@ export async function syncSteamLibrary(catalog: CatalogGame[] = [], options: { r
   const api = await getApiBaseUrl().catch(() => "");
   const result = await digitalProcessManager.steamSync(Boolean(options.refresh), Boolean(options.auto), api) as unknown as SteamSyncResult;
   if (result.skipped || !result.found) return result;
+  markSetup("steam");
+  // The hours played of every linked account's games come with the library; the most played ones also get their traits kept.
+  if (saveSteamPlaytime(result.playtime)) void rememberPlayedTraits().catch(() => undefined);
   const byId = new Map(catalog.map(game => [game.app_id ?? game.id, game]));
   const games = [...result.linked, ...result.owned].map(item => byId.get(item.app_id) ?? ({ id: item.app_id, app_id: item.app_id, name: item.name || `Steam ${item.app_id}` } as CatalogGame));
   try { libraryMembership.addMany(games); } catch { /* the library is busy: the next sync adds them */ }

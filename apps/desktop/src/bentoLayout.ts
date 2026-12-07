@@ -204,6 +204,8 @@ export function bentoInWindow<T>(placements: BentoPlacement<T>[], tops: number[]
 
 export interface BentoGroupMark {
   title: string; row: number; count: number;
+  /** A symbol drawn before the title (the genre's), when the group has one. */
+  icon?: string;
   /** First column and columns taken, when the group shares a band with others (absent: the whole width). */
   column?: number; span?: number;
   /** Tracks the group covers, from its label row to its last card row. */
@@ -211,12 +213,17 @@ export interface BentoGroupMark {
 }
 /** A group with so many games that they go in one row running to the right (its cards are not in `placements`). */
 export interface BentoStrip<T> { title: string; row: number; values: T[] }
+/** One group of a grouped grid: its title, what it holds and, optionally, the symbol drawn before the title. */
+export interface BigGroup<T> { title: string; values: T[]; icon?: string }
 export interface BigGroupOptions {
   /** Small groups share a band: side by side, each under its own title, whatever the number of games. */
   pack?: boolean;
   /** From this many games a group becomes one horizontal strip. */
   stripFrom?: number;
-  /** Every group is exactly one row running to the right, however few games it has (the grid by genre). */
+  /**
+   * Every group is exactly one row (the grid by genre): one that does not fit in a line runs to the right as a strip, and the
+   * small ones (a few games) share a row with other small ones, side by side, so no row is left with one or two games.
+   */
   oneRow?: boolean;
 }
 /**
@@ -224,7 +231,7 @@ export interface BigGroupOptions {
  * portraits, `columns` to a line, in the order given. Groups without games are left out. With `pack`, the groups
  * that fit in one line share bands (first fit); with `stripFrom`, the very big ones are a single scrolling strip.
  */
-export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }>, columns: number, options: BigGroupOptions = {}): { placements: BentoPlacement<T>[]; tracks: BentoTrack[]; marks: BentoGroupMark[]; strips: BentoStrip<T>[] } {
+export function bigPictureGroups<T>(groups: Array<BigGroup<T>>, columns: number, options: BigGroupOptions = {}): { placements: BentoPlacement<T>[]; tracks: BentoTrack[]; marks: BentoGroupMark[]; strips: BentoStrip<T>[] } {
   const cols = Math.max(1, Math.floor(columns));
   const stripFrom = Math.max(options.stripFrom ?? Infinity, cols + 1);
   const placements: BentoPlacement<T>[] = [];
@@ -232,7 +239,7 @@ export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }
   const marks: BentoGroupMark[] = [];
   const strips: BentoStrip<T>[] = [];
   let row = 1;
-  type Group = { title: string; values: T[] };
+  type Group = BigGroup<T>;
   // First fit: a group that fits in a line goes into the first open band with room, so the small ones end up side by
   // side even when a bigger group lies between them in the order.
   type Item = { kind: "big"; group: Group } | { kind: "strip"; group: Group } | { kind: "band"; groups: Group[]; used: number };
@@ -240,8 +247,8 @@ export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }
   for (const group of groups) {
     const count = group.values.length;
     if (!count) continue;
-    if (options.oneRow || (options.pack && count >= stripFrom)) { items.push({ kind: "strip", group }); continue; }
-    if (!options.pack || count > cols) { items.push({ kind: "big", group }); continue; }
+    if (count > cols && (options.oneRow || (options.pack && count >= stripFrom))) { items.push({ kind: "strip", group }); continue; }
+    if (!(options.pack || options.oneRow) || count > cols) { items.push({ kind: "big", group }); continue; }
     const open = items.find((item): item is Extract<Item, { kind: "band" }> => item.kind === "band" && item.used + count <= cols);
     if (open) { open.groups.push(group); open.used += count; }
     else items.push({ kind: "band", groups: [group], used: count });
@@ -252,7 +259,7 @@ export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }
       let column = 1;
       for (const group of item.groups) {
         const count = group.values.length;
-        marks.push({ title: group.title, row, count, column, span: count, rows: 4 });
+        marks.push({ title: group.title, icon: group.icon, row, count, column, span: count, rows: 4 });
         group.values.forEach((value, index) => placements.push({ value, kind: "ready", column: column + index, row: row + 1, rowSpan: 3 }));
         column += count;
       }
@@ -261,14 +268,14 @@ export function bigPictureGroups<T>(groups: Array<{ title: string; values: T[] }
     }
     if (item.kind === "strip") {
       tracks.push("label", "row", "row", "row");
-      marks.push({ title: item.group.title, row, count: item.group.values.length, rows: 4 });
+      marks.push({ title: item.group.title, icon: item.group.icon, row, count: item.group.values.length, rows: 4 });
       strips.push({ title: item.group.title, row: row + 1, values: item.group.values });
       row += 4;
       continue;
     }
     const group = item.group;
     const used = Math.ceil(group.values.length / cols) * 3;
-    marks.push({ title: group.title, row, count: group.values.length, rows: 1 + used });
+    marks.push({ title: group.title, icon: group.icon, row, count: group.values.length, rows: 1 + used });
     tracks.push("label");
     row++;
     group.values.forEach((value, index) => placements.push({ value, kind: "ready", column: (index % cols) + 1, row: row + Math.floor(index / cols) * 3, rowSpan: 3 }));

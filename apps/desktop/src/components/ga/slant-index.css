@@ -22,6 +22,10 @@
   transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time);
 }
 .ga-slant[data-open] :is(.ga-slant-intro, .ga-slant-badge, .ga-slant-grid) { opacity: 0; visibility: hidden; }
+/* A paragraph that follows the diagonal: an empty float with the shape of what the first strip takes from it (width, shape and letter size are measured in SlantIndex.tsx). */
+.ga-slant-intro > [data-slant-wrap]::before { content: ""; float: right; width: 100%; height: var(--ga-slant-wrap-h, 0px); shape-outside: var(--ga-slant-wrap-shape, none); }
+/* Its letter may go under the screens' usual minimum so the text keeps the shape (content.css reads `--ga-text-min`). */
+.ga-slant-intro > [data-slant-wrap] { --ga-text-min: var(--ga-slant-wrap-min); }
 /* El logo suelto, en la esquina de abajo a la derecha. */
 .ga-slant-badge { position: absolute; z-index: 3; right: var(--ga-space-3); bottom: var(--ga-space-3); display: grid; place-items: center; pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
 .ga-slant-list { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
@@ -154,7 +158,7 @@
 .ga-slant-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-left: var(--ga-slant-back-gutter); scroll-padding-bottom: var(--ga-slant-foot); }
 .ga-slant-content { padding-bottom: var(--ga-slant-foot); }
 
-/* El lápiz y la edición de las fotos: el lápiz abajo a la izquierda; las herramientas, en lo visible del borde de arriba de cada franja. */
+/* El lápiz y la edición de las fotos: el lápiz abajo a la izquierda; las herramientas, en la ventana del lápiz (Inspector.tsx). */
 .ga-slant-editbar {
   position: absolute; z-index: calc(var(--ga-slant-count) + 3); left: var(--ga-space-4); bottom: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2);
   width: calc(var(--ga-slant-start) + .6 * var(--ga-slant-lean) - 2 * var(--ga-space-4));
@@ -163,8 +167,6 @@
 .ga-slant-paper { display: flex; align-items: center; gap: var(--ga-space-2); }
 .ga-slant-paper input[type="color"] { flex: none; width: var(--ga-palette-swatch); height: var(--ga-palette-swatch); padding: 0; border: 0; background: none; cursor: pointer; }
 .ga-slant-paper-sample { width: var(--ga-palette-chip-w); height: var(--ga-palette-swatch); background: linear-gradient(150deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep))); }
-.ga-slant-tools { position: absolute; z-index: calc(var(--ga-slant-count) + 1); top: var(--ga-space-3); left: calc(var(--ga-slant-lean) + var(--ga-space-3));
-  display: flex; flex-direction: column; gap: var(--ga-space-2); pointer-events: auto; }
 .ga-slant[data-editing] .ga-slant-shape { cursor: grab; touch-action: none; }
 .ga-slant[data-editing] .ga-slant-shape:active { cursor: grabbing; }
 
@@ -193,3 +195,9 @@
 /* La grilla del rincón: nace en la esquina de abajo a la derecha y se evapora hacia adentro, antes de llegar a las franjas. */
 .ga-slant-grid { position: absolute; z-index: 1; right: 0; bottom: 0; width: calc(var(--ga-slant-cell) * 3); height: calc(var(--ga-slant-cell) * 5); pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
 
+
+/* La franja por la que conviene empezar (`beat`): su borde y su foto laten suave (el aviso en palabras lo da el compañero, integration/SetupCompanion.tsx). Solo en la portada. */
+.ga-slant:not([data-open]) .ga-slant-item[data-beat] .ga-slant-edge { background: var(--ga-slant-beat-ink); animation: ga-slant-beat var(--ga-slant-beat-time) ease-in-out infinite; }
+.ga-slant:not([data-open]) .ga-slant-item[data-beat] .ga-slant-shape { animation: ga-slant-glow var(--ga-slant-beat-time) ease-in-out infinite; }
+@keyframes ga-slant-beat { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ga-slant-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }

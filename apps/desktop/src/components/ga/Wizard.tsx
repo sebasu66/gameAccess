@@ -24,6 +24,8 @@ export interface GaWizardProps {
   lead?: ReactNode;
   /** The step cannot be left now (a scan or a move running): close and Escape do nothing. */
   locked?: boolean;
+  /** Its buttons already say how to leave (Cancel): no cross. Escape still calls `onClose`. */
+  noClose?: boolean;
   onClose: () => void;
   /** Left of the button row (Back). */
   back?: ReactNode;
@@ -34,7 +36,7 @@ export interface GaWizardProps {
   className?: string;
 }
 
-export default function GaWizard({ process, steps, step, title, lead, locked = false, onClose, back, actions, children, className }: GaWizardProps) {
+export default function GaWizard({ process, steps, step, title, lead, locked = false, onClose, back, actions, children, className, noClose }: GaWizardProps) {
   const { t } = useI18n();
   // The focus hook re-runs when its callback changes: one stable callback reads the latest state.
   const latest = useRef({ locked, onClose });
@@ -49,7 +51,7 @@ export default function GaWizard({ process, steps, step, title, lead, locked = f
             <span className="ga-wizard-eyebrow">{t("wizardEyebrow", { process, step: step + 1, total: steps.length })}</span>
             <h2 className="ga-wizard-title">{title}</h2>
           </div>
-          <GaClose label={t("close")} disabled={locked} onClick={onClose} />
+          {noClose ? null : <GaClose label={t("close")} disabled={locked} onClick={onClose} />}
         </header>
         <ol className="ga-wizard-steps" aria-label={t("wizardSteps")}>
           {steps.map((name, index) => <li key={name} className={index < step ? "is-done" : index === step ? "is-now" : undefined} aria-current={index === step ? "step" : undefined}>

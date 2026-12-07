@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent, type ReactNode, type WheelEvent } from "react";
-import GaFloat from "./FloatPanel";
-import { GaPropColor, GaPropGroup } from "./Props";
-import { Check, ImagePlus, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import GaInspector from "./Inspector";
+import { GaPropColor, GaPropGroup, GaPropSlider } from "./Props";
+import { Check, Image as ImageIcon, ImagePlus, PanelsTopLeft, RotateCcw } from "lucide-react";
 import { GaEditToggle } from "./EditToggle";
 import "@fontsource/archivo-black/400.css";
 import { useI18n } from "../../i18n";
@@ -9,7 +9,7 @@ import { GaButton } from "./Buttons";
 import { inkFor } from "../../navigation/sceneLook";
 import { ArrowLeft } from "lucide-react";
 import { imageToDataUrl, resetSlantArt, restoreSlant, setSlantArt, setSlantBackground, snapshotSlant, useSlantArt, useSlantBackground, type SlantSnapshot } from "./slantArt";
-import { gsap, useGSAP } from "../../motion/gsap";
+import { useDrawLines } from "../../motion/drawLines";
 import "./slant-index.css";
 
 /** Un color del sabor (`#rrggbb`) leído de la portada, para ofrecerlo en el selector antes de que la persona elija el suyo. */
@@ -35,6 +35,8 @@ export interface GaSlantItem {
   /** El ancho de la columna de lo que lleva: un formulario, un texto para leer o cosas lado a lado. */
   size?: "narrow" | "regular" | "wide";
   content: ReactNode;
+  /** La franja que conviene abrir primero: late suave. */
+  beat?: boolean;
 }
 
 /**
@@ -54,7 +56,9 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
   const edits = useSlantArt();
   const paper = useSlantBackground(artKey) ?? paperDefault;
   const [editing, setEditing] = useState(false);
-  const drag = useRef<{ key: string; x: number; y: number; dx: number; dy: number } | null>(null);
+  // The part being edited: the cover itself (`root`, its background) or one of its strips, picked on screen or in the tree.
+  const [picked, setPicked] = useState("root");
+  const drag = useRef<{ key: string; x: number; y: number; dx: number; dy: number; moved: boolean } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const target = useRef("");
   const editable = Boolean(artKey) && open === null;
@@ -63,10 +67,11 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
   const replace = (key: string, file: File | undefined) => {
     if (file?.type.startsWith("image/")) void imageToDataUrl(file).then(src => setSlantArt(key, { src, dx: 0, dy: 0, zoom: 1 })).catch(() => undefined);
   };
-  const press = (event: PointerEvent<HTMLButtonElement>, key: string) => {
+  const press = (event: PointerEvent<HTMLButtonElement>, key: string, part: string) => {
     if (!editing) return;
+    setPicked(part);
     const edit = placed(key);
-    drag.current = { key, x: event.clientX, y: event.clientY, dx: edit?.dx ?? 0, dy: edit?.dy ?? 0 };
+    drag.current = { key, x: event.clientX, y: event.clientY, dx: edit?.dx ?? 0, dy: edit?.dy ?? 0, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const move = (event: PointerEvent<HTMLButtonElement>) => {
@@ -75,11 +80,15 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
     event.currentTarget.style.setProperty("--ga-glare-x", `${Math.round((event.clientX - at.left) / at.width * 100)}%`);
     event.currentTarget.style.setProperty("--ga-glare-y", `${Math.round((event.clientY - at.top) / at.height * 100)}%`);
     const now = drag.current, box = root.current;
-    if (!now || !box) return;
+    if (!now || !box || (event.clientX === now.x && event.clientY === now.y)) return;
+    now.moved = true;
     setSlantArt(now.key, { dx: now.dx + (event.clientX - now.x) / box.clientWidth * 100, dy: now.dy + (event.clientY - now.y) / box.clientHeight * 100, zoom: placed(now.key)?.zoom ?? 1 }, false);
   };
-  const release = () => { if (drag.current) { setSlantArt(drag.current.key, {}); drag.current = null; } };
-  const zoomBy = (key: string, step: number) => setSlantArt(key, { dx: placed(key)?.dx ?? 0, dy: placed(key)?.dy ?? 0, zoom: Math.min(4, Math.max(.3, (placed(key)?.zoom ?? 1) * step)) });
+  // A tap only selects the strip: saving then would replace the factory placing of its picture with a centred one.
+  const release = () => { if (drag.current?.moved) setSlantArt(drag.current.key, {}); drag.current = null; };
+  /** Where a strip's picture is: the three values travel together, so changing one keeps the factory placing of the others. */
+  const place = (key: string, patch: { dx?: number; dy?: number; zoom?: number }) => setSlantArt(key, { dx: placed(key)?.dx ?? 0, dy: placed(key)?.dy ?? 0, zoom: placed(key)?.zoom ?? 1, ...patch });
+  const zoomBy = (key: string, step: number) => place(key, { zoom: Math.min(4, Math.max(.3, (placed(key)?.zoom ?? 1) * step)) });
   const wheel = (event: WheelEvent<HTMLButtonElement>, key: string) => { if (editing) zoomBy(key, Math.exp(-event.deltaY * .002)); };
   const drop = (event: DragEvent<HTMLButtonElement>, key: string) => {
     if (!editing) return;
@@ -90,10 +99,12 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const shown = items.findIndex(item => item.id === open);
+  const pickedItem = items.find(item => item.id === picked);
+  const pickedKey = pickedItem ? editKey(pickedItem.id) : "";
   const last = useRef<string | null>(null);
   // Editing: what is touched shows at once; «Guardar» keeps it, «Cancelar» (or leaving, or the pencil again) puts back what was there.
   const before = useRef<SlantSnapshot | null>(null);
-  const startEdit = () => { before.current = snapshotSlant(); setEditing(true); };
+  const startEdit = () => { before.current = snapshotSlant(); setPicked("root"); setEditing(true); };
   const saveEdit = () => { before.current = null; setEditing(false); };
   const cancelEdit = () => { if (before.current) restoreSlant(before.current); before.current = null; setEditing(false); };
   useEffect(() => { if (!editable && editing) cancelEdit(); }, [editable]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -128,8 +139,40 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
       el.appendChild(probe);
       const px = (value: string) => { probe.style.width = value; return probe.getBoundingClientRect().width; };
       const w = el.clientWidth, h = el.clientHeight;
-      const m = { start: px("var(--ga-slant-start)"), over: px("var(--ga-slant-over)"), gap: px("var(--ga-slant-gap)"), end: px("var(--ga-slant-end)"), lean: px("min(var(--ga-slant-rise), var(--ga-slant-run))"), top: px("var(--ga-slant-top)"), bottom: px("var(--ga-slant-bottom)"), d1: px("var(--ga-trim-gap-1)"), d2: px("var(--ga-trim-gap-2)"), pad: px("var(--ga-space-4)"), hatch: px("var(--ga-trim-hatch-h)"), hatchAt: px("38cqh") };
+      const m = { start: px("var(--ga-slant-start)"), over: px("var(--ga-slant-over)"), gap: px("var(--ga-slant-gap)"), end: px("var(--ga-slant-end)"), lean: px("min(var(--ga-slant-rise), var(--ga-slant-run))"), top: px("var(--ga-slant-top)"), bottom: px("var(--ga-slant-bottom)"), d1: px("var(--ga-trim-gap-1)"), d2: px("var(--ga-trim-gap-2)"), pad: px("var(--ga-space-4)"), hatch: px("var(--ga-trim-hatch-h)"), hatchAt: px("38cqh"), room: px("var(--ga-space-3)"), least: px("var(--ga-slant-wrap-min)"), keep: px("calc(var(--ga-slant-wrap-keep) * 100px)") / 100 };
       probe.remove();
+      // A paragraph of the introduction marked `data-slant-wrap` takes the shape of the free space beside the first strip: each
+      // line reaches its diagonal, and the letter gets smaller (never under the minimum) until the text ends while the
+      // lines are still wide, so it never turns into a long narrow column.
+      el.querySelectorAll<HTMLElement>(".ga-slant-intro > [data-slant-wrap]").forEach(node => {
+        // The size goes through `--ga-p-size`, the way content.css lets a paragraph differ from the rest (its own rule is `!important`).
+        node.style.removeProperty("--ga-p-size");
+        const holder = node.parentElement!;
+        const style = getComputedStyle(node);
+        const padTop = parseFloat(style.paddingTop);
+        const x = holder.offsetLeft + node.offsetLeft;
+        const y = holder.offsetTop + node.offsetTop + padTop;
+        const height = Math.max(0, h - y - m.pad), run = m.bottom - m.top;
+        const narrow = m.start + m.over + m.gap / 2 - m.room - x;
+        const free = (at: number) => Math.max(0, narrow + m.lean * Math.min(1, Math.max(0, (m.bottom - y - at) / run)));
+        const width = free(0);
+        const turns = [0, m.top - y, m.bottom - y, height].filter(at => at >= 0 && at <= height).sort((a, b) => a - b);
+        const points = [...turns.map(at => `${free(at)}px ${at}px`), `${width}px ${height}px`, `${width}px 0px`];
+        node.style.width = `${width}px`;
+        node.style.setProperty("--ga-slant-wrap-h", `${height}px`);
+        node.style.setProperty("--ga-slant-wrap-shape", `polygon(${points.join(", ")})`);
+        // The lowest the text may end: where a line still has this share of the width of the first one.
+        const climb = m.lean ? (width * m.keep - narrow) / m.lean : 0;
+        const limit = climb > 0 ? Math.min(height, m.bottom - y - climb * run) : height;
+        const text = document.createRange();
+        text.selectNodeContents(node);
+        const ends = () => Math.max(0, ...[...text.getClientRects()].map(line => line.bottom)) - node.getBoundingClientRect().top - padTop;
+        let size = parseFloat(style.fontSize);
+        while (size > m.least && ends() > limit) {
+          size = Math.max(m.least, size - 0.5);
+          node.style.setProperty("--ga-p-size", `${size}px`);
+        }
+      });
       const shape = (x: number) => `M${x + m.lean} 0V${m.top}L${x} ${m.bottom}V${h}`;
       const left = (d: number) => m.start + m.over + m.gap / 2 - d;
       const right = (d: number) => w - m.end - m.gap / 2 - m.lean + d;
@@ -146,49 +189,53 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    return () => observer.disconnect();
+    // The title above a wrapped paragraph decides at which height that paragraph starts.
+    el.querySelectorAll(".ga-slant-intro > :not([data-slant-wrap])").forEach(node => observer.observe(node));
+    // Another language or a late font changes how much room the wrapped text takes.
+    const words = new MutationObserver(measure);
+    el.querySelectorAll(".ga-slant-intro > [data-slant-wrap]").forEach(node => words.observe(node, { childList: true, characterData: true, subtree: true }));
+    void document.fonts?.ready.then(() => { if (el.isConnected) measure(); });
+    return () => { observer.disconnect(); words.disconnect(); };
   }, []);
 
-  // Todo lo que es dibujo se traza al cargar la portada, como el bosquejo del portón: cada línea de principio a fin, en el orden de sus nodos.
-  const drawn = useRef(false);
-  useGSAP(() => {
-    const el = root.current;
-    if (!el || !trim || drawn.current) return;
-    drawn.current = true;
-    const strokes = el.querySelectorAll<SVGGeometryElement>(".ga-slant-trim path, .ga-slant-trim line");
-    const lines = el.querySelectorAll<SVGLineElement>(".ga-slant-grid line");
-    const tl = gsap.timeline({ delay: 0.4, defaults: { ease: "power1.inOut" } });
-    tl.fromTo(strokes, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, stagger: { amount: 0.5 }, clearProps: "strokeDasharray,strokeDashoffset" }, 0);
-    // Se traza una sola vez y sin foco no se corta a medias: termina y queda a la vista.
-    tl.fromTo(lines, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, stagger: { amount: 0.6, from: "end" }, clearProps: "strokeDasharray,strokeDashoffset" }, 0.2);
-  }, { scope: root, dependencies: [trim !== null] });
+  // The structure lines (mouldings, grilles, grid) draw themselves when the page is entered.
+  useDrawLines(root, trim !== null);
 
   return <div ref={root} className="ga-slant" data-open={shown >= 0 || undefined} data-editing={editing || undefined} data-ink={paper ? inkFor(paper) : undefined} style={{ "--ga-slant-count": items.length, "--ga-slant-bg-from": paper?.from, "--ga-slant-bg-to": paper?.to } as CSSProperties}>
     {/* Las molduras: líneas finas que acompañan el contorno de las franjas (las de la punta de cada lado) y un rayado, como los paneles de un equipo. */}
     {trim ? <svg className="ga-slant-trim" viewBox={`0 0 ${trim.w} ${trim.h}`} aria-hidden="true">
-      {trim.paths.map((d, n) => <path key={n} d={d} pathLength={1} data-soft={n % 2 ? "" : undefined} />)}
-      {trim.hatch.map(([x1, y1, x2, y2], n) => <line key={n} x1={x1} y1={y1} x2={x2} y2={y2} pathLength={1} />)}
+      {trim.paths.map((d, n) => <path key={n} d={d} pathLength={1} data-draw="1" data-soft={n % 2 ? "" : undefined} />)}
+      {trim.hatch.map(([x1, y1, x2, y2], n) => <line key={n} x1={x1} y1={y1} x2={x2} y2={y2} pathLength={1} data-draw="2" />)}
     </svg> : null}
     <header className="ga-slant-intro">{intro}</header>
     {badge ? <svg className="ga-slant-grid" viewBox="0 0 300 500" preserveAspectRatio="none" aria-hidden="true">
-      {Array.from({ length: 4 }, (_, n) => <line key={`v${n}`} x1={n * 100} y1="0" x2={n * 100} y2="500" pathLength={1} />)}
-      {Array.from({ length: 6 }, (_, n) => <line key={`h${n}`} x1="0" y1={n * 100} x2="300" y2={n * 100} pathLength={1} />)}
+      {Array.from({ length: 4 }, (_, n) => <line key={`v${n}`} x1={n * 100} y1="0" x2={n * 100} y2="500" pathLength={1} data-draw="2" />)}
+      {Array.from({ length: 6 }, (_, n) => <line key={`h${n}`} x1="0" y1={n * 100} x2="300" y2={n * 100} pathLength={1} data-draw="2" />)}
     </svg> : null}
     {badge ? <div className="ga-slant-badge" aria-hidden="true">{badge}</div> : null}
     {editable ? <div className="ga-slant-editbar">
       <GaEditToggle editing={editing} hint={t(editing ? "slantEditHint" : "slantEdit")} onToggle={() => (editing ? cancelEdit() : startEdit())} />
-      {editing ? <GaFloat id="slant-edit" variant="inspector" title={t("slantBackground")} lead={t("slantEditHint")} onClose={cancelEdit}
+      {editing ? <GaInspector id="slant-edit" noClose selected={picked} onSelect={setPicked} onClose={cancelEdit}
+        nodes={[{ id: "root", label: t("slantCover"), icon: <PanelsTopLeft size={14} aria-hidden="true" />, children: items.map(item => ({ id: item.id, label: item.title, icon: <ImageIcon size={14} aria-hidden="true" /> })) }]}
         foot={<>
           <GaButton onClick={cancelEdit}>{t("editCancel")}</GaButton>
           <GaButton variant="primary" icon={<Check size={16} aria-hidden="true" />} onClick={saveEdit}>{t("editSave")}</GaButton>
         </>}>
-        <GaPropGroup title={t("slantBackground")}>
-          {(["from", "to"] as const).map(side => <GaPropColor key={side} label={`${t("slantBackground")} (${side === "from" ? 1 : 2})`}
+        {pickedItem ? <GaPropGroup key={pickedItem.id} title={t("slantImage")}>
+          <GaPropSlider label={t("slantZoom")} min={30} max={400} step={5} value={Math.round((placed(pickedKey)?.zoom ?? 1) * 100)} onChange={zoom => place(pickedKey, { zoom: zoom / 100 })} />
+          <GaPropSlider label={t("slantMoveX")} min={-100} max={100} step={1} value={Math.round(placed(pickedKey)?.dx ?? 0)} onChange={dx => place(pickedKey, { dx })} />
+          <GaPropSlider label={t("slantMoveY")} min={-100} max={100} step={1} value={Math.round(placed(pickedKey)?.dy ?? 0)} onChange={dy => place(pickedKey, { dy })} />
+          <GaButton icon={<ImagePlus size={16} aria-hidden="true" />} onClick={() => { target.current = pickedKey; picker.current?.click(); }}>{t("slantChangeImage")}</GaButton>
+          {edits[pickedKey] ? <GaButton icon={<RotateCcw size={16} aria-hidden="true" />} onClick={() => resetSlantArt(pickedKey)}>{t("slantResetImage")}</GaButton> : null}
+          <p className="ga-hint">{t("slantEditHint")}</p>
+        </GaPropGroup> : <GaPropGroup key="root" title={t("slantBackground")}>
+          {(["from", "to"] as const).map(side => <GaPropColor key={side} label={t(side === "from" ? "slantColorTop" : "slantColorBottom")}
             value={paper?.[side] ?? cssColor(root.current, side === "from" ? "--ga-slant-paper" : "--ga-slant-paper-deep")}
             onChange={value => setSlantBackground(artKey!, { from: paper?.from ?? cssColor(root.current, "--ga-slant-paper"), to: paper?.to ?? cssColor(root.current, "--ga-slant-paper-deep"), [side]: value })} />)}
-          {paper ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantBackgroundReset")} title={t("slantBackgroundReset")} onClick={() => setSlantBackground(artKey!, null)} /> : null}
-        </GaPropGroup>
-      </GaFloat> : null}
+          {paper ? <GaButton icon={<RotateCcw size={16} aria-hidden="true" />} onClick={() => setSlantBackground(artKey!, null)}>{t("slantBackgroundReset")}</GaButton> : null}
+          <p className="ga-hint">{t("slantPickHint")}</p>
+        </GaPropGroup>}
+      </GaInspector> : null}
       <input ref={picker} type="file" accept="image/*" hidden onChange={event => { replace(target.current, event.target.files?.[0]); event.target.value = ""; }} />
     </div> : null}
     <ul className="ga-slant-list">
@@ -199,13 +246,13 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
         const mine = artKey ? edits[key] : undefined;
         const edit = artKey ? placed(key) : undefined;
         const art = mine?.src ?? item.art;
-        return <li key={item.id} className="ga-slant-item" data-section={item.id} data-open={on || undefined}
+        return <li key={item.id} className="ga-slant-item" data-section={item.id} data-picked={(editing && picked === item.id) || undefined} data-open={on || undefined} data-beat={item.beat ? true : undefined}
           style={{ "--ga-slant-i": index, "--ga-slant-art-x": item.artFocus ?? "50% 50%", "--ga-slant-art-dx": `${edit?.dx ?? 0}cqw`, "--ga-slant-art-dy": `${edit?.dy ?? 0}cqh`, "--ga-slant-art-zoom": edit?.zoom ?? 1, "--ga-slant-after": shown >= 0 && index > shown ? 1 : 0, "--ga-slant-tint": item.tint } as CSSProperties}>
           {/* La sombra va en la capa: puesta en el botón, su propio recorte se la comería. */}
           <span className="ga-slant-layer">
             <button type="button" className="ga-slant-shape" data-art={art ? true : undefined} aria-expanded={on} tabIndex={on ? -1 : undefined}
-              aria-label={item.title} aria-describedby={`${id}-${item.id}`} onClick={() => { if (!editing) onOpen(item.id); }}
-              onPointerDown={event => press(event, key)} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
+              aria-label={item.title} aria-describedby={`${id}-${item.id}`} onClick={() => { if (editing) setPicked(item.id); else onOpen(item.id); }}
+              onPointerDown={event => press(event, key, item.id)} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
               onWheel={event => wheel(event, key)} onDragOver={event => { if (editing) event.preventDefault(); }} onDrop={event => drop(event, key)}>
               {art ? <span className="ga-slant-art"><img className="ga-slant-pic" src={art} alt="" draggable={false} /></span> : null}
               <span className="ga-slant-shade" />
@@ -223,12 +270,6 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
               </span>
             </button>
           </span>
-          {editing ? <span className="ga-slant-tools">
-            <GaButton icon={<ImagePlus size={18} aria-hidden="true" />} aria-label={t("slantChangeImage")} title={t("slantChangeImage")} onClick={() => { target.current = key; picker.current?.click(); }} />
-            <GaButton icon={<ZoomOut size={18} aria-hidden="true" />} aria-label={t("slantZoomOut")} title={t("slantZoomOut")} onClick={() => zoomBy(key, 1 / 1.15)} />
-            <GaButton icon={<ZoomIn size={18} aria-hidden="true" />} aria-label={t("slantZoomIn")} title={t("slantZoomIn")} onClick={() => zoomBy(key, 1.15)} />
-            {mine ? <GaButton icon={<RotateCcw size={18} aria-hidden="true" />} aria-label={t("slantResetImage")} title={t("slantResetImage")} onClick={() => resetSlantArt(key)} /> : null}
-          </span> : null}
           {on ? <section ref={panel} className="ga-slant-panel" data-size={item.size ?? "regular"} aria-labelledby={`${id}-heading`} tabIndex={-1}>
             <h2 className="ga-visually-hidden" id={`${id}-heading`}>{item.title}</h2>
             {/* Esto no es un diálogo sino una página dentro de la portada: se vuelve a ella con «Volver», no con una cruz. */}

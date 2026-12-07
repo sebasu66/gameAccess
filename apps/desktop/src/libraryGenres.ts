@@ -91,6 +91,25 @@ export function genreLabel(id: string): string {
   return concept ? translate(`genre_${concept.id}` as TranslationKey) : UNMAPPED.get(id) ?? id.replace(/_/g, " ");
 }
 
+/**
+ * THE one door for a genre text of any source (catalog, Steam, a saved trait, an AI answer): what it is (`id`, to compare),
+ * what is stored (`stored`, Steam's English, to query the catalog or tell the AI) and what the player reads (`label`, in
+ * the app's language). A screen that shows or compares a genre goes through here (or `genreLabels` for a whole list) and
+ * never prints or compares the raw text. Null when the value is not a genre.
+ */
+export function genreView(raw: string | null | undefined): { id: string; stored: string; label: string } | null {
+  const id = genreConceptId(raw);
+  return id === null ? null : { id, stored: genreStoredName(id), label: genreLabel(id) };
+}
+
+/** The genres that have a white symbol in public/ga/generos (named by the concept id). */
+const ICON_IDS = new Set(["action", "adventure", "arcade", "card_and_board", "casual", "early_access", "fantasy", "fighting", "free_to_play", "hack_and_slash", "horror", "indie", "massively_multiplayer", "metroidvania", "moba", "music", "mystery", "open_world", "platformer", "point_and_click", "puzzle", "racing", "real_time_strategy", "roguelike", "rpg", "sandbox", "sci_fi", "shooter", "simulation", "sports", "stealth", "strategy", "survival", "tactical", "turn_based_strategy", "visual_novel"]);
+
+/** The symbol of a genre concept (a white PNG), or null when it has none: every screen that draws a genre's symbol asks here. */
+export function genreIcon(id: string | null | undefined): string | null {
+  return id && ICON_IDS.has(id) ? `/ga/generos/${id}.png` : null;
+}
+
 /** A game's genres as they are shown, whatever language they came in. */
 export function genreLabels(values: readonly string[] | null | undefined): string[] {
   return genreConceptIds(values).map(genreLabel);

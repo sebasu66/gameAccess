@@ -8,6 +8,10 @@ for (const key of ["navModeGameAccess", "navAlphabetical", "navManager", "navGen
 for (const key of ["lookPalette_original", "lookGradient_coral", "lookOriginal", "lookWordFontOriginal", "detailTabCoop", "ratingMetacritic", "colMosaicOn"]) SAME_VALUE_ALLOWED.add(key);
 // "OpenRouter" es el nombre del proveedor de IA: se escribe igual en los dos idiomas.
 SAME_VALUE_ALLOWED.add("aiSettingsTitle");
+// "Color" se escribe igual en los dos idiomas.
+SAME_VALUE_ALLOWED.add("showcaseColor");
+// Marcas, siglas, unidades y cifras que se escriben igual en español e inglés.
+for (const key of ["colGridPickButton", "colSliderLogo", "colSliderParallax", "colIntroTarget_banner", "spaceFreeShortItem", "spacePlayedNone", "spacePlayedDays", "spaceKindNvme", "spaceKindSsd", "actApp", "tasteAxisRpg", "playMode_online", "playMode_local", "playMode_mmo", "playMode_pvp", "aiReportSteam", "smartGhostYear"]) SAME_VALUE_ALLOWED.add(key);
 
 const esKeys = Object.keys(es);
 const enKeys = Object.keys(en);

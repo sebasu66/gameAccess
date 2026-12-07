@@ -4,7 +4,7 @@
  */
 const files = import.meta.glob("../../assets/iconos/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
-export type SectionIconName = "faq" | "novedades" | "soporte" | "cuenta" | "suscripcion" | "ayuda";
+export type SectionIconName = "faq" | "novedades" | "soporte" | "cuenta" | "suscripcion" | "ayuda" | "integracion";
 
 export const sectionIcon = (name: SectionIconName): string | undefined =>
   Object.entries(files).find(([path]) => path.split("/").pop()!.replace(/\.\w+$/, "") === name)?.[1];

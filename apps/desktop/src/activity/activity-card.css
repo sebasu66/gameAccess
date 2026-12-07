@@ -77,15 +77,8 @@
   color: var(--ga-white); font: 700 var(--ga-note-title)/1.15 var(--ga-text-family);
 }
 .ga-note-head time { flex: none; color: var(--ga-muted); font: 500 var(--ga-note-time)/1.15 var(--ga-text-family); }
-.ga-note-close {
-  flex: none; align-self: center; display: grid; place-items: center;
-  width: var(--ga-note-close); height: var(--ga-note-close); margin-right: calc(-1 * var(--ga-space-1));
-  padding: 0; cursor: pointer; border: 0; border-radius: var(--ga-radius-m);
-  background: transparent; color: var(--ga-muted);
-  opacity: var(--ga-note-close-rest); transition: opacity var(--ga-hive-time), color var(--ga-hive-time);
-}
+button.ga-close.is-small.ga-note-close { margin-right: calc(-1 * var(--ga-space-1)); opacity: var(--ga-note-close-rest); transition: opacity var(--ga-hive-time), color var(--ga-hive-time); }
 .ga-note:hover .ga-note-close, .ga-note-close:focus-visible { opacity: 1; }
-.ga-note-close:hover, .ga-note-close:focus-visible { color: var(--ga-white); background: var(--ga-nav-status-hover); outline: none; }
 
 /*
  * El texto: en la pila de arriba a la derecha, **tres renglones y puntos suspensivos**, porque un aviso que pasa

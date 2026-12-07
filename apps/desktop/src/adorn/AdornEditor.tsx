@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import "../collections/collection-editor.css";
 import type { Adorn } from "./adorn";
 import AdornLayers from "./AdornLayers";
+import "../components/ga/inspector.css";
 
 /**
  * El panel del adorno: la lista de elementos (de cerca a lejos) y los controles del elegido. Todo se ve al instante en
@@ -13,7 +14,7 @@ export default function AdornEditor({ title, adorn, selected, error, onSelect, o
   onSelect: (id: string | null) => void; onChange: (next: Adorn) => void; onClose: () => void;
 }) {
   const { t } = useI18n();
-  return <GaFloat id="adorn-editor" title={title} lead={t("adornLead")} onClose={onClose}>
+  return <GaFloat id="adorn-editor" variant="inspector" title={title} lead={t("adornLead")} onClose={onClose}>
     <AdornLayers adorn={adorn} selected={selected} onSelect={onSelect} onChange={onChange} />
     <div className="ga-adorn-fields">
       <label className="ga-path-control"><span>{t("adornFocus")}</span>

@@ -272,6 +272,9 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
 .ga-sheet-tabs .steam-rich-text li { padding: var(--ga-sheet-row-pad) 0; border-bottom: var(--ga-sheet-line-w) solid var(--ga-sheet-rule); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
 .ga-sheet-tabs .steam-rich-text strong { color: var(--ga-sheet-ink); font-weight: inherit; }
 .ga-sheet-tabs .steam-rich-text > strong:first-child, .ga-sheet-tabs .steam-rich-text br { display: none; }
+/* The description keeps its line breaks, and its paragraphs (sanitizeSteamRichHtml) are separated like the parts of any column. */
+.ga-sheet-tabs .ga-sheet-col.is-text .steam-rich-text br { display: inline; }
+.ga-sheet-tabs .ga-sheet-col.is-text .steam-rich-text > * + * { margin-top: var(--ga-sheet-body-gap); }
 .ga-sheet-checks { display: grid; gap: var(--ga-sheet-row-pad); margin: 0; padding: 0; list-style: none; }
 .ga-sheet-checks li { display: flex; align-items: center; gap: var(--ga-sheet-head-gap); color: var(--ga-detail-wide-ink); font: var(--ga-sheet-body-font); }
 .ga-sheet-checks svg { flex: none; width: var(--ga-sheet-check); height: var(--ga-sheet-check); padding: var(--ga-sheet-check-pad); border-radius: 50%; background: var(--ga-sheet-ink); color: var(--ga-detail-wide-void); stroke-width: 3.5; }

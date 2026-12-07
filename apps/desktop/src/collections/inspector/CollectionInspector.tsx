@@ -7,9 +7,9 @@ import DesignFile from "./DesignFile";
 import { usePicturePicker } from "../../adorn/PictureField";
 import AppDialog from "../../AppDialog";
 import { GaButton } from "../../components/ga/Buttons";
-import GaFloat from "../../components/ga/FloatPanel";
+import GaInspector from "../../components/ga/Inspector";
 import { GaPropColor, GaPropGroup, GaPropRow, GaPropSelect, GaPropSlider, GaPropTool, GaPropToggle } from "../../components/ga/Props";
-import GaTree, { type GaTreeNode } from "../../components/ga/Tree";
+import type { GaTreeNode } from "../../components/ga/Tree";
 import { useI18n, type TranslationKey } from "../../i18n";
 import { selectNavigationSection } from "../../navigation/navigationSelection";
 import { withPageTransition } from "../../navigation/pageTransition";
@@ -28,7 +28,6 @@ import {
   COLLECTION_ART_MAX, DEFAULT_GRID, GRID_ORDERS, GRID_SIZES, LAYOUT_RULES, deleteCollection, gameKey, mosaicOf, openCollectionEditor, openCollectionStudio,
   renameCollection, setCollectionGames, setCollectionGrid, setCollectionHome, setCollectionMosaic, setMosaicFrame, useCollections, type Collection, type MosaicPart,
 } from "../collections";
-import "../../components/ga/inspector.css";
 
 type FramePart = Exclude<MosaicPart, "grid">;
 const FRAMES: readonly FramePart[] = ["banner", "left", "right"];
@@ -139,92 +138,84 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
   const picked = collection.games.filter(key => available.has(key));
   const grid = collection.grid ?? DEFAULT_GRID;
   const saveMosaic = (next: typeof mosaic) => { if (!setCollectionMosaic(id, next)) tooBig(); };
-  const title = node === "root" ? collection.name : node === "grid" ? t("colWidgetGrid") : layer ? layerName(layer, t) : part && part !== "grid" ? t(FRAME_LABEL[part]) : "";
-  const icon = node === "root" ? <Folder size={14} aria-hidden="true" /> : node === "grid" ? <LayoutGrid size={14} aria-hidden="true" /> : layer ? layerIcon(layer.kind) : part && part !== "grid" ? FRAME_ICON[part] : null;
   const kindLabel = layer ? t(KIND[layer.kind]) : "";
 
   // Back to Play › Grid, chosen in the menu too: the page that was open no longer exists.
   const remove = () => { withPageTransition(() => { selectNavigationSection("play", "all"); deleteCollection(id); }); openCollectionEditor(null); openCollectionStudio(null); onClose(); };
 
   return <>
-    <GaFloat id="col-inspector" variant="inspector" place={spot} title={t("colInspector")} lead={wizard?.lead} foot={wizard?.foot} onClose={onClose}>
-      {gridPicture.input}
-      <div className="ga-insp-tree">
-        <GaTree nodes={tree} selected={node} onSelect={onNode} onToggle={toggle} onMove={moveChild} label={t("colInspectorTree")} showLabel={t("adornShown")} hideLabel={t("adornHidden")} />
-      </div>
-      <div className="ga-insp-tools" role="toolbar" aria-label={t("colInspectorChildren")}>
+    <GaInspector id="col-inspector" place={spot} lead={wizard?.lead} foot={wizard?.foot} onClose={onClose}
+      nodes={tree} selected={node} onSelect={onNode} onToggle={toggle} onMove={moveChild} treeLabel={t("colInspectorTree")} note={kindLabel || undefined}
+      tools={<div className="ga-insp-tools" role="toolbar" aria-label={t("colInspectorChildren")}>
         <span className="ga-insp-children">{part && part !== "grid" ? t("colInspectorChildrenOf", { part: t(FRAME_LABEL[part]) }) : t("colInspectorChildrenNone")}</span>
         {part && part !== "grid" ? <AddChildMenu target={t(FRAME_LABEL[part])} onPick={kind => addChild(part, kind)} /> : null}
         {layer && part && part !== "grid" ? <>
           <GaPropTool icon={<Copy size={14} aria-hidden="true" />} label={t("adornCopy")} onClick={() => duplicate(part, layer)} />
           <GaPropTool icon={<Trash2 size={14} aria-hidden="true" />} label={t("adornRemove")} onClick={() => { saveFrame(part, { ...mosaic[part], adorn: { ...mosaic[part].adorn, layers: mosaic[part].adorn.layers.filter(item => item.id !== layer.id) } }); onNode(part); }} />
         </> : null}
-      </div>
+      </div>}>
+      {gridPicture.input}
+      {error ? <p className="ga-status is-error ga-insp-error" role="alert">{error}</p> : null}
 
-      <div className="ga-insp-props">
-        {error ? <p className="ga-status is-error ga-insp-error" role="alert">{error}</p> : null}
-        <div className="ga-insp-title">{icon}<span>{title}</span>{layer ? <small className="ga-hint">{kindLabel}</small> : null}</div>
+      {node === "root" ? <div className="ga-insp-section">
+        <GaPropRow label={t("colWizNameLabel")}>
+          <input type="text" value={collection.name} maxLength={60} onChange={event => { if (event.target.value.trim()) renameCollection(id, event.target.value); }} />
+        </GaPropRow>
+        <GaPropToggle label={t("colHome")} checked={collection.home === true} onChange={on => setCollectionHome(id, on)} />
+        <p className="ga-hint">{t("colHomeHint")}</p>
+        {hidden.length ? <p className="ga-status is-warn">{t("colGamesHidden", { n: hidden.length })}</p> : null}
+        <DesignFile id={id} />
+        <CollectionCovers collection={collection} games={games} />
+        {mosaic ? <IntroEditor mosaic={mosaic} onChange={saveMosaic} /> : null}
+        {!wizard ? <GaButton variant="danger" icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => setAsking(true)}>{t("colWizDelete")}</GaButton> : null}
+      </div> : null}
 
-        {node === "root" ? <div className="ga-insp-section">
-          <GaPropRow label={t("colWizNameLabel")}>
-            <input type="text" value={collection.name} maxLength={60} onChange={event => { if (event.target.value.trim()) renameCollection(id, event.target.value); }} />
-          </GaPropRow>
-          <GaPropToggle label={t("colHome")} checked={collection.home === true} onChange={on => setCollectionHome(id, on)} />
-          <p className="ga-hint">{t("colHomeHint")}</p>
-          {hidden.length ? <p className="ga-status is-warn">{t("colGamesHidden", { n: hidden.length })}</p> : null}
-          <DesignFile id={id} />
-          <CollectionCovers collection={collection} games={games} />
-          {mosaic ? <IntroEditor mosaic={mosaic} onChange={saveMosaic} /> : null}
-          {!wizard ? <GaButton variant="danger" icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => setAsking(true)}>{t("colWizDelete")}</GaButton> : null}
-        </div> : null}
+      {frame && part && part !== "grid" && !layer ? <>
+        <GaPropGroup title={t("colFrameGroup")}>
+          <GaPropToggle label={t("colMosaicOn")} checked={frame.on} onChange={on => saveFrame(part, { ...frame, on })} />
+          <GaPropSlider label={t(part === "banner" ? "colFrameHeight" : "colFrameWidth")} min={FRAME_SIZE[part === "banner" ? "banner" : "side"].min} max={FRAME_SIZE[part === "banner" ? "banner" : "side"].max} step={1}
+            value={frame.size} onChange={size => saveFrame(part, { ...frame, size })} />
+          {part !== "banner" ? <GaPropToggle label={t("colFrameBleed")} checked={frame.bleed === true} onChange={bleed => saveFrame(part, { ...frame, bleed })} /> : null}
+          <GaPropSelect label={t("colFrameFadeEdge")} value={frame.fadeEdge ?? (part === "banner" ? "bottom" : part === "right" ? "left" : "right")} onChange={fadeEdge => saveFrame(part, { ...frame, fadeEdge })}
+            options={FADE_EDGES.map(value => ({ value, label: t(`colFadeEdge_${value}` as const) }))} />
+          <GaPropSlider label={t("colFrameFade")} min={0} max={100} step={5} value={frame.fade ?? 0} onChange={fade => saveFrame(part, { ...frame, fade })} />
+          <GaPropToggle label={t("colFrameBorder")} checked={frame.border.show} onChange={show => saveFrame(part, { ...frame, border: { ...frame.border, show } })} />
+          {frame.border.show ? <>
+            <GaPropColor label={t("adornColor")} value={frame.border.color} onChange={color => saveFrame(part, { ...frame, border: { ...frame.border, color } })} />
+            <GaPropSlider label={t("colFrameBorderWidth")} min={1} max={12} step={1} value={frame.border.width} onChange={width => saveFrame(part, { ...frame, border: { ...frame.border, width } })} />
+          </> : null}
+        </GaPropGroup>
+        <GaPropGroup title={t("colPropBg")}><BackgroundFields bg={frame.bg} onChange={bg => saveFrame(part, { ...frame, bg })} /></GaPropGroup>
+        {!frame.adorn.layers.length ? <div className="ga-insp-section"><p className="ga-hint">{t("colInspectorEmpty")}</p></div> : null}
+      </> : null}
 
-        {frame && part && part !== "grid" && !layer ? <>
-          <GaPropGroup title={t("colFrameGroup")}>
-            <GaPropToggle label={t("colMosaicOn")} checked={frame.on} onChange={on => saveFrame(part, { ...frame, on })} />
-            <GaPropSlider label={t(part === "banner" ? "colFrameHeight" : "colFrameWidth")} min={FRAME_SIZE[part === "banner" ? "banner" : "side"].min} max={FRAME_SIZE[part === "banner" ? "banner" : "side"].max} step={1}
-              value={frame.size} onChange={size => saveFrame(part, { ...frame, size })} />
-            {part !== "banner" ? <GaPropToggle label={t("colFrameBleed")} checked={frame.bleed === true} onChange={bleed => saveFrame(part, { ...frame, bleed })} /> : null}
-            <GaPropSelect label={t("colFrameFadeEdge")} value={frame.fadeEdge ?? (part === "banner" ? "bottom" : part === "right" ? "left" : "right")} onChange={fadeEdge => saveFrame(part, { ...frame, fadeEdge })}
-              options={FADE_EDGES.map(value => ({ value, label: t(`colFadeEdge_${value}` as const) }))} />
-            <GaPropSlider label={t("colFrameFade")} min={0} max={100} step={5} value={frame.fade ?? 0} onChange={fade => saveFrame(part, { ...frame, fade })} />
-            <GaPropToggle label={t("colFrameBorder")} checked={frame.border.show} onChange={show => saveFrame(part, { ...frame, border: { ...frame.border, show } })} />
-            {frame.border.show ? <>
-              <GaPropColor label={t("adornColor")} value={frame.border.color} onChange={color => saveFrame(part, { ...frame, border: { ...frame.border, color } })} />
-              <GaPropSlider label={t("colFrameBorderWidth")} min={1} max={12} step={1} value={frame.border.width} onChange={width => saveFrame(part, { ...frame, border: { ...frame.border, width } })} />
-            </> : null}
-          </GaPropGroup>
-          <GaPropGroup title={t("colPropBg")}><BackgroundFields bg={frame.bg} onChange={bg => saveFrame(part, { ...frame, bg })} /></GaPropGroup>
-          {!frame.adorn.layers.length ? <div className="ga-insp-section"><p className="ga-hint">{t("colInspectorEmpty")}</p></div> : null}
-        </> : null}
+      {layer ? <LayerGroups layer={layer} onChange={changeLayer} /> : null}
 
-        {layer ? <LayerGroups layer={layer} onChange={changeLayer} /> : null}
-
-        {node === "grid" ? <>
-          <GaPropGroup title={t("colSliderGroup")}>
-            <GaPropSelect label={t("colSliderView")} value={mosaic.grid.view ?? "grid"} onChange={view => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, view, slider: readSlider(view === (mosaic.grid.view ?? "grid") ? mosaic.grid.slider : undefined, view) } })}
-              options={GRID_VIEWS.map(value => ({ value, label: t(`colSliderView_${value}` as TranslationKey) }))} />
-            {mosaic.grid.slider && mosaic.grid.view && mosaic.grid.view !== "grid" ? <SliderFields slider={mosaic.grid.slider} games={games.filter(game => collection.games.includes(gameKey(game)))} onChange={slider => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, slider } })} /> : null}
-          </GaPropGroup>
-          <GaPropGroup title={t("colInspectorLayout")}>
-            <GaPropSelect label={t("colMosaicGridKind")} value={mosaic.grid.kind} onChange={kind => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, kind } })}
-              options={[{ value: "regular", label: t("colMosaicKindRegular") }, { value: "event", label: t("colMosaicKindEvent") }]} />
-            <GaPropSelect label={t("colGridOrder")} value={grid.order} onChange={order => setCollectionGrid(id, { ...grid, order })}
-              options={GRID_ORDERS.map(value => ({ value, label: t(value === "added" ? "colGridOrderAdded" : value === "az" ? "colGridOrderAz" : "colGridOrderZa") }))} />
-            <GaPropSelect label={t("colGridSize")} value={grid.size} onChange={size => setCollectionGrid(id, { ...grid, size })}
-              options={GRID_SIZES.map(value => ({ value, label: t(value === "s" ? "colGridSizeS" : value === "m" ? "colGridSizeM" : "colGridSizeL") }))} />
-          </GaPropGroup>
-          <GaPropGroup title={t("colMosaicBg")}>
-            <GaPropSelect label={t("colBgType")} value={mosaic.grid.bg} onChange={bg => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, bg } })}
-              options={[{ value: "none", label: t("colMosaicBgNone") }, { value: "game", label: t("colMosaicBgGame") }, { value: "image", label: t("colMosaicBgImage") }]} />
-            {mosaic.grid.bg === "image" ? <GaPropTool icon={<ImageIcon size={14} aria-hidden="true" />} label={t(mosaic.grid.art ? "colEditArtChange" : "colEditArtPick")} onClick={gridPicture.pick} /> : null}
-            {mosaic.grid.bg === "image" ? <GaPropTool icon={<ImageIcon size={14} aria-hidden="true" />} label={t("colGridPickButton")} onClick={gridPicture.steamGrid} /> : null}
-          </GaPropGroup>
-          <GaPropGroup title={t("colPropGames")}>
-            <CollectionPicker games={games} selected={picked} onChange={next => setCollectionGames(id, [...next, ...hidden])} min={rules.min} max={rules.max} />
-          </GaPropGroup>
-        </> : null}
-      </div>
-    </GaFloat>
+      {node === "grid" ? <>
+        <GaPropGroup title={t("colSliderGroup")}>
+          <GaPropSelect label={t("colSliderView")} value={mosaic.grid.view ?? "grid"} onChange={view => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, view, slider: readSlider(view === (mosaic.grid.view ?? "grid") ? mosaic.grid.slider : undefined, view) } })}
+            options={GRID_VIEWS.map(value => ({ value, label: t(`colSliderView_${value}` as TranslationKey) }))} />
+          {mosaic.grid.slider && mosaic.grid.view && mosaic.grid.view !== "grid" ? <SliderFields slider={mosaic.grid.slider} games={games.filter(game => collection.games.includes(gameKey(game)))} onChange={slider => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, slider } })} /> : null}
+        </GaPropGroup>
+        <GaPropGroup title={t("colInspectorLayout")}>
+          <GaPropSelect label={t("colMosaicGridKind")} value={mosaic.grid.kind} onChange={kind => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, kind } })}
+            options={[{ value: "regular", label: t("colMosaicKindRegular") }, { value: "event", label: t("colMosaicKindEvent") }]} />
+          <GaPropSelect label={t("colGridOrder")} value={grid.order} onChange={order => setCollectionGrid(id, { ...grid, order })}
+            options={GRID_ORDERS.map(value => ({ value, label: t(value === "added" ? "colGridOrderAdded" : value === "az" ? "colGridOrderAz" : "colGridOrderZa") }))} />
+          <GaPropSelect label={t("colGridSize")} value={grid.size} onChange={size => setCollectionGrid(id, { ...grid, size })}
+            options={GRID_SIZES.map(value => ({ value, label: t(value === "s" ? "colGridSizeS" : value === "m" ? "colGridSizeM" : "colGridSizeL") }))} />
+        </GaPropGroup>
+        <GaPropGroup title={t("colMosaicBg")}>
+          <GaPropSelect label={t("colBgType")} value={mosaic.grid.bg} onChange={bg => saveMosaic({ ...mosaic, grid: { ...mosaic.grid, bg } })}
+            options={[{ value: "none", label: t("colMosaicBgNone") }, { value: "game", label: t("colMosaicBgGame") }, { value: "image", label: t("colMosaicBgImage") }]} />
+          {mosaic.grid.bg === "image" ? <GaPropTool icon={<ImageIcon size={14} aria-hidden="true" />} label={t(mosaic.grid.art ? "colEditArtChange" : "colEditArtPick")} onClick={gridPicture.pick} /> : null}
+          {mosaic.grid.bg === "image" ? <GaPropTool icon={<ImageIcon size={14} aria-hidden="true" />} label={t("colGridPickButton")} onClick={gridPicture.steamGrid} /> : null}
+        </GaPropGroup>
+        <GaPropGroup title={t("colPropGames")}>
+          <CollectionPicker games={games} selected={picked} onChange={next => setCollectionGames(id, [...next, ...hidden])} min={rules.min} max={rules.max} />
+        </GaPropGroup>
+      </> : null}
+    </GaInspector>
     {asking ? <AppDialog tone="warning" title={t("colWizDelete")} message={t("colWizDeleteAsk", { name: collection.name })}
       confirmLabel={t("colWizDelete")} cancelLabel={t("noticeCancel")} onConfirm={remove} onClose={() => setAsking(false)} /> : null}
   </>;

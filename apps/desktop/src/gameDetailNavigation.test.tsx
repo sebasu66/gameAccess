@@ -1,5 +1,6 @@
 ﻿import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
+import { resetAppScreen } from "./appScreen";
 import LibraryRoom from "./LibraryRoom";
 import { buildActions } from "./LibraryRoomParts";
 import { DEFAULT_LIBRARY_FILTERS } from "./librarySearch";
@@ -8,6 +9,7 @@ import type { CatalogGame } from "./types";
 const downloaded = { id: 42, app_id: 42, name: "Downloaded game", slug: "downloaded", copies_total: 0, copies_available: 0, credit_cost_per_hour: 0 } as CatalogGame;
 afterEach(() => vi.unstubAllGlobals());
 describe("the shared game detail overlay", () => {
+  beforeEach(() => resetAppScreen("games"));
   const render = (games: CatalogGame[]) => renderToStaticMarkup(<LibraryRoom games={games} externalDetailGame={downloaded}
     searchFilters={{ ...DEFAULT_LIBRARY_FILTERS, genres: ["Excluded genre"] }} downloads={{}} busy={false} onPlay={() => {}} onDownload={() => {}} />);
   it("opens the requested download even when catalog filters exclude it", () => {

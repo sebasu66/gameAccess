@@ -66,14 +66,6 @@ ga-hive-hex { width: 100%; height: 100%; }
 .ga-hive-art-choice { margin-bottom: var(--ga-hive-row-gap); }
 .ga-hive-slot-name { flex: none; width: var(--ga-hive-slot-w); color: var(--ga-muted); font: var(--ga-label-font); }
 .ga-hive-slot-choices { display: flex; flex-wrap: wrap; gap: var(--ga-hive-chip-gap); }
-.ga-hive-chip {
-  height: var(--ga-hive-chip-h); padding: 0 var(--ga-hive-chip-pad); cursor: pointer;
-  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-hive-chip-radius);
-  background: transparent; color: var(--ga-muted); font: var(--ga-label-font);
-  transition: background var(--ga-hive-time), color var(--ga-hive-time), border-color var(--ga-hive-time);
-}
-.ga-hive-chip:hover { color: var(--ga-white); border-color: var(--ga-accent); }
-.ga-hive-chip[aria-pressed="true"] { background: var(--ga-accent); border-color: var(--ga-accent); color: var(--ga-accent-ink); }
 
 
 /* El nombre del juego: apoyado en la base del hexágono, sin marco. El desenfoque y el humo los dibuja el SVG
@@ -139,7 +131,7 @@ body.ga-hive-on .library-catalog-filter-actions { display: none !important; }
 
 /* El fondo de la pantalla entera: un degradé circular verde oscuro, un poco más claro en el centro y casi negro en las esquinas. */
 /* The table of the play screens is the page's own background (--ga-play-table): behind the hive it is black, and the light is drawn in the board. */
-body.ga-hive-on { --ga-play-table: #000; }
+body.ga-hive-on { --ga-play-table: var(--ga-shade); }
 .ga-hive-light { pointer-events: none; }
 .ga-hive-light-centre { stop-color: var(--ga-hive-light-centre); }
 .ga-hive-light-mid { stop-color: var(--ga-hive-light-mid); }
@@ -147,9 +139,9 @@ body.ga-hive-on { --ga-play-table: #000; }
 /* The empty hexagons fade out as they get away from the active one. */
 .ga-hive-empty { transition: opacity .8s ease; }
 
-/* Edit mode (the pencil): a bar says what to do, and the games' hexagons look touchable. */
-.ga-hive-editbar { position: absolute; left: 50%; bottom: var(--ga-hive-find-top); z-index: 1; transform: translateX(-50%); display: flex; align-items: center; gap: var(--ga-hive-row-gap); padding: var(--ga-hive-find-row-pad) var(--ga-hive-find-pad); border: var(--ga-nav-line-w) solid var(--ga-card-ring); border-radius: var(--ga-card-radius); background: var(--ga-card-bg); color: var(--ga-muted); font: var(--ga-label-font); }
+/* Edit mode (the pencil): the games' hexagons look touchable, and the one the pencil window shows is lit. */
 .ga-hive[data-editing] .ga-hive-game ga-hive-hex { --ga-hive-lit: .55; }
+.ga-hive[data-editing] .ga-hive-game[data-picked] ga-hive-hex { --ga-hive-lit: 1; }
 
 /* The watermark: the hero image of the game, seen through the free hexagons at the side of the games. */
 .ga-hive-mark, .ga-hive-mark-bg { pointer-events: none; }

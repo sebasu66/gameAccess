@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, Check, Download, Info, Loader2, X, type LucideIcon } from "lucide-react";
+import { GaClose } from "../components/ga/Buttons";
 import { useI18n } from "../i18n";
 import type { ActivitySeverity } from "./activity";
 import type { Notice } from "./activityFeed";
@@ -45,7 +46,7 @@ export default function ActivityCard({ notice, withImage = true, time, onClose, 
     <div className="ga-note-head">
       <b>{notice.title}{notice.count > 1 ? ` · ${notice.count}` : ""}</b>
       <time dateTime={new Date(notice.at).toISOString()}>{time}</time>
-      {onClose ? <button type="button" className="ga-note-close" aria-label={t("close")} onClick={onClose}><X size={15} /></button> : null}
+      {onClose ? <GaClose small className="ga-note-close" label={t("close")} onClick={onClose} /> : null}
     </div>
     {/* En `span` y no en `p`: un párrafo trae el margen de la regla general de los textos, y acá el espacio lo
         pone la grilla. */}

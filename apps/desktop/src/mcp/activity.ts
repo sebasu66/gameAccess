@@ -25,7 +25,7 @@ let state: McpWork | null = null;
 let live = 0;
 let asking = 0;
 let failed = false;
-let hide: number | undefined;
+let hide: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 /** What happens, told as it happens (the companion's sounds and voice, buddyVoice.ts): a call starts, waits for the player, or all of them end. */
 export type McpEvent = "start" | "waiting" | "ok" | "error";
@@ -37,7 +37,7 @@ const phaseNow = (): McpPhase => asking > 0 ? "waiting" : "running";
 
 /** A call begins; the returned function ends it (`false`: it failed). */
 export function beginMcpWork(name: string, title: string): (ok: boolean) => void {
-  window.clearTimeout(hide);
+  clearTimeout(hide);
   live += 1;
   if (live === 1) failed = false;
   emit({ name, title, phase: phaseNow(), running: live });
@@ -49,9 +49,9 @@ export function beginMcpWork(name: string, title: string): (ok: boolean) => void
     const phase: McpPhase = failed ? "error" : "ok";
     emit(state && { ...state, phase, running: 0 });
     tell(phase);
-    hide = window.setTimeout(() => {
+    hide = setTimeout(() => {
       emit(state && { ...state, phase: "idle" });
-      hide = window.setTimeout(() => emit(null), MCP_SLEEP_MS);
+      hide = setTimeout(() => emit(null), MCP_SLEEP_MS);
     }, MCP_WORK_LINGER_MS[phase]);
   };
 }

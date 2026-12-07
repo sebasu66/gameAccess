@@ -85,7 +85,10 @@ function firstPresent<T>(...values: Array<T | null | undefined>): T | undefined 
 }
 
 function plainText(value?: string | null): string {
-  return (value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const stripped = (value ?? "").replace(/<[^>]+>/g, " ");
+  // Steam writes its short description with HTML entities (Dungeons &amp; Dragons): they are decoded, never shown.
+  const text = typeof DOMParser === "undefined" ? stripped : new DOMParser().parseFromString(stripped, "text/html").documentElement.textContent ?? stripped;
+  return text.replace(/\s+/g, " ").trim();
 }
 
 function selectedMovie(details: GameDetails | null): SteamMovie | undefined {
@@ -114,7 +117,43 @@ function screenshotImages(details: GameDetails | null): string[] {
   return shots.length || !uiDemo() ? shots : demoShots;
 }
 
-function sanitizeSteamRichHtml(value?: string | null): string {
+/**
+ * Steam's "About this game" has no paragraphs: it separates them with two line breaks (`<br><br>`). Each run of text
+ * between two of those becomes a paragraph; a single line break stays a line break. Blocks (lists, headings, paragraphs)
+ * are left as they are.
+ */
+const BLOCKS = new Set(["P", "DIV", "UL", "OL", "H1", "H2", "H3", "H4"]);
+function paragraphsFromBreaks(body: HTMLElement): void {
+  const document = body.ownerDocument;
+  const blank = (node: Node | null) => node?.nodeType === Node.TEXT_NODE && !node.textContent?.trim();
+  const nextTag = (node: Node | null) => { let at = node?.nextSibling ?? null; while (blank(at)) at = at?.nextSibling ?? null; return at; };
+  const out: Node[] = [];
+  let run: Node[] = [];
+  const flush = () => {
+    while (run.length && (blank(run[0]) || (run[0] as Element).tagName === "BR")) run.shift();
+    while (run.length && (blank(run[run.length - 1]) || (run[run.length - 1] as Element).tagName === "BR")) run.pop();
+    if (!run.length) return;
+    const paragraph = document.createElement("p");
+    for (const node of run) paragraph.appendChild(node);
+    out.push(paragraph);
+    run = [];
+  };
+  for (const node of Array.from(body.childNodes)) {
+    const tag = node.nodeType === Node.ELEMENT_NODE ? (node as Element).tagName : "";
+    if (BLOCKS.has(tag)) { flush(); out.push(node); continue; }
+    if (tag === "BR" && (nextTag(node) as Element | null)?.tagName === "BR") {
+      flush();
+      let at: Node | null = nextTag(node);
+      while (at && ((at as Element).tagName === "BR" || blank(at))) { const following: Node | null = at.nextSibling; (at as ChildNode).remove(); at = following; }
+      continue;
+    }
+    run.push(node);
+  }
+  flush();
+  body.replaceChildren(...out);
+}
+
+function sanitizeSteamRichHtml(value?: string | null, paragraphs = false): string {
   if (!value) return "";
   if (typeof DOMParser === "undefined") return plainText(value);
   const document = new DOMParser().parseFromString(value, "text/html");
@@ -144,12 +183,13 @@ function sanitizeSteamRichHtml(value?: string | null): string {
       if (alt) node.setAttribute("alt", alt);
     }
   }
+  if (paragraphs) paragraphsFromBreaks(document.body);
   return document.body.innerHTML;
 }
 
-function SteamRichText({ html }: { html: string }) {
+function SteamRichText({ html, paragraphs = false }: { html: string; paragraphs?: boolean }) {
   // biome-ignore lint/security/noDangerouslySetInnerHtml: content is reduced to an allowlist and safe HTTPS attributes above.
-  return <div className="steam-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeSteamRichHtml(html) }} />;
+  return <div className="steam-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeSteamRichHtml(html, paragraphs) }} />;
 }
 
 function useReducedMotion(): boolean { return false; }
@@ -473,7 +513,7 @@ function useExpandedMedia() {
 }
 
 /** A triangle in two pieces (a black base and a lit face over it) with a little moulding; `down` turns it over. */
-function PictureTriangle({ down, side }: { down?: boolean; side?: "left" | "right" }) {
+export function PictureTriangle({ down, side }: { down?: boolean; side?: "left" | "right" }) {
   return <svg className={side ? `ga-tri is-${side}` : down ? "ga-tri is-down" : "ga-tri"} viewBox="0 0 44 30" aria-hidden="true" focusable="false">
     <polygon className="ga-tri-base" points="2,29 22,1 42,29" strokeWidth="1" />
     <polygon className="ga-tri-face" points="10,26 22,9 34,26" />
@@ -682,7 +722,7 @@ function ExtendedDetails({ details }: { details: GameDetails | null }) {
   const recommended = steam?.recommended_requirements ?? "";
   return (
     <div className="library-detail-extended">
-      {about ? <section className="library-room-copy-block"><h3>{t("uiAcercaDelJuego")}</h3><SteamRichText html={about} /></section> : null}
+      {about ? <section className="library-room-copy-block"><h3>{t("uiAcercaDelJuego")}</h3><SteamRichText html={about} paragraphs /></section> : null}
       {minimum || recommended ? <section className="library-room-requirements-block">{minimum ? <div><h3>{t("uiRequisitosMinimos")}</h3><SteamRichText html={minimum} /></div> : null}{recommended ? <div><h3>{t("uiRequisitosRecomendados")}</h3><SteamRichText html={recommended} /></div> : null}</section> : null}
 
     </div>
@@ -820,7 +860,7 @@ function WideDetail(props: FeaturePanelProps) {
   const tagChips = <div className="ga-detail-modes ga-sheet-tags">{tags.slice(0, 10).map(tag => <span key={tag}>{tag}</span>)}</div>;
   const sheetTabs = [
     { id: "description", label: t("detailSheetDescription"), content: <div className="ga-sheet-cols">
-      <div className="ga-sheet-col is-text">{about ? <SteamRichText html={about} /> : <p className="ga-sheet-copy">{detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable")}</p>}
+      <div className="ga-sheet-col is-text">{about ? <SteamRichText html={about} paragraphs /> : <p className="ga-sheet-copy">{detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable")}</p>}
         {tags.length ? tagChips : null}</div>
       <div className="ga-sheet-col is-facts"><SheetRows rows={facts} /></div>
     </div> },

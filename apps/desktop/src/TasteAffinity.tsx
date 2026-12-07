@@ -3,7 +3,8 @@ import { loadAiProfile } from "./aiProfile";
 import { useI18n, type TranslationKey } from "./i18n";
 import "./components/ga/AffinityChart";
 import type { GaAffinityChart } from "./components/ga/AffinityChart";
-import { buildTasteProfile, gameTraits, type Ratings } from "./tasteProfile";
+import { playedAsLikes } from "./steamPlaytime";
+import { gameTraits, loadTraits, type Ratings } from "./tasteProfile";
 import type { CatalogGame, SteamMetadata } from "./types";
 
 /**
@@ -24,16 +25,50 @@ const AXES = [
 const readRatings = (): Ratings => { try { return JSON.parse(localStorage.getItem("gameaccess:preferences") || "{}") as Ratings; } catch { return {}; } };
 const plain = (value: string) => value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
 
+/** How strongly the player's own marks must lean before an axis moves far from neutral (the share gap is multiplied by this). */
+const SHARPNESS = 2;
+/** Weight of a genre the player declared in their profile, as before. */
+const DECLARED = .6;
+/** What a trait that is not the main genre weighs against the main genre (1). */
+const SECONDARY = .35;
+
+/**
+ * How much the player leans to each axis, from what they marked: the share of the games they liked that touch the axis minus
+ * the share of the games they disliked that touch it (-1..1). A proportion, not a cliff: a genre in 4 of 10 liked games still
+ * counts, and a single disliked game cannot cancel ten liked ones.
+ */
+function axisLeanings(ratings: Ratings, traits: Record<number, string[]>): number[] {
+  // Each game counts with a weight: a thumb is 1; a game played for hours and never rated counts as a liked one in proportion
+  // to its hours (steamPlaytime.ts), because the library and the time spent say what the player likes as much as a thumb.
+  type Entry = { traits: string[]; weight: number };
+  const likes: Entry[] = [], dislikes: Entry[] = [];
+  for (const [id, value] of Object.entries(ratings)) {
+    const own = traits[Number(id)];
+    if (own?.length && (value === 1 || value === -1)) (value === 1 ? likes : dislikes).push({ traits: own.map(plain), weight: 1 });
+  }
+  for (const played of playedAsLikes(ratings)) likes.push({ traits: played.traits.map(plain), weight: played.weight });
+  // A game touches an axis whole through its main genre (the first one), and only in part through any other trait.
+  const touch = (own: string[], axis: (typeof AXES)[number]) => {
+    const main = own.find(trait => trait.startsWith("genre:"));
+    return main && axis.match.test(main) ? 1 : own.some(trait => axis.match.test(trait)) ? SECONDARY : 0;
+  };
+  const share = (side: Entry[], axis: (typeof AXES)[number]) => {
+    const total = side.reduce((sum, entry) => sum + entry.weight, 0);
+    return total ? side.reduce((sum, entry) => sum + entry.weight * touch(entry.traits, axis), 0) / total : 0;
+  };
+  return AXES.map(axis => share(likes, axis) - share(dislikes, axis));
+}
+
 /** The radar's two shapes and the percentage; null when the player has told us nothing to compare with or the game fits no axis. */
 export function affinityOf(game: CatalogGame & { steam?: SteamMetadata | null }) {
-  const profile = buildTasteProfile(readRatings());
+  const ratings = readRatings();
+  const leanings = axisLeanings(ratings, loadTraits());
   const declared = Object.entries(loadAiProfile().genres);
-  if (!profile.traits.length && !declared.length) return null;
+  if (!leanings.some(value => value !== 0) && !declared.length) return null;
   const own = gameTraits(game).map(plain);
   const gameValues = AXES.map(axis => own.some(trait => axis.match.test(trait)) ? 1 : .12);
-  const userValues = AXES.map(axis => {
-    const weight = profile.traits.reduce((sum, trait) => axis.match.test(plain(trait.label)) ? sum + trait.weight : sum, 0)
-      + declared.reduce((sum, [name, rating]) => axis.match.test(plain(name)) ? sum + rating * .6 : sum, 0);
+  const userValues = AXES.map((axis, index) => {
+    const weight = leanings[index] * SHARPNESS + declared.reduce((sum, [name, rating]) => axis.match.test(plain(name)) ? sum + rating * DECLARED : sum, 0);
     return Math.min(1, Math.max(.06, .5 + .5 * Math.tanh(weight)));
   });
   const shared = gameValues.map((value, index) => value === 1 ? userValues[index] : null).filter((value): value is number => value !== null);

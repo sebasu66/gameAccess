@@ -30,6 +30,8 @@ STEAM_ID64 = re.compile(r"^7656119\d{10}$")
 LINK_STATE = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
 
 OWNED_MAX_AGE = 12 * 3600
+# 2: each owned game carries its minutes played and when it was last played.
+OWNED_CACHE_VERSION = 2
 DEFAULT_SETTINGS = {
     # Kept for older settings files; the registered accounts' libraries are always synced whole.
     "auto_import": True,
@@ -174,10 +176,12 @@ class SteamAccountManager:
         except (OSError, ValueError):
             cached = {}
         remembered = set(self.registry.ids("steam"))
-        kept = {"fetched_at": cached.get("fetched_at", 0), "private": [i for i in cached.get("private", []) if i in remembered],
+        # A cache written before the hours were kept (no "v") is stale: the next look asks the server again for them.
+        kept = {"v": cached.get("v", 1), "fetched_at": cached.get("fetched_at", 0), "private": [i for i in cached.get("private", []) if i in remembered],
                 "accounts": {k: v for k, v in cached.get("accounts", {}).items() if k in remembered},
                 "errors": {k: v for k, v in cached.get("errors", {}).items() if k in remembered}}
-        fresh = time.time() - float(kept["fetched_at"]) < OWNED_MAX_AGE and remembered <= set(kept["accounts"])
+        fresh = (time.time() - float(kept["fetched_at"]) < OWNED_MAX_AGE and remembered <= set(kept["accounts"])
+                 and kept["v"] >= OWNED_CACHE_VERSION)
         if not api_url or not fetch or not remembered or (fresh and not refresh):
             return kept
         try:
@@ -186,13 +190,27 @@ class SteamAccountManager:
         except Exception as error:          # server asleep or offline: keep what was known
             self.log.warning("Steam owned games not refreshed: %s", str(error)[:200])
             return kept
-        result = {"fetched_at": time.time(), "accounts": {**kept["accounts"], **answer["accounts"]},
+        result = {"v": OWNED_CACHE_VERSION, "fetched_at": time.time(), "accounts": {**kept["accounts"], **answer["accounts"]},
                   "private": answer["private"], "errors": answer["errors"]}
         self.log.info("Steam owned games: %s accounts, %s games, %s private, %s errors", len(answer["accounts"]),
                       sum(len(v) for v in answer["accounts"].values()), len(answer["private"]), len(answer["errors"]))
         self.cache.mkdir(parents=True, exist_ok=True)
         write_json(path, result)
         return result
+
+    def playtime(self) -> dict[int, dict]:
+        """{app_id: {minutes, last_played}} of the registered accounts' games, the minutes of every account added up
+        (one game owned by two accounts was played on both). Only games that were played; from the cache."""
+        found: dict[int, dict] = {}
+        for games in self.owned(fetch=False)["accounts"].values():
+            for game in games:
+                minutes = int(game.get("playtime") or 0)
+                if minutes <= 0:
+                    continue
+                item = found.setdefault(int(game["app_id"]), {"minutes": 0, "last_played": 0})
+                item["minutes"] += minutes
+                item["last_played"] = max(item["last_played"], int(game.get("last_played") or 0))
+        return found
 
     def table(self, refresh: bool = False, fetch: bool = True, api_url: str = "") -> tuple[dict[int, dict], dict[int, str]]:
         """Ownership of every installed or owned game of the registered accounts, and the name of each one."""
@@ -260,7 +278,8 @@ class SteamAccountManager:
                  if not info["installed"] and not linked.get(app_id) and app_id not in exclude]
         self.log.info("Steam sync: %s linked, %s removed, %s owned and not installed", len(new), len(removed), len(owned))
         # `games`: every game of the registered accounts' libraries now, so the app drops those that left.
-        return {"found": True, "linked": new, "removed": removed, "owned": owned, "games": sorted(table)}
+        return {"found": True, "linked": new, "removed": removed, "owned": owned, "games": sorted(table),
+                "playtime": {str(app_id): item for app_id, item in self.playtime().items()}}
 
     def owner_of(self, app_id: int) -> dict:
         table, _ = self.table(fetch=False)

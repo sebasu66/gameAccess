@@ -17,7 +17,7 @@ def steam(monkeypatch):
         calls.append(steam_id)
         assert request.url.params["key"] == "K" * 32
         if steam_id == PUBLIC:
-            return httpx.Response(200, json={"response": {"game_count": 2, "games": [{"appid": 10, "name": "Alpha"}, {"appid": 20}]}})
+            return httpx.Response(200, json={"response": {"game_count": 2, "games": [{"appid": 10, "name": "Alpha", "playtime_forever": 125, "rtime_last_played": 1700000000}, {"appid": 20}]}})
         if steam_id == PRIVATE:
             return httpx.Response(200, json={"response": {}})
         return httpx.Response(500)
@@ -33,7 +33,7 @@ def steam(monkeypatch):
 def test_owned_games_per_account_with_private_profiles_apart(steam):
     with TestClient(app) as client:
         body = client.post("/steam/owned-games", json={"steam_ids": [PUBLIC, PRIVATE, BROKEN, PUBLIC]}).json()
-    assert body["accounts"] == {PUBLIC: [{"app_id": 10, "name": "Alpha"}, {"app_id": 20, "name": ""}], PRIVATE: []}
+    assert body["accounts"] == {PUBLIC: [{"app_id": 10, "name": "Alpha", "playtime": 125, "last_played": 1700000000}, {"app_id": 20, "name": "", "playtime": 0, "last_played": 0}], PRIVATE: []}
     assert body["private"] == [PRIVATE]
     assert body["errors"] == {BROKEN: "HTTPStatusError"}
     assert "K" * 32 not in str(body)

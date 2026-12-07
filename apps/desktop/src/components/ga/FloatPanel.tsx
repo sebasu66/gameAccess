@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
 import { useI18n } from "../../i18n";
 import { GaClose } from "./Buttons";
 import "./float-panel.css";
@@ -29,6 +28,8 @@ export interface GaFloatProps {
   /** `inspector`: la ventana utilitaria de propiedades (inspector.css), con estilo propio y claro. */
   variant?: "inspector";
   onClose: () => void;
+  /** Its buttons already say how to leave (Cancel): no cross. Escape still calls `onClose`. */
+  noClose?: boolean;
   /** Dónde ponerlo cuando cambia lo que se está haciendo (al lado de la parte que se edita); moverlo a mano sigue mandando entre un cambio y otro. */
   place?: { x: number; y: number };
 }
@@ -52,7 +53,12 @@ const inside = (spot: Spot, panel: HTMLElement | null): Spot => {
   };
 };
 
-export default function GaFloat({ id, title, lead, children, foot, className, variant, onClose, place }: GaFloatProps) {
+/** The shell of the visual editor window: a thin light edge around the content (outside it), with two corners cut (inspector.css). */
+export function GaInspectorFrame({ children }: { children: ReactNode }) {
+  return <div className="ga-insp-frame"><div className="ga-insp-sheet">{children}</div></div>;
+}
+
+export default function GaFloat({ id, title, lead, children, foot, className, variant, onClose, place, noClose }: GaFloatProps) {
   const { t } = useI18n();
   const panel = useRef<HTMLElement>(null);
   const [spot, setSpot] = useState<Spot | null>(() => readSpot(id));
@@ -113,18 +119,19 @@ export default function GaFloat({ id, title, lead, children, foot, className, va
     });
   }, [id]);
 
-  return createPortal(
-    <section ref={panel} className={["ga-float", variant === "inspector" ? "ga-inspector" : "", className ?? ""].filter(Boolean).join(" ")} role="dialog" aria-label={title}
-      style={spot ? { left: `${spot.x}px`, top: `${spot.y}px` } : { visibility: "hidden" }}>
+  const parts = <>
       <header className="ga-float-bar" onPointerDown={start} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}>
         <span className="ga-float-title">{title}</span>
-        {variant === "inspector"
-          ? <button type="button" className="ga-inspector-close" aria-label={t("close")} onClick={onClose}><X size={14} aria-hidden="true" /></button>
-          : <GaClose label={t("close")} onClick={onClose} />}
+        {noClose ? null : <GaClose small label={t("close")} onClick={onClose} />}
       </header>
       {lead ? <p className="ga-float-lead">{lead}</p> : null}
       <div className="ga-float-body">{children}</div>
       {foot ? <footer className="ga-float-foot">{foot}</footer> : null}
+  </>;
+  return createPortal(
+    <section ref={panel} className={["ga-float", variant === "inspector" ? "ga-inspector" : "", className ?? ""].filter(Boolean).join(" ")} role="dialog" aria-label={title}
+      style={spot ? { left: `${spot.x}px`, top: `${spot.y}px` } : { visibility: "hidden" }}>
+      {variant === "inspector" ? <GaInspectorFrame>{parts}</GaInspectorFrame> : parts}
     </section>,
     document.body,
   );

@@ -46,7 +46,9 @@ describe("launch dialog", () => {
     expect(document.querySelector(".ga-launch.is-starting")).not.toBeNull();
     await flush(1500);
     expect(document.querySelector(".ga-launch.is-error")).not.toBeNull();
-    expect(document.querySelector(".ga-launch .ga-close")).not.toBeNull();
+    // The error mode has its own Cancel: no cross beside it.
+    expect(document.querySelector(".ga-launch .ga-close")).toBeNull();
+    expect(document.querySelector(".ga-launch footer button:last-child")).not.toBeNull();
     expect(process.diagnoseLaunch).toHaveBeenCalledTimes(1);
   });
 

@@ -22,6 +22,7 @@ import { setAppScreen, useAppScreen } from "./appScreen";
 import { DEFAULT_PIXEL_STYLE, loadPixelStyle, savePixelStyle, STYLE_RANGES, type StyleParam } from "./pixelStylePreferences";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import GameArtSettings from "./GameArtSettings";
+import { ShowcaseEntry } from "./showcase/Showcase";
 import PaletteSettings from "./navigation/PaletteSettings";
 import { sectionTab, selectNavigationSection, selectNavigationTab, settingsTabIds, useNavigationSelection } from "./navigation/navigationSelection";
 const copy = {
@@ -66,6 +67,7 @@ function SettingsScreen() {
    { id: "style", label: t("navStyle"), content: <PaletteSettings /> },
    { id: "navColors", label: t("paletteNav"), content: <PaletteSettings part="nav" /> },
    { id: "gameArt", label: t("artGridTitle"), content: <GameArtSettings /> },
+   { id: "showcase", label: t("showcaseTitle"), content: <ShowcaseEntry /> },
    { id: "legacyStyle", label: c.tabStyle, content: <>
     <fieldset><legend>{c.background}</legend><label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={style.field} onChange={e => { const next = { ...style, field: e.target.checked }; setStyle(next); savePixelStyle(next); }} />{c.field}</label>{style.field ? (["spd", "cob", "blink"] as StyleParam[]).map(slider) : <p className="ga-style-hint">{c.fieldHint}</p>}</fieldset>
     <fieldset><legend>{c.buttons}</legend>{(["ovar", "oled", "glass"] as StyleParam[]).map(slider)}</fieldset>

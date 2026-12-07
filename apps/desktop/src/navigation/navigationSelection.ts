@@ -128,7 +128,7 @@ export const newsDestination = (id: string): { mode: NavigationPlaceId; section:
 /** The tabs of the settings screen each Settings section shows (vault/Navegación por tiras.md §3b). */
 export function settingsTabIds(section: string): string[] {
   if (section === "general") return ["games", "steam", "ai", "mcp", "options"];
-  if (section === "appearance") return ["style", "navColors", "gameArt"];
+  if (section === "appearance") return ["style", "navColors", "gameArt", "showcase"];
   if (section === "plugins") return ["plugins"];
   return [];
 }

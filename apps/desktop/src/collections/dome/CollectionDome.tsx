@@ -4,6 +4,7 @@ import BigPlayConfirm from "../../BigPlayConfirm";
 import { useGameCards, gameCardKey } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
+import { useCollectionPage } from "../collectionPageServices";
 import type { CatalogGame } from "../../types";
 import {
   getDomeLayout, isOffscreen, itemIndexAt, lightFalloff, poseTransform, sampleSurface, screenToPlanar, wrapCentered,
@@ -29,14 +30,13 @@ const artOf = (game: CatalogGame, own?: string, wide = false): string[] => {
 interface Tile { root: HTMLButtonElement | null; image: HTMLImageElement | null; name: HTMLSpanElement | null; shade: HTMLSpanElement | null; index: number; pose: TilePose; sources: string[] }
 const emptyTile = (): Tile => ({ root: null, image: null, name: null, shade: null, index: -1, pose: { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0 }, sources: [] });
 
-export default function CollectionDome({ games, art: artKind, onPlay, onDetails }: {
+export default function CollectionDome({ games, art: artKind }: {
   games: readonly CatalogGame[];
   /** Qué imagen se muestra: la portada vertical o la apaisada. */
   art?: "cover" | "wide";
-  onPlay?: (game: CatalogGame) => void | Promise<void>;
-  onDetails?: (game: CatalogGame) => void;
 }) {
   const { t } = useI18n();
+  const services = useCollectionPage();
   const stage = useRef<HTMLDivElement>(null);
   const tiles = useRef<Tile[]>([]);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -139,7 +139,7 @@ export default function CollectionDome({ games, art: artKind, onPlay, onDetails 
               if ((event.detail !== 0 && drag.state.current.moved) || tile.index < 0) return;
               setAsking(games[tile.index]);
             }}
-            onContextMenu={event => { event.preventDefault(); if (tile.index >= 0) onDetails?.(games[tile.index]); }}>
+            onContextMenu={event => { event.preventDefault(); if (tile.index >= 0) services.details(games[tile.index]); }}>
             <img ref={node => { tile.image = node; }} alt="" draggable={false} decoding="async"
               onError={event => { const next = tile.sources.shift(); if (next) event.currentTarget.src = next; }} />
             <span ref={node => { tile.name = node; }} className="ga-dome-name" />
@@ -149,7 +149,7 @@ export default function CollectionDome({ games, art: artKind, onPlay, onDetails 
       </div>
     </div>
     {asking ? <BigPlayConfirm game={asking} onBack={() => setAsking(null)}
-      onPlay={() => { const game = asking; setAsking(null); void onPlay?.(game); }} /> : null}
+      onPlay={() => { const game = asking; setAsking(null); void services.play(game); }} /> : null}
   </div>;
 }
 

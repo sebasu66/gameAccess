@@ -1,0 +1,14 @@
+/* The setup section of the Game Access page and its companion: only distribution; looks come from components/ga and the flavor. */
+.ga-setup-steps, .ga-setup-places { margin: 0; padding: 0; list-style: none; }
+.ga-setup-steps { display: flex; flex-wrap: wrap; gap: var(--ga-space-2); }
+.ga-setup-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ga-setup-place-min), 1fr)); gap: var(--ga-space-3); }
+.ga-setup-places > li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2); padding: var(--ga-space-3); border: var(--ga-setup-line); border-radius: var(--ga-setup-radius); }
+.ga-setup-places p { flex: 1; }
+
+/* The companion: the robot and its plate are McpWorking's (mcp/mcp-working.css); this one has buttons and stays under dialogs. */
+.ga-ai-buddy.ga-companion { z-index: var(--ga-setup-companion-layer); --ga-ai-buddy-size: var(--ga-setup-buddy-size); padding-right: var(--ga-space-1); }
+/* Beside the first section of the cover: on the left, the robot first and the plate after it. */
+.ga-ai-buddy.ga-companion[data-side="left"] { right: auto; left: var(--ga-setup-companion-left); flex-direction: row-reverse; padding: var(--ga-space-3) 0 var(--ga-space-1); }
+.ga-ai-buddy.ga-companion[data-side="left"] .ga-ai-buddy-art { transform: none; animation: none; }
+.ga-ai-buddy-plate.ga-companion-plate { width: var(--ga-setup-companion-w); min-width: 0; max-width: none; gap: var(--ga-space-2); pointer-events: auto; }
+.ga-companion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }

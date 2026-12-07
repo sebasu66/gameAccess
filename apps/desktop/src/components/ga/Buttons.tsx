@@ -1,6 +1,6 @@
 /**
  * The interface's buttons, one definition each (docs/GUI_DESIGN.md §4): the primary/secondary/danger/frost
- * action, the glass cube used for commands on the main screen, the red close circle and the full-screen back
+ * action, the glass cube used for commands on the main screen, the two close controls and the full-screen back
  * button. Every label comes translated from the caller.
  */
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -11,7 +11,7 @@ const join = (...names: Array<string | false | undefined>) => names.filter(Boole
 
 export type GaButtonVariant = "primary" | "secondary" | "danger" | "frost";
 
-/** Action button: 44 px high (54 px with `size="tall"`, only in the game detail row). */
+/** Action button: --ga-btn-h high (--ga-btn-h-tall with `size="tall"`, only in the game detail row and Big Picture). */
 export const GaButton = forwardRef<HTMLButtonElement, Native & { variant?: GaButtonVariant; size?: "regular" | "tall"; icon?: ReactNode }>(
   function GaButton({ variant = "secondary", size = "regular", icon, className, children, type = "button", ...rest }, ref) {
     return <button ref={ref} type={type} className={join(`ga-btn-${variant}`, size === "tall" && "ga-btn-tall", className)} {...rest}>{icon}{children}</button>;
@@ -34,12 +34,15 @@ export const GaIconButton = forwardRef<HTMLButtonElement, Native & { icon: React
   },
 );
 
-/** The one close control: red circle, 38 px, top right of every overlay. */
-export function GaClose({ label, className, size = 20, ...rest }: Native & { label: string; size?: number }) {
-  return <button type="button" className={join("ga-close", className)} aria-label={label} title={label} {...rest}><X size={size} aria-hidden="true" /></button>;
+/**
+ * The close control, in its two sizes (Seba, 2026-12-07): the red circle with a white cross for overlays and large screens,
+ * and `small` (a quiet cross) for small dialogs, floating panels, notices, alerts and notifications.
+ */
+export function GaClose({ label, className, small, size = small ? 16 : 20, ...rest }: Native & { label: string; small?: boolean; size?: number }) {
+  return <button type="button" className={join("ga-close", small && "is-small", className)} aria-label={label} title={label} {...rest}><X size={size} aria-hidden="true" /></button>;
 }
 
-/** Back button of full-screen surfaces: same red as the close control, arrow and text, 54 px high. */
+/** Back button of full-screen surfaces: same red as the close control, arrow and text, as high as any button. */
 export function GaBack({ label, className, ...rest }: Native & { label: string }) {
   return <button type="button" className={join("ga-back", className)} {...rest}><ArrowLeft size={18} aria-hidden="true" />{label}</button>;
 }

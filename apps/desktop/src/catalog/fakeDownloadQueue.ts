@@ -59,5 +59,11 @@ export class FakeDownloadQueue extends DownloadQueueClient {
     this.set(appId, "queued", {}, { state: "waiting", error: "" });
     return this.answer();
   }
+  override async accept(appId: number, executable: string): Promise<QueueState> {
+    this.orders.push({ action: "accept", appId, body: executable });
+    if (!this.jobs.has(appId)) throw new QueueRefused("Esa descarga no existe.");
+    this.set(appId, "completed", {}, { state: "done", error: "" });
+    return this.answer();
+  }
   override remove(appId: number) { this.orders.push({ action: "remove", appId }); this.jobs.delete(appId); return Promise.resolve(this.answer()); }
 }

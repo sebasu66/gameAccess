@@ -13,6 +13,7 @@ import { uiDemo } from "../devDemo/uiDemo";
 const demo = () => libraryDemo() || uiDemo();
 import { queryCatalogCache } from "../catalogCache";
 import { addReadyGameToLibrary } from "../libraryMembership";
+import { markSetup } from "../integration/integrationState";
 import { notify } from "../toasts";
 import { translate, useI18n } from "../i18n";
 import type { CatalogGame } from "../types";
@@ -143,6 +144,8 @@ export function ImportWizard({ catalog, c, onClose }: { catalog: CatalogGame[]; 
         setCacheNames(new Map(known.items.map(game => [(game.app_id ?? game.id) as number, game.name])));
       }
       setStep("results");
+      // The setup of the Game Access page counts a search as done, also one that found nothing.
+      if (!demo()) markSetup("games");
     } catch (failure) { window.clearInterval(poll); setMessage(String(failure)); setStep("drives"); }
   };
   const patch = (id: string, change: Partial<Row>) => setRows(current => current.map(row => row.candidate.id === id ? { ...row, ...change } : row));

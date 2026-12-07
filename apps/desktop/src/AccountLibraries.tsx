@@ -25,7 +25,10 @@ const DEMO_STATUS: SteamStatus = {
   suggestions: [{ steam_id64: "76561198000000003", account_name: "lan_party", persona_name: "LAN" }],
 };
 
-export default function AccountLibraries() {
+export default function AccountLibraries({ onState }: {
+  /** For a screen that holds this one (the welcome): how many accounts are linked and whether a sign-in is being waited for. */
+  onState?: (state: { accounts: number; linking: boolean }) => void;
+} = {}) {
   const { t, locale } = useI18n();
   const native = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
   const demo = !native && uiDemo();
@@ -111,10 +114,14 @@ export default function AccountLibraries() {
   };
 
   const accounts = status?.accounts ?? [];
+  const waiting = linking !== null;
+  useEffect(() => { onState?.({ accounts: accounts.length, linking: waiting }); }, [accounts.length, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Inside the welcome, once an account is linked the orange action is the wizard's "Continue".
+  const linkVariant = onState && accounts.length ? "secondary" : "primary";
   const suggestions = status?.suggestions ?? [];
   const synced = status?.owned_fetched_at ? new Date(status.owned_fetched_at * 1000).toLocaleString(locale === "es" ? "es-AR" : "en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   return <section className="ga-account-libraries">
-    <p className="ga-hint">{t("acctIntro")}</p>
+    {onState ? null : <p className="ga-hint">{t("acctIntro")}</p>}
     <div className="ga-settings-group ga-account-store">
       <div className="ga-account-store-head">
         <div className="ga-account-text">
@@ -123,7 +130,7 @@ export default function AccountLibraries() {
         </div>
         <div className="ga-account-actions">
           {accounts.length ? <GaButton disabled={busy || linking !== null || !native} icon={<RefreshCw size={16} aria-hidden="true" />} onClick={() => void syncNow()}>{t("acctSyncNow")}</GaButton> : null}
-          <GaButton variant="primary" disabled={linking !== null || !native} icon={<LogIn size={16} aria-hidden="true" />} onClick={() => void link()}>{accounts.length ? t("acctSteamLinkAnother") : t("acctSteamLink")}</GaButton>
+          <GaButton variant={linkVariant} disabled={linking !== null || !native} icon={<LogIn size={16} aria-hidden="true" />} onClick={() => void link()}>{accounts.length ? t("acctSteamLinkAnother") : t("acctSteamLink")}</GaButton>
         </div>
       </div>
       {linking !== null ? <div className="ga-account-waiting">

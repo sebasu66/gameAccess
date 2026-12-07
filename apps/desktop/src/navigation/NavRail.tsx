@@ -13,6 +13,7 @@ import { NAV_RAIL_ICONS, navRailIcon } from "./navRailIcons";
 import { showGameAccessCard } from "./gameAccessCard";
 import { navColor, usePaletteLook } from "./paletteLook";
 import "./nav-rail.css";
+import "../components/ga/AnimatedIcon";
 
 /**
  * La barra de navegación: el árbol entero contra el borde izquierdo (Seba, 2026-11-26).
@@ -158,7 +159,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
       style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
       <button type="button" className="ga-rail-item ga-rail-place" aria-current={here ? "page" : undefined} aria-label={t(each.label)} onPointerDown={bounce}
         onClick={() => { showGameAccessCard(null); if (!here) onSection(each.id, each.sections[0].id); }}>
-        <span className="ga-rail-icon" aria-hidden="true">{NAV_RAIL_ICONS[each.id]}</span>
+        <span className="ga-rail-icon" aria-hidden="true"><ga-animated-icon active={here ? "" : undefined}>{NAV_RAIL_ICONS[each.id]}</ga-animated-icon></span>
         <span className="ga-rail-label">{t(each.label)}</span>
         <span className="ga-rail-tip" aria-hidden="true">{t(each.label)}</span>
       </button>
@@ -184,7 +185,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
             <button type="button" className="ga-rail-item ga-rail-section" aria-current={chosen ? "page" : undefined}
               aria-label={name} disabled={!locked && !reachable(each.id, item.id)}
               onClick={() => { if (locked) onLocked(); else if (!chosen) onSection(each.id, item.id); }}>
-              <span className="ga-rail-icon" aria-hidden="true">{navRailIcon(item.id)}</span>
+              <span className="ga-rail-icon" aria-hidden="true"><ga-animated-icon active={chosen ? "" : undefined}>{navRailIcon(item.id)}</ga-animated-icon></span>
               <span className="ga-rail-label">{name}</span>
               {/* El candado va adentro del globo: angosta no hay lugar en la fila, y ahí se lee junto al nombre. */}
               <span className="ga-rail-tip" aria-hidden="true">{name}{locked && <PlanLock />}</span>

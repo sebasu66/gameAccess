@@ -1,5 +1,5 @@
 import css from "./hive-hex.css?inline";
-import { adoptStyles } from "./shadowStyles";
+import { adoptStyles, ElementBase } from "./shadowStyles";
 
 /**
  * <ga-hive-hex>: THE hexagon of the hive — the hub, each genre and each game are this same piece, so they share one body, one
@@ -28,7 +28,7 @@ const hexagon = (inset: number) => {
 };
 const esc = (text: string) => text.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] as string);
 
-export class GaHiveHex extends HTMLElement {
+export class GaHiveHex extends ElementBase {
   static observedAttributes = ["hue", "symbol", "lift", "art", "fit", "aspect", "left", "right", "off", "shape", "tint", "clear"];
   private drawn = "";
   constructor() { super(); adoptStyles(this.attachShadow({ mode: "open" }), css); }

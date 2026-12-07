@@ -5,8 +5,19 @@ import shlex
 from pathlib import Path
 from .execution_profile import executable_matches
 
-# One list of files that are never the game itself (installers, helpers, redistributables).
-NOT_A_GAME = re.compile(r"setup|install|unins|remove|updater|redist|crash|report|helper|unitycrash|vc_redist|wdapp|dump_client|dxsetup|prereq|dotnet|vcredist", re.I)
+# What is never the game itself: installers, helpers, redistributables and the programs that report a crash. "crash" alone is NOT
+# on the list: a game can be called that (Crashday, Crash Bandicoot), so only the reporters are (crashhandler, crashpad...).
+_HELPERS = r"setup|install|unins|remove|updater|redist|crash(?:handler|report|pad|sender|dump|_?reporter)|helper|unitycrash|vc_redist|wdapp|dump_client|dxsetup|prereq|dotnet|vcredist"
+# The file name may also say "report"; a folder's name may not (a game folder can be called anything).
+HELPER_FILE = re.compile(_HELPERS + r"|report", re.I)
+HELPER_FOLDER = re.compile(_HELPERS, re.I)
+NOT_A_GAME = HELPER_FILE
+
+
+def is_helper(relative: Path) -> bool:
+    """True for a path (relative to the game's folder) that is an installer, a redistributable or a reporter, not the game."""
+    *folders, name = Path(relative).parts
+    return bool(HELPER_FILE.search(name) or any(HELPER_FOLDER.search(part) for part in folders))
 
 
 # Anything that can start a program, installers included. A download with none of these cannot be a game.
@@ -34,7 +45,7 @@ def not_a_game(folder: Path) -> list[str] | None:
 
 def has_game_executable(folder: Path) -> bool:
     root = Path(folder).resolve()
-    return any(p.is_file() and not NOT_A_GAME.search(str(p.relative_to(root))) for p in root.rglob("*.exe"))
+    return any(p.is_file() and not is_helper(p.relative_to(root)) for p in root.rglob("*.exe"))
 
 
 def rank_executable(exe_path: Path, game_name: str) -> float:
@@ -75,7 +86,7 @@ def find_candidates(folder: Path, name: str, command: str = "", patterns=(), log
     play_bat = folder / "play.bat"
     if play_bat.is_file():
         remembered.append(play_bat.resolve())
-    candidates = [p for p in folder.rglob("*.exe") if not NOT_A_GAME.search(str(p.relative_to(folder)))]
+    candidates = [p for p in folder.rglob("*.exe") if not is_helper(p.relative_to(folder))]
     if not candidates:
         if remembered:
             return [(item, []) for item in remembered]

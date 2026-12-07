@@ -60,6 +60,16 @@ El estilo va en tres capas de **variables CSS** (`--ga-*`). Tailwind queda acota
   - **Cuidado con el alcance:** una clase general definida solo dentro de `.ga-settings-panel` no existe fuera de ese contenedor, y la vista que la use queda sin estilo. Lo general va definido para toda la aplicación.
 - **Migrado hoy:** escala de texto y márgenes (base); tarjeta de propiedades, bandeja de plugins, Configuración › Plugins y Configuración › IA (pantalla). **Falta:** los demás tokens de `gameaccess-theme.css` pasan al sabor, y el CSS anterior todavía escribe colores sueltos (contados en `scripts/dialog-css-baseline.json`): esos lugares no siguen un sabor hasta migrarlos.
 
+## 0d. Una pieza por función y el muestrario (Seba, 2026-12-07)
+
+**El editor del lápiz** (Seba, 2026-12-07). Todo lápiz abre la misma ventana, `GaInspector` («Editor visual»): jerarquía de partes arriba, propiedades de la parte elegida abajo, y tocar una parte en pantalla la elige. Borde claro de 1 px **por fuera** del contenido (no le quita margen), esquinas cortadas arriba a la izquierda y abajo a la derecha, y sombra. Sus botones miden `--ga-insp-btn-h`.
+
+**Cerrar y cancelar** (Seba, 2026-12-07). `GaClose` tiene dos tamaños: el círculo rojo con la X blanca para overlays y pantallas grandes, y `small` (una X discreta) para ventanas chicas, paneles flotantes, avisos, alertas y notificaciones. **Una ventana cuyos botones ya dicen cómo salir (Cancelar, «No, gracias», «Ahora no») no lleva cruz** (`noClose` en `GaSheet`, `GaWizard` y `GaFloat`); Escape hace lo mismo que Cancelar.
+
+- Cada función (anterior y siguiente, volver, sí o no, elegir, plegar, pasos) tiene **una** pieza en `components/ga`. Antes de dibujar un control se busca la que ya existe; si dos pantallas lo muestran distinto, se dice y se propone unificar.
+- El **muestrario** (Configuración › Apariencia, `showcase/Showcase.tsx`; MCP `showcase_show`) enseña todas las versiones que hay hoy, funcionando, con la propuesta marcada, y las animaciones y efectos. Un efecto nuevo se agrega ahí.
+- Las pantallas **administrativas** (Configuración y parecidas: formularios, acordeones, pestañas, listas expandibles) se arman con los componentes React de la familia del popup del lápiz (`FloatPanel.tsx`, `Props.tsx`), no con HTML suelto; de estilo propio, apenas letra, títulos y color de fondo.
+
 ## 1. Tokens
 
 | Token | Valor | Uso |
@@ -114,7 +124,7 @@ Cada componente tiene una sola definición. Si una pantalla necesita una variant
 - Prohibido: X sin fondo, X en cuadrado redondeado, X en otro color.
 
 ### 4.2 Botón principal `ga-btn-primary` (componente `GaButton variant="primary"`)
-- Fondo `--ga-orange` **plano**, texto `#140a02`, borde 1 px `--ga-orange`. **Altura 44 px**, padding horizontal 18 px, radio 8 px.
+- Fondo `--ga-orange` **plano**, texto `#140a02`, borde 1 px `--ga-orange`. **Altura `--ga-btn-h` (36 px)**, padding horizontal `--ga-btn-pad` (14 px), radio 8 px, letra 14 px (Seba, 2026-12-07: los botones estaban sobredimensionados). Un botón nunca escribe su alto: lo toma de estas variables; la ventana del lápiz las reasigna a 30 px.
 - Sin degradado, sin volumen, sin resplandor ni brillos (Seba, 2026-10-23; un efecto de vidrio que siga pareciendo plano queda pendiente de un ejemplo suyo).
 - Hover: `--ga-orange-hover`.
 - **Todos los botones naranjas son el mismo componente**, los dibuje quien los dibuje (acción principal de un diálogo, Jugar/Descargar/Ver en Steam de la ficha, Jugar en descargas, Aplicar filtros, primario del diálogo central, opción principal del menú lateral): fondo `--ga-btn-bg`, texto `--ga-btn-ink`, letra `--ga-btn-font`, sin brillo; hover `--ga-btn-bg-hover` (`ga-design.css`).
@@ -123,13 +133,13 @@ Cada componente tiene una sola definición. Si una pantalla necesita una variant
 - **Menú lateral de una tarjeta** (`GameSideMenu.tsx`, Seba 2026-11-02): sigue abierto mientras el puntero esté en la tarjeta o en los botones del menú, en una caja un 10 % de la altura de la tarjeta más alta arriba y abajo, sin margen hacia los lados (`menuHoldArea`). Si el puntero sale, se cierra a los 1,5 s. Solo toman el puntero sus botones, no el vidrio; un clic derecho en otra tarjeta, aunque el menú esté encima, cierra este y abre el de esa.
 
 ### 4.3 Botón secundario `ga-btn-secondary`
-- Fondo `#ffffff08`, borde 1 px `#ffffff25`, texto blanco. **Altura 44 px** (igual que el principal), radio 8 px.
+- Fondo `#ffffff08`, borde 1 px `#ffffff25`, texto blanco. **Altura `--ga-btn-h`** (igual que el principal), radio 8 px.
 - Hover: fondo `#ffffff14`.
 - Botón solo con icono fuera de la ficha (p. ej. cerrar otros menús, acciones de listas): **44 × 44 px**, misma forma y borde que el secundario.
 - Botón solo con icono dentro de la fila de la ficha (`…`, tienda, pulgares): **48 × 54 px**, mismo tamaño para los tres, con radio 5 px (`ga-design.css`).
 
 ### 4.4 Acción de la ficha de juego `ga-glass-action`
-- Exclusivo de la ficha de juego (la fila de Descargar / Jugar / Librería). **Altura 54 px**, radio 8 px, icono de 27 px.
+- Exclusivo de la ficha de juego (la fila de Descargar / Jugar / Librería). **Altura `--ga-btn-h-tall` (44 px)** en los `GaButton` altos (también en Big Picture), radio 8 px, icono de 27 px.
 - No se usa en diálogos ni en listas.
 
 ### 4.5 Chip de filtro `ga-chip`
@@ -168,7 +178,7 @@ Cada componente tiene una sola definición. Si una pantalla necesita una variant
 ### 4.11 Botón volver `ga-back` (pantallas completas)
 - Pantallas completas: no tienen botón cerrar. El gestor de biblioteca es un modo (§0b) y no lleva volver; se sale eligiendo otro modo.
 - Flecha y texto ("Volver" / "Back"). Rojo con el mismo fondo, borde y resplandor que `ga-close`.
-- **Alto 54 px** y radio **5 px**, igual que los pulgares de la ficha de juego.
+- **Alto `--ga-btn-h`**, como cualquier botón, y radio **5 px**.
 - Escape lo activa, igual que el cerrar de un overlay.
 
 ### 4.12 Overlay y pantalla completa
@@ -626,6 +636,10 @@ Game Access es **una sola página** (`GameAccessHub.tsx`). En la barra se entra 
 - **Cada sección responde a su estado**: «Mi cuenta» muestra la cuenta cuando existe y si no, entrar o crearla; «Suscripción» presenta PLUS como la experiencia completa y BASE como una muestra, con las dos tarjetas de plan y el botón que abre la ventana de PLUS.
 - Fotos en `assets/revista/` (ver `IMAGENES-GAME-ACCESS.md`). Sin foto, la franja muestra su dibujo.
 
+**La estructura se dibuja al entrar (Seba, 2026-12-07):** las líneas de estructura (molduras, rejillas, cuadrículas) se trazan al **entrar** a la página (una vez por visita; no al redibujarse, cambiar de tamaño ni cerrar una sección), después de la animación de inicio. El logo tiene su propia animación y no entra acá. Se hace con `useDrawLines` (`motion/drawLines.ts`): cada línea SVG lleva `pathLength={1}` y su etapa en `data-draw`: **1** la estructura (las molduras), al ritmo de las letras del logo; **2** el adorno (rejillas, cuadrículas), después y apenas más lento. Dentro de cada etapa, todas a la vez. Solo líneas de estructura, nunca texto, imágenes ni controles.
+
+**Párrafo que sigue la diagonal (Seba, 2026-12-07):** un párrafo de la presentación con `data-slant-wrap` toma la forma del espacio libre junto a la primera franja: cada renglón llega hasta la diagonal y la letra se achica (mínimo `--ga-slant-wrap-min`, 9 px) hasta que el texto termina mientras los renglones siguen anchos (`--ga-slant-wrap-keep`). Lo mide `SlantIndex.tsx`; no se le pone ancho ni tamaño desde la pantalla. El logo, el título y las franjas no cambian por él.
+
 ### 4.60 Reglas de la ventana (Seba, 2026-11-30)
 
 La interfaz se diseña como la de un juego, no para cualquier ventana (`src-tauri/src/window_rules.rs`).
@@ -637,7 +651,7 @@ La interfaz se diseña como la de un juego, no para cualquier ventana (`src-taur
 ## 5. Reglas de uso
 
 1. Un diálogo tiene exactamente un botón de cierre `ga-close` (overlay) o un botón `ga-back` (pantalla completa), y como mucho una acción principal naranja. Escape lo activa en ambos casos.
-2. Los botones de una misma fila comparten altura (44 px fuera de la ficha; 54 px dentro de la ficha, incluidos los solo-icono).
+2. Los botones de una misma fila comparten altura (`--ga-btn-h` fuera de la ficha; 54 px en la fila de la ficha, incluidos los solo-icono).
 3. Los textos salen de `t("clave")`. Nada en español o inglés fijo en el JSX.
 4. Los íconos de acción llevan `aria-label` traducido; los botones solo-icono llevan `title`.
 5. Los estados vacíos usan texto muted centrado, sin ilustraciones.
@@ -702,3 +716,26 @@ Novedades es un registro de cambios que crece: de la versión instalada hacia at
 - **Big Screen tiene su propia vista**: siempre la grilla de lo que se puede jugar, sin la distribución (Mazos, Colmena), la colección, la búsqueda, los filtros, los favoritos ni la respuesta de la IA que estuvieran puestos, y sin el color ni el material de la página desde la que se entró. El control parental sigue mandando. Al salir, todo vuelve como estaba.
 - **Jugar un juego que no está instalado no intenta abrirlo** (`playGuard.ts`): avisa y ofrece su ficha; si se está instalando, lo dice. El diálogo de errores de arranque es solo para juegos que están.
 - **«Jugar» muestra solo juegos instalados** (`playableGames.ts`): grilla, Mazos, Colmena y colecciones. Lo que no está instalado —o se está descargando— se ve en el gestor de librería y en Descargas. Sin nada instalado, la página lo dice y lleva a importar, al gestor o al catálogo.
+
+### 4.63 Integración: la primera franja de la portada de Game Access (Seba, 2026-12-07)
+
+- **Dónde:** no hay un panel de bienvenida aparte (la portada ya da la bienvenida). La primera franja es «Integración»
+  (`integration/IntegrationCard.tsx`); «Ayuda» pasó a la última, junto con soporte.
+- **Pasos**, todos saltables: cuentas de Steam (`AccountLibraries`), juegos en la PC (`ImportWizard`, abierto encima), cómo
+  moverte y listo.
+- **Aviso:** mientras no se haya sincronizado Steam y buscado juegos alguna vez (`gameaccess:setup:v1`), la franja **late**
+  suave (`beat` de `GaSlantIndex`), sin carteles sobre el diseño. Quien ya tenía cuentas sincronizadas o juegos instalados
+  no lo ve.
+- **El monigote** (`SetupCompanion`): flota sobre la pantalla que esté abierta, sin cambiar su distribución, con un globo
+  contextual («Empezá por acá», o el comentario del paso). En la portada se para junto a la primera franja; en el resto, abajo
+  a la derecha. Se cierra hasta la próxima apertura; «No avisarme más» es definitivo. Se aparta mientras la IA trabaja.
+- **Para probarlo:** herramientas MCP `setup_state` y `setup_show`.
+
+### 4.64 Icono animado (`<ga-animated-icon>`, Seba, 2026-12-07)
+
+- Marca **el ítem elegido** de la barra de navegación (lugar o sección): figuras geométricas planas que cambian a saltos,
+  cuadro por cuadro y sin transiciones, como la apertura de «Love, Death & Robots», y vuelven al icono propio, que queda
+  quieto un rato antes de la ráfaga siguiente.
+- Es un **web component** (`components/ga/AnimatedIcon.ts`), usable en cualquier botón o lugar con icono: se envuelve el
+  icono. `active` lo mueve siempre; `on="hover"`, mientras su botón está señalado o enfocado.
+- En la barra solo se anima el elegido: ahí el movimiento dice «estás acá».

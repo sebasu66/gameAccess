@@ -13,6 +13,7 @@ request must carry the session token in `X-GameAccess-Token`. Orders and state a
     POST /jobs       {appId, name, source, delivery, autoInstalled, keepArchive}
     POST /jobs/<id>/pause | resume | cancel | remove
     POST /jobs/<id>/retry                 go on with a stopped download from the step it reached
+    POST /jobs/<id>/accept {executable}   the player says which file is the game: it is remembered and the download ends
     POST /jobs/<id>/move {delta}
     POST /shutdown                        the app is closing: stop workers, remember what to resume
 
@@ -185,7 +186,7 @@ def make_handler(queue: DownloadQueue, token: str, on_shutdown):
                     on_shutdown()
                     return
                 else:
-                    match = re.fullmatch(r"/jobs/(\d+)/(pause|resume|cancel|remove|move|retry)", self.path)
+                    match = re.fullmatch(r"/jobs/(\d+)/(pause|resume|cancel|remove|move|retry|accept)", self.path)
                     if not match:
                         self._reply(404, {"error": "not found"})
                         return
@@ -194,6 +195,8 @@ def make_handler(queue: DownloadQueue, token: str, on_shutdown):
                         queue.move(app_id, -1 if int(body.get("delta") or 0) < 0 else 1)
                     elif action == "retry":
                         queue.retry(app_id, direct_only=bool(body.get("directOnly")))
+                    elif action == "accept":
+                        queue.accept(app_id, str(body.get("executable") or ""))
                     else:
                         getattr(queue, action)(app_id)
                 self._reply(200, queue.snapshot())
@@ -222,9 +225,32 @@ def discard_stopped(app_id: int, name: str) -> None:
     DigitalGameStorage().abandon_download(app_id, name)
 
 
+def accept_executable(app_id: int, name: str, executable: str) -> None:
+    """A stopped download whose files are in the game's folder: the player says which file starts the game. Refuses a file
+    outside the folder or that is not a program; otherwise Play will use it and the folder is marked ready."""
+    import game_journal as journal
+    from game_execution_manager.game_options import DigitalGameOptions
+    from game_library_manager.storage import DigitalGameStorage
+    storage = DigitalGameStorage()
+    folder = storage.folder(app_id, name)
+    if not folder.is_dir():
+        raise ValueError("No existe la carpeta del juego.")
+    chosen = Path(executable)
+    if chosen.is_absolute():            # the file picker gives a full path; the options keep it relative to the game
+        try:
+            executable = str(chosen.resolve().relative_to(folder.resolve()))
+        except ValueError:
+            raise ValueError("Ese archivo está fuera de la carpeta del juego.") from None
+    relative = DigitalGameOptions(storage).save(app_id, name, {"executable": executable})["executable"]
+    (folder / ".gameaccess_exe").write_text(relative, encoding="utf-8")
+    journal.note(folder, "ejecutable", f"elegido por el jugador: {relative}")
+    storage.set_status(app_id, name, "ready")
+
+
 def serve(token: str, status_dir: Path = STATUS_DIR, tick_seconds: float = 0.5) -> None:
     workers = ProcessWorkers(status_dir)
-    queue = DownloadQueue(workers, status_dir / "queue.json", resume_point=stored_resume_point, discard=discard_stopped)
+    queue = DownloadQueue(workers, status_dir / "queue.json", resume_point=stored_resume_point, discard=discard_stopped,
+                          accept_executable=accept_executable)
     queue.restore()
     server = ThreadingHTTPServer(("127.0.0.1", 0), None)
     stopping = threading.Event()

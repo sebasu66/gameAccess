@@ -10,6 +10,7 @@ import type { CatalogGame } from "../types";
 import { APP_SCOPE, paletteFor, usePaletteLook } from "../navigation/paletteLook";
 import { RaceLogo } from "./CollectionRace";
 import CollectionGear from "./CollectionGear";
+import { useCollectionPage } from "./collectionPageServices";
 import { gameKey, openCollectionStudio, type Collection } from "./collections";
 import { RACE_DEFAULT_BARS, raceLook, raceStripes, type RaceTone } from "./raceTemplate";
 import "../game-access-hub.css";
@@ -44,15 +45,14 @@ function useGameTexts(games: readonly CatalogGame[]): ReadonlyMap<number, string
   return found;
 }
 
-export default function CollectionPortada({ collection, games, onPlay, onDetails, preview }: {
+export default function CollectionPortada({ collection, games, preview }: {
   collection: Collection;
   games: readonly CatalogGame[];
-  onPlay?: (game: CatalogGame) => void | Promise<void>;
-  onDetails?: (game: CatalogGame) => void;
   /** Dentro del editor: las franjas vacías también se ven y tocar una la elige. */
   preview?: { stripe: number; onStripe: (place: number) => void };
 }) {
   const { t } = useI18n();
+  const services = useCollectionPage();
   const template = collection.race;
   const setup = template?.setup ?? {};
   const stripes = raceStripes(template);
@@ -88,8 +88,8 @@ export default function CollectionPortada({ collection, games, onPlay, onDetails
         <h3 className="ga-portada-name"><RaceLogo key={game.id} appId={game.app_id} name={game.name} /></h3>
         {text ? <p>{text}</p> : null}
         {preview ? null : <div className="ga-actions">
-          <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void onPlay?.(game)}>{t("flipPlay")}</GaButton>
-          <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => onDetails?.(game)}>{t("infoMenu")}</GaButton>
+          <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+          <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
         </div>}
       </>,
     };

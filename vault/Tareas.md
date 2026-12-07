@@ -11,6 +11,17 @@ actualizado: 2026-11-03
 
 > 🧪 **Lo nuevo que Seba tiene que probar está en [[Pruebas pendientes]]** (dónde está el código y cómo se prueba cada cosa).
 
+## Interfaz: pendientes en este orden (Seba, 2026-12-07)
+
+- [ ] **UI1 · Monigote guía**: cabeza robótica por defecto y que hable con una burbuja de cómic (hoy es un cuadro negro que además tapa el párrafo de la portada de Game Access).
+- [ ] **UI2 · Librería: un botón sin lugar** (queda mal posicionado). Después del monigote; falta identificar cuál con Seba o con una captura.
+- [ ] **UI3 · Página de Configuración**: probablemente mejor dibujada con componentes React en vez de HTML suelto, porque no queda bien. Se puede usar el mismo componente del diálogo flotante que aparece con el lápiz (`components/ga/FloatPanel.tsx` y `Props.tsx`). Después del monigote.
+- [ ] **UI4 · Reusar el barrido de luz del logo** (la línea de escaneado vertical) en la vista de las colecciones y en la ficha del juego. Hoy vive solo en el logo: `GameAccessHub.tsx` (`BrandWord`, `.ga-hub-word-scan`) y `templates/flavor-terminal.css` (`ga-hub-scan-*`). Hacerlo una pieza general **sin cambiar el logo**, que tiene su propia animación.
+- [ ] **UI5 · Columna de navegación de la izquierda**: que sus líneas también se dibujen, con GSAP (`useDrawLines`, `motion/drawLines.ts`). Después del monigote.
+- [x] **UI6 · Un solo editor del lápiz** (Seba, 2026-12-07): «Editor visual», la misma ventana en todas partes (`components/ga/Inspector.tsx`): jerarquía arriba y propiedades abajo; tocar una parte en pantalla la elige. Hecho en la portada, las grillas, la colmena y las colecciones; borde fino por fuera, esquinas cortadas y sombra. **Sin ver en pantalla: colmena y colecciones** (la vista previa no tiene juegos instalados ni PLUS). El editor de adornos de colección (`adorn/AdornEditor.tsx`) usa la misma ventana pero todavía con lista de capas, sin árbol.
+- [ ] **UI7 · Configuración y Apariencia, rediseño** con componentes React como los del popup del lápiz (acordeones, pestañas, listas expandibles); de estilo, apenas letra, títulos y color de fondo (Seba, 2026-12-07).
+- [ ] **UI8 · Elegir el estándar de cada función** en el muestrario (Configuración › Apariencia › Muestrario) y después quitar las demás versiones. Ahí falta un componente general de pestañas.
+
 ## Colecciones de Librería
 
 - [x] **Encargo 1 · Especificación del paquete** (Codex, 2026-11-19). Entregada en [[Formato de paquetes de colección]], con las cinco variantes y el ejemplo completo de carreras. Propuesta para revisión de Seba.

@@ -10,7 +10,7 @@ export default function ManualLinkDialog({ onClose, url = "", query = "" }: { on
   const ref = useDialogFocus(onClose);
   return <div className="ga-settings-backdrop" onPointerDown={event => event.stopPropagation()} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={ref} className="ga-settings-panel ga-manual-link" role="dialog" aria-modal="true" aria-labelledby="manual-link-title">
-      <header><div><h2 id="manual-link-title">{t("manualDownloadAdd")}</h2></div><GaClose label={t("close")} onClick={onClose} data-dialog-initial /></header>
+      <header><div><h2 id="manual-link-title">{t("manualDownloadAdd")}</h2></div><GaClose small label={t("close")} onClick={onClose} data-dialog-initial /></header>
       <div className="ga-settings-content">
         <p className="ga-hint">{t("manualDownloadHint")}</p>
         <ManualDownloadForm onDone={onClose} initialUrl={url} initialQuery={query} />

@@ -7,8 +7,9 @@ import { describeForAi, tasteSignals } from "./aiSuggestions";
 import { loadAiProfile, PREFERENCES_CHANGED_EVENT, PROFILE_TEXT_LIMIT, removeRating, saveAiProfile, type AiProfile } from "./aiProfile";
 import { queryCatalogCache } from "./catalogCache";
 import { useI18n } from "./i18n";
+import { playedAsLikes } from "./steamPlaytime";
 import { buildTasteProfile, loadTasteNames, type Ratings } from "./tasteProfile";
-import { genreConceptIds, genreLabel } from "./libraryGenres";
+import { genreConceptIds, genreLabel, genreView } from "./libraryGenres";
 import { useLibraryScan } from "./libraryScan";
 import type { CatalogGame } from "./types";
 import "./taste-profile.css";
@@ -21,6 +22,7 @@ const WORDS_ROWS = 9;
 const KIND_LABEL = { genre: "tasteKind_genre", tag: "tasteKind_tag", category: "tasteKind_category", developer: "tasteKind_developer" } as const;
 
 type Row = { id: number; rating: 1 | -1; game?: CatalogGame; name: string };
+type GenreBar = { id: string; label: string; count: number; share: number };
 
 /** Los juegos con pulgar, con su nombre y, si está en el catálogo, su ficha para la miniatura. */
 function useRatedGames(): Row[] {
@@ -57,11 +59,33 @@ const arc = (index: number, count: number): CSSProperties => {
 };
 
 
-/** The genres that weigh most among the games with one thumb: label and how many of those games have it. */
-function genreBars(rows: Row[], value: 1 | -1, limit = 5): Array<{ id: string; label: string; count: number }> {
-  const counts = new Map<string, number>();
-  for (const row of rows) if (row.rating === value && row.game) for (const id of genreConceptIds(row.game.genres)) counts.set(id, (counts.get(id) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([id, count]) => ({ id, label: genreLabel(id), count }));
+/** What a genre weighs in a game: its main genre (the first Steam lists) counts whole, the others only in part. */
+const MAIN_WEIGHT = 1, SECONDARY_WEIGHT = .35;
+
+/**
+ * The genres of the games with one thumb, side by side. For each genre the thumbs it got are added up (main genre of a game
+ * counts whole, a secondary one in part) and it goes to the side where most of that weight is: ten liked games of a genre plus
+ * one disliked game that has it as a side genre is about 96% yes, not a tie. The bar is the weight, on one scale for both
+ * columns; the figure is the share of that side. A game played for hours that the player never rated counts as a liked one in
+ * proportion to its hours (steamPlaytime.ts), so the library says what a thumb has not.
+ */
+function genreBars(rows: Row[], limit = 5): { liked: GenreBar[]; avoided: GenreBar[]; top: number } {
+  const yes = new Map<string, number>(), no = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.game) continue;
+    const side = row.rating === 1 ? yes : no;
+    genreConceptIds(row.game.genres).forEach((id, index) => side.set(id, (side.get(id) ?? 0) + (index === 0 ? MAIN_WEIGHT : SECONDARY_WEIGHT)));
+  }
+  for (const played of playedAsLikes(readRatings())) {
+    const genres = genreConceptIds(played.traits.filter(trait => trait.startsWith("genre:")).map(trait => trait.slice("genre:".length)));
+    genres.forEach((id, index) => yes.set(id, (yes.get(id) ?? 0) + (index === 0 ? MAIN_WEIGHT : SECONDARY_WEIGHT) * played.weight));
+  }
+  const pick = (own: Map<string, number>, other: Map<string, number>) => [...own]
+    .map(([id, weight]) => ({ id, label: genreLabel(id), count: weight, share: Math.round(weight / (weight + (other.get(id) ?? 0)) * 100) }))
+    .filter(bar => bar.share > 50)
+    .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)).slice(0, limit);
+  const liked = pick(yes, no), avoided = pick(no, yes);
+  return { liked, avoided, top: Math.max(1, ...liked.map(bar => bar.count), ...avoided.map(bar => bar.count)) };
 }
 
 /** A numbered section of the file: its number, its title, a rule, then what is known. */
@@ -72,10 +96,9 @@ function Section({ no, title, side, children }: { no: string; title: string; sid
   </section>;
 }
 
-function Bars({ bars, empty }: { bars: Array<{ id: string; label: string; count: number }>; empty: string }) {
-  const top = Math.max(1, ...bars.map(bar => bar.count));
+function Bars({ bars, top, empty }: { bars: GenreBar[]; top: number; empty: string }) {
   return bars.length ? <ul className="ga-taste-bars">
-    {bars.map(bar => <li key={bar.id} style={{ "--ga-taste-bar": (bar.count / top).toFixed(3) } as CSSProperties}><span>{bar.label}</span><i aria-hidden="true" /><b>{bar.count}</b></li>)}
+    {bars.map(bar => <li key={bar.id} style={{ "--ga-taste-bar": (bar.count / top).toFixed(3) } as CSSProperties}><span>{bar.label}</span><i aria-hidden="true" /><b>{bar.share}%</b></li>)}
   </ul> : <p className="ga-hint">{empty}</p>;
 }
 
@@ -138,14 +161,16 @@ export default function TasteProfileScreen() {
 
   const liked = rows.filter(row => row.rating === 1).length, disliked = rows.length - liked;
   const taste = useMemo(() => buildTasteProfile(readRatings(), rows.flatMap(row => row.game ? [row.game] : [])), [rows]);
-  const likedBars = useMemo(() => genreBars(rows, 1), [rows]), avoidedBars = useMemo(() => genreBars(rows, -1), [rows]);
+  const genres = useMemo(() => genreBars(rows), [rows]);
   // "casual" is a genre and also a Steam tag: one chip per name, with the kinds it came from.
   const traits = useMemo(() => {
     const byName = new Map<string, { key: string; label: string; weight: number; kinds: string[] }>();
     for (const trait of taste.traits) {
       const name = trait.label.trim().toLowerCase(), kind = trait.key.slice(0, trait.key.indexOf(":"));
       const found = byName.get(name);
-      if (found) { if (!found.kinds.includes(kind)) found.kinds.push(kind); } else byName.set(name, { ...trait, kinds: [kind] });
+      // A genre is shown in the app's language, like everywhere else; tags and the rest have no translation.
+      const label = kind === "genre" ? genreView(trait.label)?.label ?? trait.label : trait.label;
+      if (found) { if (!found.kinds.includes(kind)) found.kinds.push(kind); } else byName.set(name, { ...trait, label, kinds: [kind] });
     }
     return [...byName.values()].slice(0, 8);
   }, [taste]);
@@ -179,7 +204,7 @@ export default function TasteProfileScreen() {
           <p className="ga-hint">{t("tasteTraitsNote")}</p>
           {traits.length ? <ul className="ga-taste-traits">{traits.map(trait => <li key={trait.key} data-side={trait.weight > 0 ? "liked" : "disliked"} title={trait.kinds.map(kind => t(KIND_LABEL[kind as keyof typeof KIND_LABEL])).join(" · ")}>{trait.label}<small>{trait.kinds.map(kind => t(KIND_LABEL[kind as keyof typeof KIND_LABEL])).join(" · ")}</small></li>)}</ul> : <p className="ga-hint">{t("tasteTraitsEmpty")}</p>}
         </Section>
-        <Section no="03" title={t("tasteGenresLiked")} side="liked"><Bars bars={likedBars} empty={t("tasteNoData")} /></Section>
+        <Section no="03" title={t("tasteGenresLiked")} side="liked"><Bars bars={genres.liked} top={genres.top} empty={t("tasteNoData")} /></Section>
       </div>
       <div className="ga-taste-file">
         <div className="ga-taste-ringrow"><div className="ga-taste-ringgrid">
@@ -205,7 +230,7 @@ export default function TasteProfileScreen() {
         </details>
       </div>
       <div className="ga-taste-col">
-        <Section no="04" title={t("tasteGenresAvoided")} side="disliked"><Bars bars={avoidedBars} empty={t("tasteNoData")} /></Section>
+        <Section no="04" title={t("tasteGenresAvoided")} side="disliked"><Bars bars={genres.avoided} top={genres.top} empty={t("tasteNoData")} /></Section>
         <Section no="05" title={t("tasteActivity")}>
           <p className="ga-hint">{t("tasteActivityNote")}</p>
           {played.length ? <ul className="ga-taste-played">

@@ -55,7 +55,7 @@ export function gameTraits(game: Pick<CatalogGame, "genres" | "tags" | "categori
   return [...keys];
 }
 
-function loadTraits(): Record<number, string[]> {
+export function loadTraits(): Record<number, string[]> {
   try { return JSON.parse(localStorage.getItem(TRAITS_KEY) || "{}") as Record<number, string[]>; } catch { return {}; }
 }
 

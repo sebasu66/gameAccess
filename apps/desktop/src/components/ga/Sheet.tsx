@@ -17,8 +17,9 @@ import { useI18n } from "../../i18n";
 import { GaClose } from "./Buttons";
 import "./sheet.css";
 
-export default function GaSheet({ title, eyebrow, lead, onClose, actions, children, className, docked }: {
+export default function GaSheet({ title, eyebrow, lead, onClose, actions, children, className, docked, noClose }: {
   /** Docked: a panel at the side that leaves the screen live beside it (no dimming), for what is edited while looking at it. */ docked?: boolean;
+  /** Its buttons already say how to leave (Cancel): no cross. Escape still calls `onClose`. */ noClose?: boolean;
   title: string; eyebrow?: string; lead?: ReactNode; onClose: () => void; actions?: ReactNode; children?: ReactNode;
   /** A class for the whole overlay, so a screen's look (its font scope) reaches the portal. */ className?: string;
 }) {
@@ -46,7 +47,7 @@ export default function GaSheet({ title, eyebrow, lead, onClose, actions, childr
       {eyebrow ? <span className="ga-midsheet-eyebrow">{eyebrow}</span> : null}
       <h2 className="ga-midsheet-title">{title}</h2>
     </div>
-    <GaClose label={t("close")} onClick={onClose} />
+    {noClose ? null : <GaClose label={t("close")} onClick={onClose} />}
   </header>;
   if (docked) return createPortal(
     <aside className={["ga-sheet-dock", className].filter(Boolean).join(" ")} aria-label={title}>
