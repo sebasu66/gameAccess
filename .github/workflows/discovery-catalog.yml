@@ -28,8 +28,21 @@ jobs:
           PYTHONPATH: apps/api
           GAMEACCESS_DISCOVERY_SYNC: "0"
         run: python -m pytest tools/catalog-cache/test_discovery_catalog.py apps/api/tests/test_catalog_updates.py -q
+      # The Steam Games Dataset (MIT, a copy of Steam's own appdetails for 154,000 games) carries the genres and short
+      # descriptions that Steam's search and GetItems do not. It is a bonus: if it cannot be downloaded the refresh goes on
+      # without it (Steam's appdetails with a daily cap, then the genres deduced from tags, cover what is missing).
+      - name: Fetch the Steam Games Dataset
+        continue-on-error: true
+        run: |
+          mkdir -p apps/api/.cache/dataset
+          curl --location --fail --silent --show-error --retry 3 --retry-delay 10 \
+            --output apps/api/.cache/dataset/games.json \
+            https://huggingface.co/datasets/FronkonGames/steam-games-dataset/resolve/main/games.json \
+            || rm -f apps/api/.cache/dataset/games.json
       - name: Refresh Steam metadata only
-        run: python tools/catalog-cache/refresh_discovery_catalog.py --github-ref dev --publish-updates
+        run: |
+          python tools/catalog-cache/refresh_discovery_catalog.py --github-ref dev --publish-updates \
+            --dataset apps/api/.cache/dataset/games.json --details-limit 600
       - name: Publish the validated installer seed
         run: |
           git add deploy/catalog-cache
