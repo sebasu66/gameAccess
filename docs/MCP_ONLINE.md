@@ -18,7 +18,7 @@ IA web ──https/OAuth──▶ Cloudflare Worker (mcp.gameaccess.site) ──
 - **La app abre la conexión hacia afuera**: el jugador no abre puertos ni toca el router. Si la app está cerrada, la IA recibe «Game Access no está abierto».
 - **El relay solo transporta mensajes**: no guarda biblioteca, nombres de juegos ni imágenes. Guarda hashes de tokens y los clientes de IA registrados.
 - **Las herramientas son las mismas** que en local (mismo `tools/list` y `tools/call`), así que la guía, los errores y los diseños de colección valen igual.
-- El MCP local **no cambia** ni se debilita: sigue en `127.0.0.1`, con token en DPAPI, sin Origin y con Host de loopback.
+- El MCP local es aparte: sigue en `127.0.0.1`, sin Origin y con Host de loopback. Desde 2026-12-08 no usa token: la primera vez que una IA local se conecta, Game Access le pregunta al jugador (mcp_server.rs).
 
 ## Cómo se conecta una IA web (la parte «como un diálogo de OAuth»)
 

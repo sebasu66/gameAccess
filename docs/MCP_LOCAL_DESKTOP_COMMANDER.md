@@ -1,9 +1,14 @@
 # Usar Game Access desde un agente con Remote Desktop Commander
 
 Para un agente (ChatGPT u otro) que ya puede ejecutar comandos en la PC con Desktop Commander. **No hace falta token,
-código ni cuenta**: el propio programa de Game Access tiene un puente (`--mcp-stdio`) que lee el token solo.
+código ni cuenta** (Seba, 2026-12-08: el MCP local ya no usa token). La primera vez que una IA se conecta, Game Access
+le pregunta al jugador en la app si la deja entrar; si la permite, no vuelve a preguntar (se puede quitar en
+Configuración › Control por IA › «IA permitidas en esta PC»).
 
-No llames a `http://127.0.0.1:38160/mcp` directamente: esa puerta pide token y responde 401. Usá el puente.
+- Con el puente (`--mcp-stdio`, abajo) no hace falta `initialize`: el puente saluda solo con el nombre
+  «IA por consola (--mcp-stdio)», o con el de `$env:GAMEACCESS_AI_NAME` si lo definís antes.
+- También se puede llamar directo a `http://127.0.0.1:38160/mcp`: primero `initialize` (el jugador ve el nombre de
+  `clientInfo`), después cada pedido con la cabecera `Mcp-Session-Id` que devolvió. Sin cabecera `Origin`.
 
 ## Requisitos
 
@@ -31,6 +36,7 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputE
 - Valen los permisos de siempre: las acciones que borran u ocupan mucho lugar piden confirmación en la app, y el control
   parental se aplica igual.
 - Si responde «Game Access is not open, or its AI control is off», abrí la app o encendé el control por IA.
-- No leas, imprimas ni pidas el token.
+- Si responde que el jugador no la permitió o no contestó, pedile que toque «Permitir» en el aviso de Game Access y
+  volvé a ejecutar el comando.
 
 La versión pública de esta guía está en https://gameaccess.site/MCP (fuente: `deploy/website/MCP/index.html`).

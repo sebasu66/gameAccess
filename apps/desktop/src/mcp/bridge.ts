@@ -20,8 +20,11 @@ import { parentalTools } from "./parentalTools";
 import { startMcpOnline } from "./online";
 import { getActivationTier } from "../activation";
 import { callTool, listTools, registerTools, ToolError } from "./tools";
+import { askConnect } from "./confirm";
 
 interface McpRequest { id: number; method: "tools/list" | "tools/call"; params?: { name?: string; arguments?: Record<string, unknown> } }
+/** The door asks whether a new AI on this PC may come in (mcp_server.rs, `admit`). */
+interface ConnectRequest { id: number; method: "gameaccess/connect"; params: { name: string } }
 
 /** Whether the developer tools are on (Settings › AI control), asked on every request so the switch acts at once. */
 const developerOn = async () => { try { return (await invoke<{ developer: boolean }>("mcp_state")).developer; } catch { return false; } };
@@ -43,10 +46,11 @@ export function startMcpBridge(): void {
   registerTools([...guideTools, ...discoverTools, ...setupTools, ...showcaseTools, ...libraryTools, ...gameCardTools, ...accountTools, ...planTools, ...actionTools, ...appearanceTools, ...designTools, ...diagnoseTools, ...parentalTools, ...devTools]);
   startDevEvents();
   startMcpOnline(answer);
-  void listen<McpRequest>("gameaccess:mcp-request", async event => {
+  void listen<McpRequest | ConnectRequest>("gameaccess:mcp-request", async event => {
     const request = event.payload;
     try {
-      await invoke("mcp_reply", { id: request.id, result: await answer(request), error: null });
+      const result = request.method === "gameaccess/connect" ? await askConnect(request.params.name) : await answer(request);
+      await invoke("mcp_reply", { id: request.id, result, error: null });
     } catch (failure) {
       await invoke("mcp_reply", { id: request.id, result: null, error: failure instanceof Error ? failure.message : String(failure) }).catch(() => undefined);
     }

@@ -1,9 +1,8 @@
 //! Setting up the player's AI apps to talk to Game Access (Settings › AI control, McpSettings.tsx).
 //!
 //! Every client starts `gameaccess-desktop.exe --mcp-stdio` (the stdio bridge, `run_stdio_bridge`): it forwards each
-//! message to the open app's door (mcp_server.rs) with the token it reads itself, so no client's config file ever holds
-//! the token, and the same entry keeps working after a new token. Claude Desktop only speaks stdio; the others would
-//! take an address too, but one way for all is simpler to explain and to undo.
+//! message to the open app's door (mcp_server.rs), which asks the player the first time that AI connects. Claude Desktop
+//! only speaks stdio; the others would take the address too, but one way for all is simpler to explain and to undo.
 //!
 //! Writing a client's file keeps everything else in it; the first time, the old file is kept beside it as `.bak`.
 use serde::Serialize;
@@ -208,10 +207,10 @@ fn rpc_error(id: &Value, message: &str) -> Value { json!({ "jsonrpc": "2.0", "id
 const CLOSED: &str = "Game Access is not open, or its AI control is off. Open Game Access and turn it on in Settings › AI control.";
 
 /// `gameaccess-desktop.exe --mcp-stdio`, started by an AI app: one JSON-RPC message per line on stdin, forwarded to the
-/// open app's door with the token; each answer goes back as one line on stdout. While Game Access is closed it still
-/// answers `initialize` (so the AI app keeps the server and can say why the tools fail) and says how to open it.
+/// open app's door; each answer goes back as one line on stdout. While Game Access is closed it still answers
+/// `initialize` (so the AI app keeps the server and can say why the tools fail) and says how to open it.
 pub fn run_stdio_bridge() {
-    let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(150)).no_proxy().build();
+    let mut door = Door { http: reqwest::blocking::Client::builder().timeout(Duration::from_secs(150)).no_proxy().build().ok(), session: None, hello: None };
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout();
     for line in stdin.lock().lines() {
@@ -221,7 +220,7 @@ pub fn run_stdio_bridge() {
         if line.trim().is_empty() { continue; }
         let Ok(message) = serde_json::from_str::<Value>(line) else { continue };
         let id = message.get("id").cloned();
-        let answer = forward(client.as_ref().ok(), line).unwrap_or_else(|_| {
+        let answer = door.send(line, &message).unwrap_or_else(|_| {
             let id = id.clone().unwrap_or(Value::Null);
             if message.get("method").and_then(Value::as_str) == Some("initialize") {
                 let mut local = crate::mcp_server::answer_locally(&message).unwrap_or_else(|| rpc_error(&id, CLOSED));
@@ -239,16 +238,80 @@ pub fn run_stdio_bridge() {
     }
 }
 
-/// One message through the door: Ok(None) for a notification (202), Err when the app cannot be reached.
-fn forward(client: Option<&reqwest::blocking::Client>, line: &str) -> Result<Option<Value>, String> {
-    let client = client.ok_or("no HTTP client")?;
-    let access = crate::mcp_server::access_for_bridge()?;
-    let response = client.post(&access.0).header("Authorization", format!("Bearer {}", access.1)).header("Content-Type", "application/json")
-        .header("Accept", "application/json, text/event-stream").body(line.to_string()).send().map_err(|err| err.to_string())?;
-    if response.status().as_u16() == 202 { return Ok(None); }
-    if !response.status().is_success() && response.status().as_u16() != 400 { return Err(format!("HTTP {}", response.status())); }
-    response.json::<Value>().map(Some).map_err(|err| err.to_string())
+/// The bridge's connection to the door: the session the app gave, and the AI's `initialize` to say hello again with
+/// (the app was closed when the AI started, or it restarted since), which is when the player is asked.
+struct Door { http: Option<reqwest::blocking::Client>, session: Option<String>, hello: Option<String> }
+
+struct Reply { status: u16, session: Option<String>, body: Option<Value> }
+
+impl Door {
+    fn post(&self, line: &str) -> Result<Reply, String> {
+        let http = self.http.as_ref().ok_or("no HTTP client")?;
+        let mut request = http.post(crate::mcp_server::url_for_bridge()).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream");
+        if let Some(session) = &self.session { request = request.header("Mcp-Session-Id", session); }
+        let response = request.body(line.to_string()).send().map_err(|err| err.to_string())?;
+        let status = response.status().as_u16();
+        let session = response.headers().get("mcp-session-id").and_then(|value| value.to_str().ok()).map(str::to_string);
+        let body = if status == 202 { None } else { response.json::<Value>().ok() };
+        Ok(Reply { status, session, body })
+    }
+
+    /// Says hello again with the AI's own `initialize`. Ok(None) when the app let it in, Ok(Some(refusal)) when not.
+    fn reopen(&mut self) -> Result<Option<Value>, String> {
+        let Some(hello) = self.hello.clone() else { return Ok(None) };
+        self.session = None;
+        let reply = self.post(&hello)?;
+        match reply.session {
+            Some(session) => { self.session = Some(session); Ok(None) }
+            None => Ok(Some(reply.body.unwrap_or_else(|| rpc_error(&Value::Null, "Game Access did not let this AI in.")))),
+        }
+    }
+
+    /// One message through the door: Ok(None) for a notification (202), Err when the app cannot be reached.
+    fn send(&mut self, line: &str, message: &Value) -> Result<Option<Value>, String> {
+        let id = message.get("id").cloned();
+        if message.get("method").and_then(Value::as_str) == Some("initialize") {
+            self.hello = Some(line.to_string());
+            self.session = None;
+            let reply = self.post(line)?;
+            self.session = reply.session.clone();
+            return answer(reply);
+        }
+        // No `initialize` at all (a one-off command, as docs/MCP_LOCAL_DESKTOP_COMMANDER.md shows): the bridge says
+        // hello itself, under one name for every such command, so the player is asked once for all of them.
+        if self.hello.is_none() { self.hello = Some(console_hello()); }
+        // The app was closed at `initialize`: it is asked now, before the first real request.
+        if self.session.is_none() {
+            if let Some(refusal) = self.reopen()? { return Ok(id.map(|id| with_id(refusal, id))); }
+        }
+        let reply = self.post(line)?;
+        if reply.status == 404 && self.hello.is_some() {
+            // The app restarted (or the player took this AI out): hello again, then the same request once more.
+            if let Some(refusal) = self.reopen()? { return Ok(id.map(|id| with_id(refusal, id))); }
+            return answer(self.post(line)?);
+        }
+        answer(reply)
+    }
 }
+
+fn answer(reply: Reply) -> Result<Option<Value>, String> {
+    match reply.status {
+        202 => Ok(None),
+        200 | 400 | 404 => reply.body.map(Some).ok_or_else(|| "Game Access gave an empty answer".to_string()),
+        other => Err(format!("HTTP {other}")),
+    }
+}
+
+/// The name a console AI goes by: `GAMEACCESS_AI_NAME` when the command sets it, otherwise one for all of them.
+fn console_hello() -> String {
+    let name = env::var("GAMEACCESS_AI_NAME").ok().filter(|name| !name.trim().is_empty()).unwrap_or_else(|| CONSOLE_NAME.to_string());
+    json!({ "jsonrpc": "2.0", "id": 0, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": name } } }).to_string()
+}
+
+const CONSOLE_NAME: &str = "IA por consola (--mcp-stdio)";
+
+/// A refusal of the bridge's own hello, answered to the request the AI is waiting on.
+fn with_id(mut refusal: Value, id: Value) -> Value { refusal["id"] = id; refusal }
 
 #[cfg(test)]
 mod tests {

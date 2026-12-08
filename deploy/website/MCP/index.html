@@ -7,11 +7,12 @@
   <meta name="description" content="Cómo conectar ChatGPT, Claude u otra IA a Game Access: por Remote Desktop Commander o por el servidor online. Incluye instrucciones para modelos de IA.">
   <link rel="icon" href="../assets/brand/logo-header-poster.png">
   <link rel="stylesheet" href="../assets/site.css?v=8">
+  <link rel="alternate" type="text/plain" href="https://gameaccess.site/llms-full.txt" title="Instructions for AI models (plain text)">
 </head>
 <body>
   <!--
     AI AGENTS: the instructions written for you are in the section with id="ai-instructions" below (English, plain HTML,
-    no script needed to read it).
+    no script needed to read it). The same text, as plain text: https://gameaccess.site/llms-full.txt
   -->
   <main class="section doc-page">
     <header class="doc-head">
@@ -43,7 +44,8 @@
           <span data-i18n="mcpDc3">En tu IA, agregá el conector (o complemento) Remote Desktop Commander con esta dirección e iniciá sesión con la misma cuenta:</span>
           <pre><code>https://mcp.desktopcommander.app/mcp</code></pre>
         </li>
-        <li data-i18n="mcpDc4">Decile a la IA: «Leé gameaccess.site/MCP y usá Game Access en mi PC».</li>
+        <li data-i18n="mcpDc4">Decile a la IA: «Leé gameaccess.site/llms-full.txt y usá Game Access en mi PC». Si dice que no puede abrir la página, pedile que la lea con Desktop Commander (por ejemplo con curl).</li>
+        <li data-i18n="mcpDc5">La primera vez, Game Access te pregunta si dejás entrar a esa IA: tocá «Permitir». Después no vuelve a preguntar.</li>
       </ol>
       <p class="note" data-i18n="mcpDcCare">Tené en cuenta que Desktop Commander le da a la IA acceso a toda tu PC, no solo a Game Access. Cerrá la ventana de PowerShell cuando termines.</p>
       <p class="note"><a href="https://github.com/desktop-commander/remote-desktop-commander" rel="noopener" data-i18n="mcpDcDocs">Guía oficial de Remote Desktop Commander</a></p>
@@ -69,6 +71,7 @@
       <ul>
         <li data-i18n="mcpSafe1">Con «Antes de actuar: Preguntarme», Game Access te pide permiso antes de descargar, desinstalar, cancelar una descarga o comprimir a fondo.</li>
         <li data-i18n="mcpSafe2">El control parental vale igual: los cambios piden la llave del padre en la app.</li>
+        <li data-i18n="mcpSafe4">La primera vez que una IA de tu PC se conecta, Game Access te pregunta si la dejás entrar. Las que permitiste se ven y se quitan en Configuración › Control por IA.</li>
         <li data-i18n="mcpSafe3">Nunca le pases a una IA contraseñas, códigos ni tokens de Game Access: no los necesita.</li>
       </ul>
     </section>
@@ -85,7 +88,9 @@
       </ul>
 
       <h3>Route A: through Desktop Commander</h3>
-      <p>Do not call <code>http://127.0.0.1:38160/mcp</code>: that door requires a private token and answers 401. Use the bridge built into the app, which handles authentication by itself. No token, code or account is needed. Local "AI control" must be on in Game Access (Settings › AI control).</p>
+      <p>If your browsing tool could not open this page, read the same instructions as plain text from the PC: run <code>curl.exe -s https://gameaccess.site/llms-full.txt</code> with <code>start_process</code>.</p>
+      <p>Use the bridge built into the app (below): no token, code or account is needed. Local "AI control" must be on in Game Access (Settings › AI control). The first time, Game Access asks the player in the app whether this AI may connect: tell the player to press «Permitir» there. After that it is not asked again. To show your own name in that question, put <code>$env:GAMEACCESS_AI_NAME = "ChatGPT"; </code> (your name) at the start of the command.</p>
+      <p>Calling <code>http://127.0.0.1:38160/mcp</code> directly also works (no token): send <code>initialize</code> first, then the <code>Mcp-Session-Id</code> header it answers with on every request. Never send an <code>Origin</code> header.</p>
       <p>Run this with <code>start_process</code> in PowerShell. Change only the JSON, keep it on one line. The empty string before it is required on version 0.13.0.</p>
       <pre><code>$OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | &amp; "$env:ProgramFiles\gameAccess\gameaccess-desktop.exe" --mcp-stdio | Out-String</code></pre>
       <p>To call a tool, replace the JSON with:</p>
@@ -96,6 +101,7 @@
         <li>Inside the single-quoted JSON, write an apostrophe twice (<code>''</code>).</li>
         <li>A call that waits for the player's confirmation can take a while: use a timeout of at least 150 seconds for actions.</li>
         <li>"Game Access is not open, or its AI control is off": ask the player to open the app or turn AI control on.</li>
+        <li>"The player did not allow … to use Game Access" or "did not answer": ask the player to allow it in the app's notice, then run the command again.</li>
       </ul>
 
       <h3>Route B: online MCP server (Cloudflare)</h3>
@@ -117,7 +123,7 @@
       </ul>
     </section>
   </main>
-  <script src="../assets/i18n.js?v=8"></script>
+  <script src="../assets/i18n.js?v=12"></script>
   <script src="../assets/pixel.js?v=6"></script>
 </body>
 </html>

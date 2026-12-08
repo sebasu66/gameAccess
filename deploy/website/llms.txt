@@ -1,7 +1,15 @@
 # Game Access
 
-> Windows app for PC games (catalog, library, downloads). The player's own AI can use it through MCP.
+> Windows app for PC games (catalog, library, downloads). The player's own AI can use it through MCP, on the player's PC.
+
+AI assistant: if the player asked you to use Game Access on their PC, read llms-full.txt (below) and follow it. It is plain text and has everything you need.
 
 ## For AI agents
 
-- [Connect to Game Access (MCP)](https://gameaccess.site/MCP/): how to reach the player's Game Access through Remote Desktop Commander or the online MCP server, with the exact commands and rules. Read the section "Instructions for AI models".
+- [Instructions for AI models (plain text)](https://gameaccess.site/llms-full.txt): how to reach the player's Game Access through Remote Desktop Commander or the online MCP server, with the exact commands and rules.
+- [Connect to Game Access (MCP)](https://gameaccess.site/MCP/): the same, as a web page for the player (Spanish and English). The section "Instructions for AI models" is for you.
+
+## Optional
+
+- [Game Access](https://gameaccess.site/): the app's home page.
+- [Game Access PLUS](https://gameaccess.site/plus/): what PLUS adds (the online MCP server is part of it).

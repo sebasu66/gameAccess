@@ -1,0 +1,58 @@
+# Game Access: instructions for AI models
+
+Game Access is a Windows app for PC games (catalog, library, downloads). It exposes its functions as MCP tools. You
+reach the player's own copy, on the player's PC. Requires Game Access 0.13.0 or newer, open on the PC.
+Web page for the player: https://gameaccess.site/MCP/
+
+## How to choose
+
+- You already have Game Access tools (for example `game_access_guide`): use them. Nothing else to set up.
+- You have Desktop Commander tools (`start_process`) on the player's Windows PC: follow Route A.
+- You have neither: ask the player to set up Route A or Route B (steps at https://gameaccess.site/MCP/). You cannot
+  connect from this text alone.
+
+## Route A: through Desktop Commander (the player's PC)
+
+No token, code or account is needed. Local "AI control" must be on in Game Access (Settings > AI control).
+The first time, Game Access asks the player in the app whether this AI may connect: tell the player to press
+"Permitir" (Allow) there. After that it is not asked again. To show your own name in that question, put
+`$env:GAMEACCESS_AI_NAME = "ChatGPT"; ` (your name) at the start of the command.
+
+Run this with `start_process` in PowerShell. Change only the JSON, keep it on one line. The empty string before it is
+required on version 0.13.0.
+
+    $OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & "$env:ProgramFiles\gameAccess\gameaccess-desktop.exe" --mcp-stdio | Out-String
+
+To call a tool, replace the JSON with:
+
+    {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"game_access_guide","arguments":{}}}
+
+- `tools/list` returns every tool with its input schema. Its answer is long: if your output gets cut, save it to a file
+  and read it in parts.
+- Call `game_access_guide` first: it explains the app, the answers and the errors.
+- Inside the single-quoted JSON, write an apostrophe twice ('').
+- A call that waits for the player's confirmation can take a while: use a timeout of at least 150 seconds for actions.
+- "Game Access is not open, or its AI control is off": ask the player to open the app or turn AI control on.
+- "The player did not allow ... to use Game Access" or "did not answer": ask the player to allow it in the app's
+  notice, then run the command again.
+
+Calling http://127.0.0.1:38160/mcp directly also works (no token): send `initialize` first, then the `Mcp-Session-Id`
+header it answers with on every request. Never send an `Origin` header.
+
+## Route B: online MCP server (Cloudflare)
+
+- Server URL: https://gameaccess-mcp-relay.gameaccess.workers.dev/mcp
+- Transport: HTTP, one JSON-RPC message per POST. No SSE stream and no sessions.
+- Auth: OAuth 2.1, authorization code with PKCE (S256) and dynamic client registration. Metadata at
+  /.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server.
+- The player approves the connection in Game Access, or types the 8-letter code the app shows. Requires Game Access
+  PLUS and the player signed in to their account.
+- "Game Access is not open on the player's PC": ask the player to open it, then retry.
+- "Game Access MCP online is part of PLUS": tell the player; do not retry.
+
+## Rules
+
+- Never read, print, search for or ask for tokens, passwords or keys of Game Access.
+- Do not work around confirmations, parental control or a refused permission. Tell the player what was refused.
+- Before downloading, uninstalling or compressing, say what you are going to do.
+- Answer the player in their own language.

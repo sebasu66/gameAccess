@@ -52,5 +52,25 @@ export async function askPlayer(game: CatalogGame, action: TranslationKey, reaso
   void narrate(`IA: ${what}${reason ? ` (${reason})` : ""}`, { area: "AI" });
 }
 
+/**
+ * The first time an AI on this PC connects under a name (mcp_server.rs, `initialize`), the player says whether it may use
+ * Game Access at all. A yes is kept by the door; this only asks. Always asked, whatever «Antes de actuar» says.
+ */
+export async function askConnect(name: string): Promise<{ allow: boolean; reason?: "timeout" }> {
+  void invoke("mcp_show_window").catch(() => undefined);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const answer = confirmNotice({
+    title: translate("mcpConnectAsk", { name }), text: translate("mcpConnectText"),
+    confirmLabel: translate("mcpAllow"), cancelLabel: translate("mcpDeny"), kind: "primary",
+  });
+  const asked = getNotice()?.id;
+  const timeout = new Promise<"timeout">(resolve => { timer = setTimeout(() => resolve("timeout"), ASK_TIMEOUT_MS); });
+  const outcome = await Promise.race([answer, timeout]);
+  clearTimeout(timer);
+  if (outcome === "timeout") { hideNotice(asked); return { allow: false, reason: "timeout" }; }
+  void narrate(`MCP local: ${name} ${outcome ? "allowed" : "refused"} by the player.`, { area: "MCP" });
+  return { allow: outcome };
+}
+
 /** Logs an action that needs no question (freeze, thaw, pause, play). */
 export function logAction(text: string): void { void narrate(`IA: ${text}`, { area: "AI" }); }
