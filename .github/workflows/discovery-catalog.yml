@@ -42,7 +42,7 @@ jobs:
       - name: Refresh Steam metadata only
         run: |
           python tools/catalog-cache/refresh_discovery_catalog.py --github-ref dev --publish-updates \
-            --dataset apps/api/.cache/dataset/games.json --details-limit 600
+            --dataset apps/api/.cache/dataset/games.json --details-limit 600 --important-years 60
       - name: Publish the validated installer seed
         run: |
           git add deploy/catalog-cache
