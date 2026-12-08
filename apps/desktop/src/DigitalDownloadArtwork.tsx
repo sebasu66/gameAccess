@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { GameWideArt } from "./GameArt";
+import OwnArt from "./gameImages";
 import type { CatalogGame } from "./types";
 
 export function downloadArtworkCandidates(game: CatalogGame): string[] {
@@ -29,10 +30,10 @@ function ArtworkImage({ sources }: { sources: string[] }) {
 export function DigitalDownloadThumb({ game }: { game: CatalogGame }) {
   const hero = game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/library_hero.jpg` : null;
   // The same repair chain as the grids: a recent game has only hashed paths, found through the store API at the end.
-  return <GameWideArt game={game} prefer={[game.hero_image, hero]} lazy={false} />;
+  return <GameWideArt game={game} prefer={[game.hero_image, hero]} lazy={false} slot="banner" />;
 }
 
 export default function DigitalDownloadArtwork({ game }: { game: CatalogGame }) {
   const sources = downloadArtworkCandidates(game);
-  return <ArtworkImage key={JSON.stringify([game.id, sources])} sources={sources} />;
+  return <OwnArt game={game} slot="header" fallback={<ArtworkImage key={JSON.stringify([game.id, sources])} sources={sources} />} />;
 }

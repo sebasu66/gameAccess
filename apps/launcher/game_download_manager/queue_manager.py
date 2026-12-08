@@ -72,8 +72,11 @@ def is_torrent(source: str) -> bool:
 
 class DownloadQueue:
     def __init__(self, workers: Workers, state_file: Path | None = None, clock=time.monotonic,
-                 resume_point: Callable[[int], dict] | None = None, discard: Callable[[int, str], None] | None = None):
+                 resume_point: Callable[[int], dict] | None = None, discard: Callable[[int, str], None] | None = None,
+                 accept_executable: Callable[[int, str, str], None] | None = None):
         self.workers = workers
+        # The player says which file is the game and that it is done (storage + options): see `accept`.
+        self.accept_executable = accept_executable or (lambda app_id, name, executable: None)
         # Aborting a download that stopped: removes what it left on disk to go on from (storage.abandon_download).
         self.discard = discard or (lambda app_id, name: None)
         # Where an unfinished download stopped, kept with its install (storage.resume_point plus the game's name):
@@ -152,6 +155,21 @@ class DownloadQueue:
             return self.enqueue(app_id, str(point.get("name") or ""), str(point["source"]), str(point.get("delivery") or "download"),
                                 bool(point.get("auto_installed")), False, str(point.get("source_title") or ""),
                                 str(point.get("source_provider") or ""), direct_only=direct_only)
+
+    def accept(self, app_id: int, executable: str) -> Job | None:
+        """The player says "this is the game's executable, it is done" for a download that stopped (the files are in the
+        game's folder but the check did not find the program, or the install broke at the last step). The executable is
+        remembered for Play, the game's folder is marked ready, and the download ends as completed."""
+        with self.lock:
+            job = self.jobs.get(app_id)
+            if job and (job.state != "done" or job.phase not in STOPPED_PHASES):
+                raise QueueError("Solo se puede dar por terminada una descarga que se detuvo.")
+            name = job.name if job else str((self.resume_point(app_id) or {}).get("name") or "")
+            self.accept_executable(app_id, name, executable)
+            if job:
+                self._finish(job, "completed")
+                self._save()
+            return job
 
     def pause(self, app_id: int) -> None:
         with self.lock:

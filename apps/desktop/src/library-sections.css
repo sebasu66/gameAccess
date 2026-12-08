@@ -39,6 +39,8 @@
 .library-catalog-toolbar button:hover { background: #202a35; }
 .library-catalog-toolbar button:focus-visible { outline: 2px solid #59d043; outline-offset: 3px; }
 .library-room-grid.library-section-scroll { display: block; scroll-behavior: auto; padding-top: 0; }
+/* A little room above the first row for the card that floats on hover (the scroll box clips what leaves it); the card itself rises above its neighbours. */
+html body .library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll { padding-top: var(--ga-snap-pad) !important; }
 .library-section { margin: 0 0 28px; scroll-margin-top: 8px; }
 .library-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; padding: 4px 0 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
 .library-section-heading h2 { margin: 0; color: #edf3f7; font-size: 17px; font-weight: 700; }
@@ -50,8 +52,10 @@
 .library-back-to-top { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: #efffea; background: rgba(12,20,16,.92); cursor: pointer; }
 .library-back-to-top:hover { border-color: rgba(89,208,67,.58); background: rgba(18,35,22,.96); }
 .library-back-to-top:focus-visible { outline: 2px solid #59d043; outline-offset: 3px; }
+/* Filas enteras: la grilla puede cambiar la proporción de la portada para que entren dos a cuatro filas justas (motion/rowSnap.ts). */
+.library-room:not(.surface-display):not(.surface-tablet) .library-section-grid .library-room-card-art { aspect-ratio: var(--ga-art-ratio, 2 / 3); }
 @media (max-width: 1250px) { .library-section-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; } }
-@media (prefers-reduced-motion: reduce) { .library-section button { transition: none; } }
+
 
 /* Shared header: source, collection, search and filters keep their own groups. */
 .topbar.topbar-glass { height: auto; min-height: 82px; padding: 12px 24px; gap: 20px; flex-wrap: wrap; background: rgba(5,10,9,.97); }
@@ -86,3 +90,7 @@
   .library-room:not(.surface-display):not(.surface-tablet) { grid-template-columns: minmax(0,1fr); }
   .library-room:not(.surface-display):not(.surface-tablet) > .library-room-catalog { grid-column: 1; }
 }
+html body .library-room:not(.surface-display):not(.surface-tablet) .library-section-grid .library-room-card-shell:hover { position: relative; z-index: 5; }
+
+/* The empty view's message: at the screen's text size and inside the content's side air, never out of its container on the left. */
+html.ga-navigation-shell .library-section-empty { box-sizing: border-box; margin: 0; padding-inline: var(--ga-content-air); font-size: var(--ga-text-size); color: var(--ga-muted); overflow-wrap: anywhere; }

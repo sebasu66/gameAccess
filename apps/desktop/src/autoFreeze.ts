@@ -8,7 +8,7 @@ const EVERY_MS = 30 * 60_000;        // one game per check: each one can take mi
 
 /**
  * While the app is open and the player turned it on (Settings > Games), freeze one game at a time:
- * a month without play gets Windows compression, three months the deep freeze. Never during a download.
+ * a month without play gets Windows compression, the only level. Never during a download.
  */
 export function startAutoFreeze(): () => void {
   if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return () => undefined;
@@ -19,11 +19,11 @@ export function startAutoFreeze(): () => void {
     try {
       const settings = (await digitalProcessManager.settings()).settings;
       if (!settings?.auto_freeze) return;
-      const results = (await digitalProcessManager.autoFreeze()).results ?? [];
-      for (const result of results) void narrate(`AppID ${result.app_id} · automatic freeze: ${result.ok ? "done" : result.error}`, { area: "LIBRARY" });
+      const results = (await digitalProcessManager.autoFreeze(settings.auto_freeze_days ?? 30)).results ?? [];
+      for (const result of results) void narrate(`AppID ${result.app_id} · automatic compression: ${result.ok ? "done" : result.error}`, { area: "LIBRARY" });
       if (results.length) await scanLibrary();
     } catch (error) {
-      void narrate(`Automatic freeze: ${error instanceof Error ? error.message : String(error)}`, { area: "LIBRARY", level: "ERROR" });
+      void narrate(`Automatic compression: ${error instanceof Error ? error.message : String(error)}`, { area: "LIBRARY", level: "ERROR" });
     } finally {
       busy = false;
     }

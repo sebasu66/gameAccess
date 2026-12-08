@@ -21,15 +21,29 @@
 .ga-bento-slot:is(:hover, :focus-within), .ga-bento-slot:has([data-revealing]),
 .library-room-card-shell:is(:hover, :focus-within), .library-room-card-shell:has([data-revealing]) { z-index: 5; }
 .library-room-card-shell:is(:hover, :focus-within), .library-room-card-shell:has([data-revealing]) { position: relative; }
-.ga-bento-card { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 8px; background: #1b2024; box-shadow: 0 8px 22px #0007; cursor: pointer; text-align: left; color: #f4f4f2; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ga-bento-card { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 8px; background: #1b2024; box-shadow: 0 8px 22px #0007; cursor: pointer; text-align: left; color: #f4f4f2; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
 /* The card's border is drawn outside the picture (never over it). */
 .ga-bento-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1px #ffffff24; pointer-events: none; transition: box-shadow .25s; }
-.ga-bento-card:hover, .ga-bento-card:focus-visible { transform: translateY(-4px); outline: none; }
+/* The card under the pointer comes forward: it grows by --ga-card-hover-scale (a fifth) and floats over its neighbours. */
+.ga-bento-card:hover, .ga-bento-card:focus-visible { transform: translateY(-4px) scale(var(--ga-card-hover-scale)); box-shadow: 0 18px 38px #000a; outline: none; }
 .ga-bento-card:hover::after, .ga-bento-card:focus-visible::after, .ga-bento-card[aria-current="true"]::after { box-shadow: 0 0 0 1px #cc8333cc; }
+/* Eligiendo los juegos de una colección (collections/CollectionEditor.tsx, Seba 2026-11-27): la tarjeta se toca
+   para ponerla o sacarla, así que dice en qué está. El que no entra se ve apagado; el que entra, a color, con el
+   borde del acento y el punto lleno. */
+.ga-bento-card[data-picking] { filter: brightness(var(--ga-pick-dim)); }
+.ga-bento-card[data-picked] { filter: none; }
+.ga-bento-card[data-picked]::after { box-shadow: 0 0 0 var(--ga-pick-ring-w) var(--ga-accent); }
+.ga-bento-card[data-picking]::before {
+  content: ""; position: absolute; z-index: 3; top: var(--ga-pick-dot-gap); right: var(--ga-pick-dot-gap);
+  width: var(--ga-pick-dot); height: var(--ga-pick-dot); border-radius: 50%;
+  border: var(--ga-pick-ring-w) solid var(--ga-accent); background: var(--ga-card-bg); pointer-events: none;
+}
+.ga-bento-card[data-picked]::before { background: var(--ga-accent); }
 .ga-bento-cover, .ga-bento-cover > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The card does not clip, so the name can hang below it; its pictures and veils clip themselves. */
 .ga-bento-cover, .ga-bento-landscape, .ga-bento-ice { border-radius: 8px; overflow: hidden; }
-.ga-bento-cover img { width: 100%; height: 100%; object-fit: cover; }
+/* The picture keeps its own proportion and is never cut (Seba, 2026-12-05): it is drawn whole inside the card, and the card's own colour shows in any strip left over. */
+.ga-bento-cover img { width: 100%; height: 100%; object-fit: contain !important; object-position: center; }
 /* At rest the covers are clearly less saturated and a little darker, so the grid reads calmer; the card under the pointer or selected shows
    its full colour. */
 .ga-bento-card:not([data-kind="deep"]) .ga-bento-cover img { filter: saturate(.55) brightness(.9); transition: filter .3s; }
@@ -49,7 +63,7 @@
 .ga-bento-empty { margin: 60px 0; text-align: center; color: #929ba2; }
 /* Deep freeze: the frosted veil rises from the bottom. */
 @keyframes ga-bento-ice-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: reduce) { .ga-bento-card, .ga-bento-landscape { transition: none; } .ga-bento-ice { animation: none; } }
+
 
 /* Library pills: only installed / only favorites, next to the search. */
 /* The library's groups (installed, frozen, installable) as three square cubes on the filter strip, after sorting:
@@ -78,11 +92,11 @@
 .ga-side-menu[data-side="left"] { padding: 84px 26px 84px 150px; }
 /* A darker frosted surface, much bigger than the menu: dense near the card and around the menu, fading far away. */
 .ga-side-menu-glass { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-left: 2px solid #ffffff66; background: linear-gradient(90deg, rgba(10,13,15,.94) 0, rgba(10,13,15,.86) 45%, rgba(10,13,15,.5) 75%, rgba(10,13,15,0) 100%); backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1);
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 60%, transparent 100%), linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, #000 0, #000 60%, transparent 100%), linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); mask-composite: intersect; }
+  -webkit-mask-image: linear-gradient(90deg, var(--ga-shade) 0, var(--ga-shade) 60%, transparent 100%), linear-gradient(180deg, transparent 0, var(--ga-shade) 30%, var(--ga-shade) 70%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, var(--ga-shade) 0, var(--ga-shade) 60%, transparent 100%), linear-gradient(180deg, transparent 0, var(--ga-shade) 30%, var(--ga-shade) 70%, transparent 100%); mask-composite: intersect; }
 .ga-side-menu[data-side="left"] .ga-side-menu-glass { border-left: 0; border-right: 2px solid #ffffff66; background: linear-gradient(270deg, rgba(10,13,15,.94) 0, rgba(10,13,15,.86) 45%, rgba(10,13,15,.5) 75%, rgba(10,13,15,0) 100%);
-  -webkit-mask-image: linear-gradient(270deg, #000 0, #000 60%, transparent 100%), linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(270deg, #000 0, #000 60%, transparent 100%), linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); }
+  -webkit-mask-image: linear-gradient(270deg, var(--ga-shade) 0, var(--ga-shade) 60%, transparent 100%), linear-gradient(180deg, transparent 0, var(--ga-shade) 30%, var(--ga-shade) 70%, transparent 100%);
+  mask-image: linear-gradient(270deg, var(--ga-shade) 0, var(--ga-shade) 60%, transparent 100%), linear-gradient(180deg, transparent 0, var(--ga-shade) 30%, var(--ga-shade) 70%, transparent 100%); }
 .ga-side-menu-items { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
 .ga-side-menu-items button { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: #f4f4f2; font: 600 13px Manrope, sans-serif; text-align: left; white-space: nowrap; cursor: pointer; text-shadow: 0 1px 6px #000a; }
 .ga-side-menu-items button:hover:not(:disabled), .ga-side-menu-items button:focus-visible { background: #ffffff14; outline: none; }
@@ -90,7 +104,7 @@
 .ga-side-menu-note { max-width: 240px; margin: 8px 0 0; padding: 8px 12px 0; border-top: 1px solid #ffffff1f; color: #f4f4f2b3; font: 600 12px/1.4 Manrope, sans-serif; text-shadow: 0 1px 6px #000a; }
 .ga-side-menu-items button.primary { min-height: 40px; margin-bottom: 4px; border-radius: 8px; background: #cc8333; color: #140a02; font-weight: 800; text-shadow: none; }
 .ga-side-menu-items button.primary:hover:not(:disabled) { background: #d69959; }
-@media (prefers-reduced-motion: reduce) { .ga-bento-menu, .ga-bento-menu path { transition: none; animation: none !important; } }
+
 
 /* Big picture: a favourite or much played game, wide (bentoLayout.bigPictureBento), its Steam header picture filling
    the card; the name stays under it, as on every card. */
@@ -102,3 +116,29 @@
 .ga-bento-alert { position: absolute; top: 10px; left: 10px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #ffcf5a; background: #241a06d9; box-shadow: 0 0 0 1px #ffcf5a77, 0 0 14px #ffcf5a44; pointer-events: auto; }
 /* The library with no game at all: what to do, with the two ways to add games right there. */
 .ga-library-empty { justify-items: center; max-width: 560px; margin: 12vh auto 0; text-align: center; }
+
+/* Genres in the grid: each group is a bar with its name over a soft glow that spreads a little behind its cards. */
+.ga-bento[data-framed] { --ga-group-light: color-mix(in srgb, var(--ga-accent) calc(100% - var(--ga-group-light-white)), #fff); }
+/* Genres in the grid: no box. A thin slit of light runs across every game of the genre in its row, the name rests on it, and the light falls from it down over the cards. */
+.ga-bento[data-framed] .ga-big-group-title { position: relative; z-index: 1; justify-self: stretch; width: auto; max-width: 100%; height: var(--ga-group-bar-h); margin: 0 0 calc(-1 * var(--ga-group-bar-h)); padding: 0 var(--ga-space-1) var(--ga-space-1); gap: var(--ga-space-1); align-items: flex-end; background: none; }
+.ga-bento[data-framed] .ga-big-group-title::after { content: ""; position: absolute; inset: auto 0 0; flex: none; height: var(--ga-group-slit-h); border-radius: var(--ga-group-slit-h); background: linear-gradient(90deg, transparent, var(--ga-group-light) 14%, var(--ga-group-light) 86%, transparent); box-shadow: 0 var(--ga-group-bar-glow-y) var(--ga-group-bar-glow-blur) calc(-1 * var(--ga-group-bar-glow-cut)) color-mix(in srgb, var(--ga-accent) var(--ga-group-bar-glow-mix), transparent); }
+.ga-bento[data-framed] .ga-bento-divider.ga-big-group-title > span, .ga-bento[data-framed] .ga-bento-divider.ga-big-group-title .ga-bento-divider-count { color: color-mix(in srgb, var(--ga-accent) 62%, #fff); overflow: hidden; text-overflow: ellipsis; }
+/* The bar runs across every game of the genre in its row, and a soft light falls from it down over the cards. */
+/* The light falls from the slit over the top quarter of the genre's cards and fades out there. It is whiter than the genre colour,
+   and where it lands the cards recover the colour they lose at rest (below). */
+.ga-bento-group-glow { z-index: 2; mix-blend-mode: screen; position: relative; align-self: start; height: calc((3 * var(--ga-bento-row) + 2 * var(--ga-bento-gap)) * var(--ga-group-glow-reach)); margin: var(--ga-group-bar-h) 0 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--ga-group-light) var(--ga-group-glow-mix), transparent), color-mix(in srgb, var(--ga-group-light) calc(var(--ga-group-glow-mix) * .45), transparent) 30%, color-mix(in srgb, var(--ga-group-light) calc(var(--ga-group-glow-mix) * .12), transparent) 65%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, var(--ga-shade) 10%, var(--ga-shade) 90%, transparent); mask-image: linear-gradient(90deg, transparent, var(--ga-shade) 10%, var(--ga-shade) 90%, transparent); pointer-events: none; }
+/* Covers rest less saturated (above); the light only lifts their brightness and contrast a little at the top (a plain gradient blend: no filter, no extra layer to sample). The pointer brings the whole card back. */
+.ga-bento[data-framed] .ga-bento-card:not([data-kind="deep"]) .ga-bento-cover::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--ga-group-lift-reach); pointer-events: none; background: linear-gradient(to bottom, #fff, #808080); opacity: var(--ga-group-lift); mix-blend-mode: overlay; transition: opacity .3s; }
+.ga-bento[data-framed] .ga-bento-card:is(:hover, :focus-visible, [aria-current="true"]) .ga-bento-cover::after { opacity: 0; }
+/* The buttons that carry a genre's row a screen of cards to the side. */
+/* A grid, so the strip inside stretches over the three rows exactly as it did as a grid item itself (its negative margins keep the card height). */
+.ga-bento-stripwrap { position: relative; display: grid; min-width: 0; }
+.ga-bento-strip-arrow { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: var(--ga-strip-arrow); height: var(--ga-strip-arrow); padding: 0; border: 1px solid color-mix(in srgb, var(--ga-group-light) 55%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--ga-shade) 62%, transparent); color: var(--ga-group-light); cursor: pointer; transform: translateY(-50%); transition: background .2s, transform .2s; }
+.ga-bento-strip-arrow[data-side="before"] { left: calc(-1 * var(--ga-strip-arrow) / 3); }
+.ga-bento-strip-arrow[data-side="after"] { right: calc(-1 * var(--ga-strip-arrow) / 3); }
+.ga-bento-strip-arrow:hover, .ga-bento-strip-arrow:focus-visible { background: color-mix(in srgb, var(--ga-group-light) 30%, var(--ga-shade)); transform: translateY(-50%) scale(1.08); outline: none; }
+/* A genre with very many games: one row that runs to the right (the cards keep the width of a column). */
+.ga-bento-strip { display: flex; gap: var(--ga-bento-gap); min-width: 0; margin: calc(-4 * var(--ga-strip-pad)) calc(-1 * var(--ga-strip-side)) calc(-6 * var(--ga-strip-pad)); padding: calc(4 * var(--ga-strip-pad)) var(--ga-strip-side) calc(6 * var(--ga-strip-pad)); scroll-padding-inline: var(--ga-strip-side); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
+.ga-bento-strip::-webkit-scrollbar { display: none; }
+/* A card in the row is as wide as one in the grid: the tracks it spans and the gaps between them. */
+.ga-bento-strip .ga-bento-slot { flex: 0 0 calc(var(--ga-bento-span) * (100% - (var(--ga-bento-columns) - 1) * var(--ga-bento-gap)) / var(--ga-bento-columns) + (var(--ga-bento-span) - 1) * var(--ga-bento-gap)); scroll-snap-align: start; }

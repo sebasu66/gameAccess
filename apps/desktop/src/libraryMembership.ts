@@ -21,8 +21,24 @@ function publish() {
   initialized = true;
   for (const listener of listeners) listener();
 }
-// With `&demoCatalog=N` it always starts with the long sample library, whatever an earlier preview saved.
-if (import.meta.env.DEV && uiDemo() && (!initialized || new URLSearchParams(window.location.search).has("demoCatalog"))) { members = demoLibraryMembers(); publish(); }
+/**
+ * La biblioteca de muestra se vuelve a sembrar **cuando cambió la muestra**, no solo la primera vez (Seba,
+ * 2026-11-28). La biblioteca queda guardada en este navegador, así que al agrandar el catálogo de muestra la
+ * vista previa seguía mostrando los nueve juegos de antes y no había forma de ver una pantalla cargada sin
+ * borrar el almacenamiento a mano. Se guarda cuántos juegos tenía la muestra al sembrarla: si hoy son otros, se
+ * siembra de nuevo. Lo que el que prueba agregue o saque después se conserva igual.
+ */
+const SAMPLE_KEY = "gameaccess.library.sample";
+if (import.meta.env.DEV && uiDemo()) {
+  const sample = demoLibraryMembers();
+  const stamp = String(sample.length);
+  const stale = (() => { try { return localStorage.getItem(SAMPLE_KEY) !== stamp; } catch { return false; } })();
+  if (!initialized || stale || new URLSearchParams(window.location.search).has("demoCatalog")) {
+    members = sample;
+    try { localStorage.setItem(SAMPLE_KEY, stamp); } catch { /* se siembra igual en esta sesión */ }
+    publish();
+  }
+}
 export const libraryMembership = {
   getGames: () => members,
   has: (game: CatalogGame) => members.some(item => (item.app_id ?? item.id) === (game.app_id ?? game.id)),

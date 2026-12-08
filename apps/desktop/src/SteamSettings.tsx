@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { GaButton } from "./components/ga/Buttons";
+import { GaSettingRow } from "./components/ga/SettingsTable";
 import { Checkbox } from "./components/ui/checkbox";
 import { useI18n } from "./i18n";
 import { saveSteamSettings, steamStatus, type SteamSettings as Settings, type SteamStatus } from "./steamLibrary";
@@ -25,7 +26,7 @@ export default function SteamSettings() {
       return true;
     } catch (failure) { setError(String(failure instanceof Error ? failure.message : failure)); return false; }
   };
-  const openAccounts = () => { selectNavigationSection("library", "manager"); selectNavigationTab("library", "manager", "accounts"); openSection("manager"); };
+  const openAccounts = () => { selectNavigationSection("manage", "inventory"); selectNavigationTab("manage", "inventory", "accounts"); openSection("manager"); };
 
   // The controller's Xbox button: Game Access's big picture instead of Steam's (steamGuide.ts, steam_guide.rs).
   const [guide, setGuide] = useState(guideChosen);
@@ -47,28 +48,25 @@ export default function SteamSettings() {
     finally { setRestarting(false); }
   };
   const toggle = (id: string, label: string, hint: string, checked: boolean, name: "switch_accounts") => (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-card/50 p-4">
-      <Checkbox id={id} tabIndex={-1} className="mt-0.5" disabled={!status?.found} checked={checked} onCheckedChange={value => void save({ [name]: value === true })} />
-      <div className="grid gap-1"><label htmlFor={id} className="text-sm font-semibold">{label}</label><p className="m-0 text-sm text-muted-foreground">{hint}</p></div>
-    </div>
+    <GaSettingRow label={label} htmlFor={id} hint={hint}>
+      <Checkbox id={id} tabIndex={-1} disabled={!status?.found} checked={checked} onCheckedChange={value => void save({ [name]: value === true })} />
+    </GaSettingRow>
   );
 
-  if (!native) return <section className="grid gap-5"><h3 className="m-0 text-base font-bold">{t("steamTitle")}</h3><p className="m-0 text-sm text-muted-foreground">{t("steamDesktopOnly")}</p></section>;
+  if (!native) return <section><GaSettingRow label={t("steamTitle")} hint={t("steamDesktopOnly")} /></section>;
   const settings = status?.settings;
   return (
-    <section className="ga-steam-settings grid gap-5">
-      <h3 className="m-0 text-base font-bold">{t("steamTitle")}</h3>
-      {!status ? <p className="m-0 text-sm text-muted-foreground">{error || t("steamLoading")}</p> : !status.found ? <p className="m-0 text-sm text-muted-foreground">{t("steamNotFound")}</p> : <>
-        <p className="m-0 text-sm text-muted-foreground">{t("steamFound", { path: status.path, games: status.installed_count, libraries: status.libraries.length })}</p>
+    <section className="ga-steam-settings">
+      {!status ? <GaSettingRow label={t("steamTitle")} hint={error || t("steamLoading")} /> : !status.found ? <GaSettingRow label={t("steamTitle")} hint={t("steamNotFound")} /> : <>
+        <GaSettingRow label={t("steamTitle")} hint={t("steamFound", { path: status.path, games: status.installed_count, libraries: status.libraries.length })} />
         {toggle("ga-steam-switch", t("steamSwitch"), t("steamSwitchHint"), settings?.switch_accounts ?? true, "switch_accounts")}
-        <div className="flex items-start gap-3 rounded-lg border border-border bg-card/50 p-4">
-          <Checkbox id="ga-steam-guide" tabIndex={-1} className="mt-0.5" checked={guide} onCheckedChange={value => void changeGuide(value === true)} />
-          <div className="grid gap-1"><label htmlFor="ga-steam-guide" className="text-sm font-semibold">{t("steamGuide")}</label><p className="m-0 text-sm text-muted-foreground">{t("steamGuideHint")}</p>
-            {guideNote ? <p role="status" className="m-0 text-sm">{guideNote}</p> : null}
-            {guide && guideNote && guideNote !== t("steamGuideDone") ? <div><GaButton variant="primary" disabled={restarting} onClick={() => void restartSteam()}>{t(restarting ? "steamGuideRestarting" : "steamGuideRestart")}</GaButton></div> : null}</div>
-        </div>
-        <div className="grid gap-2"><p className="m-0 text-sm text-muted-foreground">{t("steamAccountsMoved", { count: status.accounts.length })}</p>
-          <div><GaButton variant="primary" onClick={openAccounts}>{t("steamOpenAccounts")}</GaButton></div></div>
+        <GaSettingRow label={t("steamGuide")} htmlFor="ga-steam-guide" hint={<>{t("steamGuideHint")}{guideNote ? <span role="status" className="ga-status">{guideNote}</span> : null}</>}>
+          {guide && guideNote && guideNote !== t("steamGuideDone") ? <GaButton variant="primary" disabled={restarting} onClick={() => void restartSteam()}>{t(restarting ? "steamGuideRestarting" : "steamGuideRestart")}</GaButton> : null}
+          <Checkbox id="ga-steam-guide" tabIndex={-1} checked={guide} onCheckedChange={value => void changeGuide(value === true)} />
+        </GaSettingRow>
+        <GaSettingRow label={t("navAccounts")} hint={t("steamAccountsMoved", { count: status.accounts.length })}>
+          <GaButton variant="primary" onClick={openAccounts}>{t("steamOpenAccounts")}</GaButton>
+        </GaSettingRow>
       </>}
       {error && status ? <p className="ga-settings-error m-0 text-sm" role="alert">{error}</p> : null}
     </section>

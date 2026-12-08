@@ -20,6 +20,6 @@ export function manageGame(appId: number | null | undefined, gameId?: number): v
   const download = pendingDownload(appId, gameId);
   if (!download) { openLibraryManager(appId ?? undefined); return; }
   // The submode that lists it: a queued or paused one waits in the queue; the rest are in progress.
-  selectNavigationTab("library", "downloads", ["queued", "paused"].includes(download.snapshot.phase) ? "queued" : "active");
+  selectNavigationTab("manage", "downloads", ["queued", "paused"].includes(download.snapshot.phase) ? "queued" : "active");
   openSection("downloads");
 }

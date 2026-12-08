@@ -6,6 +6,7 @@
  * it again.
  */
 import { translate, type TranslationKey } from "../i18n";
+import { HIVE_ART, getHiveArt, setHiveArt, type HiveArt } from "../library-hive/hive";
 import { loadShellLook, type ShellLook } from "../navigation/shellLook";
 import {
   DEFAULT_GRADIENTS, FIGURE_LIMITS, FIGURE_SIZE, MAX_SCENE_VARIATIONS, SCENE_GRADIENTS, SCENE_MODES, SCENE_PALETTES, SCENE_WORD_FONTS,
@@ -137,6 +138,21 @@ export const appearanceTools: McpTool[] = [
       else if (!image) throw new ToolError("Give scale, x_percent, y_percent, image_data_url or original.");
       logAction(translate("lookMenuFigure"));
       return describe();
+    },
+  },
+  {
+    name: "hive_art",
+    title: "What the hive shows for each game",
+    description: "Library › Play › Hive: each game shows its cover art or its Steam logo (a game without one keeps the cover). Without `show` it only reads the choice.",
+    inputSchema: { type: "object", properties: { show: { type: "string", enum: [...HIVE_ART] } }, additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    run: async args => {
+      const show = str(args, "show");
+      if (show !== undefined) {
+        if (!(HIVE_ART as readonly string[]).includes(show)) throw new ToolError(`"show" must be one of ${HIVE_ART.join(", ")}.`);
+        setHiveArt(show as HiveArt);
+      }
+      return { show: getHiveArt() };
     },
   },
   {

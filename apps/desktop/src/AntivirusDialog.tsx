@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, ExternalLink, Gamepad2, ShieldAlert } from "lucide-react";
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "./components/ui/alert-dialog";
-import { GaButton, GaClose } from "./components/ga/Buttons";
+import { GaButton } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
 import { digitalProcessManager } from "./catalog/DigitalProcessManager";
 import { useOpeningSettled } from "./centralDialog/openingSettled";
@@ -110,7 +110,6 @@ export function AntivirusDialog({ state, folders, onClose, onSolved }: { state: 
           <span className="eyebrow">{t("avEyebrow")}</span>
           <AlertDialogTitle className="ga-av-title">{t("avTitle")}</AlertDialogTitle>
         </div>
-        <GaClose label={t("close")} onClick={onClose} disabled={busy} />
       </header>
       <div className="ga-av-scroll">
         <div className="ga-av-intro">

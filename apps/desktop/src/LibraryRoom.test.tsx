@@ -1,7 +1,8 @@
 import { Children, createRef, isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { resetAppScreen } from "./appScreen";
 
 import LibraryRoom from "./LibraryRoom";
 import { CatalogPanel } from "./LibraryRoomParts";
@@ -59,6 +60,8 @@ function render(downloads: Record<number, SteamDownloadStatus>, copiesAvailable 
 }
 
 describe("LibraryRoom grid presentation", () => {
+  beforeEach(() => resetAppScreen("games"));
+
   it("keeps game names accessible without rendering a title below each cover", () => {
     const markup = render({});
     expect(markup).toContain('aria-label="Seleccionado: Test Game"');
@@ -110,5 +113,14 @@ describe("LibraryRoom grid presentation", () => {
     expect(props.onMouseEnter).toBeUndefined();
     props.onClick?.();
     expect(selections).toEqual([0]);
+  });
+});
+
+describe("LibraryRoom under another screen", () => {
+  afterEach(() => resetAppScreen("games"));
+
+  it.each(["home", "kids", "settings", "downloads"] as const)("draws nothing of the games while %s is on top", screen => {
+    resetAppScreen(screen);
+    expect(render({}, 1, "Test")).toBe("");
   });
 });

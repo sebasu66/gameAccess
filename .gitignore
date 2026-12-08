@@ -114,3 +114,24 @@ tools/windows/plugin-payload.zip
 
 apps/api/users-demo.db
 apps/api/users-demo-*.log
+
+# Sueltos de la raíz que no se versionan: fuentes y texturas de prueba, comprimidos,
+# el volcado de catálogo de 1,3 GB, notas personales y la frase de recuperación (privada)
+/archive/
+/*.zip
+/*.ttf
+/*.otf
+/Scratches005_*
+/game-access-contacto-proton-recovery-phrase.pdf
+/bugs.txt
+/area_title_column.png
+/logo.png
+
+# Imagenes de prueba solo para la vista previa
+apps/desktop/preview-art/
+
+# Capturas del recorrido automatico: muestran juegos y cuentas reales
+recorrido-capturas/
+
+# Imagenes de ejemplo y referencia: no son parte del proyecto
+examples/

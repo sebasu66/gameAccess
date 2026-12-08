@@ -16,11 +16,14 @@ vi.mock("@tauri-apps/api/core", () => ({
   }),
 }));
 vi.mock("./native", () => ({ hasTauriRuntime: () => true }));
+vi.mock("./appScreen", () => ({ setAppScreen: vi.fn() }));
 vi.mock("./notice/notice", () => ({ showNotice: vi.fn() }));
 vi.mock("./kidMode", () => ({ usePlus: () => true, useKidState: () => ({ applied: { name: "Tomi" } }) }));
 vi.mock("./accessRole", () => ({
   loadAdminKey: vi.fn(async () => ({ enabled: true, length: 11 })),
   setAdminKey: vi.fn(),
+  enterAsParent: vi.fn(),
+  lockAsParent: vi.fn(),
   useAdminKey: () => ({ enabled: true, length: 11 }),
   usePlusLapsed: () => state.lapsed,
 }));

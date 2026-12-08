@@ -25,9 +25,7 @@
 .ga-process-task[data-app-task] .ga-process-task-open:hover { border-color: var(--ga-line); }
 
 /* History: one card per category, the newest at the bottom. */
-.ga-activity-history { display: grid; gap: var(--ga-row-gap); }
-.ga-activity-history-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
-.ga-activity-groups, .ga-activity-items { display: grid; gap: var(--ga-feed-gap); margin: 0; padding: 0; list-style: none; }
+.ga-activity-items { display: grid; gap: var(--ga-feed-gap); margin: 0; padding: 0; list-style: none; }
 .ga-activity-group { display: grid; gap: var(--ga-feed-gap); }
 .ga-activity-items { padding-inline-start: var(--ga-space-2); }
 
@@ -54,10 +52,7 @@ button.ga-activity-link:focus-visible { outline: 2px solid var(--ga-orange); out
 .ga-activity-new { width: var(--ga-feed-dot); height: var(--ga-feed-dot); margin-inline-start: var(--ga-space-1); border-radius: 50%; display: inline-block; background: var(--kind); vertical-align: middle; }
 .ga-activity-chevron { align-self: center; color: var(--kind); transition: transform .15s; }
 .ga-activity-link[aria-expanded="true"] .ga-activity-chevron { transform: rotate(90deg); }
-@media (prefers-reduced-motion: reduce) {
-  .ga-activity-group[data-fresh] > .ga-activity-link { animation: none; }
-  .ga-activity-chevron, button.ga-activity-link { transition: none; }
-}
+
 
 /* The kind's icon in the card's corner: a tile in its colour; over the game's cover, a badge at its corner. */
 .ga-activity-mark { position: relative; display: grid; }

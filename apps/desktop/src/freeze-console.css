@@ -60,7 +60,7 @@
 .gfc-log li.is-failed span, .gfc-log li.is-skipped span { color: var(--ga-danger, #be4750); white-space: normal; }
 .gfc-cursor span { color: var(--ga-frost); animation: gfc-blink 1s steps(2) infinite; }
 
-/* The chip the console folds into: the game, a turning snowflake and the share. */
+/* The chip the console folds into: the game and the share. */
 .ga-freeze-chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; max-width: 320px; padding: 0 16px; border-radius: 8px; cursor: pointer;
   border: 1px solid #a5cee966; background: #0d1418e6; box-shadow: 0 12px 30px #0008; font: 600 14px Manrope, sans-serif; color: var(--ga-white); }
 .ga-freeze-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -70,7 +70,6 @@
 .ga-freeze-chip.is-failed { border-color: var(--ga-danger, #be4750); }
 .ga-freeze-chip.is-failed b { color: var(--ga-danger, #be4750); }
 .ga-freeze-chip:hover { border-color: var(--ga-frost); }
-.gfc-spin { animation: gfc-turn 3s linear infinite; }
 
 /* The picture's parts. */
 .gfc-belt { stroke: #ffffff26; stroke-width: 2; stroke-dasharray: 4 5; fill: none; animation: gfc-belt .6s linear infinite; }
@@ -85,14 +84,12 @@
 .gfc-cube-ice.is-side { opacity: .7; }
 .gfc-cube-edge { fill: none; stroke: var(--ga-frost); stroke-width: 1.6; stroke-linejoin: round; }
 .gfc-strap { fill: none; stroke: var(--ga-orange); stroke-width: 2.2; opacity: .85; }
-.gfc-spark { stroke: var(--ga-frost); stroke-width: 1.3; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: gfc-spark 2.2s ease-in-out infinite; opacity: 0; }
 .gfc-art.is-deep .gfc-cube-back { fill: #cc833314; }
 /* A thaw runs the other way: the block on the left melts back into files that leave on the right. */
 .gfc-art.is-thaw .gfc-flow { transform: translateX(300px) scaleX(-1); }
 .gfc-art.is-thaw .gfc-doc { animation-direction: reverse; }
-.gfc-art:is(.is-done, .is-failed) :is(.gfc-doc, .gfc-plate, .gfc-belt, .gfc-spark) { animation-play-state: paused; }
+.gfc-art:is(.is-done, .is-failed) :is(.gfc-doc, .gfc-plate, .gfc-belt) { animation-play-state: paused; }
 .gfc-art.is-done .gfc-doc { animation: none; opacity: 0; }
-.gfc-art.is-done .gfc-spark { opacity: .8; }
 .gfc-art.is-failed .gfc-cube-edge { stroke: var(--ga-danger, #be4750); }
 
 @keyframes gfc-in { from { opacity: 0; transform: translateY(16px); } }
@@ -106,15 +103,10 @@
 @keyframes gfc-press-top { 0%, 100% { transform: translateY(0); } 45%, 60% { transform: translateY(18px); } }
 @keyframes gfc-press-bottom { 0%, 100% { transform: translateY(0); } 45%, 60% { transform: translateY(-14px); } }
 @keyframes gfc-belt { to { stroke-dashoffset: -9; } }
-@keyframes gfc-spark { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: .9; transform: scale(1) rotate(45deg); } }
 @keyframes gfc-breathe { 50% { box-shadow: 0 0 0 4px #a5cee933; } }
 @keyframes gfc-shine { from { background-position: -60px 0; } to { background-position: calc(100% + 60px) 0; } }
 @keyframes gfc-blink { 50% { opacity: 0; } }
-@keyframes gfc-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .ga-freeze-console, .gfc-doc, .gfc-plate, .gfc-belt, .gfc-spark, .gfc-steps li i, .gfc-bar i::after, .gfc-cursor span, .gfc-spin { animation: none !important; }
-  .gfc-doc { transform: translate(60px, 54px); }
-}
+
 /* Cancel: a quiet secondary button under the log, on the right. */
 .gfc-cancel { justify-self: end; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #ffffff30; background: #ffffff08; color: #f4f4f2;
   font: 700 13px Manrope, sans-serif; cursor: pointer; }

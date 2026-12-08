@@ -109,7 +109,7 @@ class FreezeControl:
         if owner and int(owner.get("pid", 0)) != os.getpid():
             if priority:
                 return
-            raise FreezeBusy(f"Ya se está {'descongelando' if str(owner.get('action', '')).startswith('thaw') else 'congelando'} otro juego: "
+            raise FreezeBusy(f"Ya se está {'descomprimiendo' if str(owner.get('action', '')).startswith('thaw') else 'comprimiendo'} otro juego: "
                              "esperá a que termine (queda en cola) o cancelalo.")
         self._cancel_file.unlink(missing_ok=True)   # a cancel left from an earlier run is not for this one
         record = {"pid": os.getpid(), "app_id": self.app_id, "action": action, "started": round(time.time(), 1)}

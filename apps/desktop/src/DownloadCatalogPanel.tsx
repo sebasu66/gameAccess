@@ -9,20 +9,20 @@ import { setCoverCardWidth } from "./coverSize";
 import { useI18n } from "./i18n";
 import CircularScrollbar from "./CircularScrollbar";
 import LibraryFilterDialog from "./LibraryFilterDialog";
-import CatalogFilterToolbar, { AiSearchSwitch } from "./CatalogFilterToolbar";
+import CatalogFilterToolbar, { AiSearchSwitch, FavoritesSwitch, GroupByGenreSwitch, HideOwnedSwitch } from "./CatalogFilterToolbar";
 import { createPortal, flushSync } from "react-dom";
 import LibrarySectionShelf from "./LibrarySectionShelf";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { dur, gsap, motionOk, useGSAP } from "./motion/gsap";
 import { queueTransition, transitionsBusy } from "./motion/transitions";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react";
-import { ArrowUpDown, ArrowUpToLine, Download, FolderInput, LayoutGrid, Loader2, Play, Snowflake, Star, X } from "lucide-react";
+import { Users, ArrowUpDown, ArrowUpToLine, FolderInput, LayoutGrid, Loader2, Pencil, Play, Search, Archive, Star, X, HardDrive } from "lucide-react";
 
 import { downloadManager } from "./downloadManager";
 import { gameStateManager } from "./GameStateManager";
 import { formatBytes, getDownloadStatusLabel } from "./GenericDownloadProgress";
 import type { ManagedDownloadStatus } from "./downloadTypes";
-import type { CatalogSort, LibrarySection, LibraryView } from "./librarySections";
+import { LIBRARY_ORDERS, type CatalogSort, type LibraryLayout, type LibraryOrder, type LibrarySection, type LibraryView } from "./librarySections";
 import { genreConceptIds, genreLabel, offeredGenres } from "./libraryGenres";
 import { DEFAULT_LIBRARY_FILTERS, filterLibraryGamesDetailed, getLibrarySearchFacets, hasNoActiveFilters, LIBRARY_FEATURE_OPTIONS, SOFTWARE_GENRES } from "./librarySearch";
 import type { LibrarySearchFilters } from "./librarySearch";
@@ -30,25 +30,45 @@ import { getCatalogMode } from "./catalogMode";
 import DigitalGameContextMenu from "./DigitalGameContextMenu";
 import CatalogGameMenu from "./CatalogGameMenu";
 import GameLibraryManager from "./library-manager/GameLibraryManager";
+import GaContent from "./components/ga/Content";
+import ManagerSpace from "./library-manager/ManagerSpace";
+import LibraryHive from "./library-hive/LibraryHive";
 import { useLibraryEntry, useLibraryFlag } from "./libraryScan";
 import GameStorageContextMenu from "./GameStorageContextMenu";
 import type { GameStorageContextMenuRequest } from "./GameStorageContextMenu";
 import SteamCover from "./SteamCover";
 import SteamGlobalSearch from "./SteamGlobalSearch";
-import { navigationShellEnabled, sectionTab, useNavigationSelection } from "./navigation/navigationSelection";
+import { managerView, playCollection, useNavigationSelection } from "./navigation/navigationSelection";
+import { CollectionCoversProvider } from "./collections/collectionCovers";
+import { INTRO_PLAY_EVENT, playIntro } from "./collections/intro";
+import { collectionSectionId, layoutHasGrid, openCollectionEditor, openCollectionStudio, useCollectionEditor, useCollections } from "./collections/collections";
+import { withPageTransition } from "./navigation/pageTransition";
+import CollectionCreate from "./collections/CollectionCreate";
+import CollectionMosaic from "./collections/mosaic/CollectionMosaic";
+import CollectionGear from "./collections/CollectionGear";
+import { NEW_COLLECTION_SECTION } from "./navigation/navigationTree";
+import { selectNavigationSection } from "./navigation/navigationSelection";
+import CollectionScene from "./collections/CollectionScene";
+import { GaArticle } from "./components/ga/Magazine";
+import { pageOf } from "./collections/CollectionPage";
 import AccountLibraries from "./AccountLibraries";
 import type { DownloadMap } from "./LibraryRoomParts";
 import type { CatalogGame } from "./types";
 import type { LibraryGame } from "./catalog/DigitalProcessManager";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import CatalogRefreshButton from "./CatalogRefreshButton";
-import { CLOSE_LIBRARY_MANAGER_EVENT, OPEN_LIBRARY_MANAGER_EVENT, setLibraryManagerShown } from "./libraryManagerNav";
+import { CLOSE_LIBRARY_MANAGER_EVENT, OPEN_LIBRARY_MANAGER_EVENT, setLibraryManagerShown, takePendingManagerOpen } from "./libraryManagerNav";
 import { setAppScreen } from "./appScreen";
 import CatalogSpotlight from "./CatalogSpotlight";
+import { useHideOwned } from "./hideOwned";
 import { useBigPicture } from "./bigPicture";
 import { prefetchSpotlight } from "./spotlightSlides";
 import LibraryBento, { type LibraryPill } from "./LibraryBento";
 import LibraryGenreDecks from "./LibraryGenreDecks";
+import LibraryGridEditor from "./LibraryGridEditor";
+import DiscoverRate from "./DiscoverRate";
+import { GaEditToggle } from "./components/ga/EditToggle";
+import { catalogGrid, type LibraryGridPrefs } from "./libraryGridPrefs";
 
 /** Small play mark in the card footer: the game is installed and ready to launch. */
 function InstalledMark() {
@@ -82,24 +102,33 @@ interface DownloadGameCardProps {
   onSelect: (index: number, openDetails?: boolean) => void;
   onContextMenu: (request: ContextMenuRequest) => void;
   favorite: boolean;
+  /** Discovery mode: the thumbs that show when the pointer rests on the card (DiscoverRate.tsx). */
+  preference?: 1 | -1;
+  onRate?: (game: CatalogGame, value: 1 | -1) => void;
+  /** The store: a place to discover games, so nothing about the player's library (its source, its size, its errors) shows on the card. */
+  discovery?: boolean;
 }
 
-/** A frozen game: a snowflake, what it takes on disk now and, faded, its real size. */
+/** A compressed game: its icon, what it takes on disk now and, faded, its real size. */
 function FrozenSize({ entry }: { entry: LibraryGame }) {
   const { t } = useI18n();
   const stored = formatBytes(entry.frozen_bytes ?? null), original = formatBytes(entry.original_bytes ?? entry.size_bytes ?? null);
   const title = t(entry.frozen === "deep" ? "cardDeepFrozen" : "cardFrozen", { stored, original });
   return <div className={"ga-card-frozen" + (entry.frozen === "deep" ? " is-deep" : "")} title={title} role="img" aria-label={title}>
-    <Snowflake size={12} aria-hidden="true" /><b>{stored}</b><span>{original}</span>
+    <Archive size={12} aria-hidden="true" /><b>{stored}</b><span>{original}</span>
   </div>;
 }
 
-const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected, status, pinned, favorite, onSelect, onContextMenu }: DownloadGameCardProps) {
+const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected, status, pinned, favorite, onSelect, onContextMenu, preference, onRate, discovery }: DownloadGameCardProps) {
   const { t, locale } = useI18n();
+  const shellRef = useRef<HTMLDivElement>(null);
+  const artRef = useRef<HTMLSpanElement>(null);
   const state = gameStateManager.resolve(status);
   const flag = useLibraryFlag(game.app_id ?? undefined);
   const entry = useLibraryEntry(game.app_id ?? undefined);
   const active = state.transferActive;
+  // Discovery is for games the player does not have: one in the library (installed, prepared or kept in a folder) is left out.
+  const rating = onRate && !(state.installed || state.prepared || entry) ? onRate : undefined;
   const progress = downloadManager.progress(status);
   const label = statusLabel(status, progress);
   const style = { "--download-progress": `${progress}%` } as CSSProperties;
@@ -120,7 +149,7 @@ const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected,
   };
 
   return (
-    <div className="library-room-card-shell">
+    <div ref={shellRef} className="library-room-card-shell">
       <button
         type="button"
         className={cardClass(selected, active, pinned)}
@@ -134,23 +163,24 @@ const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected,
         aria-label={`${t(selected ? "selectedGameAria" : "selectGameAria", { name: game.name })}${cardGenre ? t("cardAriaGenre", { genre: cardGenre }) : ""}${accessibilityState}${favoriteLabel}`}
         tabIndex={-1}
       >
-        <span className="library-room-card-art">
+        <span ref={artRef} className="library-room-card-art">
           <span className="library-room-card-cover-base">
         <SteamCover game={game} /></span>
           {active && progress > 0 ? <span className="library-room-card-color-fill" aria-hidden="true"><SteamCover game={game} /></span> : null}
-          {favorite ? <span className="library-favorite-state" title={t("uiFavorito")} aria-label={t("uiFavorito")}><Star size={13} fill="currentColor" /></span> : null}
+          {favorite && !rating ? <span className="library-favorite-state" title={t("uiFavorito")} aria-label={t("uiFavorito")}><Star size={13} fill="currentColor" /></span> : null}
           {active ? <span className="library-download-state"><Loader2 className={status?.state === "paused" ? "" : "spin"} size={12} /> {label}</span> : null}
           {cardGenre ? <span className="library-room-card-genre" aria-hidden="true">{cardGenre}</span> : null}
           {state.playButtonReady ? <InstalledMark /> : null}
         </span>
       </button>
+      {rating ? <DiscoverRate game={game} preference={preference} onRate={rating} shell={shellRef} art={artRef} /> : null}
       <div className="ga-card-caption"><span>{game.name}</span>{game.release_date?.match(/\d{4}/)?.[0] ? <small>{game.release_date.match(/\d{4}/)![0]}</small> : null}</div>
       {/* Two downloads of one game can be different versions that cannot play online together: show which one this is. */}
       {/* The player's own name for it, or else the version as its download source names it ("SteamRIP · Game v1.2 - Repack"). */}
-      {entry && (entry.label || entry.source_title) ? <div className="ga-card-source" title={entry.label ? t("cardLabelHint", { name: game.name }) : t("cardSourceHint", { provider: entry.source_provider || t("cardSourceUnknown"), title: entry.source_title ?? "" })}>
+      {!discovery && entry && (entry.label || entry.source_title) ? <div className="ga-card-source" title={entry.label ? t("cardLabelHint", { name: game.name }) : t("cardSourceHint", { provider: entry.source_provider || t("cardSourceUnknown"), title: entry.source_title ?? "" })}>
         {entry.label || [entry.source_provider, entry.source_title].filter(Boolean).join(" · ")}</div> : null}
-      {entry?.frozen ? <FrozenSize entry={entry} /> : null}
-      {flag ? <div className="ga-card-flag" title={flag.warning}>⚠ {flag.issues.some(issue => issue.code === "error") ? (locale === "en" ? "Has an error: needs processing" : "Con error: hay que procesarlo") : (locale === "en" ? "Outside the standard: needs processing" : "Fuera de estándar: hay que procesarlo")}</div>
+      {!discovery && entry?.frozen ? <FrozenSize entry={entry} /> : null}
+      {discovery ? null : flag ? <div className="ga-card-flag" title={flag.warning}>⚠ {flag.issues.some(issue => issue.code === "error") ? (locale === "en" ? "Has an error: needs processing" : "Con error: hay que procesarlo") : (locale === "en" ? "Outside the standard: needs processing" : "Fuera de estándar: hay que procesarlo")}</div>
         // A game that was tried here and did not open: the same warning, with the reason in its tooltip.
         : entry?.run_check?.state === "cantRun" ? <div className="ga-card-flag" title={t("bentoCantRun", { why: entry.run_check.detail })}>⚠ {t("cardCantRun")}</div> : null}
     </div>
@@ -166,6 +196,13 @@ interface DownloadCatalogPanelProps {
   onViewChange?: (view: LibraryView) => void;
   catalogSort?: CatalogSort;
   onCatalogSortChange?: (sort: CatalogSort) => void;
+  /** Play's order and favourites filter, from this grid's own bar (they are not submodes; Seba, 2026-11-19). */
+  libraryOrder?: LibraryOrder;
+  onLibraryOrderChange?: (order: LibraryOrder) => void;
+  favoritesOnly?: boolean;
+  onFavoritesOnlyChange?: (on: boolean) => void;
+  /** How Play draws the list: the grid or the genre decks (another view of the same games, not a submode). */
+  libraryLayout?: LibraryLayout;
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
   /** Shown above the grid instead of the spotlight: the AI's answer to a search in words (AiSearchAnswer). */
@@ -173,9 +210,13 @@ interface DownloadCatalogPanelProps {
   /** With AI search on: the AI's reason for each game shown, in its order. The filters and the sort leave. */
   aiReasons?: Map<number, string>;
   allGames?: CatalogGame[];
+  /** La biblioteca entera, sin el filtro del buscador: la colmena se arma con esto (LibraryHive.tsx). */
+  libraryGames?: CatalogGame[];
   searchFilters?: LibrarySearchFilters;
   onSearchFiltersChange?: (filters: LibrarySearchFilters) => void;
   hasInstalled?: boolean;
+  /** The disk is being read for the first time: Play cannot say yet that nothing is installed. */
+  readingLibrary?: boolean;
   hasFavorites?: boolean;
   catalogUnavailable?: boolean;
   catalogTotal?: number;
@@ -203,14 +244,20 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const { locale } = useI18n();
   const section = props.section ?? { id: "catalog" as const, title: t("tabCatalog"), games: props.games, total: props.catalogTotal };
   const view = props.view ?? "catalog";
+  // Discovery mode: a game the player said no to is not offered again.
+  const hideOwned = useHideOwned();
+  const offered = view === "catalog" && props.onPreference && !props.aiReasons ? section.games.filter(game => !(hideOwned && props.isInstalled?.(game)) && (props.preferences?.[game.id] !== -1 || props.isInstalled?.(game))) : section.games;
   const displaySection = props.catalogUnavailable && view === "catalog"
-    ? { ...section, total: props.catalogTotal ?? section.total, emptyMessage: t("catalogUnavailable") }
-    : { ...section, total: props.catalogTotal ?? section.total };
+    ? { ...section, games: offered, total: props.catalogTotal ?? section.total, emptyMessage: t("catalogUnavailable") }
+    : { ...section, games: offered, total: props.catalogTotal ?? section.total };
   const onViewChange = props.onViewChange ?? (() => undefined);
   const catalogSort = props.catalogSort ?? "steam-popularity";
   const onCatalogSortChange = props.onCatalogSortChange ?? (() => undefined);
+  const libraryOrder = props.libraryOrder ?? "last-played";
+  const favoritesOnly = props.favoritesOnly ?? false;
+  const libraryLayout = props.libraryLayout ?? "grid";
   const searchQuery = props.searchQuery ?? "";
-  // The library has no game at all (not one hidden by a search or a filter): say so and offer the two ways to add games.
+  // Nothing is installed (not something hidden by a search or a filter): say so and offer where to get games.
   const libraryEmpty = view === "library" && getCatalogMode() === "digital" && !props.hasInstalled && !displaySection.games.length && !searchQuery.trim();
   const onSearchQueryChange = props.onSearchQueryChange ?? (() => undefined);
   const allGames = props.allGames ?? props.games;
@@ -220,13 +267,15 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const navigationSelection = useNavigationSelection();
   const [infoTarget, setInfoTarget] = useState<HTMLElement | null>(null);
   // The library manager takes the grid's place (one or the other), only in the digital library.
+  const bigPicture = useBigPicture();
   const [managerOpen, setManagerOpen] = useState(false);
   const [managerFocus, setManagerFocus] = useState<number | null>(null);
   // "Import" in the empty library: the manager opens with its import already started.
   const [importOnOpen, setImportOnOpen] = useState(false);
   // With the manager shown, the round scrollbar moves its games' rows; the rest of the manager stays put.
   const managerScrollRef = useRef<HTMLDivElement>(null);
-  const showManager = managerOpen && view === "library" && getCatalogMode() === "digital";
+  const managerViewRef = useRef<HTMLDivElement>(null);
+  const showManager = !bigPicture && managerOpen && view === "library" && getCatalogMode() === "digital";
   // Grid and manager swap with a short slide, as one step of the transition queue (motion/transitions.ts): what is
   // shown leaves (up toward the manager, down back to the grid), then the other one comes in from the opposite side.
   // Without motion they swap at once.
@@ -240,12 +289,12 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     void queueTransition(async () => {
       if (open === managerShown.current) { setManagerOpen(open); return; }
       const grid = props.gridRef.current;
-      const leaving = [grid?.firstElementChild, open ? document.querySelector(".ga-grid-toolbar") : null].filter((el): el is Element => Boolean(el));
+      const leaving = (open ? [grid?.firstElementChild, document.querySelector(".ga-grid-toolbar")] : [managerViewRef.current]).filter((el): el is Element => Boolean(el));
       if (leaving.length) await gsap.timeline().to(leaving, { opacity: 0, y: open ? -16 : 16, duration: dur(.2), ease: "power2.in" });
       flushSync(() => setManagerOpen(open));
       grid?.scrollTo({ top: 0, behavior: "auto" });
       gsap.set(leaving, { clearProps: "opacity,transform" });
-      const entering = [grid?.firstElementChild, open ? null : document.querySelector(".ga-grid-toolbar")].filter((el): el is Element => Boolean(el));
+      const entering = (open ? [managerViewRef.current] : [grid?.firstElementChild, document.querySelector(".ga-grid-toolbar")]).filter((el): el is Element => Boolean(el));
       if (!entering.length) return;
       await gsap.timeline().fromTo(entering, { opacity: 0, y: open ? 24 : -24 }, { opacity: 1, y: 0, duration: dur(.5), ease: "expo.out", clearProps: "opacity,transform" });
     }, open ? "manager:open" : "manager:close");
@@ -256,6 +305,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   useEffect(() => {
     const show = (event: Event) => {
       const appId = (event as CustomEvent<{ appId?: number }>).detail?.appId;
+      takePendingManagerOpen();
       setAppScreen("games");
       // Set again a moment later, so the same game asked twice still scrolls to its row and opens it.
       if (appId != null) { setManagerFocus(null); window.setTimeout(() => setManagerFocus(appId), 0); }
@@ -267,11 +317,12 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     window.addEventListener(CLOSE_LIBRARY_MANAGER_EVENT, hide);
     return () => { window.removeEventListener(OPEN_LIBRARY_MANAGER_EVENT, show); window.removeEventListener(CLOSE_LIBRARY_MANAGER_EVENT, hide); };
   });
+  // The manager was asked for while this panel was not mounted (from Settings, Home…): answer it now.
+  useEffect(() => { const asked = takePendingManagerOpen(); if (asked) window.dispatchEvent(new CustomEvent(OPEN_LIBRARY_MANAGER_EVENT, { detail: asked })); }, []);
   useEffect(() => { setLibraryManagerShown(showManager); }, [showManager]);
   useEffect(() => () => setLibraryManagerShown(false), []);
   useEffect(() => { if (view === "library" && pendingManager.current) { pendingManager.current = false; toggleManager(true); } }, [view]);
   // Big picture mode is the grid of ready games only: the library manager closes.
-  const bigPicture = useBigPicture();
   useEffect(() => { if (bigPicture) setManagerOpen(false); }, [bigPicture]);
   useEffect(() => {
     if (!showManager) return;
@@ -336,13 +387,8 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     attempt();
     return () => window.clearTimeout(timer);
   }, [selectedGameId, props.gridRef]);
-  const [libraryPill, setLibraryPill] = useState<LibraryPill>("all");
-  // The library's groups, as three cubes on the filter strip: one pressed shows only that group.
-  const libraryGroups: Array<{ kind: Exclude<LibraryPill, "all">; label: string; icon: ReactNode }> = [
-    { kind: "ready", label: t("bentoSectionReady"), icon: <Play size={19} aria-hidden="true" /> },
-    { kind: "deep", label: t("bentoSectionDeep"), icon: <Snowflake size={19} aria-hidden="true" /> },
-    { kind: "pending", label: t("bentoSectionPending"), icon: <Download size={19} aria-hidden="true" /> },
-  ];
+  // Play shows only what is installed, compressed ones included (they run as they are): no group filters.
+  const libraryPill: LibraryPill = "all";
   const [sectionReset, setSectionReset] = useState(0);
   // Keyed on the list itself: the catalog query is capped at 1000 rows, so a new search often has the same
   // count and first game, and a stale map gave clicked cards no index (the grid jumped, no detail opened).
@@ -368,16 +414,41 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
+  const pageCollection = bigPicture || view === "catalog" ? null : playCollection(navigationSelection);
+  const editingCollection = useCollectionEditor();
+  // La distribución de la colección: la grilla sola, o con el panel vertical al costado (CollectionScene.tsx).
+  const shownCollection = useCollections().find(item => item.id === pageCollection);
   const availableWidth = Math.max(120, (props.gridRef.current?.clientWidth ?? viewport.width * .92) - 26);
-  const { coverFloor, coverColumns, coverGap } = overviewCoverSizing(viewport.width, viewport.height, availableWidth, displaySection.games.length);
+  const fitted = overviewCoverSizing(viewport.width, viewport.height, availableWidth, displaySection.games.length);
+  // The pencil of the shop (libraryGridPrefs.ts): the games per row it chose win over what fits by width.
+  const catalogPrefs = catalogGrid.use();
+  const [editingShopGrid, setEditingShopGrid] = useState(false);
+  const shopGridBefore = useRef<LibraryGridPrefs>(catalogPrefs);
+  const startShopGridEdit = () => { shopGridBefore.current = catalogPrefs; setEditingShopGrid(true); };
+  const cancelShopGridEdit = () => { catalogGrid.set(shopGridBefore.current); setEditingShopGrid(false); };
+  const shopPerRow = view === "catalog" ? catalogPrefs.perRow : 0;
+  const coverGap = fitted.coverGap;
+  // Mosaico de una colección: el tamaño que eligió el jugador cambia cuántas portadas entran por fila.
+  const gridSize = shownCollection?.layout === "mosaico" ? (shownCollection.grid?.size ?? "m") : "m";
+  const colPerRow = gridSize === "m" ? 0 : Math.max(2, Math.round(fitted.coverColumns * (gridSize === "s" ? 1.4 : .7)));
+  const coverFloor = colPerRow ? Math.min(availableWidth, (availableWidth - coverGap * (colPerRow - 1)) / colPerRow) : shopPerRow ? Math.min(availableWidth, (availableWidth - coverGap * (shopPerRow - 1)) / shopPerRow) : fitted.coverFloor;
+  const coverColumns = colPerRow ? Math.min(Math.max(1, displaySection.games.length), colPerRow) : shopPerRow ? Math.min(Math.max(1, displaySection.games.length), shopPerRow) : fitted.coverColumns;
   setCoverCardWidth(coverFloor);
-  const sortOptions: { id: CatalogSort; label: string }[] = [
-    { id: "release-date", label: t("sortRelease") },
-    { id: "steam-popularity", label: t("sortPopularity") },
-    { id: "steam-review-score", label: t("sortReviewScore") },
-    { id: "name", label: t("sortName") },
-  ];
-  const selectedSortLabel = sortOptions.find(option => option.id === catalogSort)?.label ?? t("sortLabel");
+  // Play orders by its own criteria (last played, A-Z, by genre); the catalog by the catalog's.
+  const orderLabels: Record<LibraryOrder, string> = { "last-played": t("navLastPlayed"), name: t("navAlphabetical") };
+  const sortOptions: { id: string; label: string }[] = view === "library"
+    ? LIBRARY_ORDERS.map(id => ({ id, label: orderLabels[id] }))
+    : [
+      { id: "release-date", label: t("sortRelease") },
+      { id: "steam-popularity", label: t("sortPopularity") },
+      { id: "steam-review-score", label: t("sortReviewScore") },
+      { id: "name", label: t("sortName") },
+    ];
+  const chosenSort = view === "library" ? libraryOrder : catalogSort;
+  const onSortChange = view === "library"
+    ? (id: string) => props.onLibraryOrderChange?.(id as LibraryOrder)
+    : (id: string) => onCatalogSortChange(id as CatalogSort);
+  const selectedSortLabel = sortOptions.find(option => option.id === chosenSort)?.label ?? t("sortLabel");
 
   const latestStateRef = useRef({ selectedIndex: props.selectedIndex, indexes, onSelect: props.onSelect });
   useEffect(() => {
@@ -499,10 +570,41 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
 
   // In the new shell the one game search sits with the filters and sort, under the banner (§4.3, Seba 2026-11-11).
   // Manager › Accounts (the new shell's tab): the account libraries instead of the games list.
-  // Library › Play › By genre shows decks in place of the bento (LibraryGenreDecks.tsx).
-  const genreDecks = navigationShellEnabled() && sectionTab("play", navigationSelection.tabs) === "genres";
-  const managerTab = navigationShellEnabled() ? sectionTab("manager", navigationSelection.tabs) : "games";
-  const gridSearch = navigationShellEnabled() ? <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div> : null;
+  // The decks view of Play draws one deck per genre in place of the bento (LibraryGenreDecks.tsx); the grid's own
+  // view control chooses it (Seba, 2026-11-19), not a submode of the navigation tree.
+  const genreDecks = !bigPicture && view !== "catalog" && libraryLayout === "decks";
+  // La colmena es otra forma de ver la biblioteca: el panal por géneros (library-hive/LibraryHive.tsx).
+  const hive = !bigPicture && view !== "catalog" && libraryLayout === "colmena";
+  const managerTab = managerView(navigationSelection);
+  // «Cuentas» no es una pestaña: se abre encima del administrador, con su botón o desde un enlace (Configuración › Steam).
+  const [accountsOpen, setAccountsOpen] = useState(false);
+  useEffect(() => { if (managerTab === "accounts") setAccountsOpen(true); }, [managerTab]);
+  // En la página de una colección, el lápiz abre la segunda columna de la barra para cambiarla (Seba, 2026-11-27).
+  /**
+   * La colección que se está mirando, **solo si la pantalla es la de Jugar**: el árbol recuerda en qué página de
+   * Jugar quedaste, así que sin esta condición el panel del personaje y su distribución se colaban en Explorar
+   * (Seba, 2026-11-27). La página de una colección es un lugar aparte y no toca ninguna otra parte.
+   */
+  const scene = shownCollection?.panel === true;
+  // El mosaico con partes (banner, columnas): dibujadas alrededor de la grilla, que sigue siendo la de la biblioteca.
+  const mosaicParts = shownCollection?.layout === "mosaico" && shownCollection.mosaic ? shownCollection.mosaic : undefined;
+  // La entrada de la colección (collections/intro.ts): corre al abrir la página y cuando el editor pide verla de nuevo.
+  const introSteps = mosaicParts?.intro;
+  const introId = shownCollection?.id;
+  const introLatest = useRef(introSteps);
+  introLatest.current = introSteps;
+  const gridElement = props.gridRef;
+  const runIntro = useCallback(() => { const steps = introLatest.current; if (steps?.length) playIntro(document, steps, gridElement.current); }, [gridElement]);
+  useLayoutEffect(() => { runIntro(); }, [introId, runIntro]);
+  useEffect(() => { window.addEventListener(INTRO_PLAY_EVENT, runIntro); return () => window.removeEventListener(INTRO_PLAY_EVENT, runIntro); }, [runIntro]);
+  // La primera distribución traída de las maquetas: las barras diagonales (CollectionRace.tsx). Las otras cuatro
+  // todavía se dibujan como el mosaico.
+  // The layout's own page (collections/CollectionPage.tsx), when the collection has one: the same way for every layout.
+  const layoutPage = shownCollection && pageOf(shownCollection).draws(shownCollection) ? pageOf(shownCollection) : null;
+  // El buscador de una colección va plegado: una lupa, y el campo si la tocás.
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => { if (!pageCollection) setSearchOpen(false); }, [pageCollection]);
+  const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
   const toolbar = (
       <>
       
@@ -515,50 +617,91 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
       </>
   );
   const filters = <CatalogFilterToolbar
+    discovery={view === "catalog"}
     games={props.games}
     query={searchQuery}
     filters={searchFilters}
     sortOptions={sortOptions}
     selectedSortLabel={selectedSortLabel}
-    catalogSort={catalogSort}
-    onSortChange={onCatalogSortChange}
+    catalogSort={chosenSort}
+    onSortChange={onSortChange}
     onFiltersChange={onSearchFiltersChange}
     onOpenFilters={() => setFiltersOpen(true)}
-    trailing={view === "catalog" ? <AiSearchSwitch /> : null}
+    trailing={view === "catalog" ? <HideOwnedSwitch /> : view === "library" ? <><FavoritesSwitch on={favoritesOnly} onChange={on => props.onFavoritesOnlyChange?.(on)} />{genreDecks || hive || bigPicture ? null : <><span className="ga-footer-divider" aria-hidden="true" /><GroupByGenreSwitch /></>}</> : null}
   />;
   const aiReasons = view === "catalog" ? props.aiReasons : undefined;
-  const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
+  const rateRef = useRef(props.onPreference);
+  rateRef.current = props.onPreference;
+  const rate = useCallback((game: CatalogGame, value: 1 | -1) => { rememberTasteGame(game); rateRef.current?.(game.id, value); }, []);
+  const gameCard = (game: CatalogGame) => <DownloadGameCard key={game.id} preference={props.preferences?.[game.id]} onRate={view === "catalog" && props.onPreference ? rate : undefined} discovery={view === "catalog"} game={game} index={indexes.get(game.id)!} selected={game.id === props.games[props.selectedIndex]?.id} status={(game.app_id ? props.downloads[game.app_id] : undefined) ?? props.downloads[game.id]} pinned={Boolean(game.app_id && props.pinnedAppIds.has(game.app_id))} favorite={props.preferences?.[game.id] === 1} onSelect={props.onSelect} onContextMenu={setContextMenu} />;
   const backToTop = showBackToTop ? <button type="button" className="library-back-to-top" onClick={returnToTop} aria-label={t("uiVolverArriba")} title={t("uiVolverArriba")}><ArrowUpToLine size={17} /><span>{t("uiVolverArriba")}</span></button> : null;
 
+  // «+ Colección»: la página para armar una nueva, en dos pasos (collections/CollectionCreate.tsx).
+  if (!bigPicture && view !== "catalog" && navigationSelection.play === NEW_COLLECTION_SECTION) {
+    return <section className="library-room-catalog" data-col-layout="create">
+      <CollectionCreate games={props.libraryGames ?? displaySection.games}
+        onCreated={made => withPageTransition(() => { selectNavigationSection("play", collectionSectionId(made.id)); })} />
+    </section>;
+  }
+
   return (
-    <section className="library-room-catalog">
+    <CollectionCoversProvider collection={pageCollection ? shownCollection : null}><section className="library-room-catalog" data-col-panel={scene ? "on" : undefined} data-col-layout={shownCollection?.layout}
+      style={mosaicParts ? { "--ga-mosaic-banner-size": mosaicParts.banner.size, "--ga-mosaic-left-size": mosaicParts.left.size, "--ga-mosaic-right-size": mosaicParts.right.size } as React.CSSProperties : undefined}
+      data-col-mosaic={mosaicParts ? "on" : undefined} data-col-banner={mosaicParts?.banner.on ? "on" : undefined} data-col-left={mosaicParts?.left.on ? "on" : undefined} data-col-right={mosaicParts?.right.on ? "on" : undefined}>
+      {mosaicParts && shownCollection ? <div className="ga-mosaic-frame">
+        <CollectionMosaic id={shownCollection.id} mosaic={mosaicParts} onGear={editingCollection === shownCollection.id ? part => openCollectionStudio(shownCollection.id, part) : undefined} />
+      </div> : null}
+      {scene && shownCollection ? <CollectionScene collection={shownCollection} /> : null}
       {filtersOpen ? <LibraryFilterDialog games={view === "installed" ? allGames.filter(game => { const status = game.app_id ? props.downloads[game.app_id] : undefined; const state = gameStateManager.resolve(status); return state.installed || state.prepared || props.preferences?.[game.id] === 1; }) : allGames} countFromCatalog={view !== "installed"} query={searchQuery} filters={searchFilters} genres={facets.genres} onApply={next => { onSearchFiltersChange(next); setFiltersOpen(false); setSectionReset(value => value + 1); props.gridRef.current?.scrollTo({ top: 0, behavior: "auto" }); }} /> : null}
       {props.toolbarTarget ? createPortal(toolbar, props.toolbarTarget) : toolbar}
       {props.lead ?? null}
-      {view === "catalog" && !searchQuery.trim() && !props.lead ? <CatalogSpotlight exclude={props.isInstalled ?? (() => false)} onOpen={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : null}
+      {view === "catalog" && !props.lead ? <CatalogSpotlight exclude={props.isInstalled ?? (() => false)} onOpen={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : null}
       {/* Filters and sort sit above the grid, where people look for them. */}
-      {showManager ? (gridSearch ? <div className="ga-grid-toolbar">{gridSearch}</div> : null) : <div className="ga-grid-toolbar">{gridSearch}{aiReasons ? <div className="library-catalog-filter-actions"><AiSearchSwitch /></div> : filters}{aiReasons ? null : view === "catalog" ? <CatalogRefreshButton /> : null}{view !== "catalog" ? <div className="ga-library-pills" role="group" aria-label={t("pillsLabel")}>
-        {libraryGroups.map(group =>
-          <GaIconButton key={group.kind} className={`ga-library-pill pill-${group.kind}`} icon={group.icon} label={group.label} pressed={libraryPill === group.kind} onClick={() => setLibraryPill(current => (current === group.kind ? "all" : group.kind))} />)}
-      </div> : null}<span className="ga-strip-info" ref={setInfoTarget} /></div>}
-      <div className="ga-scroll-frame">
-      <div ref={props.gridRef} className="library-room-grid library-section-scroll" data-cover-columns={coverColumns} style={{ "--ga-cover-floor": `${coverFloor}px`, "--ga-cover-columns": coverColumns, "--ga-cover-gap": `${coverGap}px` } as CSSProperties}>
-        {showManager ? (
-          <div className="ga-manager-view">
-            <header className="ga-desk-head"><div><span className="ga-desk-eyebrow">{t("deskLibraryEyebrow")}</span><h2>{t(managerTab === "accounts" ? "navAccounts" : "libraryManagerButton")}</h2></div></header>
-            {managerTab === "accounts" ? <AccountLibraries /> : <GameLibraryManager embedded startImport={importOnOpen} onImportStarted={() => setImportOnOpen(false)} focusAppId={managerFocus} query={searchQuery} scrollRef={managerScrollRef} onClose={() => toggleManager(false)} catalog={props.allGames} onInstall={props.onInstall} onPlay={props.onPlay} />}
+      {/* El Manager no lleva buscador: cada columna de su grilla tiene su propio filtro (Seba, 2026-11-19). */}
+      {/* En una colección la página es del jugador: no se le encima la barra de siempre (Seba, 2026-11-27). Queda
+          la lupa, chiquita, y el campo aparece solo si la tocás. */}
+      {showManager ? null : pageCollection ? <div className="ga-grid-toolbar is-collection">
+        <div className="ga-col-search">
+          <GaIconButton icon={<Search size={16} />} label={t("colSearchToggle")} pressed={searchOpen} onClick={() => setSearchOpen(open => !open)} />
+          {searchOpen ? gridSearch : null}
+          {shownCollection ? <><CollectionGear collection={shownCollection} part="games" />{layoutHasGrid(shownCollection.layout) ? <CollectionGear collection={shownCollection} part="grid" /> : null}<CollectionGear collection={shownCollection} part="general" /></> : null}
+        </div>
+        <span className="ga-strip-info" ref={setInfoTarget} />
+      </div> : <div className="ga-grid-toolbar">{gridSearch}{aiReasons ? <div className="library-catalog-filter-actions"><AiSearchSwitch /></div> : filters}{aiReasons ? null : view === "catalog" ? <CatalogRefreshButton /> : null}<span className="ga-strip-info" ref={setInfoTarget} /></div>}
+      {/* El Manager no es una grilla de juegos: va en el contenedor de contenido de toda la aplicación (GaContent). */}
+      {showManager ? <GaContent className="ga-manager-content">
+        <div className="ga-scroll-frame">
+          <div ref={managerViewRef} className="ga-manager-view">
+            <header className="ga-desk-head"><div><span className="ga-desk-eyebrow">{t("deskLibraryEyebrow")}</span><h2>{t(managerTab === "space" ? "navSpace" : "libraryManagerButton")}</h2></div></header>
+            {managerTab === "space" ? <ManagerSpace /> : <><div className="ga-actions"><GaButton icon={<Users size={16} aria-hidden="true" />} onClick={() => setAccountsOpen(true)}>{t("navAccounts")}</GaButton></div><GameLibraryManager embedded startImport={importOnOpen} onImportStarted={() => setImportOnOpen(false)} focusAppId={managerFocus} query={searchQuery} scrollRef={managerScrollRef} onClose={() => toggleManager(false)} catalog={props.allGames} onInstall={props.onInstall} onPlay={props.onPlay} />
+              {accountsOpen ? <GaArticle title={t("navAccounts")} onClose={() => setAccountsOpen(false)}><AccountLibraries /></GaArticle> : null}</>}
           </div>
-        ) : libraryEmpty ? <section className="ga-library-empty ga-stack" aria-labelledby="ga-library-empty-title">
+          {typeof window !== "undefined" && managerTab !== "space" ? <CircularScrollbar key="manager" targetRef={managerScrollRef} label={t("uiDesplazarJuegos")} /> : null}
+        </div>
+      </GaContent> : null}
+      {/* La grilla queda montada, escondida, mientras está el Manager: quienes la siguen no pierden su referencia. */}
+      <div className="ga-scroll-frame" hidden={showManager}>
+      <div ref={props.gridRef} className="library-room-grid library-section-scroll" data-cover-columns={coverColumns} style={{ "--ga-cover-floor": `${coverFloor}px`, "--ga-cover-columns": coverColumns, "--ga-cover-gap": `${coverGap}px` } as CSSProperties}>
+        {showManager ? null : libraryEmpty && props.readingLibrary ? <p className="ga-bento-empty" role="status">{t("libraryReading")}</p> : libraryEmpty ? <section className="ga-library-empty ga-stack" aria-labelledby="ga-library-empty-title">
           <h2 id="ga-library-empty-title" className="ga-heading">{t("libraryEmptyTitle")}</h2>
           <p>{t("libraryEmptyText")}</p>
           <div className="ga-actions">
             <GaButton variant="primary" icon={<FolderInput size={16} aria-hidden="true" />} onClick={() => { setImportOnOpen(true); toggleManager(true); }}>{t("libraryEmptyImport")}</GaButton>
+            <GaButton icon={<HardDrive size={16} aria-hidden="true" />} onClick={() => toggleManager(true)}>{t("libraryManagerButton")}</GaButton>
             <GaButton icon={<LayoutGrid size={16} aria-hidden="true" />} onClick={() => onViewChange("catalog")}>{t("tabCatalog")}</GaButton>
           </div>
-        </section> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} downloads={props.downloads} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
+        </section> : layoutPage ? layoutPage.render({ collection: shownCollection!, games: displaySection.games, onPlay: props.onPlay, onDetails: game => props.onOpenGame?.(game) }) : hive ? <LibraryHive games={props.libraryGames ?? displaySection.games} query={searchQuery} history={props.history} onPlay={props.onPlay} onSelect={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} curated={pageCollection !== null} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf reveal={{ effect: catalogPrefs.effect, speed: catalogPrefs.speed }} section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
       </div>
-      {typeof window !== "undefined" ? <CircularScrollbar key={showManager ? "manager" : "grid"} targetRef={showManager ? managerScrollRef : props.gridRef} label={t("uiDesplazarJuegos")} /> : null}
+      {typeof window !== "undefined" && !showManager ? <CircularScrollbar key="grid" targetRef={props.gridRef} label={t("uiDesplazarJuegos")} /> : null}
       </div>
+      {shownCollection && !showManager ? <GaEditToggle editing={editingCollection === shownCollection.id} hint={t("colEditOn")} onToggle={() => {
+        // The pencil opens the collection's settings at once (name, home page, delete): the gears around the page stay for each part.
+        const closing = editingCollection === shownCollection.id;
+        openCollectionEditor(closing ? null : shownCollection.id);
+        openCollectionStudio(closing ? null : shownCollection.id, "general");
+      }} /> : null}
+      {view === "catalog" && !showManager && !aiReasons ? <GaEditToggle editing={editingShopGrid} hint={t("gridEdit")} onToggle={() => (editingShopGrid ? cancelShopGridEdit() : startShopGridEdit())} /> : null}
+      {editingShopGrid && view === "catalog" && !showManager && !aiReasons ? <LibraryGridEditor store={catalogGrid} groups={false} autoColumns={fitted.coverColumns} onSave={() => setEditingShopGrid(false)} onCancel={cancelShopGridEdit} /> : null}
       {props.actionsTarget && backToTop ? createPortal(backToTop, props.actionsTarget) : null}
       {/* A catalog card: the same glass side menu as the library, with only the catalog's actions. */}
       {contextMenu && view === "catalog" && contextMenu.anchor ? (
@@ -571,6 +714,6 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
           <GameStorageContextMenu request={contextMenu} onClose={() => setContextMenu(null)} onInstall={props.onInstall} onPlay={props.onPlay} />
         )
       ) : null}
-    </section>
+    </section></CollectionCoversProvider>
   );
 }

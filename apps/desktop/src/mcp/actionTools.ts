@@ -59,7 +59,7 @@ export const actionTools: McpTool[] = [
   {
     name: "download_game",
     title: "Download a game",
-    description: "Download and install a game from the catalog, as the Download button does. A Steam game the player owns, and a free Steam game, are installed by Steam: Steam opens its own install window and the player confirms there (tell them). The player is asked to allow it in the app. It answers once the download starts; follow it with downloads_list. Check storage_overview first if space may be short.",
+    description: "Download and install a game from the catalog, as the Download button does. A Steam game the player owns, and a free Steam game, are installed by Steam: Steam opens its own install window and the player confirms there (tell them). The player is not asked first: a download only adds a game and Game Access already checks that it fits. If it cannot start (not enough room on the disk, no source, a restriction) this fails with the reason: tell the player in their words. It answers once the download starts; follow it with downloads_list. Check storage_overview first if space may be short.",
     inputSchema: { type: "object", properties: { app_id: idArg, reason: reasonArg }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     run: async args => {
@@ -67,7 +67,7 @@ export const actionTools: McpTool[] = [
       const game = await catalogGame(appId);
       if ((await libraryEntry(appId))?.installed) throw new ToolError(`${game.name} is already installed.`);
       if (downloadOf(appId)) throw new ToolError(`${game.name} is already in the downloads. downloads_list shows how it goes.`);
-      await askPlayer(game, "mcpActDownload", str(args, "reason"), "primary");
+      logAction(`descargar ${game.name}`);
       await appActions().download(game);
       await pause(1500);
       const started = downloadOf(appId);
@@ -143,47 +143,44 @@ export const actionTools: McpTool[] = [
   },
   {
     name: "freeze_game",
-    title: "Freeze a game",
-    description: "Make room without uninstalling. level \"freeze\": Windows compression, the game stays playable as it is (no question asked). level \"deep\": one archive, much smaller, thawed automatically before it is played (takes minutes; the player is asked). Works in the background: library_list shows it as working until it ends, then frozen.",
+    title: "Compress a game",
+    description: "Make room without uninstalling: Windows compression, the game stays playable as it is (no question asked). Works in the background: library_list shows it as working until it ends, then frozen.",
     inputSchema: {
       type: "object",
-      properties: { app_id: idArg, level: { type: "string", enum: ["freeze", "deep"] }, reason: reasonArg },
-      required: ["app_id", "level"], additionalProperties: false,
+      properties: { app_id: idArg },
+      required: ["app_id"], additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false },
     run: async args => {
       const appId = appIdOf(args);
-      const level = str(args, "level");
-      if (level !== "freeze" && level !== "deep") throw new ToolError('"level" must be freeze or deep');
       const { entry, game } = await installedGame(appId);
-      if (entry.frozen === level) throw new ToolError(`${game.name} is already ${level === "deep" ? "deep " : ""}frozen.`);
-      if (level === "deep") await askPlayer(game, "mcpActDeepFreeze", str(args, "reason"), "frost");
-      else logAction(`congelar ${game.name}`);
-      const job = startFreezeJob(game, level);
+      if (entry.frozen) throw new ToolError(`${game.name} is already compressed.`);
+      logAction(`comprimir ${game.name}`);
+      const job = startFreezeJob(game, "freeze");
       const outcome = await briefly(job.done);
-      if (outcome && !outcome.ok) throw new ToolError(`Freezing ${game.name} failed: ${outcome.detail}`);
+      if (outcome && !outcome.ok) throw new ToolError(`Compressing ${game.name} failed: ${outcome.detail}`);
       if (outcome) await scanLibrary();
       const now = libraryScanState().games.find(row => row.app_id === appId);
       return {
-        app_id: appId, name: game.name, level, finished: Boolean(outcome),
+        app_id: appId, name: game.name, finished: Boolean(outcome),
         saved_gb: outcome && now?.original_bytes && now.frozen_bytes != null ? gb(now.original_bytes - now.frozen_bytes) : null,
-        note: outcome ? null : "Still working in the background; library_list will show it frozen.",
+        note: outcome ? null : "Still working in the background; library_list will show it compressed.",
       };
     },
   },
   {
     name: "thaw_game",
-    title: "Thaw a game",
-    description: "Undo a freeze: the game goes back to its full size. Not needed to play: a frozen game plays as it is and a deep-frozen one is thawed by Play.",
+    title: "Uncompress a game",
+    description: "Undo a compression: the game goes back to its full size. Not needed to play: a compressed game plays as it is and a deep-compressed one is uncompressed by Play.",
     inputSchema: { type: "object", properties: { app_id: idArg }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false },
     run: async args => {
       const appId = appIdOf(args);
       const { entry, game } = await installedGame(appId);
-      if (!entry.frozen) throw new ToolError(`${game.name} is not frozen.`);
-      logAction(`descongelar ${game.name}`);
+      if (!entry.frozen) throw new ToolError(`${game.name} is not compressed.`);
+      logAction(`descomprimir ${game.name}`);
       const outcome = await briefly(startFreezeJob(game, "thaw").done);
-      if (outcome && !outcome.ok) throw new ToolError(`Thawing ${game.name} failed: ${outcome.detail}`);
+      if (outcome && !outcome.ok) throw new ToolError(`Uncompressing ${game.name} failed: ${outcome.detail}`);
       if (outcome) await scanLibrary();
       return { app_id: appId, name: game.name, finished: Boolean(outcome), note: outcome ? null : "Still working in the background." };
     },
@@ -191,7 +188,7 @@ export const actionTools: McpTool[] = [
   {
     name: "play_game",
     title: "Play a game",
-    description: "Launch an installed game as the Play button does (a deep-frozen one is thawed first). Answers once it is launching.",
+    description: "Launch an installed game as the Play button does (a deep-compressed one is uncompressed first). Answers once it is launching.",
     inputSchema: { type: "object", properties: { app_id: idArg }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     run: async args => {

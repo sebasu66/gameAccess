@@ -33,7 +33,7 @@ export function menuHoldArea(card: Box, menu: Box | null): Box {
  * away toward the other sides. It closes when the pointer leaves the card and the menu (menuHoldArea), with Escape or on
  * scroll; a right click on another card replaces it at once. Only the actions that can run are listed: nothing greyed out.
  */
-export default function GameSideMenu({ anchor, label, items, note, onClose }: { anchor: HTMLElement; label: string; items: SideMenuItem[]; /** One short line under the actions (the Steam account a game belongs to). */ note?: string; onClose: () => void }) {
+export default function GameSideMenu({ anchor, label, items, note, onClose, takeFocus = true }: { anchor: HTMLElement; label: string; items: SideMenuItem[]; /** One short line under the actions (the Steam account a game belongs to). */ note?: string; onClose: () => void; /** false when it opens on hover (a genre deck's games): the keyboard stays where it was. */ takeFocus?: boolean }) {
   const menu = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   const closing = useRef(false);
@@ -59,7 +59,7 @@ export default function GameSideMenu({ anchor, label, items, note, onClose }: { 
     host.dataset.side = right ? "right" : "left";
     gsap.set(host, { left, top });
     const buttons = host.querySelectorAll(".ga-side-menu-items button");
-    const focusFirst = () => (host.querySelector(".ga-side-menu-items button:not(:disabled)") as HTMLButtonElement | null)?.focus({ preventScroll: true });
+    const focusFirst = () => { if (takeFocus) (host.querySelector(".ga-side-menu-items button:not(:disabled)") as HTMLButtonElement | null)?.focus({ preventScroll: true }); };
     if (!motionOk()) { focusFirst(); return; }
     const tl = gsap.timeline({ onComplete: focusFirst })
       .fromTo(host, { opacity: 0, x: right ? -14 : 14 }, { opacity: 1, x: 0, duration: .35, ease: "power3.out" })
@@ -80,11 +80,21 @@ export default function GameSideMenu({ anchor, label, items, note, onClose }: { 
       else if (!timer.current) timer.current = window.setTimeout(() => { timer.current = 0; close(); }, LEAVE_MS);
     };
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") { event.stopPropagation(); close(); } };
+    // Only the user's own wheel or touch closes it: the grid scrolls by itself (selecting a card, snapping to a whole row).
     const scroll = () => close();
+    const follow = () => {
+      const host = menu.current;
+      if (!host) return;
+      const rect = anchor.getBoundingClientRect();
+      const top = Math.min(Math.max(8, rect.top + rect.height / 2 - host.offsetHeight / 2), window.innerHeight - 60 - host.offsetHeight);
+      gsap.set(host, { top });
+    };
+    window.addEventListener("wheel", scroll, { capture: true, passive: true });
+    window.addEventListener("touchmove", scroll, { capture: true, passive: true });
     window.addEventListener("pointermove", move);
     window.addEventListener("keydown", key, true);
-    window.addEventListener("scroll", scroll, true);
-    return () => { window.clearTimeout(timer.current); timer.current = 0; window.removeEventListener("pointermove", move); window.removeEventListener("keydown", key, true); window.removeEventListener("scroll", scroll, true); };
+    window.addEventListener("scroll", follow, true);
+    return () => { window.clearTimeout(timer.current); timer.current = 0; window.removeEventListener("pointermove", move); window.removeEventListener("keydown", key, true); window.removeEventListener("scroll", follow, true); window.removeEventListener("wheel", scroll, true); window.removeEventListener("touchmove", scroll, true); };
   }, [anchor, close]);
 
   return createPortal(

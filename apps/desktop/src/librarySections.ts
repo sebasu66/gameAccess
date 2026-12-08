@@ -7,6 +7,19 @@ export const SECTION_PREVIEW_SIZE = 16;
 export const SECTION_PAGE_SIZE = 40;
 export type SectionId = "installed" | "downloads" | "favorites" | "catalog";
 export type CatalogSort = "release-date" | "steam-popularity" | "steam-review-score" | "name";
+/**
+ * How Play orders the games. They were submodes of the navigation tree until Seba saw what they really are
+ * (2026-11-19): criteria of this grid, like its search and its filters, and not places to navigate to. They live in
+ * the grid's own order control now, beside the filters (CatalogFilterToolbar).
+ */
+export type LibraryOrder = "last-played" | "name";
+export const LIBRARY_ORDERS: readonly LibraryOrder[] = ["last-played", "name"];
+/**
+ * How Play draws the list: the usual grid, or one deck per genre (LibraryGenreDecks). Seba, 2026-11-19: the decks are
+ * another way of showing the same games, like the list and grid views of any table, so they are a control of the grid
+ * and not a place to navigate to.
+ */
+export type LibraryLayout = "grid" | "decks" | "colmena";
 export type LibraryView = "library" | "catalog" | "latest" | "popular" | "top" | "installed" | "favorites";
 export interface LibrarySection { id: SectionId; title: string; description?: string; emptyMessage?: string; games: CatalogGame[]; total?: number; }
 const titleOrder = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
@@ -81,8 +94,10 @@ export function buildLibraryCollection(
   view: LibraryView = "popular",
   catalogSort: CatalogSort = "steam-popularity",
   libraryIds: ReadonlySet<number> = new Set(),
-  /** The new shell's Library › Play submode: last played first, the liked ones, or A–Z (over the library view). */
-  playTab?: "recent" | "favorites" | "alphabetical" | "genres",
+  /** Play's order, from the grid's own control: last played first or A–Z (the library view only). */
+  libraryOrder: LibraryOrder = "last-played",
+  /** Play's favourites filter, from the same bar: only the games the player gave a thumbs up. */
+  favoritesOnly = false,
 ): LibrarySection {
   const hasRecommendations = hasPopularityData(games);
   const hasSteamReviewData = games.some(game => typeof game.steam_review_score === "number" && (game.steam_review_count ?? 0) > 0);
@@ -120,7 +135,7 @@ export function buildLibraryCollection(
     favorites: translate("descFavorites"),
   };
   const collection = games.filter(game => {
-    if (view === "library") return libraryIds.has(game.app_id ?? game.id) && (playTab !== "favorites" || preferences[game.id] === 1);
+    if (view === "library") return libraryIds.has(game.app_id ?? game.id) && (!favoritesOnly || preferences[game.id] === 1);
     if (view === "installed") {
       const state = gameStateManager.resolve(game.app_id ? downloads[game.app_id] : undefined);
       return state.installed || state.prepared;
@@ -130,8 +145,10 @@ export function buildLibraryCollection(
     return true;
   });
   collection.sort((a, b) => {
-    if (view === "library" && playTab === "recent") return (history[b.app_id ?? 0] || 0) - (history[a.app_id ?? 0] || 0) || a.name.localeCompare(b.name);
-    if (view === "library" && playTab === "alphabetical") return a.name.localeCompare(b.name);
+    if (view === "library") {
+      if (libraryOrder === "last-played") return (history[b.app_id ?? 0] || 0) - (history[a.app_id ?? 0] || 0) || titleOrder.compare(a.name, b.name);
+      return titleOrder.compare(a.name, b.name);
+    }
     // Catalog and Library share the visible sort selector; neither history nor
     // likes may silently override it.
     const sort = view === "latest" ? "release-date" : view === "top" ? "steam-review-score" : view === "popular" ? effectiveSort : catalogSort;

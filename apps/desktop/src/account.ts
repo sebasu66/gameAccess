@@ -35,6 +35,12 @@ export function getAccount(): Account | null {
   return cached?.account ?? null;
 }
 
+/** The session's token, for the one thing that has to prove the account to the MCP relay (src/mcp/online.ts); never shown or logged. */
+export function getAccountToken(): string | null {
+  if (cached === undefined) cached = saved();
+  return cached?.token ?? null;
+}
+
 const KNOWN = new Set<AccountResult>(["invalid_email", "invalid_password", "invalid_name", "email_taken", "bad_credentials"]);
 
 async function call(path: string, init: { method?: string; body?: unknown; token?: string }, fetcher: typeof fetch): Promise<{ result: AccountResult; body?: Record<string, unknown> }> {

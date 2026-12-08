@@ -34,6 +34,7 @@ from disk_space import folder_size
 from game_download_manager.extractor import find_portable_7z
 from . import wof
 from .freeze_control import FreezeBusy, FreezeCancelled, FreezeControl, lower_priority, pid_alive, resume, suspend
+from .mover import staging_of
 from .storage import BACKUP_MARKER, ERROR_FILE, split_folder_name
 
 LEVELS = ("freeze", "deep")
@@ -87,7 +88,9 @@ STEPS = {"freeze": (("scan", 1), ("compress", 99)),
          "thaw": (("decompress", 100),),
          "thaw-deep": (("extract", 97), ("check", 3)),
          # A linked game moved into the library (mover.py): copied, the original removed, adopted to the standard.
-         "move": (("move", 96), ("clear", 2), ("adopt", 2))}
+         "move": (("move", 96), ("clear", 2), ("adopt", 2)),
+         # A library game moved to the library's folder on another disk (drives.py): copied, then the original removed.
+         "drive-move": (("move", 98), ("clear", 2))}
 MAX_EVENTS = 80
 
 
@@ -279,18 +282,18 @@ class GameFreezer:
     # -- checks --------------------------------------------------------------------------------
     def _target(self, app_id: int, name: str) -> Path:
         if self.storage.linked.get(app_id):
-            raise ValueError("Es un juego vinculado: Game Access no modifica sus archivos, así que no se puede congelar.")
+            raise ValueError("Es un juego vinculado: Game Access no modifica sus archivos, así que no se puede comprimir.")
         folder = self.storage.folder(app_id, name)
         if split_folder_name(folder.name)[2] != "ready" or not folder.is_dir():
-            raise ValueError("Solo se congelan juegos instalados y listos para jugar.")
+            raise ValueError("Solo se comprimen juegos instalados y listos para jugar.")
         if self._is_running(folder):
-            raise ValueError("El juego está abierto: cerralo antes de congelarlo o descongelarlo.")
+            raise ValueError("El juego está abierto: cerralo antes de comprimirlo o descomprimirlo.")
         return folder
 
     def _tool(self) -> str:
         tool = self.seven_zip or find_portable_7z()
         if not tool:
-            raise RuntimeError("No se encontró 7-Zip para el congelado profundo.")
+            raise RuntimeError("No se encontró 7-Zip para la compresión profunda.")
         return tool
 
     def _exec(self, args: list[str], what: str, cwd: Path | None = None) -> str:
@@ -412,12 +415,12 @@ class GameFreezer:
         already compressed (a freeze cut short) are skipped. Cancelled, what was compressed is decompressed again."""
         folder = self._target(app_id, name)
         if self.is_deep(app_id):
-            raise ValueError("El juego ya está en congelado profundo.")
+            raise ValueError("El juego ya tiene compresión profunda.")
         control = self._control(app_id)
         control.acquire("freeze")
         progress = self._progress(app_id, "freeze", folder)
         started = self.now()
-        self._note(folder, f"inicio: congelado (compresión de Windows, {self.workers} hilos)")
+        self._note(folder, f"inicio: compresión (de Windows, {self.workers} hilos)")
         lower_priority()
         files: list[tuple[Path, int]] = []
         try:
@@ -440,7 +443,7 @@ class GameFreezer:
                       "frozen_at": datetime.now().isoformat(timespec="seconds")}
             self._save(app_id, record)
             seconds = self.now() - started
-            self._note(folder, f"congelado (compresión de Windows, {self.workers} hilos): {original / 1e9:.1f} GB -> {stored / 1e9:.1f} GB en {seconds:.0f} s")
+            self._note(folder, f"comprimido (compresión de Windows, {self.workers} hilos): {original / 1e9:.1f} GB -> {stored / 1e9:.1f} GB en {seconds:.0f} s")
             progress.finish(True, original=original, stored=stored, seconds=round(seconds))
             return record
         except FreezeCancelled:
@@ -490,7 +493,7 @@ class GameFreezer:
         last step (removing the files) is not cancelled: it takes seconds and the archive is already complete."""
         folder = self._target(app_id, name)
         if self.is_deep(app_id):
-            raise ValueError("El juego ya está en congelado profundo.")
+            raise ValueError("El juego ya tiene compresión profunda.")
         tool = self._tool()
         # Worth it? A game whose files are already compressed (most big ones) hardly shrinks: it is said, and nothing is
         # touched (Seba, 2026-10-30: 117.6 GB -> 117.4 GB after 40 minutes).
@@ -498,14 +501,14 @@ class GameFreezer:
         saving = self.estimate_saving(files)
         if saving is not None and saving < MIN_DEEP_SAVING:
             gain = sum(size for _, size in files) * max(saving, 0)
-            self._note(folder, f"congelado profundo no hecho: la muestra se reduce {max(saving, 0):.0%} (unos {gain / 1e9:.1f} GB)")
-            raise ValueError(f"Este juego casi no se comprime: el congelado profundo ahorraría alrededor de {max(saving, 0):.0%} "
-                             f"({gain / 1e9:.1f} GB). No conviene, así que no se congeló.")
+            self._note(folder, f"compresión profunda no hecha: la muestra se reduce {max(saving, 0):.0%} (unos {gain / 1e9:.1f} GB)")
+            raise ValueError(f"Este juego casi no se comprime: la compresión profunda ahorraría alrededor de {max(saving, 0):.0%} "
+                             f"({gain / 1e9:.1f} GB). No conviene, así que no se comprimió.")
         control = self._control(app_id)
         control.acquire("deep")
         progress = self._progress(app_id, "deep", folder)
         started = self.now()
-        self._note(folder, f"inicio: congelado profundo (7-Zip, {self.workers} hilos)")
+        self._note(folder, f"inicio: compresión profunda (7-Zip, {self.workers} hilos)")
         archive = deep_archive_for(folder)
         partial = archive.with_name(archive.name + ".tmp")
         try:
@@ -543,7 +546,7 @@ class GameFreezer:
             record["stored_bytes"] = folder_on_disk(folder)
             self._save(app_id, record)
             seconds = self.now() - started
-            self._note(folder, f"congelado profundo (7-Zip, {self.workers} hilos): {original / 1e9:.1f} GB -> {record['stored_bytes'] / 1e9:.1f} GB en {seconds:.0f} s")
+            self._note(folder, f"compresión profunda (7-Zip, {self.workers} hilos): {original / 1e9:.1f} GB -> {record['stored_bytes'] / 1e9:.1f} GB en {seconds:.0f} s")
             progress.finish(True, original=original, stored=record["stored_bytes"], seconds=round(seconds))
             return record
         except FreezeCancelled:
@@ -586,19 +589,19 @@ class GameFreezer:
         control.acquire("thaw-deep" if deep else "thaw", priority=priority)
         progress = self._progress(app_id, "thaw-deep" if deep else "thaw", folder)
         started = self.now()
-        self._note(folder, f"inicio: descongelado ({'congelado profundo' if deep else 'compresión de Windows'})")
+        self._note(folder, f"inicio: descompresión ({'compresión profunda' if deep else 'compresión de Windows'})")
         lower_priority()
         try:
             if deep:
                 archive = deep_archive(folder)
                 if archive is None:
-                    raise RuntimeError("Falta el archivo del congelado profundo: el juego no se puede recuperar desde acá.")
+                    raise RuntimeError("Falta el archivo de la compresión profunda: el juego no se puede recuperar desde acá.")
                 if record.get("phase") == "clearing":
                     self._clear(folder)    # a deep freeze cut short while removing the files: its archive is complete
                 needed = record["original_bytes"] - _payload_size(folder)
                 free = shutil.disk_usage(folder).free
                 if free < needed:
-                    raise ValueError(f"No hay espacio para descongelar: hacen falta {needed / 1e9:.1f} GB libres y hay {free / 1e9:.1f} GB.")
+                    raise ValueError(f"No hay espacio para descomprimir: hacen falta {needed / 1e9:.1f} GB libres y hay {free / 1e9:.1f} GB.")
                 progress.total(record["original_bytes"])
                 progress.event("threads", count=self.workers)
                 self._stream([self._tool(), "x", "-y", "-aoa", f"-mmt{self.workers}", "-sccUTF-8", "-bso0", "-bsp1", f"-o{folder}", str(archive)],
@@ -622,7 +625,7 @@ class GameFreezer:
                     self._exec(["compact.exe", "/u", f"/s:{folder}", "/i", "/q", "/exe"], "La descompresión de Windows")
             self.forget(app_id)
             seconds = self.now() - started
-            self._note(folder, f"descongelado ({'congelado profundo' if deep else 'compresión de Windows'}) en {seconds:.0f} s")
+            self._note(folder, f"descomprimido ({'compresión profunda' if deep else 'compresión de Windows'}) en {seconds:.0f} s")
             progress.finish(True, seconds=round(seconds))
             return {"thawed": True, "level": record["level"]}
         except FreezeCancelled:
@@ -630,7 +633,7 @@ class GameFreezer:
                 self._clear(folder)   # what had been extracted goes: the archive is still the game
             elif self.record(app_id):
                 self._save(app_id, {**record, "stored_bytes": folder_on_disk(folder)})
-            self._note(folder, f"descongelado cancelado al {progress.state['percent']:.0f} %: el juego sigue congelado")
+            self._note(folder, f"descompresión cancelada al {progress.state['percent']:.0f} %: el juego sigue comprimido")
             progress.finish(False, cancelled=True)
             raise
         except BaseException as error:
@@ -693,7 +696,7 @@ class GameFreezer:
                     if state.get("source") and source.is_dir() and state.get("step") == "move":
                         # Cut while copying: the game is played from where it was meanwhile; the copy waits for "Continue".
                         self.storage.linked.link(app_id, name, str(source), "folder", state.get("executable") or "")
-                        state["resumable"] = bool(state.get("target")) and target.is_dir()
+                        state["resumable"] = bool(state.get("target")) and (target.is_dir() or staging_of(target).is_dir())
                         entry["outcome"] = "resumable" if state["resumable"] else "restored"
                         folder = source
                     else:
@@ -702,6 +705,23 @@ class GameFreezer:
                             shutil.rmtree(source, ignore_errors=True)
                         if target.is_dir():
                             self.storage.register(app_id, name)
+                        entry["outcome"] = "completed"
+                        folder = target
+                elif action == "drive-move":
+                    source, target = Path(state.get("source") or ""), Path(state.get("target") or "")
+                    if state.get("step") == "move" and state.get("source") and source.is_dir():
+                        # Cut while copying: the game was never touched; the half-made copy goes (two folders with
+                        # the same AppID would hide the game).
+                        if state.get("target") and target.is_dir():
+                            shutil.rmtree(target, ignore_errors=True)
+                        if state.get("target"):
+                            shutil.rmtree(staging_of(target), ignore_errors=True)
+                        entry["outcome"] = "restored"
+                        folder = source
+                    else:
+                        # Cut while removing the original: the game is whole on the other disk; the rest goes.
+                        if state.get("source") and source.is_dir() and target.is_dir():
+                            shutil.rmtree(source, ignore_errors=True)
                         entry["outcome"] = "completed"
                         folder = target
                 elif action == "thaw-deep":
@@ -739,8 +759,8 @@ class GameFreezer:
         except ValueError:
             return folder.stat().st_ctime
 
-    def auto(self, freeze_days: int = FREEZE_DAYS, deep_days: int = DEEP_DAYS, limit: int = 1) -> list[dict]:
-        """Freeze the games unused for `freeze_days` and deep-freeze those unused for `deep_days`, at most
+    def auto(self, freeze_days: int = FREEZE_DAYS, limit: int = 1) -> list[dict]:
+        """Compress the games unused for `freeze_days` (Windows compression, the only level), at most
         `limit` per call (each one can take minutes). Games in use or linked are left alone."""
         done: list[dict] = []
         for root in self.storage.roots:
@@ -754,14 +774,14 @@ class GameFreezer:
                     continue
                 idle_days = (self.now() - self.last_use(folder)) / 86400
                 level = (self.record(app_id) or {}).get("level")
-                wanted = "deep" if idle_days >= deep_days else "freeze" if idle_days >= freeze_days else None
-                if wanted is None or level == "deep" or level == wanted:
+                # A game already compressed either way (an old deep freeze included) is left as it is.
+                if idle_days < freeze_days or level:
                     continue
                 try:
-                    (self.deep_freeze if wanted == "deep" else self.freeze)(app_id, title)
-                    done.append({"app_id": app_id, "ok": True, "level": wanted})
+                    self.freeze(app_id, title)
+                    done.append({"app_id": app_id, "ok": True, "level": "freeze"})
                 except FreezeBusy:
                     return done        # another freeze or thaw is going on: next time
                 except (OSError, ValueError, RuntimeError) as error:
-                    done.append({"app_id": app_id, "ok": False, "level": wanted, "error": str(error)})
+                    done.append({"app_id": app_id, "ok": False, "level": "freeze", "error": str(error)})
         return done

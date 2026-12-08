@@ -4,15 +4,13 @@ import { GaButton } from "../components/ga/Buttons";
 import { aiOpenKeysInBrowser, aiSaveKey, looksLikeKey } from "../aiConnection";
 import { useI18n } from "../i18n";
 
-import step1 from "./step-1.png";
-import step2 from "./step-2.png";
-import step3 from "./step-3.png";
-import step4 from "./step-4.png";
-
 /**
  * The small window that stays on top while the player is in their browser (ai_connection.rs, docs/GUI_DESIGN.md §4.29):
- * the steps with a screenshot of each Ollama screen, and the field for the key. A pasted key that looks right is sent at
- * once; Rust keeps it, tells the main window and closes this one.
+ * the steps of OpenRouter's key page and the field for the key. A pasted key that looks right is sent at once; Rust
+ * keeps it, tells the main window and closes this one.
+ *
+ * The captures of each step (`step-N.png`) were of Ollama and went with it (Seba, 2026-11-21): OpenRouter's key page
+ * only opens signed in, so they have to be taken on Seba's own account. Until then the steps are their titles.
  */
 export default function AiStepsWindow() {
   const { t } = useI18n();
@@ -37,10 +35,10 @@ export default function AiStepsWindow() {
       <GaButton icon={<ExternalLink size={18} aria-hidden="true" />} onClick={() => void aiOpenKeysInBrowser()}>{t("aiStepsReopen")}</GaButton>
     </header>
     <ol className="ga-steps-list">
-      <Step number={1} title={t("aiStep1")} image={step1} />
-      <Step number={2} title={t("aiStep2")} image={step2} />
-      <Step number={3} title={t("aiStep3")} image={step3} />
-      <Step number={4} title={t("aiStep4")} image={step4}>
+      <Step number={1} title={t("aiStep1")} />
+      <Step number={2} title={t("aiStep2")} />
+      <Step number={3} title={t("aiStep3")} />
+      <Step number={4} title={t("aiStep4")}>
         <input className="ga-steps-key" aria-label={t("aiPasteLabel")} placeholder={t("aiStepsPaste")} value={key} disabled={busy} autoComplete="off" spellCheck={false}
           onPaste={onPaste} onChange={event => { setKey(event.target.value); setBad(false); }}
           onKeyDown={event => { if (event.key === "Enter") void send(key); }} />
@@ -50,10 +48,10 @@ export default function AiStepsWindow() {
   </main>;
 }
 
-function Step({ number, title, image, children }: { number: number; title: string; image: string; children?: ReactNode }) {
+function Step({ number, title, image, children }: { number: number; title: string; image?: string; children?: ReactNode }) {
   return <li className="ga-step">
     <h2 className="ga-step-title"><span className="ga-step-number" aria-hidden="true">{number}</span>{title}</h2>
-    <img className="ga-step-shot" src={image} alt="" />
+    {image ? <img className="ga-step-shot" src={image} alt="" /> : null}
     {children}
   </li>;
 }

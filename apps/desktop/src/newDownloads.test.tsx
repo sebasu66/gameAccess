@@ -23,6 +23,8 @@ async function app() {
   const notice = await import("./notice/notice");
   const { translate } = await import("./i18n");
   const { default: NewsPanel } = await import("./NewsPanel");
+  // La aplicación abre en la pantalla elegida (appScreen.ts); «Ver» lleva a Inicio, así que se arranca en los juegos.
+  (await import("./appScreen")).resetAppScreen("games");
   news.refreshNews();
   return { ...downloads, ...news, ...notice, translate, NewsPanel };
 }

@@ -13,15 +13,15 @@ import type { CatalogGame } from "./types";
 import { uiDemo } from "./devDemo/uiDemo";
 
 /**
- * AI suggestions (Seba, 2026-11-04; vault/IA en la app.md). Gemma (through the player's Ollama key, ai_chat_json)
+ * AI suggestions (Seba, 2026-11-04; vault/IA en la app.md). The chosen free model (through the player's OpenRouter key, ai_chat_json)
  * never reads the catalog: it gets what the player told us, and only that, and answers in a fixed JSON shape.
  * - Signals: liked and disliked games (the thumbs, by name), the games in the library (a choice too) and the games
  *   played lately. From MIN_SIGNALS of them the suggestions start.
- * - Picks: Gemma names about 20 PC games the player would like, each with a "why" that names the player's own games;
+ * - Picks: the AI names about 20 PC games the player would like, each with a "why" that names the player's own games;
  *   each name is looked up in the catalog (parental policy applied) and kept only when it is there and new to the
  *   player.
- * - New games: once a day a short list of recent releases goes to Gemma, which may pick up to 3 for the player.
- * - Search (Seba, 2026-11-05, Plus only): with AI search on, the catalog shows only Gemma's answer to what the player
+ * - New games: once a day a short list of recent releases goes to the AI, which may pick up to 3 for the player.
+ * - Search (Seba, 2026-11-05, Plus only): with AI search on, the catalog shows only the AI's answer to what the player
  *   writes (or, with nothing written, to their profile): at least 30 games if she can, each with its reason, plus a
  *   message on top. On the detail of a game she suggested, she explains why (aiExplain), in a glass panel.
  * Every answer is checked against what really exists; anything else is dropped. Results are kept (localStorage) so
@@ -71,12 +71,15 @@ export const signalsSignature = (signals: TasteSignals) => JSON.stringify([...[s
 const language = () => getAppLocale() === "es" ? "Spanish (Rioplatense, using vos)" : "English";
 const systemPrompt = () => `You are the game recommender inside Game Access, a PC game launcher. Answer only with the JSON requested. Write every "why" and "reply" in ${language()}. A "why" is one short sentence in the second person that names one or two of the player's own games it relates to and what they share. Recommend real PC games that are on Steam. Never recommend a game the player already rated, owns or played, nor anything like the games, genres or characteristics they dislike.`;
 
+/** The exact text about the player that goes to the AI with every request (shown in the profile page). */
+export function describeForAi(signals: TasteSignals): string { return describe(signals); }
+
 function describe(signals: TasteSignals): string {
   const list = (title: string, games: string[]) => games.length ? `${title}: ${games.join("; ")}` : "";
   return [list("Liked", signals.liked), list("Disliked", signals.disliked), list("In their library", signals.library), list("Played lately", signals.played), ...describeProfile(signals.profile ?? EMPTY_PROFILE)].filter(Boolean).join("\n");
 }
 
-async function askGemma<T>(prompt: string, schema: object): Promise<T> {
+async function askAi<T>(prompt: string, schema: object): Promise<T> {
   return invoke<T>("ai_chat_json", { system: systemPrompt(), prompt, schema });
 }
 
@@ -85,7 +88,13 @@ export function aiError(error: unknown): AiError {
   return text === "no_key" || text === "rejected" || text === "limit" || text === "offline" ? text : "failed";
 }
 
-const PICKS_SCHEMA = { type: "object", properties: { games: { type: "array", maxItems: 20, items: { type: "object", properties: { name: { type: "string" }, steam_app_id: { type: "integer" }, year: { type: "integer" }, why: { type: "string" } }, required: ["name", "why"] } } }, required: ["games"] };
+// Every schema sent to the AI is closed: all the fields in `required` and `additionalProperties: false`. That is what
+// the strict mode of OpenAI (and so of OpenRouter) demands, and leaving a field out of `required` does not make it
+// optional there: it makes the model DROP it. That is why no model with a strict schema ever gave a steam_app_id
+// (measured 2026-11-21, vault/IA en la app.md). A wrong id costs nothing: resolveSuggestions only trusts it when the
+// catalog game with that id has the same name, and looks the game up by name otherwise.
+const PICK_ITEM = { type: "object", additionalProperties: false, properties: { name: { type: "string" }, steam_app_id: { type: "integer" }, year: { type: "integer" }, why: { type: "string" } }, required: ["name", "steam_app_id", "year", "why"] };
+const PICKS_SCHEMA = { type: "object", additionalProperties: false, properties: { games: { type: "array", maxItems: 20, items: PICK_ITEM } }, required: ["games"] };
 
 /** The catalog game a suggested name stands for: the same name, else the closest one that starts with it. */
 export function matchSuggested(name: string, found: CatalogGame[]): CatalogGame | null {
@@ -108,7 +117,7 @@ export async function resolveSuggestions(answer: unknown, signals: TasteSignals,
     if (typeof item?.name !== "string" || known.has(norm(item.name))) continue;
     const why = cleanWhy(item.why);
     if (!why) continue;
-    // The Steam id Gemma gives comes from memory (it does not browse) and is often wrong: it is used only when the
+    // The Steam id the AI gives comes from memory (it does not browse) and is often wrong: it is used only when the
     // catalog game with that id has the same name; otherwise the game is looked up by its name.
     const byId = typeof item.steam_app_id === "number" && item.steam_app_id > 0
       ? await query({ app_ids: [item.steam_app_id], limit: 1 }).catch(() => ({ items: [] as CatalogGame[] }))
@@ -141,10 +150,10 @@ export function aiWhy(gameId: number): string | null {
   return read<Record<number, { why: string }>>(WHY_KEY, {})[gameId]?.why ?? null;
 }
 
-const EXPLAIN_SCHEMA = { type: "object", properties: { explanation: { type: "string" } }, required: ["explanation"] };
+const EXPLAIN_SCHEMA = { type: "object", additionalProperties: false, properties: { explanation: { type: "string" } }, required: ["explanation"] };
 
 /**
- * The longer reason for a game Gemma suggested, asked when its detail opens (once; it is kept with the short one).
+ * The longer reason for a game the AI suggested, asked when its detail opens (once; it is kept with the short one).
  * Returns null for games she did not suggest.
  */
 export async function aiExplain(game: CatalogGame, signals: TasteSignals): Promise<string | null> {
@@ -153,7 +162,7 @@ export async function aiExplain(game: CatalogGame, signals: TasteSignals): Promi
   if (!kept) return null;
   if (kept.long) return kept.long;
   if (!native()) return import.meta.env.DEV && uiDemo() ? kept.why : null;
-  const answer = await askGemma<{ explanation?: unknown }>(`The player's choices:
+  const answer = await askAi<{ explanation?: unknown }>(`The player's choices:
 ${describe(signals)}
 
 You suggested this game to them: ${JSON.stringify({ ...compact(game), short_why: kept.why })}
@@ -163,6 +172,36 @@ Explain in 2 to 4 sentences why they would enjoy it: name the player's games it 
   if (!long) return kept.why;
   write(WHY_KEY, { ...read<Record<number, unknown>>(WHY_KEY, {}), [game.id]: { ...kept, long } });
   return long;
+}
+
+const COMPARE_KEY = "gameaccess:ai-compare";
+
+/**
+ * "Is this game like others I played?" (Seba, 2026-11-17; the detail's AI section): the AI compares the game with the
+ * player's library, likes and recent games and answers in a few sentences. Kept a week per game and choices.
+ */
+export async function aiCompare(game: CatalogGame, signals: TasteSignals): Promise<string | null> {
+  const key = `${game.id}|${signalsSignature(signals)}`;
+  const all = read<Record<string, { text: string; at: number }>>(COMPARE_KEY, {});
+  if (all[key] && Date.now() - all[key].at < QUERY_TTL) return all[key].text;
+  if (!native()) {
+    if (!(import.meta.env.DEV && uiDemo())) return null;
+    const genre = genreLabels(game.genres)[0];
+    return getAppLocale() === "es"
+      ? `Sí, bastante: ${game.name} comparte ${genre ?? "el ritmo"} con juegos de tu biblioteca. Si te gustaron, este va por el mismo camino (respuesta de ejemplo).`
+      : `Quite a bit: ${game.name} shares ${genre ?? "the pace"} with games in your library. If you liked them, this one goes the same way (sample answer).`;
+  }
+  const answer = await askAi<{ explanation?: unknown }>(`The player's choices:
+${describe(signals)}
+
+The game: ${JSON.stringify(compact(game))}
+
+The player asks: is this game like others I have played? Answer in 2 to 4 sentences in ${language()}, in the second person: name the player's own games it is most like and what they share, or say plainly that it is unlike what they play and how.`, EXPLAIN_SCHEMA);
+  const text = typeof answer?.explanation === "string" ? answer.explanation.replace(/\s+/g, " ").trim().slice(0, 900) : "";
+  if (!text) return null;
+  const entries = Object.entries({ ...all, [key]: { text, at: Date.now() } }).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
+  write(COMPARE_KEY, Object.fromEntries(entries));
+  return text;
 }
 
 let running: Promise<AiPicksState | null> | null = null;
@@ -180,7 +219,7 @@ export function refreshPicks(signals: TasteSignals, options: { force?: boolean }
   if (!options.force && !stale) return Promise.resolve(kept);
   running = (async () => {
     if (!native()) return demoState(signature, kept);
-    const answer = await askGemma<unknown>(`The player's choices:\n${describe(signals)}\n\nSuggest up to 20 PC games this player would most likely enjoy, best first.`, PICKS_SCHEMA);
+    const answer = await askAi<unknown>(`The player's choices:\n${describe(signals)}\n\nSuggest up to 20 PC games this player would most likely enjoy, best first.`, PICKS_SCHEMA);
     const picks = await resolveSuggestions(answer, signals);
     const state: AiPicksState = { at: Date.now(), signature, picks, fresh: kept?.fresh ?? [], freshAt: kept?.freshAt ?? 0 };
     savePicks(state);
@@ -189,7 +228,7 @@ export function refreshPicks(signals: TasteSignals, options: { force?: boolean }
   return running;
 }
 
-const FRESH_SCHEMA = { type: "object", properties: { picks: { type: "array", maxItems: 3, items: { type: "object", properties: { id: { type: "integer" }, why: { type: "string" } }, required: ["id", "why"] } } }, required: ["picks"] };
+const FRESH_SCHEMA = { type: "object", additionalProperties: false, properties: { picks: { type: "array", maxItems: 3, items: { type: "object", additionalProperties: false, properties: { id: { type: "integer" }, why: { type: "string" } }, required: ["id", "why"] } } }, required: ["picks"] };
 
 /** Keeps only answers about games that were offered, once each, with a reason. */
 export function pickOffered(answer: unknown, offered: CatalogGame[], max: number): AiPick[] {
@@ -207,7 +246,7 @@ export function pickOffered(answer: unknown, offered: CatalogGame[], max: number
 
 const compact = (game: CatalogGame) => ({ id: game.id, name: game.name, genres: canonicalGenres(game.genres).slice(0, 3), tags: (game.tags ?? []).slice(0, 5), released: game.release_date ?? undefined });
 
-/** Once a day: the popular releases of the last 30 days go to Gemma, which may pick up to 3 for this player. */
+/** Once a day: the popular releases of the last 30 days go to the AI, which may pick up to 3 for this player. */
 export async function refreshFreshPicks(signals: TasteSignals): Promise<AiPicksState | null> {
   const kept = readPicks();
   if (!enoughSignals(signals) || !native()) return kept;
@@ -216,7 +255,7 @@ export async function refreshFreshPicks(signals: TasteSignals): Promise<AiPicksS
   const recent = await queryCatalogCache({ max_age_days: 30, released_only: true, sort_by: "steam-popularity", sort_direction: "desc", limit: 40 }).catch(() => ({ items: [] as CatalogGame[] }));
   const offered = recent.items.filter(game => !known.has(norm(game.name))).slice(0, 30);
   if (!offered.length) return kept;
-  const answer = await askGemma<unknown>(`The player's choices:\n${describe(signals)}\n\nNew PC games (JSON):\n${JSON.stringify(offered.map(compact))}\n\nPick at most 3 of these new games this player would really enjoy, by id. Pick none if none fits.`, FRESH_SCHEMA);
+  const answer = await askAi<unknown>(`The player's choices:\n${describe(signals)}\n\nNew PC games (JSON):\n${JSON.stringify(offered.map(compact))}\n\nPick at most 3 of these new games this player would really enjoy, by id. Pick none if none fits.`, FRESH_SCHEMA);
   const state: AiPicksState = { at: kept?.at ?? 0, signature: kept?.signature ?? "", picks: kept?.picks ?? [], fresh: pickOffered(answer, offered, 3), freshAt: Date.now() };
   savePicks(state);
   return state;
@@ -229,7 +268,7 @@ export interface AiAnswer { reply: string; picks: AiPick[] }
 const ASK_ASKED = 40;
 const ASK_SHOWN = 30;
 const MIN_SCORE = 65;
-const ASK_SCHEMA = { type: "object", properties: { reply: { type: "string" }, games: { ...PICKS_SCHEMA.properties.games, maxItems: ASK_ASKED } }, required: ["reply", "games"] };
+const ASK_SCHEMA = { type: "object", additionalProperties: false, properties: { reply: { type: "string" }, games: { ...PICKS_SCHEMA.properties.games, maxItems: ASK_ASKED } }, required: ["reply", "games"] };
 const ASK_KEY = "gameaccess:ai-answers";
 
 export function askPrompt(text: string, signals: TasteSignals): string {
@@ -247,13 +286,13 @@ Find at least 30 PC games on Steam if possible, best first: sort by relevance, t
 /** Too badly rated by the catalog's own numbers; a game with no score stays. */
 export const belowMinScore = (game: CatalogGame) => (game.steam_review_score ?? 0) > 0 && game.steam_review_score! < MIN_SCORE;
 
-/** Gemma answers the request (or the profile alone) with up to 30 games; each is checked against the catalog. */
+/** the AI answers the request (or the profile alone) with up to 30 games; each is checked against the catalog. */
 export async function aiAsk(text: string, signals: TasteSignals): Promise<AiAnswer | null> {
   const key = `${norm(text)}|${signalsSignature(signals)}`;
   const all = read<Record<string, AiAnswer & { at: number }>>(ASK_KEY, {});
   if (all[key] && Date.now() - all[key].at < QUERY_TTL) return all[key];
   if (!native()) return demoAnswer(text);
-  const answer = await askGemma<{ reply?: unknown; games?: unknown }>(askPrompt(text, signals), ASK_SCHEMA);
+  const answer = await askAi<{ reply?: unknown; games?: unknown }>(askPrompt(text, signals), ASK_SCHEMA);
   const picks = await resolveSuggestions({ games: answer?.games }, signals, queryCatalogCache, ASK_ASKED);
   const reply = typeof answer?.reply === "string" ? answer.reply.replace(/\s+/g, " ").trim().slice(0, 600) : "";
   const result = { reply, picks: picks.filter(pick => !belowMinScore(pick.game)).slice(0, ASK_SHOWN) };
@@ -317,7 +356,7 @@ export function useAiSearch(): { plus: boolean; on: boolean; connected: boolean 
 let backfilling: Promise<boolean> | null = null;
 /**
  * The names of games rated before names were kept with the thumbs (before 0.1.13): looked up in the catalog once, so
- * Gemma hears about every like and dislike. Resolves true when it found some (AI_SUGGESTIONS_EVENT is sent).
+ * the AI hears about every like and dislike. Resolves true when it found some (AI_SUGGESTIONS_EVENT is sent).
  */
 export function backfillTasteNames(ratings: Ratings = readRatings()): Promise<boolean> {
   if (backfilling) return backfilling;

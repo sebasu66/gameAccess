@@ -8,7 +8,8 @@ import { activeDownloadService } from "../downloads/activeService";
 import { freezeJob } from "../freezeJobs";
 import { queryCatalogCache } from "../catalogCache";
 import { libraryScanState, scanLibrary } from "../libraryScan";
-import { getGameCard, isHiddenGame, setGameCard, type GameCard } from "../gameCard";
+import { ART_FRAMES, ART_SLOTS, getGameCard, isHiddenGame, setGameCard, withArt, type ArtFrame, type ArtSlot, type GameCard } from "../gameCard";
+import { gridDemo, gridList, gridState } from "../steamGridArt";
 import { deckGenres, genreLabel, primaryGenre } from "../libraryGenres";
 import type { CatalogGame } from "../types";
 import { bool, gb, num, str, ToolError, type McpTool } from "./tools";
@@ -86,7 +87,7 @@ export const libraryTools: McpTool[] = [
   {
     name: "storage_overview",
     title: "Disk space",
-    description: "How much room the games disk has and where it goes: free and total space, what the library uses, what freezing already saved, what can be reclaimed (leftover files, unfinished downloads), and the biggest and the longest-unplayed installed games. Use it when the player is short of space, then suggest freezing (keeps the game, Windows compression, still playable), deep freezing (one archive, thawed before playing) or uninstalling.",
+    description: "How much room the games disk has and where it goes: free and total space, what the library uses, what compression already saved, what can be reclaimed (leftover files, unfinished downloads), and the biggest and the longest-unplayed installed games. Use it when the player is short of space, then suggest freezing (keeps the game, Windows compression, still playable), deep freezing (one archive, thawed before playing) or uninstalling.",
     inputSchema: { type: "object", properties: { refresh: { type: "boolean", description: "Scan the games folder again first." } }, additionalProperties: false },
     annotations: { readOnlyHint: true },
     run: async args => {
@@ -112,7 +113,7 @@ export const libraryTools: McpTool[] = [
   {
     name: "library_list",
     title: "The player's library",
-    description: "The games in the player's library with their size, state (ready, frozen, needs repair, steam_owned: owned in a linked account but not installed...), origin (game_access, linked_folder, steam), library (game_access, or steam:<account> for a linked account's library, see accounts_list), plays and when they were last played.",
+    description: "The games in the player's library with their size, state (ready, compressed (`frozen`), needs repair, steam_owned: owned in a linked account but not installed...), origin (game_access, linked_folder, steam), library (game_access, or steam:<account> for a linked account's library, see accounts_list), plays and when they were last played.",
     inputSchema: {
       type: "object",
       properties: {
@@ -197,9 +198,19 @@ async function cardView(appId: number) {
 
 /** Card fields from the tool's arguments: an empty text clears it, "auto" gives the genre back to the automatic one. */
 function cardChanges(args: Record<string, unknown>, current: GameCard): GameCard {
-  const next: GameCard = { ...current };
-  const text = (key: "name" | "cover") => { const value = str(args, key); if (value !== undefined) next[key] = value.trim() || undefined; };
-  text("name"); text("cover");
+  let next: GameCard = { ...current };
+  const name = str(args, "name");
+  if (name !== undefined) next.name = name.trim() || undefined;
+  // Each picture, then how each one fills its place ("center" is the default).
+  for (const slot of ART_SLOTS) {
+    const value = str(args, slot);
+    if (value !== undefined) next = withArt(next, slot, value);
+    const frame = str(args, `${slot}_frame`);
+    if (frame === undefined) continue;
+    if (frame !== "center" && !(ART_FRAMES as readonly string[]).includes(frame)) throw new ToolError(`Unknown ${slot}_frame "${frame}": center, ${ART_FRAMES.join(", ")}.`);
+    if (!next[slot]) throw new ToolError(`"${slot}_frame" needs a picture in "${slot}".`);
+    next = withArt(next, slot, next[slot], frame === "center" ? null : frame as ArtFrame);
+  }
   const genre = str(args, "genre");
   if (genre !== undefined) {
     const id = genre.trim();
@@ -216,7 +227,7 @@ export const gameCardTools: McpTool[] = [
   {
     name: "game_card_get",
     title: "A game's card",
-    description: "How the library presents one game (Library › Game card): the player's display name, cover (a web address or a picture on this PC), main genre (the deck it is in under Play › By genre; automatic comes from Steam's weighted tags) and whether it is hidden in Play. Also lists the genre ids game_card_set accepts.",
+    description: "How the library presents one game (Library › Game card): the player's display name, pictures (cover: grid and decks, 600x900; hex: hive view, square; header: lists, 460x215; banner: behind the game card, 1920x620; each a web address or a picture on this PC), main genre (the deck it is in under Play › By genre; automatic comes from Steam's weighted tags) and whether it is hidden in Play. Also lists the genre ids game_card_set accepts.",
     inputSchema: { type: "object", properties: { app_id: { type: "number", description: "The game's Steam app id." } }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: true },
     run: async args => {
@@ -228,13 +239,17 @@ export const gameCardTools: McpTool[] = [
   {
     name: "game_card_set",
     title: "Change a game's card",
-    description: "Changes how the library presents one game, as its card in the library manager does: display name, cover, main genre (its deck under Play › By genre) and hidden in Play. Only the fields given change; an empty name or cover goes back to Steam's, genre \"auto\" goes back to the automatic one.",
+    description: "Changes how the library presents one game, as its card in the library manager does: display name, pictures (cover, hex, header, banner) and how each fills its place, main genre (its deck under Play › By genre) and hidden in Play. Only the fields given change; an empty name or picture goes back to Steam's, genre \"auto\" goes back to the automatic one.",
     inputSchema: {
       type: "object",
       properties: {
         app_id: { type: "number", description: "The game's Steam app id." },
         name: { type: "string", description: "Name shown in the library; empty for the store's." },
-        cover: { type: "string", description: "Cover: a web address (https://…) or a picture's path on this PC; empty for Steam's." },
+        cover: { type: "string", description: "Cover (grid and decks, 600x900): a web address (https://…) or a picture's path on this PC; empty for Steam's." },
+        hex: { type: "string", description: "Hive view picture (square), same kind of value; empty to use the cover or Steam's." },
+        header: { type: "string", description: "Horizontal picture (460x215), same kind of value; empty for Steam's." },
+        banner: { type: "string", description: "Banner behind the game card (1920x620), same kind of value; empty for Steam's." },
+        ...Object.fromEntries(ART_SLOTS.map(slot => [`${slot}_frame`, { type: "string", enum: ["center", ...ART_FRAMES], description: `How the ${slot} picture fills its place: center (fill, cropped), start (keep left/top), end (keep right/bottom), whole (not cropped).` }])),
         genre: { type: "string", description: "Genre id from game_card_get's list, or \"auto\"." },
         hidden: { type: "boolean", description: "true hides it in Library › Play (the library manager still lists it)." },
       },
@@ -248,6 +263,29 @@ export const gameCardTools: McpTool[] = [
       const key = { app_id: appId, id: appId };
       setGameCard(key, cardChanges(args, getGameCard(key)));
       return cardView(appId);
+    },
+  },
+  {
+    name: "game_art_options",
+    title: "Pictures to choose for a game",
+    description: "The pictures SteamGridDB publishes for one shape of one game, to pass a url to game_card_set. Needs the player's SteamGridDB key (Settings › Appearance).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        app_id: { type: "number", description: "The game's Steam app id." },
+        shape: { type: "string", enum: [...ART_SLOTS], description: "cover, hex, header or banner." },
+      },
+      required: ["app_id", "shape"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+    run: async args => {
+      const appId = num(args, "app_id", { min: 1 });
+      if (appId == null) throw new ToolError('"app_id" is required.');
+      const shape = str(args, "shape") as ArtSlot;
+      if (!ART_SLOTS.includes(shape)) throw new ToolError(`"shape" is one of: ${ART_SLOTS.join(", ")}.`);
+      if (!gridDemo() && !(await gridState()).connected) throw new ToolError("No SteamGridDB key: the player sets theirs in Settings › Appearance.");
+      return { app_id: appId, shape, pictures: await gridList(appId, shape) };
     },
   },
 ];

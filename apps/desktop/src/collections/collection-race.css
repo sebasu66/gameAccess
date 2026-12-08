@@ -1,0 +1,97 @@
+/*
+ * Barras diagonales (CollectionRace.tsx): acá solo la distribución y el movimiento. Las medidas salen de
+ * `templates/base.css`; el color, el borde y la letra, del sabor.
+ */
+
+/* La vista ocupa todo el alto que hay: las medidas salen de ese alto (cqh) y el reflejo llega hasta la barra de
+   estado, sin el relleno de abajo que usan las grillas. */
+.library-room:has(.ga-race) { padding-bottom: 0 !important; }
+.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-race) { padding-bottom: 0 !important; overflow: hidden !important; }
+.ga-race { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; container-type: size; }
+
+/* El banner, con el emblema a la izquierda y los controles a la derecha. */
+/* El borde izquierdo es una sola línea con el de la primera barra: el banner se corta en diagonal donde ella empieza
+   y la sigue hacia arriba. */
+.ga-race-banner {
+  position: relative; height: var(--ga-race-banner-h); overflow: hidden;
+  clip-path: polygon(calc(var(--ga-race-edge) + 2 * var(--ga-race-lean) * var(--ga-race-banner-h)) 0, 100% 0, 100% 100%, var(--ga-race-edge) 100%);
+}
+.ga-race-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-race-banner::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.ga-race-banner::after { z-index: 101; }
+.ga-race-emblem { position: absolute; z-index: 102; pointer-events: none; inset: 0 auto 0 calc(var(--ga-race-edge) + var(--ga-race-lean) * var(--ga-race-banner-h)); display: flex; align-items: center; gap: var(--ga-space-3); }
+.ga-race-slash { width: var(--ga-race-slash-w); height: 100%; transform: skewX(var(--ga-race-angle)); }
+.ga-race-plate { display: flex; align-items: center; gap: var(--ga-space-3); padding: var(--ga-space-2) var(--ga-space-3); }
+.ga-race-plate svg { width: var(--ga-race-flag-w); }
+.ga-race-title { font: var(--ga-nav-display-style) 400 var(--ga-race-name-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); }
+.ga-race-tools { position: absolute; z-index: 103; top: var(--ga-space-2); right: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }
+.ga-race-count { font: var(--ga-label-font); font-variant-numeric: tabular-nums; }
+
+/* El tablero: las barras inclinadas, la elegida más ancha. El relleno deja lugar a la inclinación y al resplandor. */
+.ga-race-board { display: flex; gap: var(--ga-race-gap); height: var(--ga-race-h); padding: var(--ga-space-1) var(--ga-race-bleed); }
+.ga-race-slice {
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
+  transform: skewX(var(--ga-race-angle));
+  transition: flex-grow var(--ga-race-time) ease-out;
+}
+.ga-race-slice[data-on] { z-index: 1; flex-grow: var(--ga-race-grow); }
+
+.ga-race-game { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: pointer; border: 0; background: transparent; color: inherit; }
+.ga-race-game:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-accent); outline-offset: calc(-1 * var(--ga-nav-focus-w)); }
+/* La imagen va enderezada y se pasa de ancho, para que no queden triángulos vacíos en las puntas. */
+.ga-race-art, .ga-race-shade {
+  position: absolute; inset: 0 calc(-1 * var(--ga-race-bleed));
+  transform: skewX(calc(-1 * var(--ga-race-angle)));
+}
+.ga-race-art { filter: brightness(var(--ga-race-dim)); transition: filter var(--ga-race-time); }
+.ga-race-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-race-art img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform var(--ga-race-follow-time) ease-out;
+  /* Parallax: la imagen se corre apenas, al revés del puntero; el acercamiento de reposo tapa los bordes. */
+  transform: translate(calc(var(--ga-race-mx, 0) * var(--ga-race-parallax)), calc(var(--ga-race-my, 0) * var(--ga-race-parallax))) scale(var(--ga-race-rest-zoom));
+}
+/* Abierta, la cámara se acerca y corre lo del centro hacia la derecha: la izquierda queda para el logo. */
+.ga-race-slice[data-on] .ga-race-art img {
+  transform: translate(calc(var(--ga-race-shift) + var(--ga-race-mx, 0) * var(--ga-race-parallax)), calc(var(--ga-race-my, 0) * var(--ga-race-parallax))) scale(var(--ga-race-zoom));
+  transform-origin: var(--ga-race-focus);
+}
+.ga-race-game:hover .ga-race-art, .ga-race-slice[data-on] .ga-race-art { filter: none; }
+
+.ga-race-store { position: absolute; top: var(--ga-space-2); left: 50%; width: var(--ga-race-store); height: var(--ga-race-store); transform: translateX(-50%) skewX(calc(-1 * var(--ga-race-angle))); }
+.ga-race-store svg { display: block; width: 100%; height: 100%; }
+/* Al pie de la barra cerrada, su número y el nombre del juego, compactos. */
+.ga-race-tag {
+  position: absolute; left: var(--ga-space-1); right: var(--ga-space-1); bottom: var(--ga-space-2);
+  display: flex; flex-direction: column; align-items: center; gap: var(--ga-space-1);
+  transform: skewX(calc(-1 * var(--ga-race-angle))); text-align: center;
+}
+.ga-race-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* La elegida: las franjas en dos esquinas y, enderezado a la izquierda, el logo arriba, la descripción en el medio y
+   los botones abajo. Cada uno se mete según la diagonal de la barra: cuanto más arriba, más adentro. */
+.ga-race-stripes { position: absolute; width: var(--ga-race-stripes-w); height: var(--ga-race-stripes-h); pointer-events: none; }
+.ga-race-stripes.is-top { top: 0; left: var(--ga-space-3); }
+.ga-race-stripes.is-bottom { bottom: 0; right: var(--ga-space-3); }
+.ga-race-info {
+  position: absolute; z-index: 2; left: var(--ga-space-3); right: var(--ga-space-3); top: var(--ga-race-info-top); bottom: var(--ga-space-3);
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2);
+  transform: skewX(calc(-1 * var(--ga-race-angle))); pointer-events: none;
+}
+.ga-race-info .ga-actions { margin-top: auto; pointer-events: auto; }
+.ga-race-name { display: flex; align-items: center; width: var(--ga-race-logo-w); height: var(--ga-race-logo-h); margin: 0 0 0 var(--ga-race-logo-indent); }
+.ga-race-name img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.ga-race-store.is-open { left: auto; right: var(--ga-space-3); transform: skewX(calc(-1 * var(--ga-race-angle))); }
+.ga-race-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ga-race-text-lines);
+  max-width: var(--ga-race-text-w); margin: 0 0 0 var(--ga-race-text-indent); overflow: hidden;
+}
+
+/* La luz del piso, donde se reflejan las barras. */
+.ga-race-floor { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ga-race-reflect); pointer-events: none; }
+
+/* Las muestras de color del editor de la plantilla. */
+.ga-race-swatch { width: var(--ga-race-swatch); }
+
+
+.ga-race[data-reflect="off"] .ga-race-floor { display: none; }
+.ga-race-empty { color: var(--ga-muted); }

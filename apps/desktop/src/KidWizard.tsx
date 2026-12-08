@@ -6,13 +6,15 @@ import { GaButton } from "./components/ga/Buttons";
 import { showNotice } from "./notice/notice";
 import { hasTauriRuntime } from "./native";
 import { dur, gsap, useGSAP } from "./motion/gsap";
-import { loadAdminKey, setAdminKey, useAdminKey, type AdminKeyState } from "./accessRole";
+import { enterAsParent, loadAdminKey, setAdminKey, useAdminKey, type AdminKeyState } from "./accessRole";
 import { applyKidDraft, KidApplyError, setKidDraft, useKidState, usePlus, validKidName } from "./kidMode";
 import { validWord } from "./AdminKeySection";
 import ParentalControlSection from "./ParentalControlSection";
+import { getParentalState, saveParentalPolicy } from "./parentalControl";
 import KidGamesGrid from "./KidGamesGrid";
 import { DaySchedule } from "./KidTime";
 import { takeGuideForKid } from "./steamGuide";
+import { getAccount, signInAccount } from "./account";
 
 /**
  * Kids screen while kid mode is off (vault/Modo niño.md): the page that explains the features always comes first,
@@ -56,22 +58,36 @@ function useKeyStep(onDone: () => void) {
   const key = useAdminKey();
   const [word, setWord] = useState("");
   const [error, setError] = useState("");
-  const save = () => {
+  // Signed in: the key is the account's own password (one password), confirmed here against the server.
+  const account = getAccount();
+  // Parental control is on as soon as the parent's key exists (Seba, 2026-12-05): the key is saved here, not at the end of
+  // the child's account, and the adult-games filter starts on; the child's account is the next, optional, step.
+  const save = async () => {
     if (key.enabled) { onDone(); return; }
     if (!validWord(word)) { setError(t("adminKeyBadWord")); return; }
     setError("");
+    if (account) {
+      const result = await signInAccount({ email: account.email, password: word });
+      if (result === "offline") { setError(t("kidKeyAccountOffline")); return; }
+      if (result !== "ok") { setError(t("kidKeyAccountBad")); return; }
+    }
+    try {
+      await keep();
+      if (!getParentalState().policy.enabled) await saveParentalPolicy({ enabled: true, level: "adult-only" });
+    } catch (failure) { setError(t("adminKeyFailed", { error: String(failure) })); return; }
     onDone();
   };
   const keep = async () => {
     if (key.enabled) return;
     const next = hasTauriRuntime() ? await invoke<AdminKeyState>("admin_key_set", { word: word.trim(), current: null }) : { enabled: true, length: word.trim().length };
     setAdminKey(next);
+    enterAsParent();
   };
   const body = <>
-    <p>{t("kidKeyText")}</p>
-    {key.enabled ? <p className="ga-status is-ok">{t("kidKeyAlready")}</p> : <label className="ga-field"><span>{t("adminKeyWord")}</span>
-      <input value={word} maxLength={40} autoComplete="off" spellCheck={false} placeholder={t("adminKeyWordPlaceholder")} onChange={event => setWord(event.target.value.replace(/\s/g, ""))} /></label>}
-    <p className="ga-hint">{t("adminKeyHow1")}</p>
+    <p>{account ? t("kidKeyAccountText", { name: account.name }) : t("kidKeyText")}</p>
+    {key.enabled ? <p className="ga-status is-ok">{t("kidKeyAlready")}</p> : <label className="ga-field"><span>{account ? t("kidKeyAccountLabel") : t("adminKeyWord")}</span>
+      <input type={account ? "password" : "text"} value={word} maxLength={40} autoComplete={account ? "current-password" : "off"} spellCheck={false} placeholder={account ? "" : t("adminKeyWordPlaceholder")} onChange={event => setWord(event.target.value.replace(/\s/g, ""))} /></label>}
+    {account ? null : <p className="ga-hint">{t("adminKeyHow1")}</p>}
     {error ? <p className="ga-status is-error" role="alert">{error}</p> : null}
   </>;
   return { body, save, keep, enabled: key.enabled, ready: key.enabled || validWord(word) };
@@ -103,7 +119,7 @@ export default function KidWizard({ onPlus, onReady }: { onPlus: () => void; onR
       const steam = draft.games.some(game => game.steam);
       await applyKidDraft();
       // Not worth failing the wizard: the app tries again when it starts.
-      if (hasTauriRuntime() && !draft.keepSteamGuide) await takeGuideForKid().catch(() => undefined);
+      if (hasTauriRuntime()) await takeGuideForKid().catch(() => undefined);
       if (hasTauriRuntime()) await loadAdminKey().catch(() => undefined);
       // Asked once the account exists (it counts as one failed sign-in on a protected account: windows_account.rs).
       const protectedAccount = hasTauriRuntime() ? await invoke<boolean | null>("windows_account_protected").catch(() => null) : null;
@@ -128,9 +144,8 @@ export default function KidWizard({ onPlus, onReady }: { onPlus: () => void; onR
       { autoAlpha: 1, y: 0, duration: dur(0.32), ease: "power2.out", overwrite: "auto", clearProps: "transform,opacity,visibility" });
   }, { scope: stage, dependencies: [step] });
   const views: Record<1 | 2 | 3 | 4, StepView> = {
-    1: { title: t("kidKeyTitle"), body: keyStep.body, next: keyStep.save, nextLabel: t("kidKeyNext"), nextDisabled: !keyStep.ready },
+    1: { title: t("kidKeyTitle"), body: keyStep.body, next: () => void keyStep.save(), nextLabel: t("kidKeyNext"), nextDisabled: !keyStep.ready },
     2: { title: t("kidFilterTitle"), body: <><p>{t("kidFilterText")}</p><ParentalControlSection />
-        <label className="ga-style-toggle"><input type="checkbox" tabIndex={-1} checked={!draft.keepSteamGuide} onChange={event => setKidDraft({ keepSteamGuide: !event.target.checked })} />{t("kidGuide")}</label>
         <p className="ga-hint">{t("kidGuideHint")}</p></>, next: () => go(3), nextLabel: t("kidFilterNext") },
     3: {
       title: t("kidAccountTitle"), next: () => go(4), nextLabel: t("kidAccountNext"), nextDisabled: !validKidName(draft.name),

@@ -1,6 +1,6 @@
 import json
 
-from app.genre_normalization import canonical_genres, normalize_catalog_rows, normalize_payload_genres
+from app.genre_normalization import canonical_genres, genres_from_tags, normalize_catalog_rows, normalize_payload_genres
 
 
 def test_duplicate_spellings_collapse_to_one_genre() -> None:
@@ -33,3 +33,12 @@ def test_catalog_rows_are_rewritten_only_when_needed() -> None:
     out = normalize_catalog_rows(rows)
     assert json.loads(out[0][2])["genres"] == ["Free to Play"]
     assert out[1] == rows[1]
+
+
+def test_tags_stand_in_only_for_the_genres_steam_also_shows_as_tags() -> None:
+    # DiRT Rally: Steam's search gave tags and no genres.
+    tags = ["3D Vision", "Action", "Automobile Sim", "Driving", "Racing", "Simulation", "Sports", "Singleplayer", "Puzzle", "Shooter"]
+    assert genres_from_tags(tags) == ["Action", "Racing", "Simulation", "Sports"]
+    assert genres_from_tags(["Carreras", "Racing", "Indie"]) == ["Racing", "Indie"]
+    assert genres_from_tags(None) == []
+    assert genres_from_tags(["Puzzle", "Arcade", "Visual Novel"]) == []

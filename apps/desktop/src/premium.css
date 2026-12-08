@@ -2,7 +2,7 @@
 .ga-premium-button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border:1px solid #d79d5d99;border-radius:8px;background:#d79d5d14;color:#ddb079;font:700 11px Manrope,"Segoe UI",sans-serif;white-space:nowrap;cursor:pointer}
 .ga-premium-button:hover{background:#d79d5d28}
 .ga-premium-button:focus-visible,.ga-premium-dialog button:focus-visible,.ga-premium-dialog a:focus-visible,.ga-premium-dialog input:focus-visible{outline:2px solid #d79d5d;outline-offset:3px}
-.ga-premium-overlay{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:#05070acc;backdrop-filter:blur(6px)}
+.ga-premium-overlay{position:fixed;inset:0;z-index:var(--ga-smoke-layer);display:grid;place-items:center;padding:20px;background:#05070acc;backdrop-filter:blur(6px)}
 .ga-premium-dialog{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:24px;border:1px solid #ffffff35;border-radius:14px;background:linear-gradient(135deg,#30363cf2,#111416fa);box-shadow:0 16px 50px #0009;color:#f4f4f2;font-family:Manrope,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:12px}
 .ga-premium-dialog header{display:flex;align-items:center;justify-content:space-between}
 .ga-premium-dialog h2{display:flex;align-items:center;gap:10px;margin:0;font-size:22px}

@@ -9,6 +9,8 @@ import type { LibrarySection } from "./librarySections";
 import type { CatalogGame } from "./types";
 import { useI18n } from "./i18n";
 import { useBatchReveal } from "./motion/batchReveal";
+import type { RevealSettings } from "./motion/cardReveal";
+import { useRowSnap } from "./motion/rowSnap";
 
 interface Props {
   section: LibrarySection;
@@ -16,6 +18,8 @@ interface Props {
   renderGame: (game: CatalogGame) => ReactNode;
   reset: number;
   scrollRoot: RefObject<HTMLDivElement>;
+  /** Con qué efecto y a qué velocidad aparece cada tarjeta (el lápiz de la tienda). */
+  reveal?: RevealSettings;
 }
 
 /** Provisional grid shape used for the first paint, before the DOM is measured. */
@@ -25,7 +29,7 @@ const FALLBACK_VIEWPORT_HEIGHT = 900;
 // Only the rows on screen plus one above and one below are mounted (sliding window); cards appear as they come in.
 const SHELF_BUFFER_ROWS = 1;
 
-export default function LibrarySectionShelf({ section, selectedId, renderGame, reset, scrollRoot }: Props) {
+export default function LibrarySectionShelf({ section, selectedId, renderGame, reset, scrollRoot, reveal }: Props) {
   const { t } = useI18n();
   const [metrics, setMetrics] = useState<ShelfWindowMetrics | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -108,6 +112,9 @@ export default function LibrarySectionShelf({ section, selectedId, renderGame, r
       const columns = countColumns();
       lastColumns.current = columns;
       const rowGap = Number.parseFloat(getComputedStyle(grid).rowGap) || 0;
+      // The cover keeps its 2:3 (Seba, 2026-12-02): no stretching to fill the free height. The grid only settles on a whole row when the
+      // scroll stops (rowSnap.ts).
+      grid.style.removeProperty("--ga-art-ratio");
       const rootHeight = root.clientHeight || fallbackViewportHeight.current;
       setViewportHeight(rootHeight);
       // offsetTop is layout-derived, so it does not move with the scroll
@@ -224,7 +231,8 @@ export default function LibrarySectionShelf({ section, selectedId, renderGame, r
   }, [section.games.length, section.id, visibleGames.length]);
 
   // Cards reveal themselves in batches as they scroll into view, like the library (the approved demo's catalog).
-  useBatchReveal(rootRef, "[data-library-game-id]", visibleGames, windowRange.paddingTop);
+  useBatchReveal(rootRef, "[data-library-game-id]", visibleGames, windowRange.paddingTop, reveal);
+  useRowSnap(rootRef, ".library-section-grid > *");
 
   return <section ref={rootRef} className="library-section" aria-label={section.title}>
     <header className="library-section-heading">

@@ -31,6 +31,23 @@ export function useBigPicture(): boolean {
   return useSyncExternalStore(subscribe, bigPictureActive, () => false);
 }
 
+/**
+ * Pedir el modo desde afuera de la biblioteca: la tecla del marco (components/ga/FrameModes.tsx) está siempre en
+ * pantalla, y los controles que saben entrar y salir viven adentro de la sala, que puede no estar montada todavía.
+ * Por eso el pedido queda acá esperando, y lo consume el primero que pueda atenderlo (BigScreenControls).
+ */
+let wanted = false;
+export const bigPictureWanted = () => wanted;
+export const useBigPictureWanted = (): boolean => useSyncExternalStore(subscribe, bigPictureWanted, () => false);
+export function requestBigPicture(): void { wanted = true; notify(); }
+/** Devuelve si había un pedido y lo da por atendido. */
+export function takeBigPictureRequest(): boolean {
+  if (!wanted) return false;
+  wanted = false;
+  notify();
+  return true;
+}
+
 /** How the games are shown: last played first, alphabetical (grouped by letter) or grouped by genre. */
 export type BigPictureOrder = "recent" | "name" | "genre";
 export const BIG_PICTURE_ORDERS: readonly BigPictureOrder[] = ["recent", "name", "genre"];

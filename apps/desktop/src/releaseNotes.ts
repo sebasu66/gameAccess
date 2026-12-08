@@ -6,12 +6,14 @@ import { translate } from "./i18n";
 import { hasTauriRuntime } from "./native";
 
 /**
- * What changed in the installed version, for the card at the top of Home. The notes ship inside the app
- * (`public/changelog.json`), so they always match the version that runs, also without internet.
+ * What changed in each version, for Game Access > News. The notes ship inside the app (`public/changelog.json`), so
+ * they always match the version that runs, also without internet.
  */
-type Localized = { es?: string[]; en?: string[] };
-export interface ReleaseEntry { version: string; date?: string; changes: Localized }
-export interface ReleaseNotes { version: string; date?: string; changes: string[] }
+export const CHANGE_KINDS = ["new", "improved", "fixed"] as const;
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
+type Localized = { es?: string; en?: string };
+export interface ReleaseEntry { version: string; date?: string; summary?: Localized; changes: (Localized & { kind?: ChangeKind })[] }
+export interface ReleaseNotes { version: string; date?: string; summary?: string; groups: { kind: ChangeKind; items: string[] }[] }
 
 function compareVersions(a: string, b: string): number {
   const left = a.split(".").map(Number), right = b.split(".").map(Number);
@@ -23,23 +25,27 @@ function compareVersions(a: string, b: string): number {
 }
 
 /**
- * The notes of the installed version: its own entry, or the newest one not newer than it (a build between two
- * releases). Outside the app (version 0.0.0, the browser preview) the newest entry.
+ * The history up to the installed version, newest first (a newer entry is never shown). Outside the app (version
+ * 0.0.0, the browser preview) all of it. Each version's changes come grouped by kind.
  */
-export function notesFor(data: unknown, version: string, locale: string): ReleaseNotes | null {
+export function historyFor(data: unknown, version: string, locale: string): ReleaseNotes[] {
   const list = (data as { versions?: unknown })?.versions;
-  if (!Array.isArray(list)) return null;
-  const entries = list.filter((item): item is ReleaseEntry => !!item && typeof item.version === "string" && typeof item.changes === "object")
-    .sort((a, b) => compareVersions(b.version, a.version));
-  const entry = version === "0.0.0" ? entries[0] : entries.find(item => compareVersions(item.version, version) <= 0);
-  if (!entry) return null;
+  if (!Array.isArray(list)) return [];
   const lang = locale === "es" ? "es" : "en";
-  const changes = (entry.changes[lang] || entry.changes.es || entry.changes.en || []).filter(line => typeof line === "string" && line.trim());
-  return changes.length ? { version: entry.version, date: entry.date, changes } : null;
+  const pick = (text?: Localized) => (text?.[lang] || text?.es || text?.en || "").trim();
+  const kindOf = (kind?: ChangeKind): ChangeKind => kind && CHANGE_KINDS.includes(kind) ? kind : "improved";
+  return list.filter((item): item is ReleaseEntry => !!item && typeof item.version === "string" && Array.isArray(item.changes))
+    .filter(item => version === "0.0.0" || compareVersions(item.version, version) <= 0)
+    .sort((a, b) => compareVersions(b.version, a.version))
+    .map(entry => ({
+      version: entry.version, date: entry.date, summary: pick(entry.summary) || undefined,
+      groups: CHANGE_KINDS.map(kind => ({ kind, items: entry.changes.filter(change => kindOf(change.kind) === kind).map(pick).filter(Boolean) })).filter(group => group.items.length),
+    }))
+    .filter(notes => notes.groups.length);
 }
 
 const VERSION_KEY = "gameaccess:app-version";
-/** Shows the version's notes on Home (HomeScreen.tsx). Home may not be drawn yet: it asks when it is. */
+/** Opens the news (HomeScreen.tsx). Home may not be drawn yet: it asks when it is. */
 export const OPEN_RELEASE_NOTES_EVENT = "gameaccess:open-release-notes";
 let pendingNotes = false;
 
@@ -70,14 +76,14 @@ export function trackAppVersion(): void {
   if (hasTauriRuntime()) void getVersion().then(version => noteAppVersion(version)).catch(() => undefined);
 }
 
-export function useReleaseNotes(locale: string): ReleaseNotes | null {
-  const [notes, setNotes] = useState<ReleaseNotes | null>(null);
+export function useReleaseHistory(locale: string): ReleaseNotes[] {
+  const [history, setHistory] = useState<ReleaseNotes[]>([]);
   useEffect(() => {
     let alive = true;
     const version = hasTauriRuntime() ? getVersion().catch(() => "0.0.0") : Promise.resolve("0.0.0");
     void Promise.all([fetch("/changelog.json", { cache: "no-store" }).then(response => response.ok ? response.json() : null).catch(() => null), version])
-      .then(([data, current]) => { if (alive) setNotes(notesFor(data, current, locale)); });
+      .then(([data, current]) => { if (alive) setHistory(historyFor(data, current, locale)); });
     return () => { alive = false; };
   }, [locale]);
-  return notes;
+  return history;
 }

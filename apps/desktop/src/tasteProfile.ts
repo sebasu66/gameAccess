@@ -55,7 +55,7 @@ export function gameTraits(game: Pick<CatalogGame, "genres" | "tags" | "categori
   return [...keys];
 }
 
-function loadTraits(): Record<number, string[]> {
+export function loadTraits(): Record<number, string[]> {
   try { return JSON.parse(localStorage.getItem(TRAITS_KEY) || "{}") as Record<number, string[]>; } catch { return {}; }
 }
 
@@ -67,7 +67,7 @@ export function rememberTasteGame(game: (CatalogGame & { steam?: SteamMetadata |
   const saved = loadTraits();
   saved[game.id] = traits;
   try { localStorage.setItem(TRAITS_KEY, JSON.stringify(saved)); } catch { /* the profile then uses loaded games */ }
-  // Its name too: the AI suggestions (aiSuggestions.ts) tell Gemma which games the player liked or not, by name.
+  // Its name too: the AI suggestions (aiSuggestions.ts) tell the AI which games the player liked or not, by name.
   try {
     const names = loadTasteNames();
     names[game.id] = game.name;

@@ -179,7 +179,9 @@ export async function checkActivation(token: string, signal?: AbortSignal, baseU
   if (status.active) rememberActivationServer(endpoint);
   activationTier = status.access_tier === "plus" ? "plus" : "base";
   if (status.cacheable !== true) {
-    await saveActivationSession(token, false);
+    // A courtesy (developer) key: its entered key is never saved, but its session token is (Windows DPAPI, tied to this
+    // installation and with the server's own expiry), so the app does not ask for the key again at every start.
+    await saveActivationSession(token, native() && status.cacheable === false);
     publishAccess(null);
   } else {
     const key = await cachedKey();
@@ -209,7 +211,8 @@ export async function redeemActivation(key: string): Promise<ActivationStatus> {
   // A concurrent health probe must not switch the authority after issuing this token.
   const status = await checkActivation(result.session_token, undefined, authority);
   const persistent = result.cacheable === true && status.cacheable === true;
-  await saveActivationSession(result.session_token, persistent, persistent ? key.trim() : null);
+  // Courtesy keys: only the session token is kept, never the key (see checkActivation).
+  await saveActivationSession(result.session_token, persistent || (native() && status.cacheable === false), persistent ? key.trim() : null);
   publishAccess(persistent ? { key: key.trim(), expires_at: status.expires_at, access_tier: activationTier || "base" } : null);
   return status;
 }

@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { FRAME_MEASURE_EVENT } from "./motion/bigPictureMotion";
 import { createPortal } from "react-dom";
-import BrandWall from "./BrandWall";
 import { FRAME, frameFillPath, frameInnerPath, frameOuterPath, tabAround, tabMerge, type FrameMetrics, type FrameTab } from "./frameGeometry";
 import "./device-frame.css";
 
@@ -9,9 +8,10 @@ import "./device-frame.css";
  * The app as the screen of a device: a thin bezel around the window (below the app's own title bar, when there is
  * one) with a double line and cut corners, and tabs that come out of it where controls live on the edge: the status
  * and the footer buttons at the bottom, and a thin one at the middle of the top edge with GAME ACCESS lit in it.
- * Everything else is the screen under the bezel: the new-games banner, the big
- * view word on the left and, in the empty column on the right, the word
- * GAME / ACCESS sketched huge (BrandWall).
+ * Everything else is the screen under the bezel: el aviso de los juegos nuevos y la palabra grande de la vista.
+ *
+ * El dibujo enorme de GAME / ACCESS al costado del contenido se sacó (Seba, 2026-11-27): se comía
+ * una columna entera y, con la segunda columna de la barra puesta, quedaba justo en el medio.
  *
  * Two layers over the screen: the metal body (with its shadow on the screen) and the engraved lines; the controls
  * mounted on it sit above both, and neither layer takes the pointer. Geometry in frameGeometry.ts.
@@ -45,9 +45,14 @@ function accentPath(m: FrameMetrics, tabs: FrameTab[]): string {
   const b = 2.5;
   // A bottom corner taken in by a tab has no cut of its own left to mark.
   const merged = tabs.map(tab => tabMerge(m, tab));
+  // Una pestaña de arriba que se tomó la esquina se lleva la diagonal con ella: la marca naranja acompaña a la
+  // esquina nueva, abajo del panel, no a la que ya no está (Seba, 2026-11-20).
+  const topLeftTab = tabs.find(tab => tab.edge === "top" && tabMerge(m, tab).left);
+  const topRightTab = tabs.find(tab => tab.edge === "top" && tabMerge(m, tab).right);
+  const leftTop = topLeftTab ? topLeftTab.depth : 0, rightTop = topRightTab ? topRightTab.depth : 0;
   const parts = [
-    `M${I - b} ${I + K + L} V${I + K - b * .4} L${I + K - b * .4} ${I - b} H${I + K + L}`,
-    `M${W - I - K - L} ${I - b} H${W - I - K + b * .4} L${W - I + b} ${I + K - b * .4} V${I + K + L}`,
+    `M${I - b} ${I + leftTop + K + L} V${I + leftTop + K - b * .4} L${I + K - b * .4} ${I + leftTop - b} H${I + K + L}`,
+    `M${W - I - K - L} ${I + rightTop - b} H${W - I - K + b * .4} L${W - I + b} ${I + rightTop + K - b * .4} V${I + rightTop + K + L}`,
   ];
   if (!merged.some(side => side.right)) parts.push(`M${W - I + b} ${H - I - K - L} V${H - I - K + b * .4} L${W - I - K + b * .4} ${H - I + b} H${W - I - K - L}`);
   if (!merged.some(side => side.left)) parts.push(`M${I + K + L} ${H - I + b} H${I + K - b * .4} L${I - b} ${H - I - K + b * .4} V${H - I - K - L}`);
@@ -120,19 +125,28 @@ export default function DeviceFrame() {
       frame = 0;
       offset = Math.round(titleBarHeight());
       const m = metrics();
+      // La botonera de los modos sale del bisel abajo al medio (vault/Navegación por tiras.md §3d).
+      const modes = tabAround("bottom", below(rectOf(".ga-modes")), m, 6);
       tabs.current = [
         tabAround("top", below(rectOf(".ga-frame-name")), m, 5),
+        // La botonera de lo secundario sale del bisel arriba a la izquierda (vault/Navegación por tiras.md §3b).
+        tabAround("top", below(rectOf(".ga-tools")), m, 6),
+        modes,
         tabAround("bottom", below(rectOf(".ga-footer-left")), m, 10),
         tabAround("bottom", below(rectOf(".ga-dock")), m, 10),
       ].filter((tab): tab is FrameTab => Boolean(tab));
       // How far the bezel reaches into the window on each side (the band, plus its tabs): side panels sit inside it.
-      const reach = (edge: FrameTab["edge"]) => m.inset + Math.max(0, ...tabs.current.filter(tab => tab.edge === edge).map(tab => tab.depth));
+      // La botonera de los modos no cuenta: está al medio, así que subir toda la barra de estado por ella dejaba un
+      // hueco muerto abajo. En vez de eso, la barra le abre un hueco en el centro (navigation-shell.css, Seba 2026-11-22).
+      const reach = (edge: FrameTab["edge"]) => m.inset + Math.max(0, ...tabs.current.filter(tab => tab.edge === edge && tab !== modes).map(tab => tab.depth));
       const root = document.documentElement.style;
       root.setProperty("--ga-frame-offset", `${offset}px`);
       root.setProperty("--ga-frame-top", `${m.inset}px`);
       root.setProperty("--ga-frame-left", `${m.inset}px`);
       root.setProperty("--ga-frame-right", `${Math.round(reach("right"))}px`);
       root.setProperty("--ga-frame-bottom", `${Math.round(reach("bottom"))}px`);
+      // El ancho del hueco que la barra de estado le deja a la botonera: lo que ocupa su pestaña, de punta a punta.
+      root.setProperty("--ga-modes-w", `${modes ? Math.round(modes.to - modes.from) : 0}px`);
       paint();
       // Elements can move by transform, which no observer reports: while anything moved since the last measure,
       // measure again next frame, for at most 1.5 s, then rest.
@@ -151,7 +165,7 @@ export default function DeviceFrame() {
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     const watched = new Set<Element>();
     const watch = () => {
-      for (const selector of [".ga-footer-left", ".ga-dock", ".window-chrome"]) {
+      for (const selector of [".ga-footer-left", ".ga-dock", ".window-chrome", ".ga-tools", ".ga-modes"]) {
         const element = document.querySelector(selector);
         if (element && !watched.has(element)) { watched.add(element); resize?.observe(element); }
       }
@@ -163,7 +177,7 @@ export default function DeviceFrame() {
     measure();
     return () => {
       window.removeEventListener("resize", schedule); window.removeEventListener(FRAME_MEASURE_EVENT, schedule); resize?.disconnect(); mutations.disconnect(); window.cancelAnimationFrame(frame);
-      for (const name of ["--ga-frame-offset", "--ga-frame-top", "--ga-frame-left", "--ga-frame-right", "--ga-frame-bottom"]) document.documentElement.style.removeProperty(name);
+      for (const name of ["--ga-frame-offset", "--ga-frame-top", "--ga-frame-left", "--ga-frame-right", "--ga-frame-bottom", "--ga-modes-w"]) document.documentElement.style.removeProperty(name);
     };
   }, []);
 
@@ -215,7 +229,6 @@ export default function DeviceFrame() {
       )}
       {/* The device's name, lit in a thin tab at the middle of the top edge. */}
       {createPortal(<span className="ga-frame-name" aria-hidden="true">GAME ACCESS</span>, document.body)}
-      <BrandWall />
     </>
   );
 }

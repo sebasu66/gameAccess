@@ -36,9 +36,12 @@ describe("parental policy storage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("starts on, hiding adult-only content, until someone turns it off", () => {
+  it("starts off (parental control is PLUS and is turned on in the app), and a policy that is on hides adult-only content", () => {
+    expect(isParentalLocked()).toBe(false);
+    expect(getParentalPolicy()).toEqual({ enabled: false, level: "adult-only", hideViolence: false });
+    expect(blockedDescriptorIds()).toEqual([]);
+    setParentalPolicyForTests({ enabled: true, level: "adult-only" });
     expect(isParentalLocked()).toBe(true);
-    expect(getParentalPolicy()).toEqual({ enabled: true, level: "adult-only", hideViolence: false });
     expect(blockedDescriptorIds()).toEqual([3, 4]);
   });
 

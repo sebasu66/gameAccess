@@ -1,0 +1,61 @@
+/*
+ * The slider of games of a mosaic page (CollectionSlider.tsx): only layout and movement. Measures are `--ga-slider-*` in
+ * `templates/base.css`; colour, border and type come from the flavor.
+ */
+.library-room:has(.ga-slider) { padding-bottom: 0 !important; }
+.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-slider) { padding-bottom: 0 !important; overflow: hidden !important; }
+.ga-slider { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; container-type: size; }
+.ga-slider-board { position: relative; z-index: 1; display: flex; flex: none; height: calc(var(--ga-slider-height) * 1cqh); margin-block: auto; gap: var(--ga-slider-gap); padding: var(--ga-slider-pad); }
+.ga-slider-back { position: absolute; inset: 0; pointer-events: none; }
+@property --ga-slider-back-a { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --ga-slider-back-b { syntax: "<color>"; inherits: true; initial-value: transparent; }
+.ga-slider { transition: --ga-slider-back-a var(--ga-slider-fade-time), --ga-slider-back-b var(--ga-slider-fade-time); }
+.ga-slider[data-view="horizontal"] .ga-slider-board { flex-direction: column; }
+
+.ga-slider-slice { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; transition: flex-grow var(--ga-slider-time) var(--ga-slider-ease); }
+.ga-slider[data-transition="spring"] .ga-slider-slice { transition-timing-function: var(--ga-slider-ease-spring); }
+.ga-slider[data-transition="none"] :is(.ga-slider-slice, .ga-slider-art, .ga-slider-art img) { transition: none; }
+.ga-slider[data-transition="fade"] .ga-slider-slice { transition: none; }
+.ga-slider-slice[data-on] { z-index: 1; flex-grow: var(--ga-slider-grow); }
+.ga-slider:not([data-view="horizontal"]) .ga-slider-slice { transform: skewX(var(--ga-slider-angle)); }
+.ga-slider[data-view="horizontal"] .ga-slider-slice { transform: skewY(var(--ga-slider-angle)); }
+
+.ga-slider-game { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: pointer; border: 0; background: transparent; color: inherit; }
+.ga-slider-game:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-accent); outline-offset: calc(-1 * var(--ga-nav-focus-w)); }
+/* The picture stands straight inside the leaning bar and is wider (taller) than it, so no empty triangles are left at its ends. */
+.ga-slider-art, .ga-slider-shade { position: absolute; }
+.ga-slider:not([data-view="horizontal"]) :is(.ga-slider-art, .ga-slider-shade) { inset: 0 calc(-0.5 * 100cqh * tan(var(--ga-slider-tilt))); transform: skewX(calc(-1 * var(--ga-slider-angle))); }
+.ga-slider[data-view="horizontal"] :is(.ga-slider-art, .ga-slider-shade) { inset: calc(-0.5 * 100cqw * tan(var(--ga-slider-tilt))) 0; transform: skewY(calc(-1 * var(--ga-slider-angle))); }
+.ga-slider-art { filter: brightness(var(--ga-slider-dim)); transition: filter var(--ga-slider-time); }
+.ga-slider-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The picture sits as the fit says (--ga-fit-*): its centre at x / y of the bar, enlarged by s; the slight overscan keeps the drift from showing edges. */
+.ga-slider-art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--ga-fit-x, 50%) var(--ga-fit-y, 50%); transform-origin: var(--ga-fit-x, 50%) var(--ga-fit-y, 50%);
+  transition: transform var(--ga-slider-follow-time) ease-out, object-position var(--ga-slider-time) var(--ga-slider-ease);
+  transform: translate(calc(var(--ga-slider-mx, 0) * var(--ga-slider-parallax)), calc(var(--ga-slider-my, 0) * var(--ga-slider-parallax))) scale(calc(var(--ga-fit-s, 1) * var(--ga-slider-overscan))); }
+.ga-slider[data-parallax="off"] .ga-slider-art img { transform: scale(var(--ga-fit-s, 1)); }
+.ga-slider-game:hover .ga-slider-art, .ga-slider-slice[data-on] .ga-slider-art { filter: none; }
+
+/* The number and the name at the foot of a closed bar. */
+.ga-slider-tag { position: absolute; left: var(--ga-space-1); right: var(--ga-space-1); bottom: var(--ga-space-2); display: flex; flex-direction: column; align-items: center; gap: var(--ga-space-1); text-align: center; }
+.ga-slider:not([data-view="horizontal"]) .ga-slider-tag { transform: skewX(calc(-1 * var(--ga-slider-angle))); }
+.ga-slider[data-view="horizontal"] .ga-slider-tag { flex-direction: row; justify-content: flex-start; left: var(--ga-space-3); transform: skewY(calc(-1 * var(--ga-slider-angle))); }
+.ga-slider-number { font-size: var(--ga-slider-number-size); line-height: 1; }
+.ga-slider-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--ga-slider-label-size); }
+
+/* The open bar: three zones (top, centre, bottom), straightened; each piece of the info goes in the zone the design says. */
+.ga-slider-info { position: absolute; z-index: 2; left: var(--ga-space-3); right: var(--ga-space-3); top: var(--ga-space-3); bottom: var(--ga-space-3); display: flex; flex-direction: column; gap: var(--ga-space-2); pointer-events: none; animation: ga-slider-in var(--ga-slider-fade-time) ease-out both; }
+@keyframes ga-slider-in { from { opacity: 0; } }
+.ga-slider:not([data-view="horizontal"]) .ga-slider-info { transform: skewX(calc(-1 * var(--ga-slider-angle))); }
+.ga-slider[data-view="horizontal"] .ga-slider-info { transform: skewY(calc(-1 * var(--ga-slider-angle))); }
+.ga-slider-zone { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2); }
+.ga-slider-zone[data-at="center"] { flex: 1 1 0; min-height: 0; justify-content: center; }
+.ga-slider-zone .ga-actions { pointer-events: auto; }
+.ga-slider-name { display: flex; align-items: center; width: var(--ga-slider-logo-w); height: var(--ga-slider-logo-h); margin: 0; }
+.ga-slider-name img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.ga-slider-icon { display: block; width: var(--ga-slider-icon); height: var(--ga-slider-icon); overflow: clip; }
+.ga-slider-icon img { width: 100%; height: 100%; object-fit: cover; }
+.ga-slider-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ga-slider-text-lines); max-width: var(--ga-slider-text-w); margin: 0; overflow: hidden; }
+
+.ga-slider-tools { position: absolute; z-index: 3; top: var(--ga-space-2); right: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }
+.ga-slider-count { font: var(--ga-label-font); font-variant-numeric: tabular-nums; }
+.ga-slider-empty { color: var(--ga-muted); }

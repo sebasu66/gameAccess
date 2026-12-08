@@ -14,6 +14,12 @@ etiquetas de la comunidad. Por eso la lógica interna nunca compara contra el te
 cada valor se resuelve a un **concepto interno** estable (`racing`) y los filtros, las
 facetas y los chips comparan solo ese id. La traducción vive solo en la UI (columna *Etiqueta*).
 
+**Un solo lugar para pedir un género:** `apps/desktop/src/libraryGenres.ts`. `genreView(texto)` devuelve
+`{ id, stored, label }`: `id` para comparar, `stored` (inglés de Steam) para consultar el catálogo o hablar con la IA y
+`label` para mostrar, ya en el idioma de la app; `genreLabels(lista)` y `genreConceptIds(lista)` hacen lo mismo con una
+lista. Una pantalla o colección nueva **nunca imprime ni compara el texto crudo de un género** (`game.genres`, un rasgo
+guardado, la respuesta de la IA): pasa por ahí y no decide nada sobre idiomas.
+
 Un valor que no está en la tabla **no se adivina**: queda como su propio concepto, con un id
 derivado de su texto y ese texto como etiqueta. Se lista abajo como *sin mapear*.
 

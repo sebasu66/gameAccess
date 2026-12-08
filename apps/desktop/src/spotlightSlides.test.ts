@@ -1,36 +1,31 @@
-// @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const invoke = vi.fn();
-vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
-
-import { featuredAppIds, inFeaturedOrder } from "./spotlightSlides";
+import { describe, expect, it, vi } from "vitest";
+import { RECENT_WINDOWS, widenUntilEnough, type Slide } from "./spotlightSlides";
 import type { CatalogGame } from "./types";
 
-const game = (app_id: number) => ({ id: app_id, app_id, name: String(app_id) }) as CatalogGame;
+const game = (id: number) => ({ id, app_id: id, name: String(id) }) as CatalogGame;
+const art = async (games: CatalogGame[]): Promise<Slide[]> => games.map(item => ({ game: item, url: `art-${item.id}` }));
 
-describe("catalog banner: Steam featured games", () => {
-  beforeEach(() => {
-    localStorage.clear();
-    invoke.mockReset();
-    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
-  });
-  afterEach(() => { delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__; });
-
-  it("keeps the order Steam features them, and only the games of the catalog", () => {
-    expect(inFeaturedOrder([30, 99, 10, 20], [game(10), game(20), game(30), game(40)]).map(item => item.app_id)).toEqual([30, 10, 20]);
+describe("catalog banner: new games", () => {
+  it("looks at the last two weeks first and stops as soon as there are enough games", async () => {
+    const find = vi.fn(async () => [1, 2, 3, 4, 5, 6].map(game));
+    const slides = await widenUntilEnough(find, art);
+    expect(find).toHaveBeenCalledTimes(1);
+    expect(find).toHaveBeenCalledWith(RECENT_WINDOWS[0]);
+    expect(slides.map(slide => slide.game.id)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
-  it("uses what Steam features now and remembers it", async () => {
-    invoke.mockResolvedValue([5, 6]);
-    expect(await featuredAppIds()).toEqual([5, 6]);
-    expect(invoke).toHaveBeenCalledWith("steam_featured_app_ids");
-    invoke.mockRejectedValue(new Error("offline"));
-    expect(await featuredAppIds()).toEqual([5, 6]);
+  it("widens the window when there are too few, without repeating a game", async () => {
+    const found: Record<number, number[]> = { 14: [1, 2], 30: [1, 2, 3], 60: [1, 2, 3, 4, 5, 6] };
+    const find = vi.fn(async (days: number) => (found[days] ?? []).map(game));
+    const slides = await widenUntilEnough(find, art);
+    expect(find.mock.calls.map(call => call[0])).toEqual([14, 30, 60]);
+    expect(slides.map(slide => slide.game.id)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
-  it("has no list offline before Steam ever answered (the banner then shows the new games)", async () => {
-    invoke.mockRejectedValue(new Error("offline"));
-    expect(await featuredAppIds()).toEqual([]);
+  it("leaves out a game with no usable image, and gives up after the widest window", async () => {
+    const find = vi.fn(async () => [1, 2].map(game));
+    const slides = await widenUntilEnough(find, async games => (await art(games)).filter(slide => slide.game.id !== 1));
+    expect(find).toHaveBeenCalledTimes(RECENT_WINDOWS.length);
+    expect(slides.map(slide => slide.game.id)).toEqual([2]);
   });
 });

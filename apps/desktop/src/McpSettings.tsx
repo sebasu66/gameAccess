@@ -3,8 +3,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { Check, Copy } from "lucide-react";
 import { GaButton } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
-import { checkParentalPassword } from "./parentalControl";
-import { parentalErrorText, useParentalLocked } from "./ParentalControlSection";
+import { requestParentKey } from "./accessRole";
+import McpOnline from "./McpOnline";
+import { beginMcpWork } from "./mcp/activity";
+import { BUDDIES, BUDDY_SOUNDS, buddyArt, setBuddy, setBuddySound, useBuddy, useBuddySound } from "./mcp/buddy";
 import "./mcp-settings.css";
 
 interface McpState { enabled: boolean; running: boolean; port: number; url: string; confirm: boolean; developer: boolean; error: string }
@@ -20,13 +22,13 @@ const hasTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in
  */
 export default function McpSettings() {
   const { t } = useI18n();
-  const locked = useParentalLocked();
   const [state, setState] = useState<McpState | null>(null);
   const [clients, setClients] = useState<McpClient[]>([]);
   const [busy, setBusy] = useState(false);
-  const [password, setPassword] = useState("");
   const [status, setStatus] = useState<Status>(null);
   const [copied, setCopied] = useState("");
+  const buddy = useBuddy();
+  const buddySound = useBuddySound();
 
   const refresh = useCallback(async () => {
     if (!hasTauri()) { setState({ enabled: false, running: false, port: 38160, url: "http://127.0.0.1:38160/mcp", confirm: true, developer: false, error: "" }); return; }
@@ -42,16 +44,17 @@ export default function McpSettings() {
     finally { setBusy(false); void refresh(); }
   };
 
+  // The one password of parental control is the parent's key (accessRole.ts): its dialog opens, nothing is typed here.
   const toggle = (enabled: boolean) => run(async () => {
-    if (enabled && locked) {
-      try { await checkParentalPassword(password); } catch (error) { return { tone: "error", text: parentalErrorText(error, t) }; }
-      setPassword("");
-    }
+    if (enabled && !(await requestParentKey())) return { tone: "warn", text: t("mcpParentKeyNeeded") };
     const next = await invoke<McpState>("mcp_set_enabled", { enabled });
     if (enabled && next.error) return { tone: "error", text: t("mcpPortError", { error: next.error }) };
   });
   const setConfirm = (confirm: boolean) => run(async () => { await invoke("mcp_set_confirm", { confirm }); });
-  const setDeveloper = (developer: boolean) => run(async () => { await invoke("mcp_set_developer", { developer }); });
+  const setDeveloper = (developer: boolean) => run(async () => {
+    if (developer && !(await requestParentKey())) return { tone: "warn", text: t("mcpParentKeyNeeded") };
+    await invoke("mcp_set_developer", { developer });
+  });
   const setup = (client: McpClient, add: boolean) => run(async () => {
     await invoke("mcp_client_setup", { id: client.id, add });
     return { tone: "ok", text: t(add ? "mcpSetupDone" : "mcpRemoved", { name: client.name }) };
@@ -75,11 +78,31 @@ export default function McpSettings() {
       <div className="ga-mcp-actions">
         {state.enabled
           ? <GaButton disabled={busy} onClick={() => void toggle(false)}>{t("mcpTurnOff")}</GaButton>
-          : <GaButton variant="primary" disabled={busy || (locked && !password)} onClick={() => void toggle(true)}>{t("mcpTurnOn")}</GaButton>}
+          : <GaButton variant="primary" disabled={busy} onClick={() => void toggle(true)}>{t("mcpTurnOn")}</GaButton>}
       </div>
-      {!state.enabled && locked ? <label className="ga-field ga-mcp-password"><span>{t("mcpParentLocked")}</span>
-        <input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)}
-          onKeyDown={event => { if (event.key === "Enter" && password) void toggle(true); }} /></label> : null}
+    </div>
+
+    <McpOnline />
+
+    <div className="ga-settings-group ga-mcp-card ga-mcp-buddy">
+      <div className="ga-mcp-text">
+        <span className="ga-label">{t("mcpBuddyTitle")}</span>
+        <p className="ga-hint">{t("mcpBuddyHint")}</p>
+      </div>
+      <div className="ga-mcp-actions">
+        {BUDDIES.map(id => <button key={id} type="button" className="ga-settings-choice ga-mcp-buddy-choice" aria-pressed={buddy === id} onClick={() => setBuddy(id)}>
+          <img src={buddyArt(id, "idle")} alt="" draggable={false} />{t(`mcpBuddy_${id}`)}
+        </button>)}
+        <button type="button" className="ga-settings-choice" aria-pressed={buddy === "off"} onClick={() => setBuddy("off")}>{t("mcpBuddy_off")}</button>
+        <GaButton disabled={buddy === "off"} onClick={() => { const end = beginMcpWork("library_search", "Search the library"); window.setTimeout(() => end(true), 2600); }}>{t("mcpBuddyTest")}</GaButton>
+      </div>
+      <div className="ga-mcp-text">
+        <span className="ga-label">{t("mcpBuddySoundTitle")}</span>
+        <p className="ga-hint">{t("mcpBuddySoundHint")}</p>
+      </div>
+      <div className="ga-mcp-actions">
+        {BUDDY_SOUNDS.map(id => <button key={id} type="button" className="ga-settings-choice" aria-pressed={buddySound === id} disabled={buddy === "off"} onClick={() => setBuddySound(id)}>{t(`mcpBuddySound_${id}`)}</button>)}
+      </div>
     </div>
 
     {state.enabled ? <>
@@ -102,7 +125,7 @@ export default function McpSettings() {
         <div className="ga-mcp-actions">
           {state.developer
             ? <GaButton disabled={busy} onClick={() => void setDeveloper(false)}>{t("mcpTurnOff")}</GaButton>
-            : <GaButton disabled={busy || locked} onClick={() => void setDeveloper(true)}>{t("mcpTurnOn")}</GaButton>}
+            : <GaButton disabled={busy} onClick={() => void setDeveloper(true)}>{t("mcpTurnOn")}</GaButton>}
         </div>
       </div>
 

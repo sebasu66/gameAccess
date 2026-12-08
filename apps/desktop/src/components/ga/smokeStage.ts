@@ -55,14 +55,53 @@ function leaveAGhost(element: HTMLElement) {
   window.setTimeout(gone, GHOST_MS);
 }
 
-/** The smoke goes right under the dialog on top, whatever layer that family uses. */
-function layerOf(element: HTMLElement): number {
-  let layer = NaN;
+/** The roots the stack raised, with the z-index they had before. */
+const lifted = new Map<HTMLElement, string>();
+
+/** The layer the stack starts at (--ga-smoke-layer, templates/base.css): every dialog sits above the page and below the toasts. */
+function baseLayer(): number {
+  const value = Number.parseInt(getComputedStyle(document.documentElement).getPropertyValue("--ga-smoke-layer"), 10);
+  return Number.isFinite(value) ? value : 12040;
+}
+
+/** What a dialog's layer is set on: its outermost fixed ancestor (the backdrop of its family), or the dialog itself. */
+function rootOf(element: HTMLElement): HTMLElement {
+  let root = element;
   for (let node: HTMLElement | null = element; node && node !== document.body; node = node.parentElement) {
-    const value = Number.parseInt(getComputedStyle(node).zIndex, 10);
-    if (Number.isFinite(value)) layer = value;
+    if (getComputedStyle(node).position === "fixed") root = node;
   }
-  return Number.isFinite(layer) ? layer : 1100;
+  return root;
+}
+
+/** True when the stack keeps this dialog (it is one of the open smoke surfaces). */
+export function isManagedBySmoke(element: Element): boolean {
+  return open.some(surface => surface.contains(element) || element.contains(surface));
+}
+
+/** True when this dialog (or something inside it) is the one on top of the smoke, or when the smoke does not manage it. */
+export function isTopSmokeSurface(element: Element): boolean {
+  const top = open[open.length - 1];
+  if (!top || !isManagedBySmoke(element)) return true;
+  return top.contains(element) || element.contains(top);
+}
+
+/**
+ * The stack decides the layers, not each family's own z-index: the n-th open dialog gets base + 2n and the smoke goes
+ * between the top one and the one below it, so the content is always drawn over the smoke and the newest is always on top.
+ */
+function stackLayers(): number {
+  const base = baseLayer();
+  const now = new Set<HTMLElement>();
+  open.forEach((surface, index) => {
+    const root = rootOf(surface);
+    now.add(root);
+    // What the page had before (usually nothing) comes back when the dialog leaves: a layer left behind on a page's root
+    // would keep that page above the navigation (its breadcrumb and tips) for good.
+    if (!lifted.has(root)) lifted.set(root, root.style.zIndex);
+    root.style.zIndex = String(base + 2 * index);
+  });
+  for (const [root, before] of lifted) if (!now.has(root)) { root.style.zIndex = before; lifted.delete(root); }
+  return base + 2 * (open.length - 1) - 1;
 }
 
 /** How far both move: half of each plus the gap, so at every moment there is clear space between them. */
@@ -93,10 +132,11 @@ function sync() {
     // Only a change of hands moves: the first dialog just appears with the smoke.
     if (turn.arrived && (ghost || open.length > 1)) { push(turn.top, ghost ?? below, otherHeight); turn.top.classList.add("is-smoke-in"); ghost?.classList.add("is-smoke-up"); }
     if (turn.returned) { push(turn.top, ghost, otherHeight); turn.top.classList.add("is-smoke-back"); ghost?.classList.add("is-smoke-down"); }
-    stage.style.zIndex = String(layerOf(turn.top) - 1);
+    stage.style.zIndex = String(stackLayers());
     stage.classList.add("is-on");
-  } else if (!leaving) {
-    leaving = window.setTimeout(() => { leaving = 0; stage?.classList.remove("is-on"); }, WAIT_FOR_NEXT_MS);
+  } else {
+    stackLayers(); // nobody is open: whatever it raised goes back down
+    if (!leaving) leaving = window.setTimeout(() => { leaving = 0; stage?.classList.remove("is-on"); }, WAIT_FOR_NEXT_MS);
   }
 }
 

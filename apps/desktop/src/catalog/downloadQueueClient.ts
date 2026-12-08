@@ -77,4 +77,6 @@ export class DownloadQueueClient {
   /** Go on with a stopped download from the step it reached (refused when there is nothing to go on with). */
   /** `directOnly`: the normal download (the torrent with this PC's client), without the server's help. */
   retry(appId: number, directOnly = false): Promise<QueueState> { return this.request(`/jobs/${appId}/retry`, directOnly ? { directOnly } : {}); }
+  /** The player says which file starts the game: a stopped download ends as completed with it remembered for Play (refused outside the game's folder). */
+  accept(appId: number, executable: string): Promise<QueueState> { return this.request(`/jobs/${appId}/accept`, { executable }); }
 }

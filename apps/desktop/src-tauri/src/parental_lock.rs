@@ -1,9 +1,9 @@
 //! Parental control: the policy and its password, kept together in one file that Windows protects (DPAPI)
 //! for this Windows account, so clearing the app's web storage cannot turn the control off.
 //!
-//! The installer decides whether the control starts on (`HKLM\Software\gameAccess\ParentalDefault`, on unless
-//! it is "0"). The password is created in the app, not in the installer: the installer runs as an administrator
-//! and DPAPI belongs to the account that opens Game Access. Once a password exists, every change to the policy
+//! Parental control is all PLUS and starts off (Seba, 2026-12-05): the installer no longer asks. It is turned on in the app,
+//! with the parent's key (admin_key.rs). The old password of this file is only read for what was set before: the DPAPI
+//! belongs to the account that opens Game Access. Once a password exists, every change to the policy
 //! needs it, and wrong guesses make the next try wait (30 s after the third, doubling up to 5 minutes).
 use std::{env, fs, io, path::{Path, PathBuf}};
 
@@ -57,24 +57,10 @@ fn store_path() -> Result<PathBuf, String> {
     Ok(PathBuf::from(base).join("GameAccess").join("parental").join("policy.dpapi"))
 }
 
-/// What the installer chose; a build installed without the question (or a development run) starts on.
+/// Starts off: the player turns parental control on in the app (PLUS and the parent's key).
 fn installer_default() -> ParentalPolicy {
-    ParentalPolicy { enabled: installer_value().as_deref() != Some("0"), level: "adult-only".into(), hide_violence: false }
+    ParentalPolicy { enabled: false, level: "adult-only".into(), hide_violence: false }
 }
-
-#[cfg(windows)]
-fn installer_value() -> Option<String> {
-    use std::os::windows::process::CommandExt;
-    let output = std::process::Command::new("reg")
-        .args(["query", r"HKLM\Software\gameAccess", "/v", "ParentalDefault", "/reg:64"])
-        .creation_flags(0x0800_0000)
-        .output().ok()?;
-    let text = String::from_utf8_lossy(&output.stdout);
-    text.lines().find(|line| line.trim_start().starts_with("ParentalDefault"))?.split_whitespace().last().map(str::to_string)
-}
-
-#[cfg(not(windows))]
-fn installer_value() -> Option<String> { None }
 
 fn read_at(path: &Path) -> Result<Option<Stored>, String> {
     let encrypted = match fs::read(path) {
@@ -144,8 +130,10 @@ fn authorize(path: &Path, stored: &mut Stored, password: Option<&str>, now: i64)
     Err("wrong_password".into())
 }
 
-fn save_at(path: &Path, policy: ParentalPolicy, password: Option<&str>, new_password: Option<&str>, now: i64) -> Result<ParentalState, String> {
+/// `by_parent_key`: the parent's key is set, so it is the one password; the older password of this file (set before) is dropped.
+fn save_at(path: &Path, policy: ParentalPolicy, password: Option<&str>, new_password: Option<&str>, now: i64, by_parent_key: bool) -> Result<ParentalState, String> {
     let mut stored = read_at(path)?.unwrap_or_default();
+    if by_parent_key { stored.password_hash = None; stored.failures = 0; stored.locked_until = 0; }
     authorize(path, &mut stored, password, now)?;
     if let Some(new_password) = new_password {
         if new_password.chars().count() < MIN_PASSWORD {
@@ -181,13 +169,13 @@ pub async fn parental_state() -> Result<ParentalState, String> {
 /// Save the policy. With a password set, `password` must be it; `new_password` sets or changes it.
 #[tauri::command]
 pub async fn parental_save(policy: ParentalPolicy, password: Option<String>, new_password: Option<String>) -> Result<ParentalState, String> {
-    tauri::async_runtime::spawn_blocking(move || save_at(&store_path()?, policy, password.as_deref(), new_password.as_deref(), now())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || save_at(&store_path()?, policy, password.as_deref(), new_password.as_deref(), now(), crate::admin_key::is_set())).await.map_err(|e| e.to_string())?
 }
 
 /// Whether `password` opens the settings (so the panel can be unlocked before any change).
 #[tauri::command]
 pub async fn parental_check(password: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || check_at(&store_path()?, &password, now())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || if crate::admin_key::is_set() { Ok(()) } else { check_at(&store_path()?, &password, now()) }).await.map_err(|e| e.to_string())?
 }
 
 #[cfg(all(test, windows))]
@@ -212,12 +200,12 @@ mod tests {
     #[test]
     fn the_password_protects_every_later_change_and_is_never_stored_in_clear() {
         let path = temp_store();
-        let state = save_at(&path, policy("strict"), None, Some("abcd1234"), 100).unwrap();
+        let state = save_at(&path, policy("strict"), None, Some("abcd1234"), 100, false).unwrap();
         assert!(state.has_password && state.set_up && state.policy.enabled);
         assert!(!String::from_utf8_lossy(&fs::read(&path).unwrap()).contains("abcd1234"));
-        assert_eq!(save_at(&path, policy("off"), None, None, 101).unwrap_err(), "wrong_password");
-        assert_eq!(save_at(&path, policy("off"), Some("nope"), None, 102).unwrap_err(), "wrong_password");
-        let off = save_at(&path, policy("off"), Some("abcd1234"), None, 103).unwrap();
+        assert_eq!(save_at(&path, policy("off"), None, None, 101, false).unwrap_err(), "wrong_password");
+        assert_eq!(save_at(&path, policy("off"), Some("nope"), None, 102, false).unwrap_err(), "wrong_password");
+        let off = save_at(&path, policy("off"), Some("abcd1234"), None, 103, false).unwrap();
         assert!(!off.policy.enabled && off.policy.level == "off");
         assert!(check_at(&path, "abcd1234", 104).is_ok());
         fs::remove_dir_all(path.parent().unwrap()).unwrap();
@@ -226,7 +214,7 @@ mod tests {
     #[test]
     fn wrong_guesses_make_the_next_try_wait() {
         let path = temp_store();
-        save_at(&path, policy("adult-only"), None, Some("secret"), 0).unwrap();
+        save_at(&path, policy("adult-only"), None, Some("secret"), 0, false).unwrap();
         for _ in 0..3 {
             assert_eq!(check_at(&path, "guess", 10).unwrap_err(), "wrong_password");
         }
@@ -239,8 +227,8 @@ mod tests {
     #[test]
     fn a_short_password_is_refused_and_not_now_is_remembered() {
         let path = temp_store();
-        assert_eq!(save_at(&path, policy("adult-only"), None, Some("123"), 0).unwrap_err(), "password_too_short");
-        let later = save_at(&path, policy("adult-only"), None, None, 0).unwrap();
+        assert_eq!(save_at(&path, policy("adult-only"), None, Some("123"), 0, false).unwrap_err(), "password_too_short");
+        let later = save_at(&path, policy("adult-only"), None, None, 0, false).unwrap();
         assert!(later.set_up && !later.has_password);
         fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }

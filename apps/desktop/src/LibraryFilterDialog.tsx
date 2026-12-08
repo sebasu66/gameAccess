@@ -71,7 +71,7 @@ async function moveMouseTo(x: number, y: number) {
   } catch { /* running in a plain browser */ }
 }
 
-/** Free and demos, as required filters (librarySearch REQUIRED_KIND_KEYS). */
+/** Free is a required filter (librarySearch REQUIRED_KIND_KEYS); demos adds them to the results. */
 const KIND_FILTERS = [
   { key: "free", label: "uiFiltroGratis", tip: "uiFiltroGratisTip", Icon: Gift },
   { key: "demo", label: "uiFiltroDemos", tip: "uiFiltroDemosTip", Icon: MonitorPlay },
@@ -205,7 +205,7 @@ export default function LibraryFilterDialog({ games, query, filters, genres, onA
                 : <div className="ga-sx-sources">{sourceNames.map(name => <PlusMinus key={name} label={name} state={criterionState(draft, "sources", name)} onSet={state => set("sources", name, state)} />)}</div>}
             </div> : null}
           </div> : null}
-          {/* Free and demos are requirements: each one on must hold for every result (librarySearch REQUIRED_KIND_KEYS). */}
+          {/* Free must hold for every result; Demos adds the demos to them. */}
           {KIND_FILTERS.map(({ key, label, tip, Icon }) =>
             <span key={key} className={"ga-sx-cat" + (draft.features.includes(key) ? " is-on" : "")}>
               <button type="button" className="ga-sx-cat-main" aria-pressed={draft.features.includes(key)} title={t(tip)} onClick={() => toggleFeature(key)}><Icon size={14} aria-hidden="true" />{t(label)}</button>

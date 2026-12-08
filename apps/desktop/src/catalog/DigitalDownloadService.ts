@@ -318,6 +318,16 @@ export class DigitalDownloadService implements IDownloadProvider {
    * `directOnly`: the normal download, the torrent with this PC's own client and no server: what the player picks when
    * the accelerated download failed (the server may be down; the torrent is always there).
    */
+  /**
+   * A download that stopped with its files already in the game's folder (the check did not find the program, say): the
+   * player says which file starts the game and it ends as completed, with that file remembered for Play.
+   */
+  async acceptExecutable(game: CatalogGame, executable: string): Promise<void> {
+    if (!hasTauriRuntime()) throw new Error("Las descargas Digital requieren la aplicación de escritorio.");
+    const id = game.app_id ?? game.id;
+    this.apply(await this.queue.accept(this.appIds.get(id) ?? game.app_id ?? id, executable));
+  }
+
   async retry(game: CatalogGame, options: { directOnly?: boolean } = {}): Promise<void> {
     const id = game.app_id ?? game.id;
     const previous = this.activeJobs.get(id);

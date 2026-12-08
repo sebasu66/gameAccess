@@ -1,0 +1,8 @@
+/* Los controles de SettingControls.tsx: nombre arriba y control abajo, y los botones de opción. */
+.ga-rail-settings .ga-rail-wide { grid-column: 1 / -1; }
+.ga-rail-seg { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
+.ga-rail-seg button { min-height: var(--ga-control-h); padding: 0 var(--ga-space-2); border: 1px solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-surface); color: inherit; font: inherit; font-size: var(--ga-t4-size); cursor: pointer; }
+.ga-rail-seg button[aria-pressed="true"] { border-color: var(--ga-orange); color: var(--ga-orange); }
+.ga-rail-field { display: grid; gap: var(--ga-space-1); align-content: start; font-size: var(--ga-label-size); }
+.ga-rail-field > span { font-weight: 700; }
+.ga-rail-field select, .ga-rail-field input[type="text"] { min-height: var(--ga-control-h); padding: 0 var(--ga-space-1); border: 1px solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-surface); color: inherit; font: inherit; }

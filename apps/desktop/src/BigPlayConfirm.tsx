@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { Play } from "lucide-react";
 import { GaButton } from "./components/ga/Buttons";
 import { GaSmoke } from "./components/ga/GaSmoke";
+import OwnArt from "./gameImages";
 import { useI18n } from "./i18n";
 import { useBigPictureView } from "./bigPicture";
 import type { CatalogGame } from "./types";
@@ -25,7 +26,7 @@ export default function BigPlayConfirm({ game, onPlay, onBack }: { game: Catalog
   const art = game.hero_image ?? game.header_image ?? game.capsule_image;
   const about = shortAbout(game);
   return <GaSmoke className="ga-play-confirm" label={t("bigPlayLabel", { name: game.name })} onClose={onBack}>
-    {art ? <img className="ga-play-confirm-art" src={art} alt="" /> : null}
+    <OwnArt game={game} slot="banner" className="ga-play-confirm-art" fallback={art ? <img className="ga-play-confirm-art" src={art} alt="" /> : null} />
     <h2 className="ga-play-confirm-title">{game.name}</h2>
     {about ? <p className="ga-play-confirm-about">{about}</p> : null}
     <div className="ga-actions">

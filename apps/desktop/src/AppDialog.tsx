@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Info, Loader2 } from "lucide-react";
 
 import { useDialogFocus } from "./dialogFocus";
@@ -32,7 +33,8 @@ export default function AppDialog({ title, message, tone = "info", confirmLabel,
   const working = progress?.phase === "working";
   const done = progress?.phase === "done";
   const tag = working ? "working" : done ? "done" : isAlert ? "alert" : "info";
-  return (
+  // On the body, not where it is called from: inside a page (a fixed room with its own layer) the smoke could not go under it and the page would cover it.
+  return createPortal(
     <div className="ga-dialog-backdrop" role="presentation" onPointerDown={event => event.stopPropagation()}>
       <section ref={dialogRef} className={`ga-dialog ga-dialog-${tag}`} role="alertdialog" aria-modal="true" aria-label={title} aria-describedby="app-dialog-message" aria-busy={working || undefined}>
         <div className="ga-dialog-icon" aria-hidden="true">
@@ -54,6 +56,7 @@ export default function AppDialog({ title, message, tone = "info", confirmLabel,
             : <button type="button" className="ga-dialog-primary" data-dialog-initial onClick={onClose}>{done ? t("close") : t("understood")}</button>}
         </div>}
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

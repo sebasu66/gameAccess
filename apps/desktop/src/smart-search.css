@@ -1,0 +1,23 @@
+/* Explorar › Búsqueda inteligente (SmartSearch.tsx): layout only. Finish = the flavor's roles; sizes = base variables.
+   The card repeats the store grid's: faded at rest, lifts and takes colour under the pointer, and the light crosses it. */
+.ga-smart { display: grid; gap: var(--ga-space-3); min-width: 0; }
+.ga-smart .ga-home-card-title { color: var(--ga-orange-ink); align-items: baseline; }
+.ga-smart p { max-width: 80ch; }
+.ga-smart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-smart-result-w), 1fr)); gap: var(--ga-space-4) var(--ga-space-3); margin: 0; padding: 0; list-style: none; perspective: 1100px; }
+.ga-smart-result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ga-space-2); align-items: start; min-width: 0; }
+.ga-smart-result .library-room-card-shell { max-width: none; }
+.ga-smart-card { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.ga-smart-card .library-room-card-art { transition: transform .25s, filter .25s, box-shadow .25s; filter: saturate(.55) brightness(.9); box-shadow: 0 10px 26px var(--ga-shade); }
+.ga-smart-card:is(:hover, :focus-visible) .library-room-card-art { transform: translateY(-4px); filter: none; box-shadow: 0 0 0 1px var(--ga-orange), 0 14px 30px var(--ga-shade); }
+.ga-smart-card .library-room-card-art::after { content: ""; position: absolute; inset: -50% -130%; pointer-events: none; opacity: 0; background: linear-gradient(113deg, transparent 42%, color-mix(in srgb, var(--ga-white) 31%, transparent) 49%, transparent 55%); }
+.ga-smart-card:is(:hover, :focus-visible) .library-room-card-art::after { animation: ga-reflection 3.7s ease-in-out infinite; }
+/* The panel: the glass of the card's side menu, larger, fading out to the right. */
+.ga-smart-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; gap: var(--ga-space-2); min-width: 0; align-self: center; padding: var(--ga-space-3) var(--ga-space-3) var(--ga-space-3) var(--ga-space-3); }
+.ga-smart-panel::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-left: 2px solid var(--ga-smart-edge); background: linear-gradient(90deg, var(--ga-smart-glass-a) 0, var(--ga-smart-glass-b) 45%, var(--ga-smart-glass-c) 75%, transparent 100%); backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-mask-image: linear-gradient(90deg, var(--ga-shade) 0, var(--ga-shade) 60%, transparent 100%), linear-gradient(180deg, transparent 0, var(--ga-shade) 22%, var(--ga-shade) 78%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, var(--ga-shade) 0, var(--ga-shade) 60%, transparent 100%), linear-gradient(180deg, transparent 0, var(--ga-shade) 22%, var(--ga-shade) 78%, transparent 100%); mask-composite: intersect; }
+.ga-smart-score { color: var(--ga-muted); font: var(--ga-hint-font); }
+.ga-smart-why { --ga-p-size: 16px; margin: 0; color: var(--ga-white); }
+.ga-smart-critics { margin: 0; color: var(--ga-muted); font: var(--ga-hint-font); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ga-smart-similar { display: flex; align-items: center; gap: var(--ga-space-1); margin: 0; color: var(--ga-orange-ink); font: var(--ga-hint-font); }
+.ga-smart-rate { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); margin-top: var(--ga-space-1); }

@@ -125,7 +125,9 @@ export const INITIAL_CATALOG_FILTERS: LibrarySearchFilters = {
 };
 
 /** What kind of Steam offer the game is, as required filters (screenOutGame): each one on must hold. */
-export const REQUIRED_KIND_KEYS: readonly LibraryFeatureKey[] = ["free", "demo"];
+export const REQUIRED_KIND_KEYS: readonly LibraryFeatureKey[] = ["free"];
+/** Not a requirement: it adds the demos to the results (the catalog query leaves them out without it). */
+const ADDING_KEYS: readonly LibraryFeatureKey[] = ["demo"];
 
 export const LIBRARY_FEATURE_OPTIONS: { key: LibraryFeatureKey; label: string }[] = [
   lazyLabel({ key: "has_downloads" as LibraryFeatureKey }, "featDownloadable"),
@@ -546,7 +548,7 @@ function screenOutGame(game: CatalogGame, filters: LibrarySearchFilters): boolea
   if (filters.sources?.length && !filters.sources.some(name => game.download_source_names?.includes(name))) return true;
   if ((filters.excludeSources ?? []).some(name => game.download_source_names?.includes(name))) return true;
   if (filters.features.includes("has_downloads") && !game.has_downloads) return true;
-  // Free and demo are requirements: each one turned on must hold (AND), never one of several.
+  // Free is a requirement: turned on it must hold (AND), never one of several.
   for (const key of REQUIRED_KIND_KEYS) if (filters.features.includes(key) && !gameMatchesLibraryFeature(game, key)) return true;
   if (filters.excludeFeatures?.some(key => gameMatchesLibraryFeature(game, key))) return true;
   if (filters.excludeGenres?.length) {
@@ -609,7 +611,7 @@ function checkMultiplayerTree(game: CatalogGame, filters: LibrarySearchFilters):
  * ignored.
  */
 function checkLooseCapabilities(game: CatalogGame, filters: LibrarySearchFilters): boolean {
-  const known = new Set<LibraryFeatureKey>([...MULTIPLAYER_ONLY_KEYS, ...PLAYER_FEATURE_KEYS, ...REQUIRED_KIND_KEYS,
+  const known = new Set<LibraryFeatureKey>([...MULTIPLAYER_ONLY_KEYS, ...PLAYER_FEATURE_KEYS, ...REQUIRED_KIND_KEYS, ...ADDING_KEYS,
     ...MULTIPLAYER_BRANCHES.flatMap(branch => branch.options.map(option => option.key))]);
   const loose = filters.features.filter(key => !known.has(key));
   if (!loose.length) return true;

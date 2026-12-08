@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from "react";
 
-export const SCENE_MODES = ["catalog", "library", "gameAccess", "settings"] as const;
+export const SCENE_MODES = ["explore", "play", "manage", "parental"] as const;
 export type SceneMode = (typeof SCENE_MODES)[number];
 export interface SceneGradient { from: string; to: string }
 export interface SceneFigure { image: string | null; scale: number; x: number; y: number }
@@ -29,13 +29,13 @@ export const FIGURE_LIMITS = { scale: [.6, 1.5, .02], x: [-40, 40, 1], y: [-30, 
 
 /** The original gradients, written as two colours (the CSS derives them from one; these are what the pickers show). */
 export const DEFAULT_GRADIENTS: Record<SceneMode, SceneGradient> = {
-  catalog: { from: "#fdda60", to: "#ff864b" },
-  library: { from: "#ff6c51", to: "#cd2a9b" },
-  gameAccess: { from: "#88c1ff", to: "#00a8c2" },
-  settings: { from: "#5affd2", to: "#a2c31c" },
+  explore: { from: "#fdda60", to: "#ff864b" },
+  play: { from: "#ff6c51", to: "#cd2a9b" },
+  manage: { from: "#88c1ff", to: "#00a8c2" },
+  parental: { from: "#5affd2", to: "#a2c31c" },
 };
 /** The figure files that ship with the app. */
-export const SCENE_FIGURE_FILES: Record<SceneMode, string> = { catalog: "catalogo", library: "libreria", gameAccess: "gameaccess", settings: "config" };
+export const SCENE_FIGURE_FILES: Record<SceneMode, string> = { explore: "catalogo", play: "libreria", manage: "config", parental: "gameaccess" };
 /** What a player's figure has to match: the original's size and shape, with a transparent background. */
 export const FIGURE_SIZE = { width: 1024, height: 1536 } as const;
 
@@ -51,10 +51,10 @@ export const SCENE_GRADIENTS = [
 export type SceneGradientId = (typeof SCENE_GRADIENTS)[number]["id"];
 /** Whole palettes: one gradient for each of the four modes. */
 export const SCENE_PALETTES: Record<string, Record<SceneMode, SceneGradientId>> = {
-  original: { catalog: "amber", library: "coral", gameAccess: "sky", settings: "mint" },
-  neon: { catalog: "lime", library: "rose", gameAccess: "ocean", settings: "lavender" },
-  warm: { catalog: "sunset", library: "ember", gameAccess: "rose", settings: "amber" },
-  cool: { catalog: "ice", library: "lavender", gameAccess: "ocean", settings: "mint" },
+  original: { explore: "amber", play: "coral", manage: "sky", parental: "mint" },
+  neon: { explore: "lime", play: "rose", manage: "ocean", parental: "lavender" },
+  warm: { explore: "sunset", play: "ember", manage: "rose", parental: "amber" },
+  cool: { explore: "ice", play: "lavender", manage: "ocean", parental: "mint" },
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -66,11 +66,61 @@ const luminance = (hex: string) => {
   const [r, g, b] = channels(hex).map(value => { const c = value / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
   return .2126 * r + .7152 * g + .0722 * b;
 };
-/** Black or white text for a gradient: the one whose worst contrast along it is better. */
+/**
+ * Cuánta luz tiene que tener el promedio del degradé para que el texto vaya en oscuro. Por debajo de esto va blanco.
+ * No es el cruce matemático de contraste (0,179): es más alto a propósito, porque sobre un degradé el texto blanco se
+ * sostiene bastante más abajo de lo que dice la cuenta, y es lo que pidió Seba mirándolo (2026-11-19).
+ */
+const LIGHT_ENOUGH = .5;
+
+/**
+ * Negro o blanco para TODO el texto de un componente con degradé.
+ *
+ * Se promedian los dos colores del degradé y se decide sobre ese promedio, una sola vez: así no puede pasar que
+ * dentro del mismo menú un texto salga negro y otro blanco según sobre qué parte del degradé haya caído.
+ */
 export function inkFor(gradient: SceneGradient): "dark" | "light" {
-  const stops = [gradient.from, mixHex(gradient.from, gradient.to), gradient.to].map(luminance);
-  const onDark = Math.min(...stops.map(l => (l + .05) / .05)), onLight = Math.min(...stops.map(l => 1.05 / (l + .05)));
-  return onDark >= onLight ? "dark" : "light";
+  return luminance(mixHex(gradient.from, gradient.to)) >= LIGHT_ENOUGH ? "dark" : "light";
+}
+
+/* Los nombres de las variables de CSS no cambian con los modos: se mapean acá. */
+const CSS_MODE: Record<SceneMode, string> = { explore: "catalog", play: "library", manage: "settings", parental: "game-access" };
+const cssMode = (mode: SceneMode) => CSS_MODE[mode];
+
+/**
+ * La tinta de cada modo, decidida sobre el degradé que tiene puesto.
+ *
+ * `inkFor` ya elegía negro o blanco para el degradé que arma el jugador, pero los cuatro modos de fábrica traían la
+ * tinta escrita a mano en el sabor, así que al oscurecer un modo su texto seguía en negro (Seba, 2026-11-19). Acá se
+ * resuelven los colores que el CSS tenga puestos —vengan del sabor, de un estilo o del jugador— y se decide **una
+ * sola tinta por modo**, mirando las dos puntas y el promedio: dentro de un mismo componente nunca puede haber un
+ * texto negro y otro blanco.
+ *
+ * Devuelve también la tinta contraria (`-ink-against`), que es la que usan las sombras para despegar el texto.
+ */
+export function modeInkVariables(root: HTMLElement = document.documentElement): Record<string, string> {
+  if (typeof document === "undefined") return {};
+  const probe = document.createElement("span");
+  probe.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:0;height:0;pointer-events:none";
+  root.appendChild(probe);
+  const read = (cssVar: string): string | null => {
+    probe.style.color = "";
+    probe.style.color = `var(${cssVar})`;
+    const rgb = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g);
+    return rgb && rgb.length >= 3 ? toHex(rgb.slice(0, 3).map(Number)) : null;
+  };
+  const out: Record<string, string> = {};
+  try {
+    for (const mode of SCENE_MODES) {
+      const name = `--ga-scene-${cssMode(mode)}`;
+      const from = read(`${name}-start`), to = read(`${name}-end`);
+      if (!from || !to) continue;
+      const ink = inkFor({ from, to });
+      out[`${name}-ink`] = `var(--ga-scene-ink-${ink})`;
+      out[`${name}-ink-against`] = `var(--ga-scene-ink-${ink === "dark" ? "light" : "dark"})`;
+    }
+  } finally { probe.remove(); }
+  return out;
 }
 
 const clamp = (value: unknown, [min, max]: readonly [number, number, number], fallback: number) =>
@@ -105,7 +155,6 @@ export function normalizeVariations(value: unknown): SceneVariation[] {
   });
 }
 
-const cssMode = (mode: SceneMode) => mode === "gameAccess" ? "game-access" : mode;
 /** The CSS variables a scene look becomes on the root; a mode left alone writes nothing and keeps the flavor's. */
 export function sceneVariables(scene: SceneLook): Record<string, string> {
   const out: Record<string, string> = {};
@@ -165,9 +214,15 @@ export function figureImageUrl(id: string): Promise<string | null> {
   return pending;
 }
 
+/** A stored figure's own file, to measure it again; null when it is gone. */
+export function figureImageBlob(id: string): Promise<Blob | null> {
+  return withStore<Blob | undefined>("readonly", store => store.get(id) as IDBRequest<Blob | undefined>)
+    .then(blob => blob ?? null).catch(() => null);
+}
+
 /** The src for a mode's figure: the player's image once it loads, otherwise the original. */
 export function useFigureSrc(mode: SceneMode, image: string | null | undefined): string {
-  const original = `/styles/escena/fig-${SCENE_FIGURE_FILES[mode]}.webp`;
+  const original = `/styles/escena/fig-${SCENE_FIGURE_FILES[mode]}-vertical.webp`;
   const [src, setSrc] = useState(() => image ? urls.get(image) ?? original : original);
   useEffect(() => {
     if (!image) { setSrc(original); return; }
@@ -212,6 +267,73 @@ export async function checkFigure(blob: Blob): Promise<FigureCheck> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/**
+ * Where a figure lands by itself when it is dropped (Seba, 2026-11-19), so every image reaches the same place however
+ * much transparent room it carries around the drawing: its drawing's **top right corner** goes to the art's corner and
+ * its height is always the same. In shares of the art's own height (`--ga-scene-art-height`).
+ */
+export const FIGURE_FIT = { top: 0, right: 0, height: 1.25 } as const;
+/** The box the figure is placed in: the scene's column, and the art's height inside it, all in pixels. */
+export interface FigureFrame { width: number; height: number; art: number }
+/** The drawing inside an image: what is not transparent, as shares of the image, with the image's own size. */
+export interface FigureBox { top: number; right: number; bottom: number; width: number; height: number }
+
+/** The scene column as a frame, read off the live element; null when the scene is not on screen. */
+export function figureFrame(scene: Element | null = document.querySelector(".ga-scene-navigation")): FigureFrame | null {
+  if (!scene) return null;
+  const rect = scene.getBoundingClientRect();
+  const art = parseFloat(getComputedStyle(scene).getPropertyValue("--ga-scene-art-height"));
+  return rect.width && rect.height && art ? { width: rect.width, height: rect.height, art } : null;
+}
+
+/** Measures the drawing inside an image: the smallest box that holds everything that is not transparent. */
+export async function figureBox(blob: Blob): Promise<FigureBox | null> {
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 64; canvas.height = 96;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context || !image.naturalWidth || !image.naturalHeight) return null;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let top = canvas.height, right = -1, bottom = -1;
+    for (let row = 0; row < canvas.height; row++) for (let column = 0; column < canvas.width; column++) {
+      if (pixels[(row * canvas.width + column) * 4 + 3] < 24) continue;
+      if (row < top) top = row;
+      if (row > bottom) bottom = row;
+      if (column > right) right = column;
+    }
+    if (bottom < 0) return null;                       // nothing but transparency
+    return { top: top / canvas.height, bottom: (bottom + 1) / canvas.height, right: (right + 1) / canvas.width,
+      width: image.naturalWidth, height: image.naturalHeight };
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * The scale and the place that put a drawing at `FIGURE_FIT`, in the same numbers the sliders use, so the player can
+ * go on moving it by hand afterwards. It undoes the geometry of `.ga-scene-art img` (scene-frame.css): the image is
+ * `art * scale` tall, hung from the art's top and from the column's right edge, and both offsets are shares of the
+ * column, not of the image.
+ */
+export function fitFigure(box: FigureBox, frame: FigureFrame): Pick<SceneFigure, "scale" | "x" | "y"> {
+  const [low, high, step] = FIGURE_LIMITS.scale;
+  const drawn = Math.max(box.bottom - box.top, .05);
+  const scale = Math.min(high, Math.max(low, Math.round(FIGURE_FIT.height / drawn / step) * step));
+  const tall = frame.art * scale, wide = tall * box.width / box.height;
+  const top = FIGURE_FIT.top * frame.art - (1 - scale) * frame.art * .8 - box.top * tall;
+  const right = (1 - scale) * frame.art / 3 + (1 - box.right) * wide - FIGURE_FIT.right * frame.art;
+  const hold = (value: number, limits: readonly [number, number, number]) =>
+    Math.min(limits[1], Math.max(limits[0], Math.round(value / limits[2]) * limits[2]));
+  return { scale, x: hold(right / frame.width * 100, FIGURE_LIMITS.x), y: hold(top / frame.height * 100, FIGURE_LIMITS.y) };
 }
 
 /** Stores a checked figure and returns its id. */

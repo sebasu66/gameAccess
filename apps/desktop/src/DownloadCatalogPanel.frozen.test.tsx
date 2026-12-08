@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { resetAppScreen } from "./appScreen";
 import type { LibraryGame } from "./catalog/DigitalProcessManager";
 
 const GB = 1024 ** 3;
@@ -17,12 +18,13 @@ const render = () => renderToStaticMarkup(<DownloadCatalogPanel games={[game]} d
   gridRef={createRef<HTMLDivElement>()} pinnedAppIds={new Set()} onSelect={() => undefined} />);
 
 describe("a frozen game in the grid", () => {
-  it("shows a snowflake, what it takes now and, faded, its real size", () => {
+  beforeEach(() => resetAppScreen("games"));
+  // The store grid shows nothing of the player's library on a card (Seba, 2026-12-02): sizes and compression live on the library's cards.
+  it("shows no compression icon or size on a store card", () => {
     entry = { app_id: 620, name: "Portal 2", state: "ready", frozen: "deep", frozen_bytes: 9 * GB, original_bytes: 15 * GB, size_bytes: 15 * GB, issues: [] };
     const markup = render();
-    expect(markup).toContain("ga-card-frozen is-deep");
-    expect(markup).toContain("<b>9.0 GB</b><span>15 GB</span>");
-    expect(markup).toContain("Se descongela al jugar");
+    expect(markup).not.toContain("ga-card-frozen");
+    expect(markup).not.toContain("9.0 GB");
   });
 
   it("shows nothing for a game that is not frozen", () => {

@@ -10,6 +10,7 @@ import { narrate } from "../narrationLog";
 import { confirmNotice, getNotice, hideNotice } from "../notice/notice";
 import { noticeGame } from "../notice/noticeGame";
 import type { CatalogGame } from "../types";
+import { waitingForPlayer } from "./activity";
 import { ToolError } from "./tools";
 
 /** How long the question waits for the player; the door gives a tool two minutes in all. */
@@ -37,7 +38,8 @@ export async function askPlayer(game: CatalogGame, action: TranslationKey, reaso
   });
   asked = getNotice()?.id;
   const timeout = new Promise<"timeout">(resolve => { timer = setTimeout(() => resolve("timeout"), ASK_TIMEOUT_MS); });
-  const outcome = await Promise.race([answer, timeout]);
+  const stopWaiting = waitingForPlayer();
+  const outcome = await Promise.race([answer, timeout]).finally(stopWaiting);
   clearTimeout(timer);
   if (outcome === "timeout") {
     hideNotice(asked);

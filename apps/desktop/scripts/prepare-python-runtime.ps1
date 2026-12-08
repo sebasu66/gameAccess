@@ -116,7 +116,10 @@ if ($actualMd5 -ne $pythonMd5) {
     throw "Embedded Python archive checksum mismatch."
 }
 
-Expand-Archive -Path $tempArchive -DestinationPath $pythonTarget -Force
+# .NET directly, not Expand-Archive: when npm starts from PowerShell 7 (GitHub's runners) this Windows PowerShell inherits
+# its module path and loads an Archive module it cannot run. The target folder is empty at this point.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory($tempArchive, $pythonTarget)
 Remove-Item $tempArchive -Force -ErrorAction SilentlyContinue
 
 $sitePackages = Join-Path $pythonTarget "Lib\site-packages"

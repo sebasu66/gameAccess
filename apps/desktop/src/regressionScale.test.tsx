@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
+import { resetAppScreen } from "./appScreen";
 
 import LibraryRoom from "./LibraryRoom";
 import type { CatalogGame } from "./types";
@@ -18,6 +19,7 @@ const games: CatalogGame[] = Array.from({ length: 60 }, (_, index) => ({
 }));
 
 describe("desktop regression scale guard", () => {
+  beforeEach(() => resetAppScreen("games"));
   it("renders a bounded initial batch, a spacer for the rest, and the full result count", () => {
     const markup = renderToStaticMarkup(
       <LibraryRoom games={games} downloads={{}} busy={false} onPlay={() => undefined} onDownload={() => undefined} />,

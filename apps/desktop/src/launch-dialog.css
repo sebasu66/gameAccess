@@ -1,5 +1,4 @@
 /* The launch dialog (LaunchDialog.tsx): the one modal while a game starts; it takes every click and key. */
-.ga-dialog-backdrop.ga-launch-backdrop { z-index: 12050; }
 .ga-dialog.ga-launch { width: min(760px, calc(100vw - 40px)); max-width: none; max-height: calc(100vh - 80px); display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 18px; padding: 28px; overflow: auto; }
 .ga-launch-close { position: absolute; top: 16px; right: 16px; z-index: 40; }
 .ga-launch > header { display: flex; align-items: center; gap: 24px; }
@@ -67,7 +66,7 @@
 .ga-launch > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 4px; }
 .ga-launch > footer > button { height: 44px; }
 @media (max-width: 640px) { .ga-launch > header { flex-direction: column; text-align: center; } }
-@media (prefers-reduced-motion: reduce) { .ga-launch-art *, .ga-launch-log .cursor, .ga-launch-bar.is-waiting span { animation: none !important; } .ga-launch-art.is-opened .tick { stroke-dashoffset: 0; } }
+
 .ga-launch-checks li > span { min-width: 0; flex: 1; }
 .ga-launch-row-action { flex: none; align-self: center; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--ga-orange-line); background: transparent; color: var(--ga-orange-ink); cursor: pointer; }
 .ga-launch-row-action:hover:not(:disabled) { background: var(--ga-orange-tint); }

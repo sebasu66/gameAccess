@@ -11,7 +11,7 @@ import { type ActivityCategory, recordActivity, type ActivitySeverity, type Acti
  */
 export type NoticeTone = "ok" | "info" | "frost" | "danger" | "error";
 export type NoticeActionKind = "primary" | "secondary" | "danger" | "frost";
-export interface NoticeAction { label: string; kind?: NoticeActionKind; run: () => void; /** Its tooltip. */ title?: string }
+export interface NoticeAction { label: string; kind?: NoticeActionKind; run: () => void; /** Its tooltip. */ title?: string; /** Only says "seen": it asks for nothing. */ ack?: boolean }
 export type NoticeStepState = "pending" | "running" | "done" | "failed";
 export interface NoticeStep { label: string; state: NoticeStepState }
 export interface NoticeGame { name: string; image?: string | null; appId?: number | null }
@@ -36,8 +36,10 @@ export interface Notice {
   activity?: { key?: string; state?: ActivityState; severity?: ActivitySeverity; news?: string; kind?: string; category?: ActivityCategory; merge?: "replace"; title?: string; text?: string } | false;
   /** A question waiting for an answer (confirmNotice): no history entry, what follows the answer has its own. */
   question?: boolean;
+  /** The key of its history entry, so the toasts do not tell it a second time while it is on screen. */
+  entry?: string;
 }
-export type NoticeInput = Omit<Notice, "id" | "actions" | "timer"> & { actions?: NoticeAction[]; timer?: boolean };
+export type NoticeInput = Omit<Notice, "id" | "actions" | "timer" | "entry"> & { actions?: NoticeAction[]; timer?: boolean };
 export type NoticeActivity = Notice["activity"];
 
 /** How long a good result stays: the countdown circle's animation in notice.css (ga-notice-timer) lasts this. */
@@ -60,16 +62,27 @@ export function showNotice(input: NoticeInput): number {
   const actions = input.actions ?? [];
   const working = Boolean(input.steps?.length) || input.progress !== undefined;
   const timer = input.timer ?? (!actions.length && !working && input.tone !== "error");
-  current = { ...input, id: nextId++, actions, timer };
+  // A notice that replaces the last of its kind leaves the key to the history.
+  const entry = input.question || input.activity === false ? undefined : input.activity?.key ?? (input.activity?.merge ? undefined : `card:${Date.now()}:${nextId}`);
+  current = { ...input, id: nextId++, actions, timer, entry };
   if (!input.question && input.activity !== false) {
     const state: ActivityState = input.activity?.state ?? (input.tone === "error" ? "failed" : working ? "running" : input.tone === "ok" || input.tone === "frost" ? "done" : "info");
     // A notice may word its history entry apart from itself (a short title for every notice of its kind).
-    recordActivity({ key: input.activity?.key, title: input.activity?.title ?? input.title, text: input.activity?.text ?? input.text, tone: input.tone, state,
+    recordActivity({ key: entry, title: input.activity?.title ?? input.title, text: input.activity?.text ?? input.text, tone: input.tone, state,
       news: input.activity?.news, kind: input.activity?.kind, category: input.activity?.category, severity: input.activity?.severity, merge: input.activity?.merge, appId: input.game?.appId ?? undefined, name: input.game?.name, image: input.game?.image });
   }
   settle(previous);
   emit();
   return current.id;
+}
+
+/**
+ * A notice that only tells something: the toasts at the top right already say it from the history, so it draws no card
+ * of its own. What asks for an answer, shows progress, steps or a log, or leaves no history, does.
+ */
+export function toldByToasts(notice: Notice): boolean {
+  if (notice.question || notice.steps?.length || notice.progress !== undefined || notice.details || notice.activity === false) return false;
+  return Boolean(notice.activity?.news) || notice.actions.every(action => action.ack);
 }
 
 /** Changes the visible notice if it is still the one with this id. */

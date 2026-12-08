@@ -1,0 +1,80 @@
+/*
+ * El perfil de gustos (TasteProfileScreen.tsx): solo distribución. Un expediente de una sola pantalla, sin scroll:
+ * arriba la cabecera (título, bajada, indicadores) con su regla; debajo tres columnas separadas por divisores —a los
+ * lados, secciones numeradas; al centro, el sujeto: la ilustración con los juegos que gustan y los que no a sus
+ * costados y, debajo, los dos textos libres—. Todo cae en la grilla: cada fila y cada columna mide lo que le toca.
+ */
+/* It fills the page; only when the window is too short for the least each part needs does the page scroll. */
+.ga-home-content:has(> .ga-taste) { grid-auto-rows: minmax(0, 1fr); }
+.ga-taste {
+  display: grid; grid-template-rows: auto minmax(min-content, 1fr); gap: var(--ga-space-3); height: 100%; min-height: min-content; width: 100%;
+}
+.ga-taste-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; column-gap: var(--ga-taste-gutter);
+  padding-bottom: var(--ga-space-2); border-bottom: var(--ga-taste-rule-w) solid var(--ga-taste-rule);
+}
+.ga-taste-head-text { display: grid; gap: var(--ga-space-1); }
+.ga-taste-page-title, .ga-taste-lead { margin: 0; }
+.ga-taste-lead { max-width: var(--ga-taste-lead-w); }
+.ga-taste-vitals { display: flex; gap: var(--ga-space-4); margin: 0; }
+.ga-taste-vitals > div { display: grid; gap: var(--ga-space-1); min-width: var(--ga-taste-vital-w); }
+.ga-taste-vitals dt, .ga-taste-vitals dd { margin: 0; }
+
+.ga-taste-body { display: grid; min-height: min-content; grid-template-columns: var(--ga-taste-side-w) minmax(0, 1fr) var(--ga-taste-side-w); min-height: 0; }
+.ga-taste-col { display: grid; align-content: start; grid-auto-rows: max-content; min-height: 0; }
+.ga-taste-file { display: grid; grid-template-rows: minmax(var(--ga-taste-ring-min), 1fr) auto; gap: var(--ga-space-3); min-height: 0; padding-inline: var(--ga-taste-gutter); border-inline: var(--ga-taste-rule-w) solid var(--ga-taste-rule); }
+
+/* A section: number and title on a rule, then its content; sections of a column are told apart by a divider. */
+.ga-taste-sec { display: grid; gap: var(--ga-space-2); align-content: start; padding-block: var(--ga-space-3); }
+.ga-taste-col .ga-taste-sec { padding-inline: var(--ga-taste-gutter); }
+.ga-taste-col .ga-taste-sec + .ga-taste-sec { border-top: var(--ga-taste-rule-w) solid var(--ga-taste-rule); }
+.ga-taste-col .ga-taste-sec:first-child { padding-top: 0; }
+.ga-taste-sec-title { display: flex; align-items: baseline; gap: var(--ga-space-2); margin: 0; padding-bottom: var(--ga-space-1); }
+.ga-taste-steps { margin: 0; padding-left: 1.2em; display: grid; gap: var(--ga-space-1); }
+.ga-taste-bars, .ga-taste-played, .ga-taste-traits { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ga-space-1); }
+.ga-taste-bars li { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 4ch; align-items: center; gap: var(--ga-space-2); }
+.ga-taste-bars i, .ga-taste-played i { display: block; height: var(--ga-taste-meter-h); background: linear-gradient(to right, currentColor calc(var(--ga-taste-bar) * 100%), transparent 0); }
+.ga-taste-played li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; grid-template-areas: "name bar plays" "name bar when"; align-items: center; column-gap: var(--ga-space-2); }
+.ga-taste-played span { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-taste-played i { grid-area: bar; }
+.ga-taste-played b { grid-area: plays; text-align: right; }
+.ga-taste-played small { grid-area: when; text-align: right; }
+.ga-taste-traits { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
+.ga-taste-traits li { padding: 2px var(--ga-space-2); border: var(--ga-taste-rule-w) solid currentColor; border-radius: var(--ga-taste-chip-radius); }
+
+/* The subject: the picture with its corner marks, the likes on one side, the dislikes on the other. */
+.ga-taste-ringrow { container-type: size; min-height: var(--ga-taste-ring-min); }
+.ga-taste-ringgrid {
+  --ga-taste-ring: min(100cqh, 40cqw);
+  display: grid; align-items: center; column-gap: var(--ga-space-2); height: 100cqh; grid-template-columns: minmax(0, 1fr) var(--ga-taste-ring) minmax(0, 1fr);
+}
+.ga-taste-center { position: relative; margin: 0; width: var(--ga-taste-ring); height: var(--ga-taste-ring); }
+.ga-taste-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ga-taste-caption { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: flex; gap: var(--ga-space-3); }
+.ga-taste-caption span { display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+/* A table of fixed rows beside the picture: each row reaches toward the circle as far as its height allows. */
+.ga-taste-around { position: relative; height: var(--ga-taste-ring); }
+.ga-taste-around ul { display: grid; grid-template-rows: repeat(var(--ga-taste-rows), minmax(0, 1fr)); height: 100%; margin: 0; padding: 0; list-style: none; }
+.ga-taste-around li {
+  grid-row: var(--ga-taste-slot); position: relative; display: grid; grid-template-columns: calc(var(--ga-taste-thumb) * .8) minmax(0, 1fr) var(--ga-space-4); align-items: center; column-gap: var(--ga-space-2);
+  padding-inline: var(--ga-space-2); min-height: 0; white-space: nowrap;
+}
+.ga-taste-around[data-side="liked"] li { margin-right: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
+.ga-taste-around[data-side="disliked"] li { margin-left: calc(var(--ga-taste-in) * var(--ga-taste-ring) / -2); }
+.ga-taste-thumb { display: block; width: 100%; height: calc(var(--ga-taste-thumb) * .5); object-fit: cover; }
+.ga-taste-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ga-taste .ga-taste-remove, .ga-taste-all .ga-taste-remove { opacity: 0; }
+.ga-taste li:hover .ga-taste-remove, .ga-taste li:focus-within .ga-taste-remove, .ga-taste-all li:hover .ga-taste-remove { opacity: 1; }
+.ga-taste-more { position: absolute; bottom: 0; left: 50%; translate: -50% 0; }
+.ga-taste-all { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
+.ga-taste-all li { display: flex; align-items: center; gap: var(--ga-space-2); }
+
+/* The two free texts, one over the other, centred under the picture and as wide as it. */
+.ga-taste-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ga-space-3); width: 100%; padding-bottom: var(--ga-space-2); }
+.ga-taste-words { display: grid; align-content: start; gap: var(--ga-space-2); padding: var(--ga-space-3); }
+.ga-taste-title { display: flex; align-items: center; gap: var(--ga-space-2); }
+.ga-taste-count { justify-self: end; }
+.ga-taste-save { display: flex; align-items: center; justify-content: center; gap: var(--ga-space-3); padding-bottom: var(--ga-space-2); }
+.ga-taste-context { width: 100%; padding-bottom: var(--ga-space-2); }
+.ga-taste-context-text { margin: var(--ga-space-1) 0 0; padding: var(--ga-space-2); max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ga-taste-traits li small { display: block; opacity: .75; }

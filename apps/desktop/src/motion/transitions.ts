@@ -5,7 +5,11 @@
  * it to end before the next one starts. Continuous motion (hover, magnetic buttons, the ambient background) is not a
  * transition and does not go through the queue.
  */
+import { narrate } from "../narrationLog";
 import { gsap } from "./gsap";
+
+export { motionLog } from "./motionDebug";
+import { motionLog } from "./motionDebug";
 
 /** What a step returns: its timeline (or tween), any promise to wait for, or nothing when it had nothing to animate. */
 type Step = () => gsap.core.Animation | Promise<unknown> | void;
@@ -24,15 +28,24 @@ const devLog = (label: string) => {
   return () => { log.push(`${label} ${start}-${Math.round(performance.now())}`); };
 };
 
-/** Adds a transition to the queue; resolves once it has run. `label` names it on the timeline (for debugging). */
-export function queueTransition(step: Step, label = "transition"): Promise<void> {
+/**
+ * Adds a transition to the queue; resolves once it has run. `label` names it on the timeline (for debugging).
+ * `maxMs` is only the anti-hang limit of a step that returns a promise: a step whose promise follows the real end of its
+ * animations raises it, so a slow or hidden window never starts the next one on top.
+ */
+export function queueTransition(step: Step, label = "transition", maxMs = PROMISE_MAX_MS): Promise<void> {
   pending += 1;
   const run = chain.then(() => new Promise<void>(resolve => {
     let finished = false;
     const logged = devLog(label);
-    const done = () => { if (finished) return; finished = true; pending -= 1; logged(); resolve(); };
+    const done = () => { if (finished) return; finished = true; pending -= 1; logged(); motionLog(`cola · termina ${label}`); resolve(); };
+    motionLog(`cola · empieza ${label}`, { enEspera: pending - 1 });
     let result: ReturnType<Step>;
-    try { result = step(); } catch { done(); return; }
+    try { result = step(); } catch (error) {
+      // A step that breaks must not stop the queue, but it must not be silent either.
+      void narrate(`Transition "${label}" failed: ${error instanceof Error ? `${error.message} ${error.stack ?? ""}` : String(error)}`, { area: "MOTION", level: "ERROR" });
+      done(); return;
+    }
     if (!result) { done(); return; }
     if (result instanceof gsap.core.Animation) {
       result.data = label;
@@ -41,8 +54,8 @@ export function queueTransition(step: Step, label = "transition"): Promise<void>
       if (result.totalDuration() === 0 || result.progress() === 1) done();
       return;
     }
-    setTimeout(done, PROMISE_MAX_MS);
-    void result.then(done, done);
+    setTimeout(done, maxMs);
+    void result.then(done, error => { void narrate(`Transition "${label}" rejected: ${error instanceof Error ? error.message : String(error)}`, { area: "MOTION", level: "ERROR" }); done(); });
   }));
   chain = run;
   return run;
@@ -51,8 +64,15 @@ export function queueTransition(step: Step, label = "transition"): Promise<void>
 /** True while some transition is running or waiting its turn. */
 export const transitionsBusy = () => pending > 0;
 
-/** Waits until the browser has drawn what React just rendered (a new screen) before animating it. */
+/**
+ * Waits until the browser has drawn what React just rendered (a new screen) before animating it.
+ * While the browser's page transition captures the page it does not draw and `requestAnimationFrame` does not fire
+ * until its callback is done, and that callback waits for this: a timer ends the wait so the two never wait for each
+ * other (they did, until the browser gave up after 4 s: leaving the store for Game Access took seconds, Seba 2026-12-04).
+ */
 export const nextFrame = () => new Promise<void>(resolve => {
-  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
-  else setTimeout(resolve, 16);
+  let done = false;
+  const finish = () => { if (!done) { done = true; resolve(); } };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(finish);
+  setTimeout(finish, 50);
 });

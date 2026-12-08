@@ -64,3 +64,5 @@ body.ga-big-searching .ga-bento-wrap { padding-top: var(--ga-big-search-clear, 0
 /* A group's title in the grid (by letter, by genre): larger than the library's dividers, it only names. */
 .ga-bento-divider.ga-big-group-title > span:first-child { color: var(--ga-label-ink); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; }
 .ga-bento-divider.ga-big-group-title .ga-bento-divider-count { font: var(--ga-label-font); }
+/* The genre's symbol before its title (the grid by genre). */
+.ga-big-group-icon { flex: none; width: var(--ga-group-icon-size); height: var(--ga-group-icon-size); object-fit: contain; }

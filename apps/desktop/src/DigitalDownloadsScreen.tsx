@@ -7,7 +7,7 @@ import {downloadMethodLabel, planLabel} from "./downloadMethod";
 import {downloadBars} from "./downloadBars";
 export {formatDownloadBytes} from "./downloadSize";
 import type { CatalogGame } from "./types";
-import { ArrowDown, ArrowDownToLine, ArrowUp, CircleCheck, CircleX, Download, ExternalLink, FolderOpen, Loader2, Pause, Play, Plus, RotateCcw, Search, X } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowUp, CircleCheck, CircleX, Download, ExternalLink, FileCheck, FolderOpen, Loader2, Pause, Play, Plus, RotateCcw, Search, X } from "lucide-react";
 import { closeDownloadFailureNotice } from "./DigitalDownloadErrorDialog";
 import { findAnotherSource } from "./sourceRescue";
 import { isTorrent } from "./downloadMethod";
@@ -47,11 +47,9 @@ export function eta(snapshot: DownloadProgressSnapshot): string {
 }
 type Entry = ReturnType<DigitalDownloadService["getDownloads"]>[number];
 const terminal = (entry: Entry) => ["completed", "error", "cancelled", "interrupted", "external"].includes(entry.snapshot.phase);
-export default function DigitalDownloadsScreen({ onClose: onClosed, service = digitalDownloadService, onPlay, onOpenGame, catalogGames = [], embedded = false, only }: {
-  /** Inside a desk panel (T10): the panel draws the header and handles focus and Esc. */
+export default function DigitalDownloadsScreen({ onClose: onClosed, service = digitalDownloadService, onPlay, onOpenGame, catalogGames = [], embedded = false }: {
+  /** The Downloads section of the shell: it draws the header, and each active download shows its stages. */
   embedded?: boolean;
-  /** One group only (the new shell's Library › Downloads submodes): in progress, in the queue, or finished. */
-  only?: "active" | "queued" | "completed";
   onClose: () => void; service?: DigitalDownloadService; onPlay?: (game: CatalogGame) => void | Promise<void>; catalogGames?: CatalogGame[]; onOpenGame?: (game: CatalogGame) => void;
 }) {
   const {t,locale} = useI18n();
@@ -74,8 +72,8 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
     refresh();
     return unsubscribe;
   }, [service]);
-  // In the new shell a download that stopped stays with the ones in progress: its wizard says where and offers to go on.
-  const stoppedHere = (entry: Entry) => Boolean(only) && ["error", "interrupted"].includes(entry.snapshot.phase);
+  // In the shell a download that stopped stays with the ones in progress: its wizard says where and offers to go on.
+  const stoppedHere = (entry: Entry) => embedded &&["error", "interrupted"].includes(entry.snapshot.phase);
   const active = entries.filter(entry => (!terminal(entry) || stoppedHere(entry)) && !["queued", "paused"].includes(entry.snapshot.phase));
   const queue = entries.filter(entry => ["queued", "paused"].includes(entry.snapshot.phase));
   const history = entries.filter(entry => terminal(entry) && !stoppedHere(entry));
@@ -109,8 +107,8 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
     const queueLength = queue.filter(item => item.snapshot.phase === "queued").length;
     const transfer = phase === "downloading";
     const canPause = ["queued", "preparing", "downloading"].includes(phase);
-    if (featured && only) {
-      // The new shell: the download as five stages, each with its lines, figures, actions and log (RN9).
+    if (featured && embedded) {
+      // The shell:the download as five stages, each with its lines, figures, actions and log (RN9).
       const record = service.getRecord?.(gameId) ?? service.getRecord?.(game.app_id ?? gameId);
       const stopped = ["error", "interrupted"].includes(phase);
       const fromSteam = Boolean(record?.downloadSource?.startsWith(STEAM_DEPOT_PREFIX));
@@ -150,6 +148,15 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
       const installStopped = snapshot.resumeStep === "extract";
       const viaServer = method === "accelerated" && isTorrent(record?.downloadSource ?? "");
       const retryLabel = installStopped ? t("downloadsResumeExtract") : viaServer ? t("downloadsRetryAccelerated") : t("downloadsRetry");
+      // The files are in the game's folder but the check did not find the program (or it stopped at the last step): the player
+      // points at the file that starts the game and the download ends with it remembered for Play (Seba, 2026-12-07).
+      const pickExecutable = async () => {
+        const where = await digitalProcessManager.gameOptions(currentGame);
+        const { open } = await import("@tauri-apps/plugin-dialog");
+        const picked = await open({ multiple: false, directory: false, defaultPath: where.folder, title: t("downloadsManualSetupPick", { name: game.name }),
+          filters: [{ name: t("downloadsManualSetupFilter"), extensions: ["exe", "bat", "cmd"] }] });
+        if (typeof picked === "string") await service.acceptExecutable(game, picked);
+      };
       const retryHint = installStopped ? t("downloadsResumeExtractHint") : snapshot.resumeStep === "download" ? t("downloadsResumeDownloadHint") : undefined;
       // Cancelling: one sign that it is under way, and no other button until it is over (Seba, 2026-11-16).
       const main = phase === "cancelling" ? act("cancelling", t("downloadCancelling"), <Loader2 size={16} className="spin" aria-hidden="true" />, async () => undefined)
@@ -160,6 +167,7 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
         others={[
           // Steam would not give it through DepotDownloader: Steam's own install, beside the retry.
           ...(fromSteam && stopped && snapshot.errorCode === "steam_install" ? [act("steam", t("dlDepotInstallWithSteam"), <Download size={16} aria-hidden="true" />, () => openSteamClientInstall(Number(record?.id ?? game.app_id ?? gameId)))] : []),
+          ...(stopped && installStopped && !fromSteam ? [act("exe", t("downloadsManualSetup"), <FileCheck size={16} aria-hidden="true" />, pickExecutable, undefined, t("downloadsManualSetupHint"))] : []),
           ...(stopped && viaServer && !installStopped ? [act("normal", t("downloadsRetryNormal"), <Download size={16} aria-hidden="true" />, () => service.retry(game, { directOnly: true }), undefined, t("downloadsRetryNormalHint"))] : []),
           ...(stopped && !fromSteam && !installStopped && snapshot.errorCode !== "no_space" ? [act("source", t("rescueTry"), <Search size={16} aria-hidden="true" />, () => findAnotherSource(currentGame), undefined, t("rescueTryHint"))] : []),
           act("cancel", stopped ? t("downloadsAbort") : t("downloadsCancel"), <X size={16} aria-hidden="true" />, async () => { await service.confirmCancel(game, gameId, stopped); }, t(stopped ? "downloadsAbortAria" : "downloadsCancelAria", { name: game.name }))]}
@@ -277,9 +285,9 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
     </header>}
     {error ? <p role="alert" className="digital-download-error">{error}</p> : null}
     {!entries.length ? <div className="digital-download-empty"><Download size={42} /><h2>{t("downloadsEmpty")}</h2><p>{t("downloadsEmptyHelp")}</p><button onClick={onClose}>{t("downloadsBrowse")}</button></div> : null}
-    {active.length && (!only || only === "active") ? <section aria-label={t("downloadsActive")}><h2 className="digital-download-section-label">{t("downloadsInProgress")}</h2>{active.map((entry, index) => row(entry, index, true))}</section> : null}
-    {queue.length && (!only || only === "queued") ? <section aria-label={t("downloadsQueue")}><h2 className="digital-download-section-label">{t("downloadsQueueHeading",{count:queue.length})}</h2>{queue.map((entry, index) => row(entry, index))}</section> : null}
-    {history.length && (!only || only === "completed") ? <section aria-label={t("downloadsHistory")}><h2 className="digital-download-section-label">{t("downloadsSession")}</h2>{history.map((entry, index) => row(entry, index))}</section> : null}
+    {active.length ? <section aria-label={t("downloadsActive")}><h2 className="digital-download-section-label">{t("downloadsInProgress")}</h2>{active.map((entry, index) => row(entry, index, true))}</section> : null}
+    {queue.length ? <section aria-label={t("downloadsQueue")}><h2 className="digital-download-section-label">{t("downloadsQueueHeading",{count:queue.length})}</h2>{queue.map((entry, index) => row(entry, index))}</section> : null}
+    {history.length ? <section aria-label={t("downloadsHistory")}><h2 className="digital-download-section-label">{t("downloadsSession")}</h2>{history.map((entry, index) => row(entry, index))}</section> : null}
     <details className="manual-download-entry"><summary>{t("downloadsManualAdd")}</summary><ManualDownloadForm /></details>
   </section>;
 }

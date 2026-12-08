@@ -9,7 +9,8 @@ from sqlalchemy import create_engine, text
 
 from build_catalog_snapshot import build_snapshot
 from app.catalog_snapshot import write_snapshot
-from app.discovery_catalog import apply_enrichment, cooptimus_features, discover, discover_demos, merge_search, parse_search
+from datetime import date as _date
+from app.discovery_catalog import apply_dataset, apply_enrichment, cooptimus_features, deduce_genres, discover, discover_demos, drop_deduced_genres, fill_from_steam_details, merge_search, merge_server_games, parse_search
 
 
 def page(app_id, released, name="A &amp; B"):
@@ -128,3 +129,89 @@ def test_database_export_needs_no_provider_accounts(tmp_path):
     upsert_steam_metadata(engine, 7, {"app_id":10,"type":"game","name":"Fixture","genres":["Action"],"categories":["Single-player"]})
     artifact, manifest = build_snapshot(str(engine.url), tmp_path / "out", "fixture")
     assert json.loads(manifest.read_text())["catalog_count"] == 1
+
+
+def test_a_game_the_search_found_gets_its_genres_from_its_tags_until_steams_arrive():
+    games = {310560: {"id": 825, "app_id": 310560, "name": "DiRT Rally", "genres": [], "tags": ["Racing", "Simulation", "Puzzle"]},
+             1: {"id": 1, "app_id": 1, "name": "Real", "genres": ["Action"], "tags": ["Racing"]},
+             2: {"id": 2, "app_id": 2, "name": "No tags", "genres": [], "tags": []}}
+    assert deduce_genres(games) == 1
+    assert games[310560]["genres"] == ["Racing", "Simulation"] and games[310560]["genre_source"] == "tags"
+    assert games[1]["genres"] == ["Action"] and "genre_source" not in games[1]
+    assert games[2]["genres"] == []
+    # The next run starts without the deduced ones, so Steam's list can take their place.
+    assert drop_deduced_genres(games) == 1
+    assert games[310560]["genres"] == [] and "genre_source" not in games[310560] and games[1]["genres"] == ["Action"]
+
+
+def test_the_servers_genres_also_fill_a_game_the_catalog_already_has(tmp_path):
+    path = tmp_path / "server.db"
+    db = sqlite3.connect(path)
+    db.executescript("""
+        CREATE TABLE game(id INTEGER PRIMARY KEY, app_id INTEGER, name TEXT, slug TEXT, active INTEGER);
+        CREATE TABLE game_metadata(game_id INTEGER, short_description TEXT, developers_json TEXT, publishers_json TEXT, recommendation_count INTEGER,
+            metacritic_score INTEGER, release_date TEXT, steam_review_score INTEGER, steam_review_count INTEGER, single_player INTEGER, multiplayer INTEGER,
+            coop INTEGER, online_coop INTEGER, local_coop INTEGER, shared_split_screen INTEGER, mmo INTEGER, pvp INTEGER, header_image TEXT,
+            capsule_image TEXT, hero_image TEXT, content_descriptor_ids_json TEXT, steam_url TEXT, windows INTEGER, mac INTEGER, linux INTEGER, product_type TEXT);
+        CREATE TABLE game_genre(game_id INTEGER, name TEXT); CREATE TABLE game_category(game_id INTEGER, name TEXT); CREATE TABLE game_tag(game_id INTEGER, name TEXT);
+        INSERT INTO game VALUES (7, 310560, 'DiRT Rally', 'dirt-rally', 1);
+        INSERT INTO game_metadata(game_id, product_type) VALUES (7, 'game');
+        INSERT INTO game_genre VALUES (7, 'Racing'), (7, 'Simulation');
+    """)
+    db.commit(); db.close()
+    games = {310560: {"id": 825, "app_id": 310560, "name": "DiRT Rally", "genres": []}}
+    merge_server_games(games, path)
+    assert games[310560]["genres"] == ["Racing", "Simulation"]
+    games = {310560: {"id": 825, "app_id": 310560, "name": "DiRT Rally", "genres": ["Sports"]}}
+    merge_server_games(games, path)
+    assert games[310560]["genres"] == ["Sports"]
+
+
+class FakeRemote:
+    def __init__(self, answers):
+        self.answers, self.asked = answers, []
+
+    def get(self, url, params=None, ttl=3600, as_json=True):
+        self.asked.append(params["appids"])
+        answer = self.answers[str(params["appids"])]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+def test_steam_details_go_to_the_most_reviewed_games_without_genres_within_the_cap_and_are_not_asked_twice():
+    today = _date(2026, 12, 6)
+    details = {"10": {"success": True, "data": {"genres": [{"description": "Racing"}, {"description": "Simuladores"}], "short_description": "Rally", "categories": [{"description": "Single-player"}, {"description": "Steam Cloud"}]}}}
+    games = {10: {"app_id": 10, "genres": [], "steam_review_count": 900},
+             11: {"app_id": 11, "genres": [], "steam_review_count": 5},
+             12: {"app_id": 12, "genres": ["Action"], "steam_review_count": 5000},
+             13: {"app_id": 13, "genres": [], "steam_review_count": 100, "details_checked": "2026-12-01"},
+             14: {"app_id": 14, "genres": ["Racing"], "genre_source": "tags", "steam_review_count": 500}}
+    remote = FakeRemote({"10": {"10": details["10"]}, "14": {"14": {"success": False}}, "11": {"11": {"success": False}}})
+    report = fill_from_steam_details(remote, games, 2, today)
+    assert remote.asked == [10, 14]
+    assert games[10]["genres"] == ["Racing", "Simulation"] and games[10]["short_description"] == "Rally" and games[10]["categories"] == ["Single-player"]
+    assert games[10]["details_checked"] == "2026-12-06" and games[14]["details_checked"] == "2026-12-06"
+    assert games[14]["genre_source"] == "tags"        # Steam had nothing: the deduced genres stay
+    assert "details_checked" not in games[11] and games[13]["details_checked"] == "2026-12-01"
+    assert report["asked"] == 2 and report["genres"] == 1
+    assert fill_from_steam_details(FakeRemote({}), games, 0, today)["asked"] == 0
+
+
+def test_a_refusal_from_steam_ends_the_step_without_losing_what_was_filled():
+    games = {n: {"app_id": n, "genres": [], "steam_review_count": 100 - n} for n in range(1, 8)}
+    remote = FakeRemote({"1": {"1": {"success": True, "data": {"genres": [{"description": "Action"}]}}}, **{str(n): RuntimeError("429") for n in range(2, 8)}})
+    report = fill_from_steam_details(remote, games, 7, _date(2026, 12, 6))
+    assert games[1]["genres"] == ["Action"]
+    assert len(remote.asked) == 4 and report["asked"] == 1     # one answer, then three failures end it
+
+
+def test_a_missing_or_broken_dataset_never_stops_the_refresh(tmp_path):
+    games = {1: {"app_id": 1, "genres": []}}
+    report: dict = {}
+    apply_dataset(games, None, report)
+    assert report["dataset"] == "not used"
+    broken = tmp_path / "games.json"
+    broken.write_text('{"1": {"genres": ["Action"]}, "2": {"gen', encoding="utf-8")
+    apply_dataset(games, broken, report)
+    assert report["dataset"] == "partial" and games[1]["genres"] == ["Action"]

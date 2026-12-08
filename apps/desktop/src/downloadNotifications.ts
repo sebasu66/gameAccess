@@ -2,7 +2,7 @@ import { recordActivity } from "./activity/activity";
 import { digitalDownloadService } from "./catalog/DigitalDownloadService";
 import type { DownloadPhase, DownloadProgressSnapshot } from "./downloadProvider";
 import { translate } from "./i18n";
-import { hideNotice, showNotice, updateNotice, type NoticeGame } from "./notice/notice";
+import { hideNotice, showNotice, type NoticeGame } from "./notice/notice";
 import { noticeGame } from "./notice/noticeGame";
 
 const STARTING: ReadonlySet<DownloadPhase> = new Set(["queued", "preparing"]);
@@ -37,20 +37,16 @@ const NOTICE_TONE = { info: "info", success: "ok", warning: "error", error: "err
 const ACTIVITY_STATE = { info: "info", success: "done", warning: "failed", error: "failed" } as const;
 
 /**
- * The notice of a download that starts (in the corner with its bar, while no other notice comes), finishes, is
+ * The notice of a download that starts finishes, is
  * interrupted or is cancelled, each one an entry of the activity history (docs/GUI_DESIGN.md §4.9); a download added
  * to the queue is only written in the history.
  */
 export function startDownloadNotifications(): () => void {
   const phases = new Map<number, DownloadPhase>();
-  // The notice showing each download's bar, while it is still the one in the corner.
-  const live = new Map<number, number>();
   for (const { snapshot } of digitalDownloadService.getDownloads()) phases.set(snapshot.gameId, snapshot.phase);
   return digitalDownloadService.onGlobalUpdate((snapshot: DownloadProgressSnapshot) => {
     const previous = phases.get(snapshot.gameId);
     phases.set(snapshot.gameId, snapshot.phase);
-    const liveId = live.get(snapshot.gameId);
-    if (liveId !== undefined && previous === snapshot.phase) updateNotice(liveId, { progress: Math.max(0, Math.min(1, (snapshot.progress ?? 0) / 100)) });
     const added = previous === undefined && STARTING.has(snapshot.phase);
     const notice = downloadNotice(previous, snapshot.phase);
     if (!notice && !added) return;
@@ -61,13 +57,12 @@ export function startDownloadNotifications(): () => void {
       kind: "download", appId: who.appId ?? undefined, name, image: who.image });
     if (!notice) return;
     const started = notice.key === "toastDownloadStarted";
-    const id = showNotice({
+    // Es una novedad y nada más: el avance se mira en la barra del pie.
+    showNotice({
       game: who, title: translate(notice.key, { name }), tone: NOTICE_TONE[notice.tone],
-      progress: started ? (snapshot.progress ?? 0) / 100 : undefined,
       // "Started" is a thing that happened, not a process: the history shows it at once.
       activity: started ? { key: downloadActivityKey(snapshot.gameId, "started"), state: "info" } : { key: downloadActivityKey(snapshot.gameId, "end"), state: ACTIVITY_STATE[notice.tone], severity: notice.tone === "warning" ? "warning" : undefined },
-      ...(notice.tone === "warning" ? { actions: [{ label: translate("close"), run: () => hideNotice() }] } : {}),
+      ...(notice.tone === "warning" ? { actions: [{ label: translate("close"), ack: true, run: () => hideNotice() }] } : {}),
     });
-    if (started) live.set(snapshot.gameId, id); else live.delete(snapshot.gameId);
   });
 }

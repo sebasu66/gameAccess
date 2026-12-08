@@ -4,8 +4,8 @@
 .ga-info-card::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: var(--ga-card-ring); pointer-events: none;
   -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .ga-info-tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
-/* Minimal: both controls are 30 px circles; close keeps its red (ga-close), copy is a quiet glass circle. */
-.ga-info-card .ga-info-tools .ga-close { width: var(--ga-tool-size) !important; height: var(--ga-tool-size) !important; min-width: var(--ga-tool-size); min-height: var(--ga-tool-size); position: static; }
+/* Minimal: close is the small ga-close, copy is a quiet glass circle. */
+.ga-info-card .ga-info-tools .ga-close { position: static; }
 .ga-info-copy { display: grid; place-items: center; width: var(--ga-tool-size); height: var(--ga-tool-size); padding: 0; border-radius: 50%; border: 1px solid var(--ga-tool-line); background: transparent; color: var(--ga-card-ink); cursor: pointer; }
 .ga-info-copy:hover, .ga-info-copy:focus-visible { border-color: var(--ga-tool-accent); color: var(--ga-tool-accent); }
 .ga-info-eyebrow { display: block; margin-bottom: 14px; color: var(--ga-card-eyebrow); font: var(--ga-card-eyebrow-font); letter-spacing: .18em; text-transform: uppercase; }

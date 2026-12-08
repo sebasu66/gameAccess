@@ -71,7 +71,7 @@ export function notify(message: string, options: { tone?: ToastTone; durationMs?
   if (!options.silent && typeof window !== "undefined") playToastBeep();
   // Errors and messages meant to stay (duration 0) wait for the player; the rest close with the timer.
   const sticky = toast.tone === "error" || toast.durationMs <= 0;
-  showNotice({ title: text, tone: NOTICE_TONE[toast.tone], actions: sticky ? [{ label: translate("close"), run: () => hideNotice() }] : undefined, activity: options.activity });
+  showNotice({ title: text, tone: NOTICE_TONE[toast.tone], actions: sticky ? [{ label: translate("close"), ack: toast.tone === "error", run: () => hideNotice() }] : undefined, activity: options.activity });
   emit();
   return toast.id;
 }

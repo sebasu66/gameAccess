@@ -22,13 +22,13 @@ describe("catalogCache IPC queries", () => {
     setParentalPolicyForTests({ level: "off" }); // these tests check the plain forwarding
   });
 
-  it("applies the parental policy (on by default) to every search, but not to lookups by id", async () => {
+  it("applies the parental policy when it is on (it starts off, and without PLUS it enforces nothing) to every search, but not to lookups by id", async () => {
     resetParentalPolicyForTests();
     vi.mocked(invoke).mockResolvedValue({ items: [], total: 0 });
     await queryCatalogCache({ query: "x", content_descriptor_ids: [3, 5] });
-    expect(invoke).toHaveBeenLastCalledWith("catalog_cache_query", {
-      params: { query: "x", hide_adult: true, adult_includes_nudity: undefined, content_descriptor_ids: [5], exclude_content_descriptor_ids: undefined },
-    });
+    expect(invoke).toHaveBeenLastCalledWith("catalog_cache_query", { params: { query: "x", content_descriptor_ids: [3, 5] } });
+    expect(withParentalPolicy({ query: "x", content_descriptor_ids: [3, 5] }, { enabled: true, level: "adult-only", hideViolence: false }))
+      .toMatchObject({ hide_adult: true, content_descriptor_ids: [5] });
     await queryCatalogCache({ app_ids: [7] });
     expect(invoke).toHaveBeenLastCalledWith("catalog_cache_query", { params: { app_ids: [7] } });
     const strict = withParentalPolicy({ exclude_content_descriptor_ids: [9] }, { enabled: true, level: "strict", hideViolence: true });

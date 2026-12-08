@@ -1,62 +1,246 @@
 {
-  "schema": 1,
-  "_help": "What changed in each version, for the card at the top of Home (releaseNotes.ts). Ships inside the app, so the notes always match the installed version. Newest first; one short line per change, in the player's words. Add the new version's entry in the same commit that raises the version.",
+  "schema": 2,
+  "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
-      "version": "0.1.13",
-      "date": "2026-11-05",
-      "changes": {
-        "es": [
-          "**Tu perfil para la IA** (Configuración › IA): juegos que te gustan, géneros, cómo jugás y lo que buscás o evitás.",
-          "**Búsqueda con IA** (PLUS): pedí en tus palabras y cada juego llega con el motivo al lado.",
-          "**Conectar IA** más simple: abre tu navegador y una ventana chica con los pasos.",
-          "**Géneros ordenados**: una sola lista, en tu idioma, sin repetidos.",
-          "**Abre más rápido**: las novedades del catálogo se buscan en Actividad y podés usar la app mientras tanto.",
-          "**Una sola pestaña de Plugins** y **Actualizar juegos** ahora está en la pantalla de Juegos.",
-          "**Botón Xbox del mando**: podés hacer que abra Game Access en lugar de Steam.",
-          "**Accesos directos con el icono de cada juego**, también los que ya tenías en el escritorio.",
-          "**Juegos más seguros**: los pasos automáticos ya no borran lo que tenías en el disco."
-        ],
-        "en": [
-          "**Your AI profile** (Settings › AI): the games you like, genres, how you play and what you look for or avoid.",
-          "**AI search** (PLUS): ask in your own words and each game comes with its reason beside it.",
-          "**Simpler Connect AI**: it opens your browser and a small window with the steps.",
-          "**Tidy genres**: one list, in your language, with no repeats.",
-          "**Opens faster**: catalog news are checked in Activity and you can use the app meanwhile.",
-          "**One Plugins tab**, and **Update games** is now on the Games screen.",
-          "**Xbox controller button**: you can make it open Game Access instead of Steam.",
-          "**Desktop links with each game's icon**, including the ones you already had.",
-          "**Safer games**: automatic steps no longer delete what you already had on disk."
-        ]
-      }
+      "version": "0.14.0", "date": "2026-12-07",
+      "summary": {
+        "es": "Los botones y links web ya abren tu navegador, el catálogo suma miles de juegos de antes, la guía en pantalla habla en globos y llega una sola forma de editar lo visual.",
+        "en": "Web buttons and links now open your browser, the catalog adds thousands of older games, the on-screen guide speaks in balloons and there is now a single visual editor."
+      },
+      "changes": [
+        { "kind": "fixed", "es": "**Botones y links web** (tienda de Steam y links dentro de los textos): ahora abren en tu navegador.", "en": "**Web buttons and links** (Steam store and links inside texts): they now open in your browser." },
+        { "kind": "improved", "es": "**Catálogo**: suma los juegos conocidos de cualquier antigüedad, no solo los de los últimos 10 años.", "en": "**Catalog**: it adds well-known games of any age, not only those from the last 10 years." },
+        { "kind": "fixed", "es": "**Filtro «Demos»**: suma las demos a los resultados en lugar de mostrar solo demos.", "en": "**\"Demos\" filter**: it adds demos to the results instead of showing demos only." },
+        { "kind": "new", "es": "**Tu guía**: te acompaña a armar tu librería desde Integración, habla en globos de cómic, señala adónde ir y se puede mover o cerrar.", "en": "**Your guide**: it helps you build your library from Setup, speaks in comic balloons, points where to go and can be moved or closed." },
+        { "kind": "improved", "es": "**Control por IA**: ves en pantalla qué está haciendo la IA y cómo salió cada paso; también se puede usar desde Remote Desktop Commander.", "en": "**AI control**: you see on screen what the AI is doing and how each step went; it also works from Remote Desktop Commander." },
+        { "kind": "new", "es": "**Editor visual único**: todos los lápices abren el mismo editor, con las partes arriba y sus propiedades abajo.", "en": "**One visual editor**: every pencil opens the same editor, with the parts on top and their properties below." },
+        { "kind": "new", "es": "**Muestrario** (Configuración › Apariencia): los componentes y animaciones de la aplicación en un solo lugar.", "en": "**Showcase** (Settings › Appearance): the app's components and animations in one place." },
+        { "kind": "improved", "es": "**Botones y cierres** más chicos y parejos.", "en": "**Buttons and close controls** are smaller and consistent." },
+        { "kind": "improved", "es": "**Descargas detenidas**: abrís la carpeta, elegís el ejecutable y la das por terminada.", "en": "**Stopped downloads**: open the folder, pick the executable and mark them as finished." }
+      ]
     },
     {
-      "version": "0.1.12",
-      "date": "2026-11-04",
-      "changes": {
-        "es": [
-          "**Inicio nuevo**: Game Access abre acá, con la bienvenida, tu cuenta, las novedades y ayuda y contacto.",
-          "**Modo niño**: cada chico con su propia cuenta de Windows, sus juegos, horarios y horas por día; el control parental se cuida con tu clave.",
-          "**Administrador de biblioteca**: una fila por juego con su registro y el avance de cada tarea (descarga, congelado, mover); verificá que un juego abre y reintentá lo que falló.",
-          "**Jugar más seguro**: antes de abrir un juego revisa Steam, las librerías que faltan y el driver de video, y lo arregla cuando puede.",
-          "**Juegos vinculados** (Steam o carpeta) con su comando de inicio editable; Jugar encuentra el juego en todas tus bibliotecas de Steam.",
-          "**Catálogo**: reseñas, etiquetas y juegos gratis de Steam, los juegos importantes de los últimos 10 años y lo destacado de la tienda arriba.",
-          "**Cuenta y contacto**: creá tu cuenta desde Inicio y escribinos desde Ayuda y contacto.",
-          "**Conectar IA** (Configuración › IA) y aviso si el antivirus revisa las carpetas de juegos.",
-          "**La tapa de apertura** muestra GAME ACCESS más grande, dibujado letra por letra; con **PLUS** el equipo lleva bordes y líneas doradas y la marca PLUS."
-        ],
-        "en": [
-          "**New Home**: Game Access opens here, with the welcome, your account, the news and help and contact.",
-          "**Kid mode**: each child gets their own Windows account, games, schedule and hours per day; parental control is guarded by your key.",
-          "**Library manager**: one row per game with its log and the progress of each task (download, freeze, move); check that a game starts and retry what failed.",
-          "**Safer play**: before a game starts it checks Steam, missing libraries and the video driver, and fixes them when it can.",
-          "**Linked games** (Steam or a folder) with an editable launch command; Play finds the game in every Steam library you have.",
-          "**Catalog**: Steam reviews, tags and free games, the important games of the last 10 years and the store's highlights on top.",
-          "**Account and contact**: create your account from Home and write to us from Help and contact.",
-          "**Connect AI** (Settings › AI) and a warning when the antivirus scans the games folders.",
-          "**The opening cover** shows GAME ACCESS larger, drawn letter by letter; with **PLUS** the device wears gold edges and lines and the PLUS mark."
-        ]
-      }
+      "version": "0.13.0", "date": "2026-12-07",
+      "summary": {
+        "es": "La colmena y el gráfico de afinidad se ven bien en la app instalada, la afinidad de un juego cuenta de verdad lo que te gusta y lo que jugaste, y el Perfil de gustos compara lo que buscás con lo que evitás.",
+        "en": "The hive and the affinity chart look right in the installed app, a game's affinity really counts what you like and what you played, and the Taste profile compares what you look for with what you avoid."
+      },
+      "changes": [
+        { "kind": "fixed", "es": "**Colmena y gráfico de afinidad**: en la app instalada los hexágonos y el gráfico se veían negros; ahora se ven como en el modo de desarrollo.", "en": "**Hive and affinity chart**: in the installed app the hexagons and the chart looked black; now they look as they do in development." },
+        { "kind": "improved", "es": "**Afinidad con un juego**: se calcula con la proporción de tus juegos favoritos que tocan cada tipo de juego (el género principal pesa más que los secundarios), no con un umbral que dejaba tus géneros favoritos en neutro.", "en": "**Affinity with a game**: it is worked out from the share of your liked games that touch each kind of game (the main genre weighs more than the side ones), not with a cut-off that left your favourite genres neutral." },
+        { "kind": "new", "es": "**Horas jugadas de Steam**: al sincronizar, cada cuenta de Steam vinculada trae las horas de cada juego; los juegos que jugaste muchas horas sin valorarlos cuentan como juegos que te gustan.", "en": "**Steam hours played**: when syncing, each linked Steam account brings the hours of each game; games you played for many hours without rating them count as games you like." },
+        { "kind": "improved", "es": "**Perfil de gustos**: los géneros que buscás y los que evitás se comparan entre sí (sí contra no, con porcentaje) y comparten escala; un solo juego que no te gusta ya no hace «evitado» a un género que tenés entre tus favoritos.", "en": "**Taste profile**: the genres you look for and the ones you avoid are compared with each other (yes against no, with a percentage) on one scale; a single game you dislike no longer makes a genre among your favourites an avoided one." },
+        { "kind": "fixed", "es": "**Descripción del juego**: ahora se lee en párrafos y los símbolos como & ya no salen codificados.", "en": "**Game description**: it now reads in paragraphs and symbols such as & no longer show encoded." },
+        { "kind": "improved", "es": "**Catálogo**: los géneros y las descripciones que faltaban se completan desde un conjunto de datos de Steam, con los géneros reales en lugar de los deducidos de las etiquetas.", "en": "**Catalog**: missing genres and descriptions are filled from a Steam data set, with the real genres instead of the ones deduced from tags." }
+      ]
+    },
+    {
+      "version": "0.8.0", "date": "2026-11-30",
+      "summary": {
+        "es": "Armá tu colección de carreras desde la aplicación y recorré la nueva página de Game Access.",
+        "en": "Build your racing collection inside the app and explore the new Game Access page."
+      },
+      "changes": [
+        { "kind": "new",
+          "es": "**Editor de la colección de carreras**: elegí la categoría y el juego de cada franja, usá las imágenes incluidas o las tuyas y armá el banner con capas, humo y parallax.",
+          "en": "**Racing collection editor**: pick the category and each stripe's game, use the bundled pictures or yours, and build the banner with layers, smoke and parallax." },
+        { "kind": "improved",
+          "es": "**Página de Game Access** en franjas diagonales: la que elegís se ensancha y muestra su contenido ahí mismo.",
+          "en": "**Game Access page** in diagonal stripes: the one you pick widens and shows its content right there." },
+        { "kind": "improved",
+          "es": "**Jugar** muestra solo los juegos instalados; el resto está en el administrador de biblioteca.",
+          "en": "**Play** shows installed games only; the rest are in the library manager." },
+        { "kind": "fixed",
+          "es": "**Descargas** vuelve a mostrar cada descarga por etapas, con su registro.",
+          "en": "**Downloads** shows each download by stages again, with its log." }
+      ]
+    },
+    {
+      "version": "0.7.0", "date": "2026-11-30",
+      "summary": {
+        "es": "Esta versión cambia la forma de moverte por Game Access: una barra lateral ordena todo en Jugar, Explorar, Administrar, Game Access y Configuración. Además llegan nuevas formas de ver tu biblioteca, colecciones a tu manera, el Perfil de gustos y una nueva página de Game Access, junto con arreglos de rendimiento.",
+        "en": "This version changes the way you move around Game Access: a side bar sorts everything into Play, Explore, Manage, Game Access and Settings. It also brings new ways to see your library, collections your way, the Taste profile and a new Game Access page, along with performance fixes."
+      },
+      "changes": [
+        { "kind": "new",
+          "es": "**Barra de navegación lateral**: cinco lugares con sus secciones, siempre a la vista.",
+          "en": "**Side navigation bar**: five places with their sections, always in sight." },
+        { "kind": "new",
+          "es": "**Vistas para jugar**: Grilla, Mazos y la nueva Colmena.",
+          "en": "**Ways to play**: Grid, Decks and the new Hive." },
+        { "kind": "new",
+          "es": "**Colecciones con barras diagonales**: banner propio, y una imagen, un color y un número por juego.",
+          "en": "**Diagonal-bar collections**: your own banner, plus an image, a colour and a number per game." },
+        { "kind": "new",
+          "es": "**Colecciones en domo**: una pared de carátulas sin fin; una colección puede traer un género entero.",
+          "en": "**Dome collections**: an endless wall of covers; a collection can bring a whole genre." },
+        { "kind": "new",
+          "es": "**Adornos animados**: armá el banner o el panel del costado con tus imágenes, texto y humo.",
+          "en": "**Animated art**: compose the banner or the side panel from your images, text and smoke." },
+        { "kind": "new",
+          "es": "**Perfil de gustos**: lo que te gusta a un lado y lo que no al otro, también con tus palabras, para afinar las sugerencias.",
+          "en": "**Taste profile**: what you like on one side and what you don't on the other, in your own words too, to tune the suggestions." },
+        { "kind": "new",
+          "es": "**Página de Game Access**: te da la bienvenida y reúne preguntas frecuentes, novedades, soporte, tu cuenta, tu suscripción y la ayuda.",
+          "en": "**Game Access page**: it welcomes you and gathers questions, news, support, your account, your subscription and help." },
+        { "kind": "new",
+          "es": "**Carátulas desde SteamGridDB** con tu propia clave.",
+          "en": "**Covers from SteamGridDB** with your own key." },
+        { "kind": "improved",
+          "es": "**Conectar la IA** abre tu navegador y listo, sin copiar claves; ahora funciona con OpenRouter.",
+          "en": "**Connecting the AI** opens your browser and that's it, with no keys to copy; it now runs on OpenRouter." },
+        { "kind": "improved",
+          "es": "**Inventario** como lista, con el detalle del juego elegido al lado.",
+          "en": "**Inventory** as a list, with the chosen game's detail beside it." },
+        { "kind": "improved",
+          "es": "**Espacio y compresión** rehecho: se abre sin medir los discos y la compresión tiene un único nivel.",
+          "en": "**Space and compression** rebuilt: it opens without measuring your disks and compression has a single level." },
+        { "kind": "improved",
+          "es": "**Ficha del juego** a ventana completa, con Co-Optimus y Relacionados en pestañas y la IA en un panel al costado.",
+          "en": "**The game card** fills the window, with Co-Optimus and Related in tabs and the AI in a side panel." },
+        { "kind": "improved",
+          "es": "**Configuración** ordenada por temas, con la ayuda al costado; lo que pide PLUS lo explica en un cartel chico, sin sacarte de la pantalla.",
+          "en": "**Settings** sorted by topic, with help on the side; what needs PLUS says so in a small dialog without taking you away." },
+        { "kind": "improved",
+          "es": "**Pantallas anchas**: el contenido se acomoda en monitores ultrawide y la ventana tiene un tamaño mínimo.",
+          "en": "**Wide screens**: content settles properly on ultrawide monitors and the window has a minimum size." },
+        { "kind": "fixed",
+          "es": "**Parpadeo en Jugar › Grilla** y zonas que quedaban sin dibujar: la app usa mucha menos memoria de video.",
+          "en": "**Flickering in Play › Grid** and areas left undrawn: the app uses far less video memory." },
+        { "kind": "fixed",
+          "es": "**La grilla del administrador de biblioteca** ya no deja la app sin responder.",
+          "en": "**The library manager grid** no longer leaves the app unresponsive." },
+        { "kind": "fixed",
+          "es": "**Al abrir** ya no se asoma por un instante la navegación anterior.",
+          "en": "**On start** the old navigation no longer shows for an instant." }
+      ]
+    },
+    {
+      "version": "0.5.0", "date": "2026-11-17",
+      "changes": [
+        { "kind": "fixed",
+          "es": "**Instalar un juego de Steam abre solo Steam**: si cancelás ahí, no queda una descarga colgada en Game Access.",
+          "en": "**Installing a Steam game opens only Steam**: cancel there and no stuck download is left in Game Access." },
+        { "kind": "fixed",
+          "es": "**Ordenar la grilla del gestor de biblioteca** ya no tilda la app cuando un juego tiene más de una carpeta.",
+          "en": "**Sorting the Library Manager grid** no longer freezes the app when a game has more than one folder." }
+      ]
+    },
+    {
+      "version": "0.4.0", "date": "2026-11-17",
+      "changes": [
+        { "kind": "improved",
+          "es": "**Ficha más clara**: el botón principal es Jugar o Instalar desde tu Steam; las descargas, la co-op y la IA quedan en la columna de la derecha.",
+          "en": "**A clearer game card**: the main button is Play or Install from your Steam; downloads, co-op and the AI sit in the right column." },
+        { "kind": "improved",
+          "es": "**Puntaje de Steam primero**, con el enlace a Metacritic; los modos de juego y si está en tu biblioteca, bajo el logo.",
+          "en": "**Steam score first**, with the Metacritic link; play modes and whether it is in your library, under the logo." },
+        { "kind": "improved",
+          "es": "**Descripción que se agranda** con la flecha, sin tapar el resto; la ficha se ve bien en pantallas ultrawide.",
+          "en": "**A description that grows** with the arrow, without covering the rest; the card looks right on ultrawide screens." },
+        { "kind": "fixed",
+          "es": "**Cerrar Game Access lo cierra del todo**: ya se puede volver a abrir enseguida, y los plugins se detienen al salir.",
+          "en": "**Closing Game Access closes it for good**: you can open it again right away, and plugins stop when you leave." }
+      ]
+    },
+    {
+      "version": "0.3.0", "date": "2026-11-17",
+      "changes": [
+        { "kind": "improved",
+          "es": "**Ficha de juego como expediente**: el arte del juego, su logo, el puntaje con una barra de color y los paneles de descripción, requisitos y detalles.",
+          "en": "**The game card as a file**: the game's art, its logo, the score with a coloured bar and panels for the description, requirements and details." },
+        { "kind": "new",
+          "es": "**Preguntarle a la IA** desde la ficha: juegos parecidos a este y si se parece a otros que jugaste.",
+          "en": "**Ask the AI** from the game card: games like this one, and whether it is like others you played." },
+        { "kind": "new",
+          "es": "**Capturas a pantalla completa** con un clic, igual que el tráiler.",
+          "en": "**Screenshots full screen** with one click, like the trailer." },
+        { "kind": "improved",
+          "es": "**Teclas nuevas** en la ficha, con más relieve.",
+          "en": "**New keys** on the game card, with more depth." }
+      ]
+    },
+    {
+      "version": "0.2.0", "date": "2026-11-16",
+      "changes": [
+        { "kind": "new",
+          "es": "**Mazos por género** en la librería: pasá el cursor y ves la lista de juegos de cada mazo.",
+          "en": "**Genre decks** in the library: hover one to see the list of its games." },
+        { "kind": "new",
+          "es": "**Panel de Actividad** plegable, con lo que la app está haciendo en este momento.",
+          "en": "**Activity panel** that folds away and shows what the app is doing right now." },
+        { "kind": "improved",
+          "es": "**Ficha de juego** nueva, con un solo lugar para decidir de dónde descargar.",
+          "en": "**New game card**, with one place to decide where to download from." },
+        { "kind": "improved",
+          "es": "**Marca de tu plan** a la vista y avisos más claros cuando falla un link de Steam.",
+          "en": "**Your plan's badge** in sight and clearer notices when a Steam link fails." }
+      ]
+    },
+    {
+      "version": "0.1.13", "date": "2026-11-05",
+      "changes": [
+        { "kind": "new",
+          "es": "**Tu perfil para la IA** (Configuración › IA): juegos que te gustan, géneros, cómo jugás y lo que buscás o evitás.",
+          "en": "**Your AI profile** (Settings › AI): the games you like, genres, how you play and what you look for or avoid." },
+        { "kind": "new",
+          "es": "**Búsqueda con IA** (PLUS): pedí en tus palabras y cada juego llega con el motivo al lado.",
+          "en": "**AI search** (PLUS): ask in your own words and each game comes with its reason beside it." },
+        { "kind": "improved",
+          "es": "**Conectar IA** más simple: abre tu navegador y una ventana chica con los pasos.",
+          "en": "**Simpler Connect AI**: it opens your browser and a small window with the steps." },
+        { "kind": "improved",
+          "es": "**Géneros ordenados**: una sola lista, en tu idioma, sin repetidos.",
+          "en": "**Tidy genres**: one list, in your language, with no repeats." },
+        { "kind": "improved",
+          "es": "**Abre más rápido**: las novedades del catálogo se buscan en Actividad y podés usar la app mientras tanto.",
+          "en": "**Opens faster**: catalog news are checked in Activity and you can use the app meanwhile." },
+        { "kind": "improved",
+          "es": "**Una sola pestaña de Plugins** y **Actualizar juegos** ahora está en la pantalla de Juegos.",
+          "en": "**One Plugins tab**, and **Update games** is now on the Games screen." },
+        { "kind": "new",
+          "es": "**Botón Xbox del mando**: podés hacer que abra Game Access en lugar de Steam.",
+          "en": "**Xbox controller button**: you can make it open Game Access instead of Steam." },
+        { "kind": "new",
+          "es": "**Accesos directos con el icono de cada juego**, también los que ya tenías en el escritorio.",
+          "en": "**Desktop links with each game's icon**, including the ones you already had." },
+        { "kind": "fixed",
+          "es": "**Juegos más seguros**: los pasos automáticos ya no borran lo que tenías en el disco.",
+          "en": "**Safer games**: automatic steps no longer delete what you already had on disk." }
+      ]
+    },
+    {
+      "version": "0.1.12", "date": "2026-11-04",
+      "changes": [
+        { "kind": "new",
+          "es": "**Inicio nuevo**: Game Access abre acá, con la bienvenida, tu cuenta, las novedades y ayuda y contacto.",
+          "en": "**New Home**: Game Access opens here, with the welcome, your account, the news and help and contact." },
+        { "kind": "new",
+          "es": "**Modo niño**: cada chico con su propia cuenta de Windows, sus juegos, horarios y horas por día; el control parental se cuida con tu clave.",
+          "en": "**Kid mode**: each child gets their own Windows account, games, schedule and hours per day; parental control is guarded by your key." },
+        { "kind": "new",
+          "es": "**Administrador de biblioteca**: una fila por juego con su registro y el avance de cada tarea (descarga, compresión, mover); verificá que un juego abre y reintentá lo que falló.",
+          "en": "**Library manager**: one row per game with its log and the progress of each task (download, compression, move); check that a game starts and retry what failed." },
+        { "kind": "improved",
+          "es": "**Jugar más seguro**: antes de abrir un juego revisa Steam, las librerías que faltan y el driver de video, y lo arregla cuando puede.",
+          "en": "**Safer play**: before a game starts it checks Steam, missing libraries and the video driver, and fixes them when it can." },
+        { "kind": "improved",
+          "es": "**Juegos vinculados** (Steam o carpeta) con su comando de inicio editable; Jugar encuentra el juego en todas tus bibliotecas de Steam.",
+          "en": "**Linked games** (Steam or a folder) with an editable launch command; Play finds the game in every Steam library you have." },
+        { "kind": "improved",
+          "es": "**Catálogo**: reseñas, etiquetas y juegos gratis de Steam, los juegos importantes de los últimos 10 años y lo destacado de la tienda arriba.",
+          "en": "**Catalog**: Steam reviews, tags and free games, the important games of the last 10 years and the store's highlights on top." },
+        { "kind": "new",
+          "es": "**Cuenta y contacto**: creá tu cuenta desde Inicio y escribinos desde Ayuda y contacto.",
+          "en": "**Account and contact**: create your account from Home and write to us from Help and contact." },
+        { "kind": "new",
+          "es": "**Conectar IA** (Configuración › IA) y aviso si el antivirus revisa las carpetas de juegos.",
+          "en": "**Connect AI** (Settings › AI) and a warning when the antivirus scans the games folders." },
+        { "kind": "improved",
+          "es": "**La tapa de apertura** muestra GAME ACCESS más grande, dibujado letra por letra; con **PLUS** el equipo lleva bordes y líneas doradas y la marca PLUS.",
+          "en": "**The opening cover** shows GAME ACCESS larger, drawn letter by letter; with **PLUS** the device wears gold edges and lines and the PLUS mark." }
+      ]
     }
   ]
 }

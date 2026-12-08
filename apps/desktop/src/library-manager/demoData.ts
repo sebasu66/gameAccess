@@ -9,6 +9,85 @@ const row = (app_id: number, name: string, size: number, extra: Partial<LibraryG
 const legacy = (extra: Partial<LibraryGame> = {}) => ({ state: "legacy", standard: false, warning: "Carpeta con formato anterior: no tiene estado en el nombre.", issues: [
   { code: "no_status", message: "Carpeta con formato anterior: no tiene estado en el nombre." }, { code: "no_log", message: "No tiene registro de historial." }], ...extra });
 
+
+/**
+ * Una biblioteca que pese (Seba, 2026-11-28): con una veintena de carpetas ninguna pantalla de Jugar se mide —los
+ * mazos no llegaban a tener cuerpo y la colmena entraba de una—. Estos son juegos sanos, instalados y sin nada que
+ * reparar, que es como está la mayor parte de una biblioteca de verdad; los casos raros de arriba (carpetas
+ * viejas, descargas a medias, errores) son los que valen para el Manager y quedan como estaban.
+ *
+ * Los géneros no están acá: salen del catálogo de muestra por app id (devDemo/uiDemo.ts), y ahí el reparto es a
+ * propósito disparejo, para ver el mazo de veintipico al lado del de uno solo.
+ */
+const PLAIN: Array<[number, string, number]> = [
+  [271590, "Grand Theft Auto V", 95],
+  [374320, "DARK SOULS III", 25],
+  [582010, "Monster Hunter: World", 48],
+  [601150, "Devil May Cry 5", 35],
+  [1627720, "Lies of P", 55],
+  [2050650, "Resident Evil 4", 67],
+  [1196590, "Resident Evil Village", 48],
+  [1817070, "Marvel's Spider-Man Remastered", 75],
+  [1888930, "The Last of Us Part I", 79],
+  [2358720, "Black Myth: Wukong", 130],
+  [524220, "NieR:Automata", 48],
+  [1172380, "STAR WARS Jedi: Fallen Order", 55],
+  [1774580, "STAR WARS Jedi: Survivor", 147],
+  [381210, "Dead by Daylight", 50],
+  [1659040, "Hi-Fi RUSH", 25],
+  [268910, "Cuphead", 4],
+  [1151640, "Horizon Zero Dawn", 70],
+  [252490, "Rust", 25],
+  [1623730, "Palworld", 40],
+  [870780, "Control", 42],
+  [814380, "Sekiro: Shadows Die Twice", 25],
+  [2215430, "Ghost of Tsushima", 75],
+  [1091500, "Cyberpunk 2077", 70],
+  [489830, "The Elder Scrolls V: Skyrim Special Edition", 12],
+  [377160, "Fallout 4", 35],
+  [22380, "Fallout: New Vegas", 10],
+  [1716740, "Starfield", 125],
+  [1030300, "Hogwarts Legacy", 85],
+  [238960, "Path of Exile", 40],
+  [219990, "Grim Dawn", 12],
+  [1086940, "Baldur's Gate 3", 122],
+  [1903340, "Clair Obscur: Expedition 33", 55],
+  [730, "Counter-Strike 2", 37],
+  [1172470, "Apex Legends", 75],
+  [359550, "Tom Clancy's Rainbow Six Siege", 61],
+  [220, "Half-Life 2", 8],
+  [1144200, "Ready or Not", 60],
+  [1237970, "Titanfall 2", 45],
+  [553850, "HELLDIVERS 2", 60],
+  [1332010, "Stray", 10],
+  [1172620, "Sea of Thieves", 60],
+  [526870, "Satisfactory", 15],
+  [1850570, "DEATH STRANDING", 65],
+  [294100, "RimWorld", 1.2],
+  [427520, "Factorio", 2.1],
+  [255710, "Cities: Skylines", 10],
+  [1222670, "The Sims 4", 35],
+  [108600, "Project Zomboid", 5],
+  [400, "Portal", 3],
+  [753640, "Outer Wilds", 10],
+  [736260, "Baba Is You", 0.3],
+  [210970, "The Witness", 4],
+  [289070, "Sid Meier's Civilization VI", 15],
+  [281990, "Stellaris", 12],
+  [394360, "Hearts of Iron IV", 5],
+  [1966720, "Lethal Company", 1.1],
+  [739630, "Phasmophobia", 14],
+  [1551360, "Forza Horizon 5", 115],
+  [244210, "Assetto Corsa", 25],
+  [252950, "Rocket League", 22],
+];
+
+/** Las horas jugadas y la última vez salen del app id, para que no cambien entre recargas. */
+const plain = ([app_id, name, gb]: (typeof PLAIN)[number]): LibraryGame => row(app_id, name, gb, {
+  plays: app_id % 23,
+  last_played: app_id % 3 ? new Date(Date.now() - (app_id % 211) * 86_400_000).toISOString().slice(0, 19).replace("T", " ") : "",
+});
+
 export const demoGames: LibraryGame[] = [
   row(1577120, "The Quarry", 91.6, legacy()),
   row(1664220, "TRAIL OUT", 26.2, legacy({ installed: false, issues: [{ code: "setup", message: "Falta ejecutar el instalador (setup_trail_out.exe)." }, { code: "no_status", message: "Carpeta con formato anterior." }], warning: "Falta ejecutar el instalador (setup_trail_out.exe)." })),
@@ -40,6 +119,7 @@ export const demoGames: LibraryGame[] = [
   // The game is in the folder, but its last download got a 403: "Retry" processes the folder as it is.
   row(233720, "Surgeon_Simulator", 1.3, { state: "ERROR", standard: false, installed: false, unfinished: true, stalled: true, resume_step: "download", error: "403 Client Error: Forbidden", issues: [{ code: "error", message: "403 Client Error: Forbidden" }] }),
   row(1942280, "Brotato", 0.4, { state: "downloading", installed: false, transfer_bytes: 0.2 * GB, transfer_active: true }),
+  ...PLAIN.map(plain),
 ];
 
 const day = (offset: number) => new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);

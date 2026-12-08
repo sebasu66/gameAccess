@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isManagedBySmoke, isTopSmokeSurface } from "./components/ga/smokeStage";
 
 export function focusableDialogElements(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(
@@ -18,6 +19,11 @@ export function nextDialogFocusIndex(current: number, count: number, backwards: 
 
 export function useDialogFocus(onEscape: () => void) {
   const dialogRef = useRef<HTMLElement>(null);
+  // The focus goes back to where it was when the dialog closes (once, not on every re-render).
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    return () => { if (before && before.isConnected) before.focus?.({ preventScroll: true }); };
+  }, []);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -46,7 +52,8 @@ export function useDialogFocus(onEscape: () => void) {
       if (event.key !== "Escape" || event.repeat || event.defaultPrevented) return;
       if (event.target instanceof Node && dialog.contains(event.target)) return;
       const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
-      if (open[open.length - 1] !== dialog) return;
+      // Only the dialog on top of the smoke closes: the stack knows who that is, the page order is the fallback.
+      if (isManagedBySmoke(dialog) ? !isTopSmokeSurface(dialog) : open[open.length - 1] !== dialog) return;
       event.preventDefault();
       onEscape();
     };

@@ -5,6 +5,7 @@
  * and Game Access never sees the password. Removing an account asks the player first.
  */
 import { translate } from "../i18n";
+import { importSteamWishlist } from "../steamWishlist";
 import { linkSteamAccount, removeSteamAccount, steamStatus, syncSteamLibrary } from "../steamLibrary";
 import type { CatalogGame } from "../types";
 import { askPlayer, logAction } from "./confirm";
@@ -54,6 +55,16 @@ export const accountTools: McpTool[] = [
       linking = linkSteamAccount().finally(() => { linking = null; });
       logAction(translate("acctSteamLink"));
       return { started: true, say: "Steam's sign-in page opened in the player's browser: they sign in there with the account to link. Then accounts_list shows it." };
+    },
+  },
+  {
+    name: "import_steam_wishlist",
+    title: "Import the Steam wishlist",
+    description: "Reads the wishlists of the linked Steam accounts and puts those games on the player's liked list (their taste profile). Games the player already rated keep their thumb. Steam's followed games cannot be read. Wishlists must be public on Steam; an empty one is reported in `empty`.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: false },
+    run: async () => {
+      try { return await importSteamWishlist(); } catch (error) { throw new ToolError(error instanceof Error && error.message === "no_steam_accounts" ? "No Steam account is linked: link_account first." : "Steam's wishlist could not be read right now."); }
     },
   },
   {

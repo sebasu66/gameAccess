@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import "./game-art.css";
 import { artworkChain, artworkMonogram, isUsableArtwork, markArtworkBroken, portraitCandidates, rememberArtwork, wideCandidates, type ArtKind } from "./gameArtwork";
+import OwnArt from "./gameImages";
 import { isPortraitArtwork } from "./libraryArtwork";
 import { cachedLibraryCover, forgetLibraryCover, resolveLibraryCover, type ArtworkSize } from "./libraryCoverResolver";
 import type { CatalogGame } from "./types";
@@ -77,7 +78,9 @@ export function useWideArtwork(game: WideGame, prefer: Array<string | null | und
  * broken image.
  */
 export function GameThumb({ appId, image, className, fallback = null }: { appId?: number | null; image?: string | null; className?: string; fallback?: ReactNode }) {
-  return <ThumbBody key={`${appId ?? ""}:${image ?? ""}`} appId={appId ?? null} image={image ?? null} className={className} fallback={fallback} />;
+  const steam = <ThumbBody key={`${appId ?? ""}:${image ?? ""}`} appId={appId ?? null} image={image ?? null} className={className} fallback={fallback} />;
+  // The player's own cover first (gameCard.ts).
+  return appId ? <OwnArt game={{ app_id: appId }} slot="cover" className={className} fallback={steam} /> : steam;
 }
 
 function ThumbBody({ appId, image, className, fallback }: { appId: number | null; image: string | null; className?: string; fallback: ReactNode }) {
@@ -96,9 +99,13 @@ export function ArtworkFallback({ name, compact, className }: { name: string; co
   </span>;
 }
 
-/** A wide picture for landscape grids (library manager, kid mode, bento wide cards) with its own repair chain. */
-export function GameWideArt({ game, className, compact, lazy = true, prefer }: { game: WideGame; className?: string; compact?: boolean; lazy?: boolean; prefer?: Array<string | null | undefined> }) {
-  return <WideArtBody key={game.app_id ?? game.name} game={game} className={className} compact={compact} lazy={lazy} prefer={prefer} />;
+/**
+ * A wide picture for landscape grids (library manager, kid mode, bento wide cards) with its own repair chain. The one the
+ * player chose for that shape (gameCard.ts) goes first: `slot` says which, the horizontal one or the banner.
+ */
+export function GameWideArt({ game, className, compact, lazy = true, prefer, slot = "header" }: { game: WideGame & { id?: number }; className?: string; compact?: boolean; lazy?: boolean; prefer?: Array<string | null | undefined>; slot?: "header" | "banner" }) {
+  return <OwnArt game={game} slot={slot} className={className} lazy={lazy}
+    fallback={<WideArtBody key={game.app_id ?? game.name} game={game} className={className} compact={compact} lazy={lazy} prefer={prefer} />} />;
 }
 
 function WideArtBody({ game, className, compact, lazy, prefer }: { game: WideGame; className?: string; compact?: boolean; lazy: boolean; prefer?: Array<string | null | undefined> }) {

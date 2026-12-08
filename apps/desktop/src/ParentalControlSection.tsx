@@ -1,12 +1,17 @@
 import { useState, useSyncExternalStore } from "react";
 import { KeyRound, Lock, ShieldCheck } from "lucide-react";
-import { checkParentalPassword, getParentalState, isParentalLocked, ParentalError, saveParentalPolicy, subscribeParentalPolicy, type ParentalLevel, type ParentalPolicy } from "./parentalControl";
+import { checkParentalPassword, getParentalPolicy, getParentalState, isParentalLocked, ParentalError, saveParentalPolicy, subscribeParentalPolicy, type ParentalLevel, type ParentalPolicy } from "./parentalControl";
 import { useI18n } from "./i18n";
 import { GaButton } from "./components/ga/Buttons";
 
 /** Reactive view of the enforced state, for any panel that must reflect it. */
 export function useParentalLocked(): boolean {
   return useSyncExternalStore(subscribeParentalPolicy, isParentalLocked, () => false);
+}
+
+/** The policy that is enforced now (nothing without PLUS), for what the player sees: the shelves and the library. */
+export function useEffectiveParentalPolicy(): ParentalPolicy {
+  return useSyncExternalStore(subscribeParentalPolicy, getParentalPolicy, getParentalPolicy);
 }
 
 /** Reactive view of the whole state (policy and password), so edits re-render the controls. */

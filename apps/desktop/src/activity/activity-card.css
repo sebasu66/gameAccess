@@ -1,0 +1,112 @@
+/*
+ * La tarjeta de un aviso (ActivityCard.tsx). Acá solo la grilla y el espacio; el vidrio, el borde y la letra son
+ * los de una tarjeta, y las medidas salen de `templates/base.css`.
+ *
+ * **La grilla ordena pero no se ve** (Seba, 2026-11-27): dos columnas —el estado y el contenido— y las filas que
+ * hagan falta. Lo que separa son los huecos de la grilla, nunca un margen puesto a mano, así que no hay forma de
+ * que algo quede pegado o encimado por más largo que sea el texto.
+ *
+ *   ┌────────┬────────────────────────────┐
+ *   │        │ qué pasa            hora ✕ │
+ *   │ estado ├────────────────────────────┤
+ *   │        │ el texto                   │
+ *   │        ├────────────────────────────┤
+ *   │        │ la imagen ancha del juego  │
+ *   │        ├────────────────────────────┤
+ *   │        │ los botones                │
+ *   └────────┴────────────────────────────┘
+ */
+.ga-note {
+  display: grid; width: 100%; box-sizing: border-box;
+  grid-template-columns: var(--ga-note-state-col) minmax(0, 1fr);
+  column-gap: var(--ga-note-gap);
+  position: relative; padding: var(--ga-note-pad); border-radius: var(--ga-card-radius);
+  /* Vidrio: el fondo se ve a través, desenfocado, y la tarjeta deja apenas una sombra detrás. */
+  background: var(--ga-note-bg); backdrop-filter: var(--ga-note-glass); -webkit-backdrop-filter: var(--ga-note-glass);
+  box-shadow: var(--ga-note-shadow);
+}
+/* El borde es un hilo de un píxel pintado con un degradé, no un color plano: la luz le pega en la esquina de
+   abajo y se apaga hacia los costados. Se hace con el relleno recortado —la técnica de las demás piezas de
+   vidrio (big-picture-browse.css)—, porque un borde de CSS no acepta degradé con esquinas redondeadas. */
+.ga-note::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  padding: var(--ga-note-ring-w); border-radius: inherit; background: var(--ga-note-ring);
+  -webkit-mask: linear-gradient(var(--ga-hive-mask-ink) 0 0) content-box, linear-gradient(var(--ga-hive-mask-ink) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--ga-hive-mask-ink) 0 0) content-box, linear-gradient(var(--ga-hive-mask-ink) 0 0);
+  mask-composite: exclude;
+}
+/*
+ * Las filas van adentro de la segunda columna y no en la grilla de afuera. Si estuvieran afuera, **el círculo del
+ * estado marcaría el alto de la primera fila** —mide más que el título— y quedaría un hueco debajo del título que
+ * parece margen de más; que es justo lo que Seba vio (2026-11-28).
+ */
+.ga-note-body { grid-column: 2; display: grid; row-gap: var(--ga-note-row-gap); min-width: 0; }
+
+/* El estado: un círculo liso del color de lo que pasó, con el símbolo blanco en el medio. Ocupa el alto entero de
+   la tarjeta y queda arriba, así no se mueve cuando el texto crece. */
+.ga-note-state {
+  grid-column: 1; justify-self: center; align-self: start;
+  display: grid; place-items: center;
+  width: var(--ga-note-state); height: var(--ga-note-state); border-radius: 50%;
+  background: var(--ga-note-ink); color: var(--ga-white);
+  /* Sin esto el símbolo queda un pelo abajo: lo corre la línea de texto del contenedor. */
+  line-height: 0;
+}
+.ga-note-state svg { display: block; }
+.ga-note-spin { animation: ga-note-spin var(--ga-note-spin-time) linear infinite; }
+@keyframes ga-note-spin { to { transform: rotate(360deg); } }
+
+/* Cada tipo tiene su color, y es el mismo en el círculo y en el borde de la tarjeta. */
+.ga-note { --ga-note-ink: var(--ga-muted); }
+.ga-note[data-tone="error"] { --ga-note-ink: var(--ga-nav-bad); }
+.ga-note[data-tone="warning"] { --ga-note-ink: var(--ga-accent); }
+.ga-note[data-tone="done"] { --ga-note-ink: var(--ga-nav-ok); }
+.ga-note[data-running] { --ga-note-ink: var(--ga-mode-acc); }
+/* Un error se nota también en el hilo: su luz toma el color de lo que pasó. */
+.ga-note[data-tone="error"]::before { background: var(--ga-note-ring), var(--ga-nav-bad); }
+
+/*
+ * Primera fila: qué está pasando, la hora y el aspa, **centrados entre sí**. Antes iban por la base del texto y
+ * el aspa, que es más alta, estiraba la fila hacia abajo: el título quedaba pegado arriba y parecía que sobraba
+ * aire contra el texto de abajo (Seba, 2026-11-28).
+ */
+.ga-note-head { display: flex; align-items: center; gap: var(--ga-space-1); padding-block: var(--ga-note-air); }
+.ga-note-head b {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ga-white); font: 700 var(--ga-note-title)/1.15 var(--ga-text-family);
+}
+.ga-note-head time { flex: none; color: var(--ga-muted); font: 500 var(--ga-note-time)/1.15 var(--ga-text-family); }
+button.ga-close.is-small.ga-note-close { margin-right: calc(-1 * var(--ga-space-1)); opacity: var(--ga-note-close-rest); transition: opacity var(--ga-hive-time), color var(--ga-hive-time); }
+.ga-note:hover .ga-note-close, .ga-note-close:focus-visible { opacity: 1; }
+
+/*
+ * El texto: en la pila de arriba a la derecha, **tres renglones y puntos suspensivos**, porque un aviso que pasa
+ * solo se lee de un vistazo; lo que no entra se lee entero en el centro de la campanita. Antes el texto largo se
+ * cortaba y no había dónde terminar de leerlo (Seba, 2026-11-28).
+ */
+.ga-note-text {
+  /* Las dos primeras filas respiran un poco arriba y abajo; la imagen y los botones no lo necesitan. */
+  padding-block: var(--ga-note-air);
+  color: var(--ga-text-ink); font: 400 var(--ga-note-text)/1.45 var(--ga-text-family);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ga-note-lines); overflow: hidden;
+  /* Una palabra larguísima (una ruta, un nombre de archivo) se parte antes que salirse de la tarjeta. */
+  overflow-wrap: anywhere;
+}
+
+/*
+ * La imagen del juego es **la más ancha que publica Steam** (`library_hero.jpg`, 1920 × 620). La caja toma esa
+ * misma proporción: con un alto fijo se recortaba arriba y abajo y por eso se veía deformada (Seba, 2026-11-28).
+ */
+.ga-note-art { display: block; aspect-ratio: var(--ga-note-art-ratio); border-radius: var(--ga-radius-m); overflow: hidden; background: var(--ga-field-bg); }
+.ga-note-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.ga-note-actions { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
+.ga-note-action {
+  height: var(--ga-hive-chip-h); padding: 0 var(--ga-hive-chip-pad); cursor: pointer;
+  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-hive-chip-radius);
+  background: transparent; color: var(--ga-white); font: var(--ga-label-font);
+}
+.ga-note-action.is-main { background: var(--ga-accent); border-color: var(--ga-accent); color: var(--ga-accent-ink); }
+.ga-note-action:hover, .ga-note-action:focus-visible { border-color: var(--ga-accent); outline: none; }
+.ga-note-action.is-main.is-danger { background: var(--ga-nav-bad); border-color: var(--ga-nav-bad); color: var(--ga-white); }

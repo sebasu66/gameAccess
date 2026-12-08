@@ -1,4 +1,4 @@
-import { Snowflake } from "lucide-react";
+import { Archive } from "lucide-react";
 import type { LibraryGame } from "../catalog/DigitalProcessManager";
 import type { LibraryCopy } from "./copy";
 import { formatBytes } from "./format";
@@ -14,7 +14,7 @@ export function SizeCell({ game, largest, c }: { game: LibraryGame; largest: num
     <div className="lm-size" data-frozen={frozen ? game.frozen : undefined}>
       <span className="lm-size-figures">
         {frozen ? <>
-          <span className="lm-frozen-size" title={c.frozenSize}><Snowflake aria-hidden="true" />{formatBytes(stored)}</span>
+          <span className="lm-frozen-size" title={c.frozenSize}><Archive aria-hidden="true" />{formatBytes(stored)}</span>
           <span className="lm-unfrozen-size" title={c.unfrozenSize}>{formatBytes(original)}</span>
         </> : <span>{value ? formatBytes(value) : "—"}</span>}
       </span>

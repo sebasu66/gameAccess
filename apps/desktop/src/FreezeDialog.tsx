@@ -18,7 +18,7 @@ export default function FreezeDialog({ game, mode, onClose }: { game: CatalogGam
   useEffect(() => {
     const appId = game.app_id ?? game.id;
     if (freezeJob(appId)) { openFreezeConsole(appId); close.current(); return; }
-    const copy = { freeze: ["freezeBody", "freezeMenu"], deep: ["deepFreezeBody", "deepFreezeMenu"], thaw: ["thawBody", "thawMenu"] } as const;
+    const copy = { freeze: ["freezeBody", "freezeMenu"], deep: ["freezeBody", "freezeMenu"], thaw: ["thawBody", "thawMenu"] } as const;
     void confirmNotice({
       game: noticeGame(game), title: freezeTitle(mode, game.name), text: translate(copy[mode][0]),
       confirmLabel: translate(copy[mode][1]), cancelLabel: translate("noticeCancel"), kind: "frost",

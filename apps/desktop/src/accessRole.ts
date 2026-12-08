@@ -3,9 +3,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { hasTauriRuntime } from "./native";
 
 /**
- * The parent's key (admin_key.rs) protects only the parental control screen (vault/Modo niño.md, 2026-10-31): Game
- * Access opens without it and everything else is used freely (the child has a Windows account of its own). Opening
- * parental control once kid mode is set up asks for it in a dialog with the gate's field (ParentKeyDialog.tsx).
+ * The parent's key (admin_key.rs) is the one password of parental control (Seba, 2026-12-05). Parental control is all PLUS
+ * (the child's account with its time limits, and the adult-games filter) and is on once PLUS and a key exist. From then on
+ * Game Access opens only with the key (ParentGate.tsx); the child enters, without a key, only through their own Windows
+ * account, where the games can be played but the parental control page, Settings and the library manager stay shut.
  */
 export interface AdminKeyState { enabled: boolean; length: number }
 
@@ -16,11 +17,29 @@ let asking: Array<(ok: boolean) => void> | null = null;
 let plusLapsed = false;
 /** Days left of the grace given while PLUS could not be checked (the server unreachable); null when there is none running. */
 let plusGraceDays: number | null = null;
+/** The parent typed the key in this run of the app: the restricted places are open until they lock again. */
+let parentIn = false;
+/** This run is the child's own Windows account: it enters with no key and stays restricted (kid_mode.rs). */
+let childSession = false;
 const listeners = new Set<() => void>();
 const emit = () => { for (const listener of listeners) listener(); };
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
 export const isPlusLapsed = () => plusLapsed;
+/** Parental control is on: a key exists and PLUS runs (with PLUS ended it is dormant, as everything about the children). */
+export const parentalControlOn = () => key.enabled && !plusLapsed;
+/** Whoever has the app now may only play: control is on and the parent has not typed the key in this run. */
+export const isRestricted = () => parentalControlOn() && !parentIn;
+export const useRestricted = (): boolean => useSyncExternalStore(subscribe, isRestricted, isRestricted);
+export const isChildSession = () => childSession;
+export function setChildSession(next: boolean) { if (childSession !== next) { childSession = next; emit(); } }
+/** Parental control is on and this is not the child's account: the app opens only with the parent's key (ParentGate.tsx). */
+export const needsParentKey = () => parentalControlOn() && !parentIn && !childSession;
+export const useNeedsParentKey = (): boolean => useSyncExternalStore(subscribe, needsParentKey, needsParentKey);
+/** The parent who has just set the key is in (the dialog is not asked for what they just did). */
+export function enterAsParent() { if (!parentIn) { parentIn = true; emit(); } }
+/** The parent locks again (the key is asked for the next time). */
+export function lockAsParent() { if (parentIn) { parentIn = false; emit(); } }
 export const getPlusGraceDays = () => plusGraceDays;
 export const usePlusGraceDays = (): number | null => useSyncExternalStore(subscribe, getPlusGraceDays, getPlusGraceDays);
 export function setPlusGraceDays(days: number | null) {
@@ -70,7 +89,7 @@ export async function checkAdminKey(attempt: string): Promise<boolean> {
  * this waits: true once the key is typed, false when the dialog is closed.
  */
 export function requestParentKey(): Promise<boolean> {
-  if (!key.enabled || plusLapsed) return Promise.resolve(true);
+  if (!key.enabled || plusLapsed || parentIn) return Promise.resolve(true);
   return new Promise(resolve => {
     if (asking) asking.push(resolve);
     else { asking = [resolve]; emit(); }
@@ -81,12 +100,13 @@ export function requestParentKey(): Promise<boolean> {
 export function settleKeyRequest(ok: boolean) {
   const waiting = asking ?? [];
   asking = null;
+  if (ok) parentIn = true;
   emit();
   for (const resolve of waiting) resolve(ok);
 }
 
 export function resetAccessRoleForTests() {
-  key = { enabled: false, length: 0 }; asking = null; plusLapsed = false; plusGraceDays = null; emit();
+  key = { enabled: false, length: 0 }; asking = null; parentIn = false; plusLapsed = false; plusGraceDays = null; emit();
 }
 
 /** Dev only: `gaKeyDemo()` in the browser console opens the key dialog with the example key (perro). */

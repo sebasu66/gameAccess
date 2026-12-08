@@ -27,6 +27,10 @@ pub struct AdminKeyState {
     pub length: usize,
 }
 
+/// Whether a parent's key is set. It is the one password of parental control (Seba, 2026-12-05): it no longer waits for a
+/// child's account (parental control is PLUS and can be only the adult-games filter).
+pub fn is_set() -> bool { store_path().ok().and_then(|path| read_at(&path).ok()).is_some_and(|stored| stored.word.is_some()) }
+
 fn store_path() -> Result<PathBuf, String> {
     let base = env::var_os("LOCALAPPDATA").ok_or("Windows application data is unavailable")?;
     Ok(PathBuf::from(base).join("GameAccess").join("parental").join("admin-key.dpapi"))
@@ -97,7 +101,7 @@ fn clear_at(path: &Path, current: Option<&str>, set_up: bool) -> Result<(), Stri
 // DPAPI runs off the window's thread, like the parental control's commands.
 #[tauri::command]
 pub async fn admin_key_state() -> Result<AdminKeyState, String> {
-    tauri::async_runtime::spawn_blocking(|| state_at(&store_path()?, crate::kid_mode::kid_mode_set_up())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(|| state_at(&store_path()?, true)).await.map_err(|e| e.to_string())?
 }
 
 /// Whether what was typed is the password. There is no limit on tries: the field asks on every change once the length fits.
@@ -108,12 +112,12 @@ pub async fn admin_key_check(attempt: String) -> Result<bool, String> {
 
 #[tauri::command]
 pub async fn admin_key_set(word: String, current: Option<String>) -> Result<AdminKeyState, String> {
-    tauri::async_runtime::spawn_blocking(move || set_at(&store_path()?, &word, current.as_deref(), crate::kid_mode::kid_mode_set_up())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || set_at(&store_path()?, &word, current.as_deref(), true)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn admin_key_clear(current: Option<String>) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || clear_at(&store_path()?, current.as_deref(), crate::kid_mode::kid_mode_set_up())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || clear_at(&store_path()?, current.as_deref(), true)).await.map_err(|e| e.to_string())?
 }
 
 /// The password, for the parent's key tab: shown only while its eye is held pressed. That tab is reachable only as

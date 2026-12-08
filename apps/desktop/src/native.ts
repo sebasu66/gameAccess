@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { InstalledGameStatus } from "./catalog/InstalledGameStatus";
 import { narrate } from "./narrationLog";
 import { getSteamStoreLanguage } from "./i18n";
+import { openWebPage } from "./externalLinks";
 export const hasTauriRuntime = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const LOCAL_BRIDGE = (import.meta.env.VITE_GAMEACCESS_LOCAL_BRIDGE ?? "http://127.0.0.1:1431").replace(/\/$/, "");
 
@@ -97,7 +98,7 @@ export async function openSteamRun(appId: number): Promise<void> {
 export async function openSteamStore(appId: number): Promise<void> {
   if (!appId) throw new Error("Steam AppID inválido.");
   if (hasTauriRuntime()) await invoke("open_steam_store", {appId});
-  else window.open(`https://store.steampowered.com/app/${appId}/`, "_blank", "noopener,noreferrer");
+  else await openWebPage(`https://store.steampowered.com/app/${appId}/`);
 }
 export async function openSteamClientInstall(appId: number): Promise<void> {
   if (hasTauriRuntime()) await invoke("open_steam_install", {appId});

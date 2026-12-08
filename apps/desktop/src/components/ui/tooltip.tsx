@@ -9,7 +9,7 @@ export const TooltipTrigger = TooltipPrimitive.Trigger;
 export const TooltipContent = React.forwardRef<React.ElementRef<typeof TooltipPrimitive.Content>, React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>>(
   ({ className, sideOffset = 6, ...props }, ref) => (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content ref={ref} sideOffset={sideOffset} className={cn("z-[1200] max-w-xs rounded-md border border-border bg-card px-3 py-1.5 font-sans text-xs text-foreground shadow-lg animate-in fade-in-0 zoom-in-95", className)} {...props} />
+      <TooltipPrimitive.Content ref={ref} sideOffset={sideOffset} className={cn("z-[calc(var(--ga-smoke-layer)+100)] max-w-xs rounded-md border border-border bg-card px-3 py-1.5 font-sans text-xs text-foreground shadow-lg animate-in fade-in-0 zoom-in-95", className)} {...props} />
     </TooltipPrimitive.Portal>
   ),
 );

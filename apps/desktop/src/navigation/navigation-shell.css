@@ -3,12 +3,21 @@ html.ga-navigation-shell {
   --ga-nav-left: calc(var(--ga-frame-left, 0px) + var(--ga-nav-outer-pad));
   --ga-nav-right: calc(var(--ga-frame-right, 0px) + var(--ga-nav-outer-pad));
   --ga-nav-top: calc(var(--ga-frame-offset, 0px) + var(--ga-nav-outer-pad));
-  --ga-nav-bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-nav-status-h) + var(--ga-nav-status-gap));
+  /* Todas las columnas terminan en la misma línea, apenas arriba de la barra de estado: lo que las separa de ella
+     es `--ga-nav-status-clear`, no la separación entre las cosas de la barra, que es otra cosa (Seba, 2026-11-27). */
+  --ga-nav-bottom: calc(var(--ga-frame-bottom, 0px) + var(--ga-nav-status-h) + var(--ga-nav-status-clear));
   /* Every panel (mode bar, sections, content, activity) has the same cut corner, same size and angle (Seba, 2026-11-11). */
   --ga-nav-panel-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--ga-nav-panel-cut)), calc(100% - var(--ga-nav-panel-cut)) 100%, 0 100%);
   --ga-nav-content-left: calc(var(--ga-nav-left) + var(--ga-nav-mode-w) + var(--ga-nav-sections-w) + 2 * var(--ga-nav-column-gap));
   /* Never narrower than its minimum: a window too narrow even for that cuts the content at its right edge (no scrollbar). */
-  --ga-nav-content-right: min(calc(var(--ga-nav-right) + var(--ga-nav-activity-w) + var(--ga-nav-activity-gap)), calc(100vw - var(--ga-nav-content-left) - var(--ga-nav-content-min)));
+  /* Sin la columna de actividad, el contenido llega hasta el borde: los avisos son toast y no reservan lugar
+     (activity/ActivityToasts.tsx, Seba 2026-11-27). */
+  /* Hasta el borde del marco, por la derecha y por arriba (Seba, 2026-11-28). Lo único que queda afuera arriba es
+     la moldura del centro, que flota sobre todo; los controles no se le meten debajo porque el relleno de arriba
+     es justo el aire que antes estaba afuera. */
+  --ga-nav-content-right: var(--ga-frame-right, 0px);
+  --ga-nav-content-top: calc(var(--ga-frame-offset, 0px) + var(--ga-frame-top, 0px));
+  --ga-nav-content-pad-top: max(0px, calc(var(--ga-nav-body-top) - var(--ga-nav-content-top)));
   /* The content starts under the header row, level with the section's title (§4.3). */
   --ga-nav-head-h: calc(2 * var(--ga-nav-section-pad) + var(--ga-nav-hero-h));
 }
@@ -17,15 +26,20 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-shell, html.ga-navigation-shell body { --ga-nav-stage-base: color-mix(in srgb, var(--ga-mode) var(--ga-nav-stage-tint), var(--ga-nav-void)); }
 .ga-nav-shell { position: fixed; inset: 0; z-index: 50; pointer-events: none; color: var(--ga-nav-shell-ink); }
 .ga-nav-shell > * { pointer-events: auto; }
-.ga-nav-shell[data-mode="catalog"], html[data-ga-nav-mode="catalog"] { --ga-mode: var(--ga-nav-catalog); --ga-mode-acc: var(--ga-nav-catalog-acc); --ga-nav-panel-image: var(--ga-nav-panel-catalog); }
-.ga-nav-shell[data-mode="library"], html[data-ga-nav-mode="library"] { --ga-mode: var(--ga-nav-library); --ga-mode-acc: var(--ga-nav-library-acc); --ga-nav-panel-image: var(--ga-nav-panel-library); }
-.ga-nav-shell[data-mode="gameAccess"], html[data-ga-nav-mode="gameAccess"] { --ga-mode: var(--ga-nav-game-access); --ga-mode-acc: var(--ga-nav-game-access-acc); --ga-nav-panel-image: var(--ga-nav-panel-game-access); }
-.ga-nav-shell[data-mode="settings"], html[data-ga-nav-mode="settings"] { --ga-mode: var(--ga-nav-settings); --ga-mode-acc: var(--ga-nav-settings-acc); --ga-nav-panel-image: var(--ga-nav-panel-settings); }
+.ga-nav-shell[data-mode="explore"], html[data-ga-nav-mode="explore"] { --ga-mode: var(--ga-nav-catalog); --ga-mode-acc: var(--ga-nav-catalog-acc); --ga-nav-panel-image: var(--ga-nav-panel-catalog); }
+.ga-nav-shell[data-mode="play"], html[data-ga-nav-mode="play"] { --ga-mode: var(--ga-nav-library); --ga-mode-acc: var(--ga-nav-library-acc); --ga-nav-panel-image: var(--ga-nav-panel-library); }
+.ga-nav-shell[data-mode="parental"], html[data-ga-nav-mode="parental"] { --ga-mode: var(--ga-nav-game-access); --ga-mode-acc: var(--ga-nav-game-access-acc); --ga-nav-panel-image: var(--ga-nav-panel-game-access); }
+.ga-nav-shell[data-mode="manage"], html[data-ga-nav-mode="manage"] { --ga-mode: var(--ga-nav-settings); --ga-mode-acc: var(--ga-nav-settings-acc); --ga-nav-panel-image: var(--ga-nav-panel-settings); }
+/* Lo secundario de la botonera del marco: entra igual que un modo —columna de secciones incluida— pero sin tira,
+   así que no tiene número ni arte, y su color es el apagado del sabor (Seba, 2026-11-25). */
+.ga-nav-shell[data-mode="settings"], html[data-ga-nav-mode="settings"],
+.ga-nav-shell[data-mode="gameAccess"], html[data-ga-nav-mode="gameAccess"] { --ga-mode: var(--ga-nav-aside); --ga-mode-acc: var(--ga-nav-aside-acc); --ga-nav-panel-image: none; }
 .ga-nav-modes, .ga-nav-sections, .ga-nav-activity { position: absolute; top: var(--ga-nav-top); bottom: var(--ga-nav-bottom); }
 /* The activity column carries on the screen's fade: a trace of the mode's wash on its left, near black by its far side,
    and a thin strip of the mode's colour on its outer edge, so the mode bar and it frame the whole window (Seba, 2026-11-11). */
 .ga-nav-activity { overflow: hidden; box-sizing: border-box; border-right: var(--ga-nav-activity-edge) solid var(--ga-mode);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ga-nav-stage-base) var(--ga-nav-activity-tint), var(--ga-nav-void)), var(--ga-nav-void) var(--ga-nav-activity-fade)); clip-path: var(--ga-nav-panel-shape); }
+  /* Sin fondo propio (Seba, 2026-11-26): el de la aplicación es uno solo y se ve a través. */
+  background: none; clip-path: var(--ga-nav-panel-shape); }
 .ga-nav-shell[data-rail-graphic="paper"] { --ga-nav-rail-pattern: var(--ga-nav-graphic-paper); --ga-nav-rail-pattern-opacity: var(--ga-nav-grain-opacity); }
 .ga-nav-shell[data-rail-graphic="hazard"] { --ga-nav-rail-pattern: var(--ga-nav-graphic-hazard); }
 .ga-nav-shell[data-rail-graphic="circuit"] { --ga-nav-rail-pattern: var(--ga-nav-graphic-circuit); }
@@ -52,10 +66,10 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
   clip-path: polygon(0 var(--ga-nav-mode-slant), 100% 0, 100% calc(100% - var(--ga-nav-mode-slant)), 0 100%); filter: var(--ga-nav-band-rest); transition: filter var(--ga-nav-hover-time); }
 .ga-nav-band:first-child { margin-top: 0; }
 .ga-nav-band:last-child { clip-path: polygon(0 var(--ga-nav-mode-slant), 100% 0, 100% 100%, 0 100%); }
-.ga-nav-band[data-target="catalog"] { --ga-band: var(--ga-nav-catalog); }
-.ga-nav-band[data-target="library"] { --ga-band: var(--ga-nav-library); }
-.ga-nav-band[data-target="gameAccess"] { --ga-band: var(--ga-nav-game-access); }
-.ga-nav-band[data-target="settings"] { --ga-band: var(--ga-nav-settings); }
+.ga-nav-band[data-target="explore"] { --ga-band: var(--ga-nav-catalog); }
+.ga-nav-band[data-target="play"] { --ga-band: var(--ga-nav-library); }
+.ga-nav-band[data-target="parental"] { --ga-band: var(--ga-nav-game-access); }
+.ga-nav-band[data-target="manage"] { --ga-band: var(--ga-nav-settings); }
 .ga-nav-band:hover, .ga-nav-band:focus-visible { filter: var(--ga-nav-band-hover); outline: none; }
 .ga-nav-band svg { width: var(--ga-nav-band-icon); height: var(--ga-nav-band-icon); fill: none; stroke-width: var(--ga-nav-band-icon-line); filter: var(--ga-nav-icon-drop); transition: transform var(--ga-nav-hover-time); }
 .ga-nav-band:hover svg, .ga-nav-band:focus-visible svg { transform: scale(var(--ga-nav-icon-grow)); }
@@ -168,12 +182,15 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-section:focus-visible { outline: none; }
 .ga-nav-section-list:has(.ga-nav-section:not(:disabled):hover) .ga-nav-section:not(:hover) { filter: brightness(var(--ga-nav-dim-hover)); }
 .ga-nav-section:disabled { opacity: var(--ga-nav-disabled-opacity); cursor: default; }
-@media (prefers-reduced-motion: reduce) { .ga-nav-band, .ga-nav-band svg, .ga-nav-section, .ga-nav-section *, .ga-nav-section::after, .ga-nav-chevrons i { transition: none; } }
+
 .ga-nav-activity { right: var(--ga-nav-right); width: var(--ga-nav-activity-w); display: flex; flex-direction: column; border-left: var(--ga-nav-line-w) solid var(--ga-nav-shell-line); }
 .ga-nav-activity-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .ga-nav-activity-scroll .ga-activity { min-width: 0; }
-.ga-nav-status { position: absolute; left: var(--ga-nav-left); right: var(--ga-nav-right); bottom: var(--ga-frame-bottom, 0px); height: var(--ga-nav-status-h); display: flex; align-items: center; gap: var(--ga-feed-tight); padding: 0 var(--ga-nav-status-item-pad); box-sizing: border-box; border-top: var(--ga-nav-line-w) solid var(--ga-nav-shell-line); background: var(--ga-nav-shell-bg); color: var(--ga-nav-shell-muted); font: 600 var(--ga-nav-caption-size)/1 var(--ga-text-family); white-space: nowrap; overflow: hidden; }
-.ga-nav-status .ga-backend-status { min-width: 0; padding: 0 var(--ga-nav-status-item-pad); color: inherit; font: inherit; }
+.ga-nav-status { position: absolute; left: var(--ga-nav-left); right: var(--ga-nav-right); bottom: var(--ga-frame-bottom, 0px); height: var(--ga-nav-status-h); display: flex; align-items: center; gap: var(--ga-nav-status-gap); padding: 0 var(--ga-nav-status-item-pad); box-sizing: border-box; border-top: var(--ga-nav-line-w) solid var(--ga-nav-shell-line); background: var(--ga-nav-shell-bg); color: var(--ga-nav-shell-muted); font: 600 var(--ga-nav-caption-size)/1 var(--ga-text-family); white-space: nowrap; overflow: hidden; }
+/* El estado del servidor no se encoge y su texto se recorta: encogido quedaba del ancho del puntito y la palabra
+   se salía por encima de los discos (Seba, 2026-11-28). */
+.ga-nav-status .ga-backend-status { flex: none; min-width: 0; max-width: var(--ga-nav-status-backend-max); padding: 0 var(--ga-nav-status-item-pad); color: inherit; font: inherit; }
+.ga-nav-status .ga-backend-status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ga-nav-status .ga-backend-status i { width: var(--ga-nav-status-dot); height: var(--ga-nav-status-dot); background: var(--ga-nav-bad); }
 .ga-nav-status .ga-backend-status[data-connected=true] i { background: var(--ga-nav-ok); }
 .ga-nav-status-item { position: relative; display: flex; flex: none; align-items: center; gap: var(--ga-nav-status-item-gap); height: var(--ga-nav-status-item-h); padding: 0 var(--ga-nav-status-item-pad); border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
@@ -184,8 +201,53 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-status-item[data-state="bad"] svg { color: var(--ga-nav-bad); }
 .ga-nav-status-item:hover, .ga-nav-status-item:focus-visible { color: var(--ga-nav-shell-ink); background: var(--ga-nav-status-hover); outline: var(--ga-nav-line-w) solid var(--ga-mode-acc); }
 .ga-nav-status-item:disabled { opacity: var(--ga-nav-disabled-opacity); cursor: default; }
+/* La chapa del plan (Seba, 2026-11-27): se nota —tiene su recuadro— pero es de la barra, no un cartel pegado.
+   Con PLUS se enciende con el color de acento; con BASE queda en la tinta de la barra, delineada. */
+.ga-nav-plan {
+  padding-inline: var(--ga-nav-plan-pad); border: var(--ga-nav-line-w) solid var(--ga-nav-shell-line);
+  border-radius: var(--ga-nav-plan-radius); letter-spacing: var(--ga-label-track);
+}
+.ga-nav-plan b { font-size: var(--ga-nav-plan-size); text-transform: uppercase; }
+/* PLUS es dorado y su fondo se mueve apenas, como un metal que toma la luz; BASE es plateado y quieto. */
+.ga-nav-plan[data-plan="plus"] {
+  border-color: var(--ga-plan-plus-line);
+  background: var(--ga-plan-plus-wash); background-size: 220% 100%;
+  animation: ga-plan-shine var(--ga-plan-shine-time) linear infinite;
+}
+.ga-nav-plan[data-plan="plus"] b { color: var(--ga-plan-plus-ink); }
+@keyframes ga-plan-shine { to { background-position: -220% 0; } }
+.ga-nav-plan[data-plan="base"] { border-color: var(--ga-plan-base-line); background: var(--ga-plan-base-wash); }
+.ga-nav-plan[data-plan="base"] b { color: var(--ga-plan-base-ink); }
+
+/* La barra de celdas del pie: cuánto lleva la descarga, sin un número que leer. */
+.ga-nav-cells { display: inline-flex; align-items: center; gap: var(--ga-nav-cell-gap); }
+.ga-nav-cells i {
+  width: var(--ga-nav-cell-w); height: var(--ga-nav-cell-h); border-radius: var(--ga-nav-cell-radius);
+  background: var(--ga-nav-cell-off); transition: background var(--ga-hive-time);
+}
+.ga-nav-cells i[data-on] { background: var(--ga-mode-acc); }
+/*
+ * La campanita (Seba, 2026-11-27): es lo único que queda cuando el toast se fue, así que **se tiene que ver**. Va
+ * rellena y más grande que el resto de la barra; con avisos sin ver late despacio y dice cuántos al lado.
+ */
+.ga-nav-status-bell svg { width: var(--ga-nav-bell); height: var(--ga-nav-bell); }
+.ga-nav-status-bell[data-live] svg { color: var(--ga-mode-acc); animation: ga-bell-beat var(--ga-nav-bell-beat) ease-in-out infinite; }
+.ga-nav-status-bell em {
+  font-style: normal; font-weight: 800; font-size: var(--ga-nav-bell-count);
+  color: var(--ga-mode-acc); font-variant-numeric: tabular-nums;
+}
+@keyframes ga-bell-beat { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.14); } 90% { transform: scale(1.06); } }
+/* El historial, en el panel que flota: más ancho que un panel común. El título ya lo pone la barra del panel, así
+   que el de la lista sobra. */
+.ga-float-history { width: var(--ga-float-history-w); }
+.ga-float-history .ga-scene-activity-title { display: none; }
 .ga-nav-status-sep { flex: none; width: var(--ga-nav-line-w); height: var(--ga-nav-status-sep-h); background: var(--ga-nav-shell-line); }
-.ga-nav-status-grow { flex: 1; min-width: 0; }
+/* Las dos mitades de la barra y el hueco del medio (Seba, 2026-11-22): la botonera de los modos está abajo al
+   centro, así que la información se imprime antes y después de ella, nunca detrás. Las dos mitades parten de la misma
+   base (`flex: 1 1 0`), así el hueco queda centrado; su ancho lo mide el marco en `--ga-modes-w`. */
+.ga-nav-status-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--ga-nav-status-gap); overflow: hidden; }
+.ga-nav-status-side.is-end { justify-content: flex-end; }
+.ga-nav-status-hole { flex: none; width: var(--ga-modes-w, 0px); }
 .ga-nav-status-bell em { position: absolute; top: 0; right: 0; min-width: var(--ga-nav-status-badge); height: var(--ga-nav-status-badge); border-radius: var(--ga-nav-status-badge); background: var(--ga-mode-acc); color: var(--ga-nav-badge-ink); font: 800 var(--ga-nav-status-badge-size)/var(--ga-nav-status-badge) var(--ga-text-family); font-style: normal; text-align: center; }
 .ga-nav-meter { display: flex; align-items: flex-end; gap: var(--ga-nav-meter-gap); height: var(--ga-nav-meter-h); }
 .ga-nav-meter i { width: var(--ga-nav-meter-w); height: 100%; background: var(--ga-mode-acc); transform-origin: 50% 100%; animation: ga-nav-meter var(--ga-nav-meter-time) ease-in-out infinite; }
@@ -193,16 +255,17 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-meter i:nth-child(3) { animation-delay: calc(-.5 * var(--ga-nav-meter-time)); }
 .ga-nav-meter i:nth-child(4) { animation-delay: calc(-.7 * var(--ga-nav-meter-time)); opacity: var(--ga-nav-disabled-opacity); }
 @keyframes ga-nav-meter { 0%, 100% { transform: scaleY(var(--ga-nav-meter-low)); } 50% { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .ga-nav-meter i { animation: none; } }
-html.ga-navigation-shell body ga-mode-rail.ga-mode-rail { display: none !important; }
+
 html.ga-navigation-shell body .catalog-bottom-actions { display: none !important; }
 html.ga-navigation-shell body .plugin-indicator-group { display: none !important; }
 /* §4.3: one content zone for every section. Each old screen (a .ga-screen, the library room) is placed in the same box under
    the title, with the same padding, so all sections look and behave alike; their own titles and menus give way to the panel's. */
-html.ga-navigation-shell { --ga-rail-clear: 0px; --ga-nav-body-top: calc(var(--ga-nav-top) + var(--ga-nav-head-h)); }
+html.ga-navigation-shell { --ga-nav-body-top: calc(var(--ga-nav-top) + var(--ga-nav-head-h)); }
 /* §4.3 content header: in the gap right of the title's chevrons, the page search or the summary. The game sections have none:
    their content starts level with the title (banner first) and the game search sits with the filters (Seba, 2026-11-11). */
-html.ga-navigation-shell[data-ga-nav-head="games"] { --ga-nav-body-top: calc(var(--ga-nav-top) + var(--ga-nav-section-pad)); }
+/* Sin encabezado no hay por qué dejar su alto libre: el contenido arranca donde termina el marco. Antes quedaba
+   una franja vacía arriba, que era lo único que ocupaba la chapa del plan, ya mudada al pie (Seba, 2026-11-27). */
+html.ga-navigation-shell[data-ga-nav-head="games"], html.ga-navigation-shell[data-ga-nav-head="none"] { --ga-nav-body-top: var(--ga-nav-top); }
 .ga-nav-head { position: absolute; z-index: 2; top: calc(var(--ga-nav-top) + var(--ga-nav-section-pad)); height: var(--ga-nav-hero-h); right: calc(var(--ga-nav-content-right) + var(--ga-nav-content-pad));
   left: calc(var(--ga-nav-content-left) - var(--ga-nav-column-gap) + var(--ga-nav-title-overhang) + var(--ga-nav-head-clear)); display: flex; align-items: center; gap: var(--ga-nav-section-gap); }
 .ga-nav-head-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
@@ -229,21 +292,131 @@ html.ga-navigation-shell .ga-nav-filtered { display: none !important; }
 html.ga-navigation-shell .library-catalog-toolbar .ga-search-dock:empty { display: none; }
 html.ga-navigation-shell .app-shell > main { margin: 0 !important; }
 html.ga-navigation-shell body :is(.ga-screen, .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display)) {
-  position: fixed !important; left: var(--ga-nav-content-left) !important; right: var(--ga-nav-content-right) !important; top: var(--ga-nav-body-top) !important; bottom: var(--ga-nav-bottom) !important;
-  width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 var(--ga-nav-content-pad) var(--ga-nav-content-pad-end) !important; box-sizing: border-box;
+  position: fixed !important; left: var(--ga-nav-content-left) !important; right: var(--ga-nav-content-right) !important; top: var(--ga-nav-content-top) !important; bottom: var(--ga-nav-bottom) !important;
+  width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important;
+  /* A los costados no pone nada: el aire es del contenido, no del contenedor (abajo, --ga-content-air). */
+  padding: var(--ga-nav-content-pad-top) 0 var(--ga-nav-content-pad-end) !important; box-sizing: border-box;
   background: none !important; }
 /* The content's panel, header included, behind every screen: a muted wash of the mode's color that fades out from
    left to right, so the centre belongs to the same piece as the mode bar and the panel (Seba, 2026-11-11). */
-html.ga-navigation-shell body::before { content: ""; position: fixed; z-index: 0; pointer-events: none; left: var(--ga-nav-content-left); right: var(--ga-nav-content-right); top: var(--ga-nav-top); bottom: var(--ga-nav-bottom);
+html.ga-navigation-shell body::before { content: ""; position: fixed; z-index: 0; pointer-events: none; left: var(--ga-nav-content-left); right: var(--ga-nav-content-right); top: var(--ga-nav-content-top); bottom: var(--ga-nav-bottom);
   border: var(--ga-nav-line-w) solid color-mix(in srgb, var(--ga-mode-acc) var(--ga-nav-stage-line), transparent); box-sizing: border-box; clip-path: var(--ga-nav-panel-shape);
   background: linear-gradient(90deg, var(--ga-nav-stage-base), var(--ga-nav-void) var(--ga-nav-stage-fade)); }
 html.ga-navigation-shell body .library-room:not(.surface-tablet):not(.surface-display) { grid-template-columns: minmax(0, 1fr); }
+
+/*
+ * **La mesa de Jugar** (Seba, 2026-11-28): en los modos de jugar el fondo de la pantalla es el panel del contenido
+ * entero —misma caja, mismo corte de esquina—, no una placa metida adentro con aire alrededor. El modo gobierna
+ * todo lo que no es navegación; el riel, la cabecera y la barra de estado quedan afuera.
+ *
+ * El material está en el sabor (--ga-play-table*): la obsidiana, la luz tendida que la cruza y el grano fino que
+ * la vuelve sintética. Acá solo se dice dónde va.
+ */
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display) {
+  background: var(--ga-play-table) !important; clip-path: var(--ga-nav-panel-shape);
+}
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display)::before,
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display)::after {
+  content: ""; position: absolute; z-index: 0; inset: 0; pointer-events: none;
+}
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display)::before { background: var(--ga-play-table-sheen); }
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display)::after {
+  background: var(--ga-deck-stone-image) 0 0 / var(--ga-deck-stone-size); mix-blend-mode: overlay; opacity: var(--ga-play-table-grain);
+}
+/* Lo que se apoya en la mesa va encima de la luz y del grano. Solo el contenido: la portada de arranque y
+   lo demás que esté colocado por su cuenta se dejan como están. */
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display) > .library-room-catalog { position: relative; z-index: 1; }
+
+/*
+ * **La estructura del contenido, una sola para toda la aplicación** (Seba, 2026-11-28). Cada pantalla traía su
+ * propio aire —28 px las de Inicio, 32 el Manager, 34 los mazos— y venían de tres lugares distintos: el relleno
+ * del contenedor, el del marco que se desplaza y el de la pantalla. Ahora hay un solo valor,
+ * `--ga-content-air`, y lo pone **el contenido**, no el contenedor.
+ *
+ * Esa distinción es la que importa:
+ *
+ * - **El marco de la página** —el fondo, un banner, una tira con el personaje de una colección— es adorno y
+ *   enmarca a lo demás, así que puede ir pegado al borde.
+ * - **El contenido** —los mazos, la grilla, el panal, las colecciones, el Manager, el cuerpo de una pantalla—
+ *   lleva el aire, y el mismo en todas, para que cambiar de una a otra no lo mueva de lugar.
+ */
+html.ga-navigation-shell body .library-room:not(.surface-tablet):not(.surface-display) .library-room-grid { padding-inline: 0 !important; }
+/*
+ * **Una pantalla empieza debajo del camino** (Seba, 2026-11-28). El camino está colocado por encima del
+ * contenido, y las pantallas arrancaban a la altura del marco: en la mayoría no se notaba porque su primera
+ * tarjeta trae margen, pero en Descargas, donde la tarjeta es grande y arranca pegada, se le montaba encima.
+ * Se guarda hasta donde llega el camino, que la pantalla mide sola (`--ga-scene-content-top`).
+ *
+ * Las secciones de juegos no entran acá a propósito: ahí el camino **comparte renglón** con la barra de la
+ * grilla, así que el contenido sí empieza arriba de todo.
+ *
+ * Se cambia **la medida y no el relleno**: la regla de arriba ya pone el relleno con `!important`, y una variable
+ * puesta en el elemento le gana sin pelear por especificidad.
+ *
+ * El Manager entra por la misma regla aunque viva dentro de la sala de la biblioteca: no tiene barra de grilla que
+ * comparta renglón con el camino, y Espacio, que no tiene buscador, se le montaba encima. */
+/* A screen lies under the navigation shell (its rail labels, tips and breadcrumb), never over them (Seba, 2026-12-04). */
+html.ga-navigation-shell body .ga-screen { z-index: var(--ga-screen-layer); }
+html.ga-navigation-shell body :is(.ga-screen, .library-room:has(.ga-manager-view)) {
+  --ga-nav-content-pad-top: max(0px, calc(var(--ga-scene-content-top, var(--ga-nav-head-h)) + var(--ga-scene-content-gap) - var(--ga-nav-content-top)));
+}
+/* El contenedor maestro lo trae la pieza (components/ga/Content.tsx). Las pantallas viejas que todavía no pasan
+   por ella —la grilla de secciones, las vistas de Jugar— toman el mismo aire por su clase, para que
+   no quede ninguna con el suyo. */
+html.ga-navigation-shell :is(.ga-decks, .ga-bento, .ga-hive, .ga-race, .library-section-grid) { padding-inline: var(--ga-content-air); box-sizing: border-box; }
+
+
 html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-tablet) .library-room-catalog { padding-inline: 0 !important; }
 html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-tablet) .ga-scroll-frame { margin-inline: 0 !important; }
 html.ga-navigation-shell :is(.ga-screen-head, .ga-area-tabs, .ga-manager-view > .ga-desk-head) { display: none !important; }
 html.ga-navigation-shell .ga-screen > * { max-width: none; }
-html.ga-navigation-shell .ga-view-rail { display: none; }
 @media (max-width: 1100px) {
   .ga-nav-activity { display: none; }
 }
 html.ga-navigation-shell, html.ga-navigation-shell body { overflow-x: clip; }
+
+/*
+ * **El cambio de página** (Seba, 2026-11-28): «la navegación debe ser snappy, pero con transiciones». La página
+ * que llega entra desde abajo y empuja a la que estaba hacia arriba, como cuando hay un aviso y encima llega
+ * otro. Son tres décimas: se nota el movimiento y no se siente la espera.
+ *
+ * Solo se mueve el contenido. El riel, la cabecera y la barra de estado se quedan quietos, porque son la
+ * navegación y no la página; por eso la foto de la raíz no se anima.
+ *
+ * Cuál de los cuatro recorridos corre lo elige el jugador en Configuración › Apariencia (shellLook.ts,
+ * PAGE_MOTIONS), y llega acá como `data-ga-page-motion` en la raíz.
+ */
+html.ga-navigation-shell body :is(.ga-screen, .app-shell > main > .library-room:not(.surface-tablet):not(.surface-display)) { view-transition-name: ga-page; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(ga-page) { overflow: clip; }
+@keyframes ga-page-push-out { to { transform: translateY(-100%); } }
+@keyframes ga-page-push-in { from { transform: translateY(100%); } }
+@keyframes ga-page-rise-in { from { transform: translateY(var(--ga-page-rise)); opacity: 0; } }
+@keyframes ga-page-dim-out { to { opacity: 0; } }
+html[data-ga-page-motion="push"]::view-transition-old(ga-page) { animation: ga-page-push-out var(--ga-page-time) var(--ga-page-ease) both; }
+html[data-ga-page-motion="push"]::view-transition-new(ga-page) { animation: ga-page-push-in var(--ga-page-time) var(--ga-page-ease) both; }
+html[data-ga-page-motion="rise"]::view-transition-old(ga-page) { animation: ga-page-dim-out var(--ga-page-time) var(--ga-page-ease) both; }
+html[data-ga-page-motion="rise"]::view-transition-new(ga-page) { animation: ga-page-rise-in var(--ga-page-time) var(--ga-page-ease) both; }
+html[data-ga-page-motion="fade"]::view-transition-old(ga-page) { animation: ga-page-dim-out var(--ga-page-time) var(--ga-page-ease) both; }
+html[data-ga-page-motion="fade"]::view-transition-new(ga-page) { animation: none; }
+html[data-ga-page-motion="none"]::view-transition-old(ga-page), html[data-ga-page-motion="none"]::view-transition-new(ga-page) { animation: none; }
+
+/* Los discos en uso en la barra de estado (§4.52): uno al lado del otro, el que peor está primero. La cifra va en la
+   tinta de la barra, como todo lo demás; el único color es el triangulito del que se está quedando sin lugar, para
+   que el pie no se llene de colores. */
+/* Cuando la fila no entra a lo ancho, lo primero que se va es el espacio libre de los discos: lo que está
+   pasando ahora tiene prioridad (Seba, 2026-11-28). Mientras entre, se quedan los dos con su separador. */
+.ga-nav-status-side[data-tight] .ga-nav-disks, .ga-nav-status-side[data-tight] .ga-nav-status-sep-disks { display: none; }
+
+/* Los discos: en la tinta apagada de la barra, como las descargas, y bien separados entre sí. Antes iban en
+   blanco fuerte y pegados, y gritaban más que lo que de verdad está pasando (Seba, 2026-11-28). */
+.ga-nav-disks { gap: var(--ga-nav-status-disks-gap); }
+.ga-nav-disks b { color: var(--ga-muted); font-weight: 600; }
+.ga-nav-disk { display: inline-flex; align-items: center; gap: var(--ga-nav-status-disk-gap); }
+.ga-nav-disk + .ga-nav-disk { margin-left: var(--ga-nav-status-disks-gap); }
+.ga-nav-disk > b { max-width: var(--ga-nav-status-disk-max); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ga-nav-disk-warn[data-level="low"] { color: var(--ga-warn); }
+.ga-nav-disk-warn[data-level="critical"] { color: var(--ga-danger); }
+
+/* La barra de estado tampoco pinta lo suyo: el fondo de la aplicación es uno solo (scene-frame.css). */
+html.ga-navigation-shell .ga-nav-status { background: none; }

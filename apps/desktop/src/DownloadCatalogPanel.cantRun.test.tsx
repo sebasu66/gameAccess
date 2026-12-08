@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { resetAppScreen } from "./appScreen";
 import type { LibraryGame } from "./catalog/DigitalProcessManager";
 
 let entry: Partial<LibraryGame> | undefined;
@@ -16,11 +17,13 @@ const render = () => renderToStaticMarkup(<DownloadCatalogPanel games={[game]} d
   gridRef={createRef<HTMLDivElement>()} pinnedAppIds={new Set()} onSelect={() => undefined} />);
 
 describe("a game that did not open, in the grid", () => {
-  it("shows the warning, with why in its tooltip", () => {
+  beforeEach(() => resetAppScreen("games"));
+  // The store grid shows nothing of the player's library on a card (Seba, 2026-12-02): the warning lives on the library's cards.
+  it("shows nothing of it on a store card, even for a game that did not open", () => {
     entry = { app_id: 620, name: "Portal 2", state: "ready", issues: [], run_check: { state: "cantRun", at: "2026-11-02T10:00:00", detail: "it closed by itself after 3 s" } };
     const markup = render();
-    expect(markup).toContain("ga-card-flag");
-    expect(markup).toContain("No abrió en esta PC: it closed by itself after 3 s");
+    expect(markup).not.toContain("ga-card-flag");
+    expect(markup).not.toContain("it closed by itself after 3 s");
   });
 
   it("shows nothing for a game that ran fine", () => {

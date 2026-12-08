@@ -216,10 +216,12 @@ pub fn run_stdio_bridge() {
     let mut stdout = std::io::stdout();
     for line in stdin.lock().lines() {
         let Ok(line) = line else { break };
+        // Windows PowerShell puts a byte order mark before what it pipes: without this the first message is lost.
+        let line = line.trim_start_matches('\u{feff}');
         if line.trim().is_empty() { continue; }
-        let Ok(message) = serde_json::from_str::<Value>(&line) else { continue };
+        let Ok(message) = serde_json::from_str::<Value>(line) else { continue };
         let id = message.get("id").cloned();
-        let answer = forward(client.as_ref().ok(), &line).unwrap_or_else(|_| {
+        let answer = forward(client.as_ref().ok(), line).unwrap_or_else(|_| {
             let id = id.clone().unwrap_or(Value::Null);
             if message.get("method").and_then(Value::as_str) == Some("initialize") {
                 let mut local = crate::mcp_server::answer_locally(&message).unwrap_or_else(|| rpc_error(&id, CLOSED));

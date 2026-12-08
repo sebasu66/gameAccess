@@ -12,7 +12,7 @@ import BigPictureIntro, { MenuKey } from "./BigPictureIntro";
 import BigPictureRail from "./BigPictureRail";
 import BigPictureSearch from "./BigPictureSearch";
 import BigExitConfirm from "./BigExitConfirm";
-import { bigPictureView, cycleBigPictureOrder, setBigPictureInput, setBigPictureQuery, useBigPictureView } from "./bigPicture";
+import { bigPictureView, cycleBigPictureOrder, setBigPictureInput, setBigPictureQuery, takeBigPictureRequest, useBigPictureView, useBigPictureWanted } from "./bigPicture";
 
 /**
  * Big picture mode's controls (bigPicture.ts): the footer button, the side rail (search, order, leave), the controller,
@@ -99,6 +99,10 @@ export default function BigScreenControls(props: Props) {
   const actions = useRef({ requestToggle, openSearch: () => setSearching(true) });
   actions.current = { requestToggle, openSearch: () => setSearching(true) };
   useEffect(() => { if (!props.enabled) { setSearching(false); setAskExit(false); } }, [props.enabled]);
+  // La tecla de Big Picture del marco deja el pedido en bigPicture.ts; acá se atiende, por el mismo camino que el
+  // botón y F11, así que salir sigue preguntando antes (Seba, 2026-11-22).
+  const wanted = useBigPictureWanted();
+  useEffect(() => { if (wanted && takeBigPictureRequest()) actions.current.requestToggle(); }, [wanted]);
   useLayoutEffect(() => { if (props.enabled) labelIn(label.current); }, [props.enabled]);
   // The grid leaves the rail's column free while the mode is on (big-picture-browse.css).
   useEffect(() => {

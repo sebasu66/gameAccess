@@ -4,6 +4,8 @@
  * disagree. Names, descriptions and answers are in English for the AI; it talks to the player in their language.
  */
 
+import { beginMcpWork } from "./activity";
+
 /** A JSON Schema for a tool's arguments (MCP `inputSchema`). */
 export type JsonSchema = { type: "object"; properties: Record<string, unknown>; required?: string[]; additionalProperties?: boolean };
 
@@ -25,13 +27,25 @@ export class ToolContent {
 }
 
 /** A tool's own refusal, said to the AI as it is (bad arguments, a game that is not there). */
-export class ToolError extends Error {}
+export class ToolError extends Error {
+  /** A stable code (`collection_not_found`) and a hint on how to fix it: with a code the answer is structured JSON. */
+  constructor(message: string, readonly code?: string, readonly hint?: string) { super(message); }
+}
+
+/** The answer of a failure: structured when the error has a code, plain text as it was otherwise. */
+const failureText = (failure: unknown): string => {
+  if (failure instanceof ToolError && failure.code) return JSON.stringify({ ok: false, error: { code: failure.code, message: failure.message, ...(failure.hint ? { hint: failure.hint } : {}) } });
+  return failure instanceof Error ? failure.message : String(failure);
+};
 
 const registry = new Map<string, McpTool>();
 
 export function registerTools(tools: McpTool[]): void {
   for (const tool of tools) registry.set(tool.name, tool);
 }
+
+/** Every tool as {name, title, description}, for the guide. */
+export const toolIndex = (developer = false) => [...registry.values()].filter(tool => developer || !tool.developer).map(({ name, title, description, annotations }) => ({ name, title, description, read_only: annotations.readOnlyHint }));
 
 export function listTools(developer = false) {
   return [...registry.values()].filter(tool => developer || !tool.developer).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations: { title, ...annotations } }));
@@ -41,14 +55,18 @@ export function listTools(developer = false) {
 export async function callTool(name: string, args: Record<string, unknown> = {}, developer = false) {
   const tool = registry.get(name);
   if (!tool || (tool.developer && !developer)) return { content: [{ type: "text", text: tool ? `${name} is a developer tool: turn them on in Game Access › Settings › AI control.` : `Unknown tool: ${name}` }], isError: true };
+  const end = beginMcpWork(tool.name, tool.title);
+  let ok = false;
   try {
     const result = await tool.run(args ?? {});
+    ok = true;
     if (result instanceof ToolContent) return { content: result.content };
     const structured = result && typeof result === "object" && !Array.isArray(result) ? result as Record<string, unknown> : { result };
     return { content: [{ type: "text", text: JSON.stringify(structured) }], structuredContent: structured };
   } catch (failure) {
-    const text = failure instanceof Error ? failure.message : String(failure);
-    return { content: [{ type: "text", text }], isError: true };
+    return { content: [{ type: "text", text: failureText(failure) }], isError: true };
+  } finally {
+    end(ok);
   }
 }
 

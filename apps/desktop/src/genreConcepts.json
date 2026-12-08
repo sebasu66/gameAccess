@@ -1,6 +1,7 @@
 {
-  "_comment": "Genre concepts shared by the client (apps/desktop/src/genreConcepts.json) and the catalog pipeline (apps/api/app/genre_concepts.json). The two files must stay identical; a test enforces it. `version` goes up with any change: the client rewrites its stored genres when it changes. `canonical` is what is stored; `label` is one more Spanish spelling, the texts shown come from the translations (genre_<id>). `not_a_genre` lists content warnings, perspectives and settings, which never reach the catalog as genres. Regenerate docs/CATALOG_GENRE_MAPPING.md after editing.",
+  "_comment": "Genre concepts shared by the client (apps/desktop/src/genreConcepts.json) and the catalog pipeline (apps/api/app/genre_concepts.json). The two files must stay identical; a test enforces it. `version` goes up with any change: the client rewrites its stored genres when it changes. `canonical` is what is stored; `label` is one more Spanish spelling, the texts shown come from the translations (genre_<id>). `tag_derived` lists the genres Steam also shows as community tags: a game whose store details never arrived gets them from its tags (genre_normalization.genres_from_tags). `not_a_genre` lists content warnings, perspectives and settings, which never reach the catalog as genres. Regenerate docs/CATALOG_GENRE_MAPPING.md after editing.",
   "version": 2,
+  "tag_derived": ["Action", "Adventure", "Casual", "Indie", "RPG", "Simulation", "Strategy", "Sports", "Racing", "Free to Play", "Early Access", "Massively Multiplayer"],
   "not_a_genre": [
     "Violent",
     "Gore",

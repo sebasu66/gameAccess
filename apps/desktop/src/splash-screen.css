@@ -55,8 +55,7 @@
 .gs-hazard::after{content:"";position:absolute;left:0;right:0;top:calc(var(--gs-lock) + 160px);height:80px;background:inherit}
 .gs-leaf.is-left .gs-hazard{right:36px}.gs-leaf.is-right .gs-hazard{left:36px}
 /* The brand across the cover (GateWord): GAME on the left leaf, ACCESS on the right, large in the band between the
-   leaf's frame and the padlock or lock, on the engraved middle line. Barely legible, like the word in the right column
-   of the main screen (brand-wall.css): a 1 px line at low opacity, drawn letter by letter before the lock turns, and
+   leaf's frame and the padlock or lock, on the engraved middle line. Barely legible: a 1 px line at low opacity, drawn letter by letter before the lock turns, and
    an almost invisible fill. The vents step down under it. (Seba, 2026-11-04: larger, but just as faint.) */
 .gs-word-slot{position:absolute;z-index:1;top:50%;height:calc(var(--gs-lock) * .4);display:flex;justify-content:center;transform:translateY(-50%);pointer-events:none}
 .gs-leaf.is-left .gs-word-slot{left:52px;right:calc(var(--gs-lock)/2 + 84px)}
@@ -76,10 +75,10 @@
 .gs-leaf-lock{position:absolute;z-index:2;top:50%;left:calc(var(--gs-lock)/-2);width:var(--gs-lock);height:var(--gs-lock);transform:translateY(-50%);
 }
 .gs-lock{width:100%;height:100%;overflow:visible}
-.gs-seat{fill:url(#gs-seat);stroke:url(#gs-seat-edge);stroke-width:1.2}
-.gs-rim{fill:url(#gs-rim);stroke:#000;stroke-opacity:.6;stroke-width:2}
+.gs-seat{fill:var(--gs-seat-fill);stroke:var(--gs-seat-line);stroke-width:1.2}
+.gs-rim{fill:var(--gs-rim-fill);stroke:#000;stroke-opacity:.6;stroke-width:2}
 .gs-knurl line{stroke:#000;stroke-opacity:.45;stroke-width:2}
-.gs-plate{fill:url(#gs-plate);stroke:#ffffff26;stroke-width:1.5}
+.gs-plate{fill:var(--gs-plate-fill);stroke:#ffffff26;stroke-width:1.5}
 /* Turned metal over the plate (SplashScreen.tsx): the brushed steel only adds grain, as light and dark layers (no
    blend mode: the browser lost it while the lock turned and the gate opened). */
 .gs-plate-brush{opacity:.2}.gs-plate-brush.is-light{opacity:.06}
@@ -92,7 +91,7 @@
 .gs-cavity path{fill:#000}
 .gs-scratch{opacity:1}
 /* The raised rim round the letters: a stroke half outside the cut, with a short shadow on the plate. */
-.gs-raise path{fill:none;stroke:url(#gs-raise);stroke-width:7;stroke-linejoin:round}.gs-raise{filter:drop-shadow(1.5px 2px 1.5px #000a)}
+.gs-raise path{fill:none;stroke:var(--gs-raise-line);stroke-width:7;stroke-linejoin:round}.gs-raise{filter:drop-shadow(1.5px 2px 1.5px #000a)}
 /* The backlit padlock, set into the left leaf beside the lock: its outline is a dark cut, its shape glows from
    inside (white, like a lit logo in metal). Unlocked, the shackle springs open and the light goes out. */
 .gs-padlock{position:absolute;z-index:2;top:50%;right:calc(var(--gs-lock)/2 + 40px);width:34px;height:40px;transform:translateY(-50%);overflow:visible}
@@ -119,7 +118,7 @@
 .gs-gate.is-still .gs-padlock-body{fill:#14181b;filter:none}.gs-gate.is-still .gs-padlock-shackle{stroke:#14181b;filter:none;transform:translateY(-4px) rotate(28deg)}
 .gs-gate.is-still .gs-glass.is-a{opacity:.94}
 .gs-gate.is-still .gs-leaf{transition:none}
-@media(prefers-reduced-motion:reduce){.gs-gate :is(.gs-lock,.gs-emblem,.gs-lock-turn,.gs-cut,.gs-glass,.gs-padlock *,.gs-word *){animation:none}.gs-gate .gs-padlock-body{fill:#14181b;filter:none}.gs-gate .gs-padlock-shackle{stroke:#14181b;filter:none;transform:translateY(-4px) rotate(28deg)}.gs-gate .gs-glass.is-a{opacity:.94}.gs-gate .gs-leaf{transition:none}}
+
 .ga-opening-background{position:fixed;inset:0;z-index:500;pointer-events:none;background:#08090b;overflow:hidden}
 .ga-opening-background[data-stage=validation],.ga-opening-background[data-stage=holding]{background:transparent}
 .ga-opening-background.is-docking{animation:ga-opening-out 1s linear both}
@@ -133,7 +132,7 @@
 .ga-access-footer{position:fixed;z-index:530;bottom:0;left:0;right:0;min-height:50px;padding:12px 16px;display:flex;align-items:center;gap:18px;background:#111416cc}
 @keyframes ga-opening-out{from{opacity:1}to{opacity:0}}
 @keyframes ga-opening-in{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ga-opening-background.is-docking,.ga-application-reveal.is-revealing{animation:none}.ga-application-reveal.is-revealing{opacity:1}}
+
 
 /* Activation entry: real app underlay, soft scrim, custom access cards. */
 @font-face{font-family:"Audiowide";src:url("/fonts/Audiowide-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
@@ -233,4 +232,4 @@
  .activation-pass-copy{padding:26px clamp(34px,11%,44px)}.activation-pass-heading h3{font-size:32px}.activation-pass p.activation-pass-price{font-size:22px}.activation-pass ul{font-size:16px}.activation-passes-intro p{font-size:16px}.ga-access-footer{min-height:60px;padding:9px 20px}.ga-entry-languages{gap:8px}
 }
 @media(max-width:600px){.activation-pass-grid{grid-template-columns:1fr;gap:25px}.activation-pass{min-height:565px}.activation-pass-copy{padding:28px clamp(30px,10.4%,40px)}.activation-passes-intro h2{font-size:28px}.activation-pass-heading h3{font-size:37px}.activation-pass-heading{min-height:88px}.activation-pass-intro{min-height:124px;padding-top:28px}.activation-pass ul{font-size:17px}.ga-entry-wordmark{font-size:clamp(31px,8vw,42px)}}
-@media(prefers-reduced-motion:reduce){.activation-pass,.activation-action,.activation-pass-link{transition:none}.activation-pass:hover{transform:none}}
+

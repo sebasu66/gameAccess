@@ -76,7 +76,7 @@ describe("activation persistence policy", () => {
     expect(storage.has("gameaccess:regular-access")).toBe(false);
     expect(activation.getRegularAccess()).toBeNull();
   });
-  it("passes the server policy to Windows and never passes a courtesy key to storage", async () => {
+  it("saves a courtesy key's session token (never the key) and a regular pass with its key", async () => {
     Object.assign(window, { __TAURI_INTERNALS__: {} });
     invoke.mockImplementation(async (command: string) => command === "activation_installation_id" ? "native-installation" : command === "activation_check_access" ? nativeStatus : null);
     server(false);
@@ -84,8 +84,9 @@ describe("activation persistence policy", () => {
     await activation.redeemActivation("GA-PRIVATE-TEST");
     const writes = invoke.mock.calls.filter(([command]) => command === "activation_save_session");
     expect(writes.length).toBeGreaterThan(0);
+    // Only the session token is saved for a courtesy key; the key never reaches storage.
     for (const [, payload] of writes) expect(payload).toEqual({
-      sessionToken: "test-session-token-long-enough", persistent: false, accessKey: null,
+      sessionToken: "test-session-token-long-enough", persistent: true, accessKey: null,
     });
     invoke.mockClear();
     server(true);

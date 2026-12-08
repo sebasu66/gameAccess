@@ -1,3 +1,5 @@
+import { featureArt } from "./components/ga/featureArt";
+import { GaStage } from "./components/ga/Stage";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Baby, Sparkles } from "lucide-react";
@@ -6,7 +8,7 @@ import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import GaScreen from "./components/ga/Screen";
 import { setAppScreen, useAppScreen } from "./appScreen";
 import { OPEN_PREMIUM_EVENT } from "./PremiumEntry";
-import { loadAdminKey, requestParentKey, useAdminKey, usePlusGraceDays, usePlusLapsed } from "./accessRole";
+import { isRestricted, loadAdminKey, requestParentKey, useAdminKey, usePlusGraceDays, usePlusLapsed } from "./accessRole";
 import { loadKidFamily, useKidState } from "./kidMode";
 import { libraryHasNoGames } from "./libraryScan";
 import { showNotice } from "./notice/notice";
@@ -49,10 +51,10 @@ function KidScreen() {
   // The wizard's last word, a large dialog (MN.27): kept here because the wizard gives way to the panel when it ends.
   const [ready, setReady] = useState<KidReady | null>(null);
   return <GaScreen id="ga-kid" mode="kids" title={t("familyTitle")} subtitle={t("familySubtitle")} className="ga-kid-panel">
-    <div className="ga-kid-content ga-stack ga-stack-lg">
+    <GaStage art={featureArt("control-parental")}><div className="ga-kid-content ga-stack ga-stack-lg">
       <PlusLapsedNote />
       {applied ? <KidControlPanel /> : <KidWizard onPlus={knowPlus} onReady={setReady} />}
-    </div>
+    </div></GaStage>
     {ready ? <KidReadyDialog {...ready} onClose={() => setReady(null)} /> : null}
   </GaScreen>;
 }
@@ -66,6 +68,7 @@ export default function KidModePanel({ dockTarget = null }: { dockTarget?: HTMLE
     if (screen === "kids") return;
     // A child's profile picks from the installed games: with none there is nothing to set up (one already made stays reachable).
     if (!kidApplied && libraryHasNoGames()) { showNotice({ tone: "info", title: t("emptyLibraryTitle"), text: t("emptyLibraryKids"), timer: true }); return; }
+    if (isRestricted()) return; // entered without the parent's key: shut, nothing asks for it here
     void requestParentKey().then(ok => { if (ok) setAppScreen("kids"); });
   };
   const button = <GaIconButton className="ga-kid-fab" icon={<Baby size={20} aria-hidden="true" />} label={t("familyTitle")} pressed={screen === "kids"} onClick={open} />;

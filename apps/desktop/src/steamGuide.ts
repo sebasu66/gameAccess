@@ -49,12 +49,13 @@ function restartAllowed(now = Date.now()): boolean {
   } catch { return false; }
 }
 
-/** At start: the child's account follows what the adult chose; any other starts from the installer's choice. */
+/** At start: the child's account always reads the button (Seba, 2026-11-26) and never leaves a watcher; any other
+ *  starts from the installer's choice. */
 export async function startSteamGuide(): Promise<void> {
   if (!hasTauriRuntime()) return;
   const session = await invoke<KidSession | null>("kid_session").catch(() => null);
   if (session) {
-    await invoke("steam_guide_listen", { on: !session.kid.keepSteamGuide, closed: false }).catch(() => undefined);
+    await invoke("steam_guide_listen", { on: true, closed: false }).catch(() => undefined);
     return;
   }
   try { if (localStorage.getItem(KEY) === null) remember(await invoke<boolean>("steam_guide_default")); } catch { /* stays on */ }

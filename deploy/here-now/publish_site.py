@@ -18,6 +18,8 @@ API = "https://here.now/api/v1/publish"
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "website"
 STATE = HERE / "site.json"
+DRAFTS = ("recorrido/",)  # local previews that are not published yet
+ALIASES = {"mcp/index.html": "MCP/index.html"}  # addresses are case-sensitive: /mcp opens the same page as /MCP
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".txt": "text/plain; charset=utf-8", ".webm": "video/webm", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json"}
 
@@ -46,6 +48,8 @@ def main() -> None:
         sys.exit("Falta HERENOW_API_KEY.")
     files = sorted(p for p in SITE.rglob("*") if p.is_file())
     listing = {p.relative_to(SITE).as_posix(): p for p in files}
+    listing = {name: p for name, p in listing.items() if not name.startswith(DRAFTS)}
+    listing.update({alias: listing[name] for alias, name in ALIASES.items()})
     manifest = {"files": [{"path": name, "size": p.stat().st_size,
                            "contentType": TYPES.get(p.suffix.lower()) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"}
                           for name, p in listing.items()]}

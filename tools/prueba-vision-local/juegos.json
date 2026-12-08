@@ -1,0 +1,605 @@
+{
+  "con_steamgriddb": false,
+  "juegos": [
+    {
+      "app_id": 730,
+      "nombre": "Counter-Strike 2",
+      "genero": "Action",
+      "recomendaciones": 5265386,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header_2x.jpg?t=1793054556",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/library_600x900_2x.jpg?t=1793054556",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/library_hero_2x.jpg?t=1793054556",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/hero_capsule.jpg",
+          "archivo": "cache/730/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header_2x.jpg?t=1793054556",
+          "archivo": "cache/730/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/library_600x900_2x.jpg?t=1793054556",
+          "archivo": "cache/730/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/library_hero_2x.jpg?t=1793054556",
+          "archivo": "cache/730/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1091500,
+      "nombre": "Cyberpunk 2077",
+      "genero": "RPG",
+      "recomendaciones": 889085,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/48a93d6445a67520ea49833c93dae8f2e68fc540/header_alt_assets_9_2x.jpg?t=1794474878",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/6399de67cce3cecadce7900e03f6e09ff910a235/library_capsule_2x.jpg?t=1794474878",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/cf8cec802dc47d0f24b75f9eee135e96812e2652/library_hero_2x.jpg?t=1794474878",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/hero_capsule.jpg",
+          "archivo": "cache/1091500/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/48a93d6445a67520ea49833c93dae8f2e68fc540/header_alt_assets_9_2x.jpg?t=1794474878",
+          "archivo": "cache/1091500/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/6399de67cce3cecadce7900e03f6e09ff910a235/library_capsule_2x.jpg?t=1794474878",
+          "archivo": "cache/1091500/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/cf8cec802dc47d0f24b75f9eee135e96812e2652/library_hero_2x.jpg?t=1794474878",
+          "archivo": "cache/1091500/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 108600,
+      "nombre": "Project Zomboid",
+      "genero": "Indie",
+      "recomendaciones": 364856,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/header.jpg?t=1794338497",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/library_600x900_2x.jpg?t=1794338497",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/library_hero.jpg?t=1794338497",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/hero_capsule.jpg",
+          "archivo": "cache/108600/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/header.jpg?t=1794338497",
+          "archivo": "cache/108600/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/library_600x900_2x.jpg?t=1794338497",
+          "archivo": "cache/108600/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/library_hero.jpg?t=1794338497",
+          "archivo": "cache/108600/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 648800,
+      "nombre": "Raft",
+      "genero": "Adventure",
+      "recomendaciones": 323373,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/library_600x900_2x.jpg?t=1727184011",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/library_hero_2x.jpg?t=1727184011",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/hero_capsule.jpg",
+          "archivo": "cache/648800/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011",
+          "archivo": "cache/648800/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/library_600x900_2x.jpg?t=1727184011",
+          "archivo": "cache/648800/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/library_hero_2x.jpg?t=1727184011",
+          "archivo": "cache/648800/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1962700,
+      "nombre": "Subnautica 2",
+      "genero": "Early Access",
+      "recomendaciones": 116704,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/header_2x.jpg?t=1785967256",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/bd66bf4a6db518e15573284aa4030d1f9e1f364d/library_600x900_2x.jpg?t=1785967256",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/5775c2fdf39291633dd59b87ece66ab0431aa9ec/library_hero_2x.jpg?t=1785967256",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/hero_capsule.jpg",
+          "archivo": "cache/1962700/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/header_2x.jpg?t=1785967256",
+          "archivo": "cache/1962700/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/bd66bf4a6db518e15573284aa4030d1f9e1f364d/library_600x900_2x.jpg?t=1785967256",
+          "archivo": "cache/1962700/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1962700/5775c2fdf39291633dd59b87ece66ab0431aa9ec/library_hero_2x.jpg?t=1785967256",
+          "archivo": "cache/1962700/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1158310,
+      "nombre": "Crusader Kings III",
+      "genero": "Strategy",
+      "recomendaciones": 103214,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/9d06a62089bd4747589431ac1c8bc3112841d528/header_alt_assets_12_2x.jpg?t=1795167672",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/library_600x900_2x.jpg?t=1795167672",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/library_hero_2x.jpg?t=1795167672",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/hero_capsule.jpg",
+          "archivo": "cache/1158310/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/9d06a62089bd4747589431ac1c8bc3112841d528/header_alt_assets_12_2x.jpg?t=1795167672",
+          "archivo": "cache/1158310/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/library_600x900_2x.jpg?t=1795167672",
+          "archivo": "cache/1158310/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/library_hero_2x.jpg?t=1795167672",
+          "archivo": "cache/1158310/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 2483190,
+      "nombre": "Forza Horizon 6",
+      "genero": "Racing",
+      "recomendaciones": 86440,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/c53fe3362cc3267a5d34aca3e796b90963e0e23f/header_alt_assets_6_2x.jpg?t=1795104806",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/711e39803402def82a90e1f31578c64744f952f3/library_capsule_2x.jpg?t=1795104806",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/3eeb9970d8a8b6634d114b43e0edba78a7ee1eb6/library_hero_2x.jpg?t=1795104806",
+      "candidatas": [
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/c53fe3362cc3267a5d34aca3e796b90963e0e23f/header_alt_assets_6_2x.jpg?t=1795104806",
+          "archivo": "cache/2483190/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/711e39803402def82a90e1f31578c64744f952f3/library_capsule_2x.jpg?t=1795104806",
+          "archivo": "cache/2483190/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/3eeb9970d8a8b6634d114b43e0edba78a7ee1eb6/library_hero_2x.jpg?t=1795104806",
+          "archivo": "cache/2483190/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1248130,
+      "nombre": "Farming Simulator 22",
+      "genero": "Simulation",
+      "recomendaciones": 69656,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/7ff56320788fa4b1f46ac9a62ff955d3ef3f109c/header_2x.jpg?t=1786456269",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/library_600x900_2x.jpg?t=1786456269",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/library_hero_2x.jpg?t=1786456269",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/hero_capsule.jpg",
+          "archivo": "cache/1248130/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/7ff56320788fa4b1f46ac9a62ff955d3ef3f109c/header_2x.jpg?t=1786456269",
+          "archivo": "cache/1248130/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/library_600x900_2x.jpg?t=1786456269",
+          "archivo": "cache/1248130/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1248130/library_hero_2x.jpg?t=1786456269",
+          "archivo": "cache/1248130/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 286160,
+      "nombre": "Tabletop Simulator",
+      "genero": "Casual",
+      "recomendaciones": 48756,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/header.jpg?t=1772387518",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/library_600x900_2x.jpg?t=1772387518",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/library_hero.jpg?t=1772387518",
+      "candidatas": [
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/header.jpg?t=1772387518",
+          "archivo": "cache/286160/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/library_600x900_2x.jpg?t=1772387518",
+          "archivo": "cache/286160/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/library_hero.jpg?t=1772387518",
+          "archivo": "cache/286160/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 275850,
+      "nombre": "No Man's Sky",
+      "genero": "Action",
+      "recomendaciones": 313971,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/9f1ca9e3b7d1dccb7b5af404a6739ddc1118ef32/header_alt_assets_26_2x.jpg?t=1793196605",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/2012c0098b08cdff7665a6a808e218b1ab1c6399/library_capsule_2x.jpg?t=1793196605",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/a06bedfeefe046496d0155b46cff309933e7d46b/library_hero_2x.jpg?t=1793196605",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/hero_capsule.jpg",
+          "archivo": "cache/275850/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/9f1ca9e3b7d1dccb7b5af404a6739ddc1118ef32/header_alt_assets_26_2x.jpg?t=1793196605",
+          "archivo": "cache/275850/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/2012c0098b08cdff7665a6a808e218b1ab1c6399/library_capsule_2x.jpg?t=1793196605",
+          "archivo": "cache/275850/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/a06bedfeefe046496d0155b46cff309933e7d46b/library_hero_2x.jpg?t=1793196605",
+          "archivo": "cache/275850/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 292030,
+      "nombre": "The Witcher 3: Wild Hunt — Remastered",
+      "genero": "RPG",
+      "recomendaciones": 832817,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/4b5b1ba5061b8a992cc69ac58b4245434edb4296/header_2x.jpg?t=1793900434",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/dd1c19c4e41b120ddfa35734cc31f79254c25082/library_capsule_2x.jpg?t=1793900434",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/2dbca4868f3a9912aad6966bb0b6ab2d270f6da6/library_hero_2x.jpg?t=1793900434",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/hero_capsule.jpg",
+          "archivo": "cache/292030/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/4b5b1ba5061b8a992cc69ac58b4245434edb4296/header_2x.jpg?t=1793900434",
+          "archivo": "cache/292030/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/dd1c19c4e41b120ddfa35734cc31f79254c25082/library_capsule_2x.jpg?t=1793900434",
+          "archivo": "cache/292030/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/2dbca4868f3a9912aad6966bb0b6ab2d270f6da6/library_hero_2x.jpg?t=1793900434",
+          "archivo": "cache/292030/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 508440,
+      "nombre": "Totally Accurate Battle Simulator",
+      "genero": "Indie",
+      "recomendaciones": 143983,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/header.jpg?t=1730715415",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/library_600x900_2x.jpg?t=1730715415",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/library_hero_2x.jpg?t=1730715415",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/hero_capsule.jpg",
+          "archivo": "cache/508440/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/header.jpg?t=1730715415",
+          "archivo": "cache/508440/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/library_600x900_2x.jpg?t=1730715415",
+          "archivo": "cache/508440/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/library_hero_2x.jpg?t=1730715415",
+          "archivo": "cache/508440/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1449690,
+      "nombre": "The Walking Dead: The Telltale Definitive Series",
+      "genero": "Adventure",
+      "recomendaciones": 36541,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449690/header_2x.jpg?t=1760651835",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449690/library_600x900_2x.jpg?t=1760651835",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449690/library_hero_2x.jpg?t=1760651835",
+      "candidatas": [
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449690/header_2x.jpg?t=1760651835",
+          "archivo": "cache/1449690/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449690/library_600x900_2x.jpg?t=1760651835",
+          "archivo": "cache/1449690/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449690/library_hero_2x.jpg?t=1760651835",
+          "archivo": "cache/1449690/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 2406770,
+      "nombre": "Bodycam",
+      "genero": "Early Access",
+      "recomendaciones": 64671,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/677415ebaf02fc7ae5fe8960e6055e65e9fa21a4/header_alt_assets_4_2x.jpg?t=1794951323",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/06a9a892984dab02424e2cd2c3a49fea6466c9be/library_capsule_2x.jpg?t=1794951323",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/0c4e1feab761f5add1505138b15c2e558bcaff34/library_hero_2x.jpg?t=1794951323",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/hero_capsule.jpg",
+          "archivo": "cache/2406770/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/677415ebaf02fc7ae5fe8960e6055e65e9fa21a4/header_alt_assets_4_2x.jpg?t=1794951323",
+          "archivo": "cache/2406770/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/06a9a892984dab02424e2cd2c3a49fea6466c9be/library_capsule_2x.jpg?t=1794951323",
+          "archivo": "cache/2406770/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2406770/0c4e1feab761f5add1505138b15c2e558bcaff34/library_hero_2x.jpg?t=1794951323",
+          "archivo": "cache/2406770/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 266840,
+      "nombre": "Age of Mythology: Extended Edition",
+      "genero": "Strategy",
+      "recomendaciones": 31896,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/header.jpg?t=1757713426",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/library_600x900_2x.jpg?t=1757713426",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/library_hero_2x.jpg?t=1757713426",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/hero_capsule.jpg",
+          "archivo": "cache/266840/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/header.jpg?t=1757713426",
+          "archivo": "cache/266840/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/library_600x900_2x.jpg?t=1757713426",
+          "archivo": "cache/266840/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/266840/library_hero_2x.jpg?t=1757713426",
+          "archivo": "cache/266840/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 645630,
+      "nombre": "Car Mechanic Simulator 2018",
+      "genero": "Racing",
+      "recomendaciones": 48368,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/header.jpg?t=1794759037",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/library_600x900_2x.jpg?t=1794759037",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/library_hero.jpg?t=1794759037",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/hero_capsule.jpg",
+          "archivo": "cache/645630/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/header.jpg?t=1794759037",
+          "archivo": "cache/645630/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/library_600x900_2x.jpg?t=1794759037",
+          "archivo": "cache/645630/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/library_hero.jpg?t=1794759037",
+          "archivo": "cache/645630/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 2300320,
+      "nombre": "Farming Simulator 25",
+      "genero": "Simulation",
+      "recomendaciones": 40449,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/c2a205133d23cd24faf3c152d972a1d0177661b8/header_2x.jpg?t=1793106374",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/15ffc99f19c01e22e872863e0f1608b6a8f71578/library_capsule_2x.jpg?t=1793106374",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/a682fa91a225a039db2734bdaeec91b19e6432c3/library_hero_2x.jpg?t=1793106374",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/hero_capsule.jpg",
+          "archivo": "cache/2300320/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/c2a205133d23cd24faf3c152d972a1d0177661b8/header_2x.jpg?t=1793106374",
+          "archivo": "cache/2300320/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/15ffc99f19c01e22e872863e0f1608b6a8f71578/library_capsule_2x.jpg?t=1793106374",
+          "archivo": "cache/2300320/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2300320/a682fa91a225a039db2734bdaeec91b19e6432c3/library_hero_2x.jpg?t=1793106374",
+          "archivo": "cache/2300320/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1066780,
+      "nombre": "Transport Fever 2",
+      "genero": "Casual",
+      "recomendaciones": 27112,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/header.jpg?t=1727104059",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/library_600x900_2x.jpg?t=1727104059",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/library_hero_2x.jpg?t=1727104059",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/hero_capsule.jpg",
+          "archivo": "cache/1066780/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/header.jpg?t=1727104059",
+          "archivo": "cache/1066780/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/library_600x900_2x.jpg?t=1727104059",
+          "archivo": "cache/1066780/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066780/library_hero_2x.jpg?t=1727104059",
+          "archivo": "cache/1066780/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 1250,
+      "nombre": "Killing Floor",
+      "genero": "Action",
+      "recomendaciones": 40085,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/header.jpg?t=1789667388",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/library_600x900_2x.jpg?t=1789667388",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/library_hero.jpg?t=1789667388",
+      "candidatas": [
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/header.jpg?t=1789667388",
+          "archivo": "cache/1250/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/library_600x900_2x.jpg?t=1789667388",
+          "archivo": "cache/1250/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/library_hero.jpg?t=1789667388",
+          "archivo": "cache/1250/hero_image.jpg"
+        }
+      ]
+    },
+    {
+      "app_id": 20920,
+      "nombre": "The Witcher 2: Assassins of Kings Enhanced Edition",
+      "genero": "RPG",
+      "recomendaciones": 81698,
+      "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/header.jpg?t=1761657279",
+      "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/library_600x900_2x.jpg?t=1761657279",
+      "hero_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/library_hero.jpg?t=1761657279",
+      "candidatas": [
+        {
+          "fuente": "hero_capsule",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/hero_capsule.jpg",
+          "archivo": "cache/20920/hero_capsule.jpg"
+        },
+        {
+          "fuente": "header_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/header.jpg?t=1761657279",
+          "archivo": "cache/20920/header_image.jpg"
+        },
+        {
+          "fuente": "capsule_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/library_600x900_2x.jpg?t=1761657279",
+          "archivo": "cache/20920/capsule_image.jpg"
+        },
+        {
+          "fuente": "hero_image",
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/20920/library_hero.jpg?t=1761657279",
+          "archivo": "cache/20920/hero_image.jpg"
+        }
+      ]
+    }
+  ]
+}

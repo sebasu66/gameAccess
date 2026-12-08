@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { CircleHelp, Copy, Send } from "lucide-react";
 import { useI18n } from "./i18n";
 import { useDialogFocus } from "./dialogFocus";
+import { GaArticleActions } from "./components/ga/ArticleActions";
 import { GaButton, GaClose, GaIconButton } from "./components/ga/Buttons";
 import { sendSupportMessage, type SupportResult } from "./supportMessage";
 
@@ -25,6 +26,7 @@ function ContactForm() {
  const [attachLog, setAttachLog] = useState(true);
  const [sending, setSending] = useState(false);
  const [result, setResult] = useState<SupportResult | null>(null);
+ const formId = useId();
  const ready = subject.trim() !== "" && message.trim() !== "" && !sending;
  const submit = async (event: FormEvent) => {
   event.preventDefault();
@@ -34,7 +36,7 @@ function ContactForm() {
   setSending(false); setResult(outcome);
   if (outcome === "sent") { setSubject(""); setMessage(""); }
  };
- return <form className="ga-help-form ga-stack" data-no-autofocus onSubmit={submit}>
+ return <form id={formId} className="ga-help-form ga-stack" data-no-autofocus onSubmit={submit}>
   <label className="ga-field"><span>{t("contactSubject")}</span>
    <input value={subject} maxLength={120} placeholder={t("contactSubjectPlaceholder")} onChange={event => setSubject(event.target.value)} /></label>
   <label className="ga-field"><span>{t("contactMessage")}</span>
@@ -42,9 +44,9 @@ function ContactForm() {
   <label className="ga-field"><span>{t("contactEmail")}</span>
    <input type="email" value={email} maxLength={254} autoComplete="email" onChange={event => setEmail(event.target.value)} /></label>
   <label className="ga-help-check"><input type="checkbox" tabIndex={-1} checked={attachLog} onChange={event => setAttachLog(event.target.checked)} />{t("contactAttachLog")}</label>
-  <div className="ga-actions">
-   <GaButton type="submit" variant="primary" icon={<Send size={16} aria-hidden="true" />} disabled={!ready}>{t(sending ? "contactSending" : "contactSend")}</GaButton>
-  </div>
+  <GaArticleActions>
+   <GaButton type="submit" form={formId} variant="primary" icon={<Send size={16} aria-hidden="true" />} disabled={!ready}>{t(sending ? "contactSending" : "contactSend")}</GaButton>
+  </GaArticleActions>
   {result ? <p className={result === "sent" ? "ga-status is-ok" : "ga-status is-error"} role="status">{t(RESULT_TEXT[result])}</p> : null}
  </form>;
 }
@@ -57,7 +59,7 @@ const copy = {
   topics: [
    { title: "Sumar juegos", steps: ["Abrí «Administrar biblioteca» (abajo a la derecha).", "Los que ya tenés en la PC: «Importar juegos». Tus cuentas de Steam: vinculalas en Manager › Cuentas y su biblioteca entra entera.", "Para bajar uno con un enlace o un magnet: «Agregar un link», elegí de qué juego es y pegá el enlace.", "Se descarga y se prepara solo; después lo encontrás en tu Librería con «Jugar»."] },
    { title: "Mi Librería", steps: ["Tocá el botón de la biblioteca sobre la portada para sumar un juego a tu Librería.", "El pulgar arriba o abajo solo cuenta tu gusto; no cambia lo que hay en la Librería.", "Con Tab pasás rápido entre Catálogo y Librería."] },
-   { title: "Atajos del teclado", steps: ["Flechas: moverte entre portadas.", "Enter: abrir el juego seleccionado.", "Ctrl + F: buscar. Esc: volver atrás.", "Tab: cambiar entre Catálogo y Librería."] },
+   { title: "Atajos del teclado", steps: ["Flechas: moverte entre portadas.", "Enter: abrir el juego seleccionado.", "Ctrl + F: buscar. Esc: volver atrás.", "Tab: pasar a la página siguiente del lugar (Mayús + Tab, a la anterior)."] },
    { title: "Mi acceso (BASE y PLUS)", steps: ["El modo BASE es gratis y no vence: catálogo, Librería, descargas y jugar.", "PLUS es la suscripción mensual: descargas completas sin esperar, varias a la vez, y el modo niños.", "Si PLUS vence, Game Access sigue funcionando en BASE; no se borra nada."] },
    { title: "Si una descarga no avanza", steps: ["Mirá el avance y el mensaje de estado en el panel de descargas.", "Si dice error, cancelá la descarga y volvé a agregar el link: a veces el enlace venció o no tiene fuentes.", "Si sigue igual, escribinos desde «Contacto» contando el nombre del juego."] },
   ] as Topic[],
@@ -68,7 +70,7 @@ const copy = {
   topics: [
    { title: "Add games", steps: ["Open “Manage library” (bottom right).", "Games already on this PC: “Import games”. Your Steam accounts: link them in Manager › Accounts and their whole library comes in.", "To download one from a link or a magnet: “Add a link”, pick which game it is and paste the link.", "It downloads and gets ready by itself; then you'll find it in your Library with “Play”."] },
    { title: "My Library", steps: ["Press the library button over a cover to add a game to your Library.", "Thumbs up or down only record your taste; they don't change what is in the Library.", "Tab switches quickly between Catalog and Library."] },
-   { title: "Keyboard shortcuts", steps: ["Arrows: move between covers.", "Enter: open the selected game.", "Ctrl + F: search. Esc: go back.", "Tab: switch between Catalog and Library."] },
+   { title: "Keyboard shortcuts", steps: ["Arrows: move between covers.", "Enter: open the selected game.", "Ctrl + F: search. Esc: go back.", "Tab: go to the next page of the place you are in (Shift + Tab, the previous one)."] },
    { title: "My access (BASE and PLUS)", steps: ["BASE mode is free and never expires: catalog, Library, downloads and playing.", "PLUS is the monthly subscription: full downloads without waiting, several at a time, and kid mode.", "If PLUS ends, Game Access keeps working on BASE; nothing is deleted."] },
    { title: "If a download doesn't move", steps: ["Check the progress and the status message in the downloads panel.", "If it says error, cancel the download and add the link again: sometimes the link expired or has no sources.", "If it stays the same, write to us from “Contact” with the game's name."] },
   ] as Topic[],
@@ -87,13 +89,13 @@ export function HelpContent({ part }: { part?: "faq" | "contact" } = {}) {
    <summary>{topic.title}</summary>
    <ol>{topic.steps.map(step => <li key={step}>{step}</li>)}</ol>
   </details>)}
-  {part === "faq" ? null : <div className="ga-help-contact" aria-labelledby="ga-help-contact-title">
-   <h3 id="ga-help-contact-title" className="ga-home-card-title">{c.contact}</h3>
+  {part === "faq" ? null : <div className="ga-help-contact" aria-labelledby={part ? undefined : "ga-help-contact-title"}>
+   {part ? null : <h3 id="ga-help-contact-title" className="ga-home-card-title">{c.contact}</h3>}
    <p>{c.contactText}</p>
    <ContactForm />
    <div className="ga-help-actions">
     <span className="ga-hint">{t("contactOrMail", { email })}</span>
-    <GaButton icon={<Copy size={16} aria-hidden="true" />} onClick={copyMail}>{copied ? c.copied : c.copyMail}</GaButton>
+    <GaArticleActions><GaButton icon={<Copy size={16} aria-hidden="true" />} onClick={copyMail}>{copied ? c.copied : c.copyMail}</GaButton></GaArticleActions>
    </div>
   </div>}
  </>;

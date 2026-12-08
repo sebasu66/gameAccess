@@ -12,11 +12,12 @@ describe("barra de estado (Rediseño de navegación §4.5)", () => {
   it("las descargas suman su velocidad y no cuentan las terminadas", () => {
     const entries = [
       { snapshot: { phase: "queued" as const } },
-      { game: { header_image: "elden.jpg" }, snapshot: { phase: "downloading" as const, speedBps: 8 * 1024 * 1024 } },
+      { game: { header_image: "elden.jpg" }, snapshot: { phase: "downloading" as const, speedBps: 8 * 1024 * 1024, progress: 42 } },
       { snapshot: { phase: "paused" as const, speedBps: 999 } },
       { snapshot: { phase: "completed" as const, speedBps: 999 } },
     ];
-    expect(readActiveDownloads(entries)).toEqual({ count: 3, queued: 1, inProgress: 1, speedBps: 8 * 1024 * 1024, cover: "elden.jpg" });
+    // `progress` es el de la que se está moviendo: lo dibuja la barra de celdas del pie (Seba, 2026-11-28).
+    expect(readActiveDownloads(entries)).toEqual({ count: 3, queued: 1, inProgress: 1, speedBps: 8 * 1024 * 1024, cover: "elden.jpg", progress: 42 });
     expect(formatSpeed(12.4 * 1024 * 1024, "es")).toBe("12,4 MB/s");
     expect(formatSpeed(0, "en")).toBe("0 B/s");
   });

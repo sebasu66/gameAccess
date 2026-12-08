@@ -71,7 +71,7 @@ export default function PluginDownloadButton({ game, disabled = false, buttonRef
     <button type="button" className="source-options-toggle" disabled={disabled || starting}
       onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label={t("sourcesOptions")}><MoreHorizontal size={20} /></button>
     {open && <section className="source-selector-panel ga-panel" aria-label={t("sourcesChoose")}>
-      <div className="source-selector-heading"><strong>{t("sourcesChoose")}</strong><GaClose label={t("close")} size={18} onClick={() => setOpen(false)} /></div>
+      <div className="source-selector-heading"><strong>{t("sourcesChoose")}</strong><GaClose small label={t("close")} onClick={() => setOpen(false)} /></div>
       <button type="button" aria-expanded={manualOpen} onClick={() => setManualOpen(value => !value)}>{locale === "es" ? "Añadir enlace manual" : "Add manual link"}</button>
       {manualOpen && <ManualDownloadForm game={game} onDone={() => { setManualOpen(false); setOpen(false); }} />}
       <div className="source-selector-list">{current.sources.map(source => <button type="button" key={source.url}

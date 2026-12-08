@@ -5,7 +5,7 @@ import { useI18n } from "./i18n";
 import { GaButton } from "./components/ga/Buttons";
 import { showNotice } from "./notice/notice";
 import { hasTauriRuntime } from "./native";
-import { loadAdminKey, setAdminKey, useAdminKey, usePlusLapsed, type AdminKeyState } from "./accessRole";
+import { enterAsParent, loadAdminKey, lockAsParent, setAdminKey, useAdminKey, usePlusLapsed, type AdminKeyState } from "./accessRole";
 import { useKidState, usePlus } from "./kidMode";
 
 /**
@@ -81,7 +81,7 @@ export default function AdminKeySection() {
     setError("");
     try {
       const next = await invoke<AdminKeyState>("admin_key_set", { word: word.trim(), current: key.enabled ? current : null });
-      setAdminKey(next); setWord(""); setCurrent(""); setMode(null);
+      setAdminKey(next); enterAsParent(); setWord(""); setCurrent(""); setMode(null);
       showNotice({ tone: "ok", title: t("adminKeySaved") });
     } catch (failure) { fail(failure); }
   };
@@ -94,7 +94,7 @@ export default function AdminKeySection() {
     } catch (failure) { fail(failure); }
   };
 
-  const ready = plus && Boolean(applied) && hasTauriRuntime();
+  const ready = plus && hasTauriRuntime();
   const currentField = <label className="ga-field"><span>{t("adminKeyCurrent")}</span>
     <input type="password" value={current} maxLength={40} autoComplete="off" spellCheck={false} data-lpignore="true" onChange={event => setCurrent(event.target.value)} /></label>;
   const wordField = <label className="ga-field"><span>{key.enabled ? t("adminKeyNewWord") : t("adminKeyWord")}</span>
@@ -105,6 +105,8 @@ export default function AdminKeySection() {
     {key.enabled ? <>
       <p className="ga-status is-ok"><KeyRound size={16} aria-hidden="true" />{t("adminKeyActive")}</p>
       {lapsed ? null : <HiddenWord />}
+      {lapsed ? null : <div className="ga-actions"><GaButton onClick={() => { lockAsParent(); window.location.reload(); }}>{t("parentLockNow")}</GaButton></div>}
+      {lapsed ? null : <p className="ga-hint">{t("parentLockHint")}</p>}
       <div className="ga-adminkey-actions ga-actions">
         <GaButton onClick={() => open("change")} aria-expanded={mode === "change"}>{t("adminKeyChange")}</GaButton>
         <GaButton variant="danger" icon={<Trash2 size={16} aria-hidden="true" />} onClick={() => open("remove")} aria-expanded={mode === "remove"}>{t("adminKeyRemove")}</GaButton>

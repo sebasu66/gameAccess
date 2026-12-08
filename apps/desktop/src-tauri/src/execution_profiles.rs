@@ -43,13 +43,15 @@ pub(crate) async fn query_cooptimus(app: tauri::AppHandle, app_id: u32, game_nam
     result.map_err(|_|"Co-Optimus did not return a verified game within 18 seconds".into())
 }
 
-/// Opens a Co-Optimus page in the user's default browser; the webview cannot open new windows itself.
+/// Opens a web page the player asked for in their default browser; the webview cannot open new windows itself.
+/// Only http and https, so a text that came from outside can never start a program or another protocol.
 #[tauri::command]
-pub(crate) fn open_cooptimus_page(url: String) -> Result<(), String> {
-    if !url.starts_with("https://www.co-optimus.com/") || url.len() > 600 || url.chars().any(|c| c.is_control() || c == ' ') {
-        return Err("Only Co-Optimus pages can be opened".into());
-    }
-    open_external(&url)
+pub(crate) fn open_web_page(url: String) -> Result<(), String> {
+    let refused = || "Only web pages can be opened".to_string();
+    if url.len() > 2000 || url.chars().any(char::is_control) { return Err(refused()); }
+    let page = tauri::Url::parse(&url).map_err(|_| refused())?;
+    if !matches!(page.scheme(), "http" | "https") || page.host_str().is_none() { return Err(refused()); }
+    open_external(page.as_str())
 }
 
 /// Opens a web page in the player's default browser (the caller has checked the address).

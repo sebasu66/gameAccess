@@ -11,6 +11,42 @@ actualizado: 2026-11-03
 
 > 🧪 **Lo nuevo que Seba tiene que probar está en [[Pruebas pendientes]]** (dónde está el código y cómo se prueba cada cosa).
 
+## Interfaz: pendientes en este orden (Seba, 2026-12-07)
+
+- [ ] **UI1 · Monigote guía**: cabeza robótica por defecto y que hable con una burbuja de cómic (hoy es un cuadro negro que además tapa el párrafo de la portada de Game Access).
+  - Hecho el 2026-12-07: cabeza robótica, globos, Sí/No, luz y flecha para señalar, dormir, arrastrar y cerrar (GUI_DESIGN §4.63). Falta que Seba lo apruebe a ojo.
+- [ ] **UI2 · Librería: un botón sin lugar** (queda mal posicionado). Después del monigote; falta identificar cuál con Seba o con una captura.
+- [ ] **UI3 · Página de Configuración**: probablemente mejor dibujada con componentes React en vez de HTML suelto, porque no queda bien. Se puede usar el mismo componente del diálogo flotante que aparece con el lápiz (`components/ga/FloatPanel.tsx` y `Props.tsx`). Después del monigote.
+- [ ] **UI4 · Reusar el barrido de luz del logo** (la línea de escaneado vertical) en la vista de las colecciones y en la ficha del juego. Hoy vive solo en el logo: `GameAccessHub.tsx` (`BrandWord`, `.ga-hub-word-scan`) y `templates/flavor-terminal.css` (`ga-hub-scan-*`). Hacerlo una pieza general **sin cambiar el logo**, que tiene su propia animación.
+- [ ] **UI5 · Columna de navegación de la izquierda**: que sus líneas también se dibujen, con GSAP (`useDrawLines`, `motion/drawLines.ts`). Después del monigote.
+- [x] **UI6 · Un solo editor del lápiz** (Seba, 2026-12-07): «Editor visual», la misma ventana en todas partes (`components/ga/Inspector.tsx`): jerarquía arriba y propiedades abajo; tocar una parte en pantalla la elige. Hecho en la portada, las grillas, la colmena y las colecciones; borde fino por fuera, esquinas cortadas y sombra. **Sin ver en pantalla: colmena y colecciones** (la vista previa no tiene juegos instalados ni PLUS). El editor de adornos de colección (`adorn/AdornEditor.tsx`) usa la misma ventana pero todavía con lista de capas, sin árbol.
+- [ ] **UI7 · Configuración y Apariencia, rediseño** con componentes React como los del popup del lápiz (acordeones, pestañas, listas expandibles); de estilo, apenas letra, títulos y color de fondo (Seba, 2026-12-07).
+- [ ] **UI8 · Elegir el estándar de cada función** en el muestrario (Configuración › Apariencia › Muestrario) y después quitar las demás versiones. Ahí falta un componente general de pestañas.
+- [x] **UI10 · Los botones y links que abren páginas web no funcionan** (Seba, 2026-12-07; sigue después del monigote): por ejemplo, el botón de la tienda de Steam y los links dentro de los textos.
+  - Hecho el 2026-12-07 (llega con el próximo instalador): todo pasa por `externalLinks.ts` y `open_web_page`. «Ver en Steam» de la ficha no usa ese camino y en la prueba trajo Steam al frente; falta que Seba confirme que le anda.
+- [ ] **UI11 · Filtros de demos y acceso anticipado: suman, no restringen** (Seba, 2026-12-07): encenderlos agrega esos juegos a los resultados (juegos y demos), no muestra solo demos.
+  - Demos: hecho el 2026-12-07; falta verlo en la app de escritorio.
+  - Acceso anticipado: falta. Hoy es un género y se muestra siempre. A confirmar con Seba: apagado = no se muestran.
+- [ ] **UI12 · Instalar demos y juegos gratis desde Game Access** (Seba, 2026-12-07): `DigitalCatalog.download` ya los manda a la ventana de instalación de Steam, pero el botón solo aparece si la cuenta vinculada tiene el juego (`LibraryDetailPanel.tsx`) o si hay fuentes de descarga (`CatalogGameMenu.tsx`).
+
+## Fase 2 (no empezar todavía)
+
+> Seba, 2026-12-07: las notificaciones **siguen como hoy** hasta la fase 2, para no seguir agregando funciones ahora.
+
+- [ ] **UI9 · Monigote como centro de notificaciones** (idea de Seba, plan sin programar): un solo monigote, el mismo historial (`activity/activity.ts`) y las mismas tarjetas (`ActivityCard`); cambia cómo se muestran.
+  - Llega una novedad: se despierta abajo a la derecha, «Tenés N novedades» y la última, con **Ver** y **Ocultar**; sin respuesta se duerme con un número encima. Los errores no se van solos.
+  - La campanita lo trae a media altura a la derecha, espejado, y las tarjetas salen de él (con muchas, se desplazan).
+  - Por tarjeta **Leída** (al historial) y **Borrar**; abajo **Marcar todas** y **Borrar todas** (esta pregunta Sí/No). Vistas «Nuevas» e «Historial». Abrir la campanita deja de marcar todo como leído (hace falta leer y borrar de a una en `activity.ts`).
+  - Guía, trabajo de la IA y notificaciones pasan a ser un solo monigote con prioridades, para que no se pisen.
+  - Reemplaza los avisos de arriba a la derecha y la columna de la campanita; quedan de respaldo con el monigote desactivado, en pantalla grande y en la pantalla de un chico.
+  - Después, también las confirmaciones y los avisos con progreso o registro (`notice/GaNotice.tsx`).
+  - Herramientas MCP para probarlo.
+
+## Colecciones de Librería
+
+- [x] **Encargo 1 · Especificación del paquete** (Codex, 2026-11-19). Entregada en [[Formato de paquetes de colección]], con las cinco variantes y el ejemplo completo de carreras. Propuesta para revisión de Seba.
+- [x] **Encargo 2 · Maquetas de las cinco distribuciones** (Codex, 2026-11-19). [Vista previa en el marco Escena](../examples/colecciones/index.html) y un HTML autónomo por variante. Pendiente la elección visual de Seba.
+
 ## 🚀 Lanzamiento de la beta pública (Seba, 2026-11-03) — se tacha de a uno
 > Decisión de Seba: **salir ya con lo que funciona** y terminar el resto con usuarios reales. Esta lista manda sobre el resto de este archivo para el lanzamiento. Lo que no está acá no bloquea la salida.
 > Estado real corregido por Seba (2026-11-03): el **modo niño funciona** (cuenta del niño, horarios de entrada y horas por día los hace cumplir **Windows**; probado entrando y jugando); el **servidor de Render** solo controla PLUS y acelera descargas, y **se publica desde `dev`**; **gameaccess.site está online** (hay que actualizarla); `STEAM_WEB_API_KEY` está en Render; el instalador **sale sin firmar** (se explica en la página de descarga).
@@ -296,17 +332,32 @@ Ordenadas a partir de las notas sueltas de Seba y de lo conversado ese día.
 - [ ] Mostrar en la app los datos nuevos del catálogo (GetItems, commit `b424881`; Seba 2026-11-04: pendiente, no crítico): filtro «en español» (interfaz, subtítulos, audio, latinoamericano), insignias de Steam Deck (verificado / jugable) y de soporte de mando, desarrollador, editor y saga en la ficha («más de este estudio o saga»), edad mínima para el modo chicos. El catálogo ya los trae desde la corrida diaria del 2026-11-05.
 
 **IA (Seba, 2026-11-04)**
-- [x] Asistente para conectar una IA gratis de Ollama (en la nube): Ollama en el navegador del jugador y ventana chica de pasos siempre encima, donde se pega la clave; clave guardada con DPAPI, prueba con `gemma4:31b`, Configuración › IA. Falta probarlo en la app compilada.
+- [x] Asistente para conectar una IA gratis (en la nube): la página de claves en el navegador del jugador y ventana chica de pasos siempre encima, donde se pega la clave; clave guardada con DPAPI, prueba con el modelo gratis elegido, Configuración › IA. Falta probarlo en la app compilada.
+- [x] **Pasar la IA de Ollama a OpenRouter** (Seba, 2026-11-21): el modelo de nube de Ollama no era gratis. `ai_connection.rs` habla con `openrouter.ai/api/v1/chat/completions` con la clave del jugador; el modelo gratis se elige en Configuración › IA sobre la lista que OpenRouter publica, y viene puesto `baidu/ernie-5.5-flash-preview:free` (Seba, 2026-11-21, medido contra los otros gratis). Textos en `es` y `en`, `tsc`, `check:i18n`, `check:css` y los tests de IA pasan, visto en la vista previa. Detalle y decisiones en [[IA en la app]]. **Falta:** probarlo con una clave de verdad en la app compilada y las cuatro capturas de la ventana de pasos (ver [[Mensajes]] M013).
 - [ ] Usar la IA: recomendaciones del catálogo con el perfil de gustos, ayuda cuando un juego no arranca, aviso de juegos que ocupan lugar sin usarse.
 - [x] Perfil para la IA en Configuración › IA y búsqueda con IA solo PLUS en el catálogo (Claude, 2026-11-05; §4.31 y §4.32 de `docs/GUI_DESIGN.md`). Falta probarlo en la app compilada con Ollama de verdad.
-- [ ] Integrar la clave de Ollama (ya guardada por el asistente «Conectar IA») en la búsqueda: sugerencias mejores a partir de lo que escribe el jugador, y otros usos de la IA (Seba 2026-11-04: pendiente, no crítico).
-- [ ] **IA1 · `ai_chat`** con Gemma por Ollama, respuesta en JSON con esquema y validación ([[IA en la app]]).
+- [ ] Integrar la clave de OpenRouter (ya guardada por el asistente «Conectar IA») en la búsqueda: sugerencias mejores a partir de lo que escribe el jugador, y otros usos de la IA (Seba 2026-11-04: pendiente, no crítico).
+- [ ] **IA1 · `ai_chat`** con el modelo gratis por OpenRouter, respuesta en JSON con esquema y validación ([[IA en la app]]).
 - [ ] **IA2 · Botón mágico con IA**: la frase del jugador → filtros válidos y un «por qué».
 - [ ] **IA3 · Diagnóstico con herramientas**: `ai-tools.json` (riesgo read/fix), bucle de hasta 8 pasos, permiso del jugador para los `fix`, `dev_report`; las mismas herramientas en `tools/gameaccess-mcp`.
 - [ ] **IA4 · Recomendaciones y administrador de biblioteca con IA.**
 
 ## Rediseño de navegación (diseño en [[Rediseño de navegación]]; Seba 2026-11-11)
 Codifica: el agente que tome la tarea · Verifica: Claude · Prueba: Seba. Un commit probado por tarea en `dev`, mirado en la app compilada. Referencia: `examples/GA Arbol de Navegacion/index.html`.
+## Navegación por tiras
+
+Reemplaza la navegación principal por el modelo de tiras (decisión de Seba, 2026-11-20). La nota manda:
+[[Navegación por tiras]]. Deja sin sentido varias de las RN de abajo (RN2, RN4, RN5 y RN6), que describen el marco viejo.
+
+- [x] **P2 · La tira de Ajustes, de punta a punta**. Hecha 2026-11-20 (Claude), sin commit: capa de las cuatro tiras con sus dos estados, la tira abierta como columna 1 con los dos niveles adentro (secciones en el cuerpo, subítems en un riel de botones redondos) y el botón de volver. Queda por decidir con Seba qué forma final toma el nivel 3.
+- [ ] **P3 · Las tiras que quedan**: Catálogo y Librería, con lo aprendido en P2. Ya no son tres: Game Access y Configuración salen de las tiras (ver P7 y P8).
+- [x] **P7 · La botonera del marco**. Hecha 2026-11-20 (Claude), sin commit: cuatro teclas físicas (`GaPadButton`) con display de LEDs, en la esquina de arriba a la izquierda, fundidas con el bisel. «Ayuda» se mudó de la barra de estado. Detalle de lo que salió distinto, en [[Navegación por tiras]] §3b.
+- [ ] **P8 · Configuración y Game Access como `GaSmoke`**: subsecciones al modo de la ficha de juego, botón de cerrar en la esquina y desplazamiento donde haga falta.
+- [ ] **P4 · Plegado y tamaños**: el §3.6 en serio, probado en varias formas de ventana.
+- [ ] **P5 · Limpieza**: borrar el shell viejo (§2 de la nota: `SceneNavigation.tsx`, `scene-frame.css`, `ModeBar`/`SceneModeDock`, la lupa y sus cinco archivos), cambiar la pantalla vieja por la nueva en `templates/flavor.test.ts` y actualizar `docs/GUI_DESIGN.md` (§4.53, la lupa).
+- [ ] **P6 · Atajos de teclado y mando**, reusando la capa de Big Picture. *Nice to have*: va al final.
+- [ ] **Modelo B 1–5** (autónomas, no tocan la lógica): depurar el código de Stitch a una referencia limpia, inventario de textos nuevos, arte de marcador de posición, ficha de medidas para el arte definitivo y revisión de contraste. Ver la nota, §6.
+
 - [ ] **RN1 · Variables y estilos 1–4**: tokens nuevos en `templates/base.css` (estructura: anchos de las zonas, aire, relleno) y un sabor por estilo (`flavor-*.css`, `setStyleFlavor`), con los valores de §6. Fuentes condensadas empaquetadas en la app. `flavor.test.ts` cubre los cuatro.
 - [ ] **RN2 · Marco de cuatro zonas + barra de estado** (§1, §4.4, §4.5): barra de modos, panel de secciones, contenido que crece, Actividad con bloque de marca; sin proporción fija (probar 1366×768, 1920×1080, 2560×1080, 3440×1440).
 - [ ] **RN3 · Árbol de navegación** (§2): modos, secciones y submodos con `t()`; Home → Game Access, Library Manager → Librería › Manager, Descargas → Librería, Niños en casa → Configuración › Control parental. Que nada de lo que hay hoy quede sin lugar.
@@ -321,6 +372,8 @@ Codifica: el agente que tome la tarea · Verifica: Claude · Prueba: Seba. Un co
 - [ ] **RN12 · Configuración › Apariencia** (§5.13): pestañas General / Estilo / Detalles, Estilo 1–4, imagen propia con la explicación del tamaño, guardar, exportar e importar tema.
 - [ ] **RN13 · Atajos con Ctrl** (§5.14).
 - [ ] **RN14 · Documentación**: actualizar `docs/GUI_DESIGN.md` §0b (modos) y §4.33 (barra de modos), y la skill `gameaccess-gui-design`, con lo que quedó implementado.
+
+> Decisión de Seba (2026-11-18): Game Access no adapta sus animaciones a la preferencia de movimiento reducido de Windows. La opción propia de animación de inicio permanece independiente.
 
 ## Marco «Escena» (referencia: prototipo en `examples/GA Arbol de Navegacion`, commit `0234625`; Seba 2026-11-15)
 

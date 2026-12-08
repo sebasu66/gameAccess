@@ -53,7 +53,7 @@ describe("freezing: one game at a time", () => {
     expect(signal).toHaveBeenCalledWith(3, "cancel");
     expect(freezeJob(3)?.cancelling).toBe(true);
     await act(async () => { pending[0].resolve({ ok: true, cancelled: true }); await first.done; });
-    expect(getNotice()?.title).toBe("Congelado cancelado");
+    expect(getNotice()?.title).toBe("Compresión cancelada");
     expect(getNotice()?.timer).toBe(true);
     expect(freeze).toHaveBeenCalledTimes(1);                 // the one taken out of the queue never ran
     hideNotice();

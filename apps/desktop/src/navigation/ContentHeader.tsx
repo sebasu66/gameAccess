@@ -6,20 +6,17 @@
 import { useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useI18n } from "../i18n";
-import { useActiveDownloads } from "../downloads/useActiveDownloadCount";
 import { filterBlocks, headerKind } from "./headerSlot";
-import { formatSpeed, useAppVersion } from "./statusBarData";
 
-type Fact = { label: string; value: string };
-
-/** A search over the blocks of the screen on show (settings groups, help topics): it filters while typing. */
-function PageSearch({ section }: { section: string }) {
+/** A search over the blocks of the screen on show (settings groups, help topics): it filters while typing. A screen
+ *  whose blocks are only one part of it puts it there (Game Access › Support, over its questions). */
+export function PageSearch({ section }: { section: string }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState<number | null>(null);
   useEffect(() => setQuery(""), [section]);
   useEffect(() => {
-    const screens = () => [...document.querySelectorAll<HTMLElement>(".ga-screen")].filter(screen => screen.offsetParent || getComputedStyle(screen).position === "fixed");
+    const screens = () => [...document.querySelectorAll<HTMLElement>(".ga-screen, [data-ga-search-root]")].filter(screen => screen.offsetParent || getComputedStyle(screen).position === "fixed");
     const apply = () => { let count = 0; for (const screen of screens()) count += filterBlocks(screen, query); setShown(query.trim() ? count : null); };
     apply();
     // A new tab or a block that loads later is filtered too.
@@ -38,25 +35,15 @@ function PageSearch({ section }: { section: string }) {
   </div>;
 }
 
-function Summary({ facts }: { facts: Fact[] }) {
-  if (!facts.length) return null;
-  return <dl className="ga-nav-head-summary">{facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>;
-}
-
-export default function ContentHeader({ section, plan, unread }: { section: string; plan: string; unread: number }) {
-  const { t, locale } = useI18n();
-  const downloads = useActiveDownloads();
-  const version = useAppVersion();
+export default function ContentHeader({ section }: { section: string }) {
+  const { t } = useI18n();
   const kind = headerKind(section);
   // The content zone starts higher where there is no header (navigation-shell.css reads this).
-  useEffect(() => { document.documentElement.dataset.gaNavHead = kind; return () => { delete document.documentElement.dataset.gaNavHead; }; }, [kind]);
-  const facts: Fact[] = section === "downloads"
-    ? [{ label: t("navSumActive"), value: String(downloads.count - downloads.queued) }, { label: t("navSumQueued"), value: String(downloads.queued) }, { label: t("navSumSpeed"), value: formatSpeed(downloads.speedBps, locale) }]
-    : section === "news" ? [{ label: t("navSumUnread"), value: String(unread) }, ...(version ? [{ label: t("navSumVersion"), value: version }] : [])]
-    : section === "subscription" ? [{ label: t("navSumPlan"), value: plan }]
-    : [];
-  if (kind === "games") return null;
+  // No se borra al desmontar: en desarrollo React monta dos veces y la limpieza del primero borraba la marca del
+  // segundo, y sin marca el contenido vuelve a dejar libre el alto de un encabezado que no existe.
+  useEffect(() => { document.documentElement.dataset.gaNavHead = kind; }, [kind]);
+  if (kind === "games" || kind === "none") return null;
   return <header className="ga-nav-head" aria-label={t("navHeadAria")}>
-    <div className="ga-nav-head-main">{kind === "page" ? <PageSearch section={section} /> : <Summary facts={facts} />}</div>
+    <div className="ga-nav-head-main"><PageSearch section={section} /></div>
   </header>;
 }
