@@ -4,6 +4,8 @@ Para un agente (ChatGPT u otro) que ya puede ejecutar comandos en la PC con Desk
 código ni cuenta** (Seba, 2026-12-08: el MCP local ya no usa token). La primera vez que una IA se conecta, Game Access
 le pregunta al jugador en la app si la deja entrar; si la permite, no vuelve a preguntar (se puede quitar en
 Configuración › Control por IA › «IA permitidas en esta PC»).
+El permiso es **por nombre**: la IA tiene que presentarse siempre igual (no inventar un `clientInfo` en cada comando),
+o el jugador vuelve a recibir la pregunta.
 
 - Con el puente (`--mcp-stdio`, abajo) no hace falta `initialize`: el puente saluda solo con el nombre
   «IA por consola (--mcp-stdio)», o con el de `$env:GAMEACCESS_AI_NAME` si lo definís antes.

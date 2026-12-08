@@ -15,7 +15,8 @@ Web page for the player: https://gameaccess.site/MCP/
 
 No token, code or account is needed. Local "AI control" must be on in Game Access (Settings > AI control).
 The first time, Game Access asks the player in the app whether this AI may connect: tell the player to press
-"Permitir" (Allow) there. After that it is not asked again. To show your own name in that question, put
+"Permitir" (Allow) there. After that it is not asked again. The permission is kept by name: always use the same
+name (never a new one per command or per test), or the player is asked again. To show your own name in that question, put
 `$env:GAMEACCESS_AI_NAME = "ChatGPT"; ` (your name) at the start of the command.
 
 Run this with `start_process` in PowerShell. Change only the JSON, keep it on one line. The empty string before it is
