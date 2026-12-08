@@ -45,6 +45,9 @@ export interface FreezeJob {
 }
 
 const POLL_MS = 400;
+/** The latest finished jobs of this run: a job leaves the list with its notice, and the player's AI asks later. */
+const finished: Array<{ app_id: number; name: string; task: JobMode; to_drive: string | null; ok: boolean; cancelled: boolean; detail: string; finished_at: string }> = [];
+export const recentFreezeResults = () => [...finished];
 const jobs = new Map<number, FreezeJob>();     // waiting, running and finished, until dismissed
 const starters = new Map<number, () => void>(); // how each waiting job starts
 const listeners = new Set<() => void>();
@@ -122,6 +125,8 @@ const resultTitle = (mode: JobMode, outcome: FreezeOutcome) =>
 /** The result, told like every result in the app's notice: an OK that presses itself after a moment (an error waits
  *  for it). When the notice goes, so does the job (its row in the Library Manager folds). */
 function announce(job: FreezeJob, outcome: FreezeOutcome): void {
+  finished.unshift({ app_id: job.appId, name: job.name, task: job.mode, to_drive: job.drive?.letter ?? null, ok: outcome.ok, cancelled: Boolean(outcome.cancelled), detail: outcome.detail, finished_at: new Date().toISOString() });
+  finished.length = Math.min(finished.length, 20);
   const good = outcome.ok || Boolean(outcome.cancelled);
   showNotice({
     game: noticeGame(job.game), title: job.drive && outcome.ok ? translate("lmMoveDriveComplete", { drive: job.drive.letter }) : resultTitle(job.mode, outcome), text: outcome.detail,

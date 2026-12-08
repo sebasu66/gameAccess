@@ -12,7 +12,7 @@ import { CATALOG_ON_HOME, getNavigationSelection, playCollection, newsDestinatio
 import { showGameAccessCard } from "./gameAccessCard";
 import { OPEN_NEWS_EVENT } from "../newDownloads";
 import { PLUGIN_SECTION_EVENT } from "../pluginNav";
-import { withPageTransition } from "./pageTransition";
+import { goToSection } from "./goToSection";
 import StatusBar from "./StatusBar";
 import NavRail from "./NavRail";
 import { APP_SCOPE, paletteFor, paletteVariables, playScope, usePaletteLook } from "./paletteLook";
@@ -30,31 +30,7 @@ import { bigPictureActive, useBigPicture } from "../bigPicture";
  */
 function openMode(place: NavigationPlaceId) {
   const chosen = getNavigationSelection()[place];
-  openExistingSection(place, chosen);
-}
-
-/** La sección por la que entra cada modo cuando todavía no se eligió una. */
-const FIRST_SECTION: Record<NavigationPlaceId, string> = {
-  explore: "catalog", play: "all", manage: "inventory", gameAccess: "news", settings: "general",
-};
-
-/** Ir a una sección es un cambio de página: entra animada (pageTransition.ts). */
-function openExistingSection(place: NavigationPlaceId, asked: string) {
-  withPageTransition(() => openSectionNow(place, asked));
-}
-
-function openSectionNow(place: NavigationPlaceId, asked: string) {
-  // «+ Colección» es la página para armar una nueva (collections/CollectionCreate.tsx): no crea nada hasta el final.
-  const section = asked;
-  selectNavigationSection(place, section || FIRST_SECTION[place]);
-  if (place === "play") openSection("play");
-  else if (place === "manage") openSection(section === "downloads" ? "downloads" : "manager");
-  else if (place === "explore" && (CATALOG_ON_HOME as readonly string[]).includes(section)) setAppScreen("home");
-  // Las sugerencias y los juegos nuevos los sigue dibujando la pantalla Home (HomeScreen.tsx), de parte de Explorar.
-  else if (place === "explore") openSection("catalog");
-  else if (place === "gameAccess") setAppScreen("home");
-  // Control parental es una sección de Configuración, pero su pantalla es la del chico, no la de ajustes.
-  else setAppScreen(section === "parental" ? "kids" : "settings");
+  goToSection(place, chosen);
 }
 
 /*
@@ -64,7 +40,7 @@ function openSectionNow(place: NavigationPlaceId, asked: string) {
 
 /** Something outside the plan was asked for: Game Access, with the subscription card open. */
 export function openPlans() {
-  openExistingSection("gameAccess", "subscription");
+  goToSection("gameAccess", "subscription");
   showGameAccessCard("plan");
 }
 
@@ -151,7 +127,7 @@ export default function NavigationShell() {
    * va para atrás. No se mete donde Tab sirve para moverse entre campos: configuración, diálogos, la barra y los campos.
    */
   const cycle = useRef({ mode, section: selectedSection, go: (_place: NavigationPlaceId, _section: string) => {} });
-  cycle.current = { mode, section: selectedSection, go: (place, section) => { if (place === mode) setAsked(section); openExistingSection(place, section); } };
+  cycle.current = { mode, section: selectedSection, go: (place, section) => { if (place === mode) setAsked(section); goToSection(place, section); } };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || event.repeat) return;
@@ -186,7 +162,7 @@ export default function NavigationShell() {
   return <div className="ga-nav-shell" ref={shellRef} data-mode={mode} {...looks}>
     {/* La barra: el árbol entero, niveles 1 y 2 siempre a la vista, y el 3 colgando de la sección elegida. */}
     <NavRail place={mode} section={selectedSection} reachable={reachable}
-      onSection={(chosen, section) => { if (chosen === mode) setAsked(section); openExistingSection(chosen, section); }}
+      onSection={(chosen, section) => { if (chosen === mode) setAsked(section); goToSection(chosen, section); }}
       onLocked={askForPlus} />
     <PlusGate onSeePlans={openPlans} />
     {/* The plan, always in sight: at the first column's top right, or at the content's when that column is folded away. */}

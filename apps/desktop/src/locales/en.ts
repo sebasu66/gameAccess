@@ -2570,6 +2570,7 @@ export const en: Record<keyof typeof es, string> = {
   mcpAllow: "Allow",
   mcpDeny: "Don't allow",
   mcpActUninstall: "uninstall {{name}}",
+  mcpActMove: "move {{name}} to disk {{drive}}",
   mcpActSteamUninstall: "uninstall {{name}} from Steam (it stays in your account)",
   mcpActRemoveAccount: "remove the {{name}} account and its library from Game Access",
   mcpActDownload: "download {{name}}",

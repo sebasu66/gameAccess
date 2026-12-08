@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { setAppScreen, useAppScreen } from "./appScreen";
-import { closeLibraryManager, openLibraryManager, useLibraryManagerShown } from "./libraryManagerNav";
+import { getAppScreen, setAppScreen, useAppScreen, type AppScreen } from "./appScreen";
+import { closeLibraryManager, libraryManagerShown, openLibraryManager, useLibraryManagerShown } from "./libraryManagerNav";
 
 /**
  * Catalog is for discovering games; Library is for playing, downloading, and managing them.
@@ -40,13 +40,22 @@ export function openSection(section: GameSection, appId?: number): void {
 }
 export const openArea = (area: GameArea) => openSection(AREA_SECTIONS[area][0]);
 
-/** The area and section on screen, or null outside the games (Home, Parental, Settings). */
-export function useGameSection(): { area: GameArea; section: GameSection } | null {
-  const screen = useAppScreen();
-  const manager = useLibraryManagerShown();
-  const current = useGamesView();
+type Shown = { area: GameArea; section: GameSection } | null;
+
+function sectionOf(screen: AppScreen, manager: boolean, current: GamesView): Shown {
   if (screen === "downloads") return { area: "library", section: "downloads" };
   if (screen !== "games") return null;
   if (current === "catalog") return { area: "catalog", section: "catalog" };
   return { area: "library", section: manager ? "manager" : "play" };
 }
+
+/** The area and section on screen, or null outside the games (Home, Parental, Settings). */
+export function useGameSection(): Shown {
+  const screen = useAppScreen();
+  const manager = useLibraryManagerShown();
+  const current = useGamesView();
+  return sectionOf(screen, manager, current);
+}
+
+/** The same, read once outside React (the player's AI). */
+export const getGameSection = (): Shown => sectionOf(getAppScreen(), libraryManagerShown(), view);

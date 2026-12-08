@@ -2568,6 +2568,7 @@ export const es = {
   mcpAllow: "Permitir",
   mcpDeny: "No permitir",
   mcpActUninstall: "desinstalar {{name}}",
+  mcpActMove: "mover {{name}} al disco {{drive}}",
   mcpActSteamUninstall: "desinstalar {{name}} de Steam (sigue en tu cuenta)",
   mcpActRemoveAccount: "quitar la cuenta {{name}} y su biblioteca de Game Access",
   mcpActDownload: "descargar {{name}}",

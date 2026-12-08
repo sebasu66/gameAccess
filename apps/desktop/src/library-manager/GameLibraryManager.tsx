@@ -38,6 +38,8 @@ import { isDownloadHistory } from "../catalog/DigitalDownloadService";
 import ManualLinkDialog from "./ManualLinkDialog";
 import type { RowAction } from "./RowExpand";
 import GameDetail from "./GameDetail";
+import { hasError, isArriving, isUnfinished, managerListed, needsFix } from "./gameState";
+import { onManagerRequest, reportManagerShown, takeManagerRequest } from "./managerRequest";
 import "./manager.css";
 import "./list-detail.css";
 
@@ -57,11 +59,8 @@ type Pending =
   | { kind: "discard"; game: LibraryGame; restart: boolean };
 
 const asGame = (game: LibraryGame): CatalogGame => ({ id: game.app_id, app_id: game.app_id, name: game.name } as CatalogGame);
-const hasError = (game: LibraryGame) => (!game.unfinished || Boolean(game.stalled)) && game.issues.some(issue => issue.code === "error");
 /** A folder in ERROR that Retry processes again as it is: one Fix would also do, or one whose download stopped. */
 const retryable = (game: LibraryGame) => game.state === "ERROR" && (Boolean(game.stalled) || needsFix(game));
-const isUnfinished = (game: LibraryGame) => Boolean(game.partial) || (Boolean(game.transfer_bytes) && !game.transfer_active);
-const needsFix = (game: LibraryGame) => !game.standard && !game.partial && !game.linked && !game.unfinished && !isUnfinished(game);
 const landscape = (appId: number | null | undefined) => appId ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg` : "";
 
 type Translate = ReturnType<typeof useI18n>["t"];
@@ -471,10 +470,8 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
    * state takes them to the Download Manager, which is where that job is followed.
    */
   const inLibrary = useMemo(() => new Set(members.map(member => member.app_id ?? member.id)), [members]);
-  const arriving = (game: LibraryGame) => (isUnfinished(game) || Boolean(game.partial) || ["downloading", "installing", "preparing"].includes(game.state))
-    && !(game.app_id != null && inLibrary.has(game.app_id));
   const counts = useMemo(() => {
-    const listed = games.filter(game => !arriving(game) && !(game.app_id != null && downloading.has(game.app_id)));
+    const listed = managerListed(games, downloading, inLibrary);
     return { all: listed.length, outside: listed.filter(needsFix).length, errors: listed.filter(hasError).length,
       partial: listed.filter(isUnfinished).length, frozen: listed.filter(game => game.frozen).length };
   }, [games, downloading, inLibrary]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -482,7 +479,7 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     if (!matches(game.name, game.app_id)) return false;
     // A game still downloading belongs to the Download Manager until it is installed.
     if (game.app_id != null && downloading.has(game.app_id)) return false;
-    if (arriving(game)) return false;
+    if (isArriving(game, inLibrary)) return false;
     return filter === "all" || (filter === "outside" && needsFix(game)) || (filter === "errors" && hasError(game)) || (filter === "partial" && isUnfinished(game)) || (filter === "frozen" && Boolean(game.frozen));
   }), [games, filter, terms, focusAppId, downloading, inLibrary]); // eslint-disable-line react-hooks/exhaustive-deps
   const largest = useMemo(() => Math.max(1, ...games.map(game => game.original_bytes ?? game.size_bytes ?? 0)), [games]);
@@ -623,6 +620,22 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     getRowId: row => row.uid, enableMultiSort: true, ...gridModels });
   const gridRows = table.getRowModel().rows.map(row => row.original);
   const columnLabels: Record<SortKey, string> = { name: t("lmColName"), status: t("lmColStatus"), path: t("lmColPath"), size: t("lmColSize"), kind: t("lmColKind"), plays: t("lmColPlays"), idle: t("lmColIdle") };
+  // The player's AI asks for a filter, an order or a name search, and reads what the grid shows (managerRequest.ts).
+  useEffect(() => {
+    const apply = () => {
+      const asked = takeManagerRequest();
+      if (!asked) return;
+      if (asked.filter) setFilter(asked.filter);
+      if (asked.sort) setSort(asked.sort);
+      const search = asked.search;
+      if (search !== undefined) setColumnFilters(current => [...current.filter(item => item.id !== "name"), ...(search ? [{ id: "name", value: { text: search, values: [] } }] : [])]);
+    };
+    apply();
+    return onManagerRequest(apply);
+  }, []);
+  const nameSearch = (columnFilters.find(item => item.id === "name")?.value as { text?: string } | undefined)?.text ?? "";
+  useEffect(() => { reportManagerShown({ filter, sort, search: nameSearch, rows: gridRows.length }); }, [filter, sort, nameSearch, gridRows.length]);
+  useEffect(() => () => reportManagerShown(null), []);
   const sizeUnit: RangeUnit = { scale: 1024 ** 3, format: value => formatBytes(value), from: t("lmFilterFromGb"), to: t("lmFilterToGb") };
   const filtered = (key: SortKey) => filterActive(table.getColumn(key)?.getFilterValue());
   const openFilter = (key: SortKey, anchor: DOMRect) => setFilterOpen({ key, anchor });

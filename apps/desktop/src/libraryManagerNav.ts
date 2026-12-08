@@ -34,4 +34,5 @@ export function setLibraryManagerShown(value: boolean): void {
   listeners.forEach(listener => listener());
 }
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+export const libraryManagerShown = () => shown;
 export const useLibraryManagerShown = () => useSyncExternalStore(subscribe, () => shown, () => shown);

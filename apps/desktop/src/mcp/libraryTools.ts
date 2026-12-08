@@ -7,7 +7,9 @@ import type { LibraryGame } from "../catalog/DigitalProcessManager";
 import { activeDownloadService } from "../downloads/activeService";
 import { freezeJob } from "../freezeJobs";
 import { queryCatalogCache } from "../catalogCache";
+import { driveOf, loadDrives } from "../library-manager/libraryDrives";
 import { libraryScanState, scanLibrary } from "../libraryScan";
+import { diskView } from "./diskTools";
 import { ART_FRAMES, ART_SLOTS, getGameCard, isHiddenGame, setGameCard, withArt, type ArtFrame, type ArtSlot, type GameCard } from "../gameCard";
 import { gridDemo, gridList, gridState } from "../steamGridArt";
 import { deckGenres, genreLabel, primaryGenre } from "../libraryGenres";
@@ -39,6 +41,7 @@ export function librarySummaryRow(game: LibraryGame) {
     state: game.state,
     installed: game.installed,
     origin: origin(game),
+    drive: game.installed && game.folder ? driveOf(game.folder) : null,
     // Which library it is in: Game Access's own, or a linked account's (accounts_list), synced whole.
     library: game.library ? `${game.library.store}:${game.library.account || game.library.account_id}` : "game_access",
     size_gb: gb(game.size_bytes),
@@ -87,7 +90,7 @@ export const libraryTools: McpTool[] = [
   {
     name: "storage_overview",
     title: "Disk space",
-    description: "How much room the games disk has and where it goes: free and total space, what the library uses, what compression already saved, what can be reclaimed (leftover files, unfinished downloads), and the biggest and the longest-unplayed installed games. Use it when the player is short of space, then suggest freezing (keeps the game, Windows compression, still playable), deep freezing (one archive, thawed before playing) or uninstalling.",
+    description: "How much room the disks have and where it goes: each disk (free, total, what it is used for), free and total space of the games disk, what the library uses, what compression already saved, what can be reclaimed (leftover files, unfinished downloads), and the biggest and the longest-unplayed installed games. Use it when the player is short of space, show them the page (app_navigate manage.space), then suggest compressing (freeze_game: keeps the game, still playable), moving a game to a disk with room (move_game) or uninstalling.",
     inputSchema: { type: "object", properties: { refresh: { type: "boolean", description: "Scan the games folder again first." } }, additionalProperties: false },
     annotations: { readOnlyHint: true },
     run: async args => {
@@ -95,7 +98,9 @@ export const libraryTools: McpTool[] = [
       const summary = state.summary;
       const installed = state.games.filter(game => game.installed);
       const rows = await withCatalogNames(installed.map(librarySummaryRow));
+      const disks = await loadDrives().then(list => list.map(diskView)).catch(() => []);
       return {
+        disks,
         disk: { free_gb: gb(summary?.disk_free_bytes), total_gb: gb(summary?.disk_total_bytes) },
         library: {
           games: installed.length,

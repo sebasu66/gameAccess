@@ -35,7 +35,7 @@ async function libraryEntry(appId: number): Promise<LibraryGame | undefined> {
 
 async function installedGame(appId: number): Promise<{ entry: LibraryGame; game: CatalogGame }> {
   const working = workingOn(appId);
-  if (working) throw new ToolError(`Game Access is still working on this game (${working}). Wait until library_list no longer shows it as working.`);
+  if (working) throw new ToolError(`Game Access is still working on this game (${working}). Wait until tasks_list no longer shows it as active.`);
   const entry = await libraryEntry(appId);
   if (!entry?.installed) throw new ToolError(`app_id ${appId} is not installed. library_list shows what is.`);
   const game = await catalogGame(appId).catch(() => ({ id: appId, app_id: appId, name: entry.name.replace(/_/g, " ") } as CatalogGame));
@@ -144,7 +144,7 @@ export const actionTools: McpTool[] = [
   {
     name: "freeze_game",
     title: "Compress a game",
-    description: "Make room without uninstalling: Windows compression, the game stays playable as it is (no question asked). Works in the background: library_list shows it as working until it ends, then frozen.",
+    description: "Make room without uninstalling: Windows compression, the game stays playable as it is (no question asked). Works in the background: tasks_list follows its progress, app_navigate manage.space or manage.inventory shows it.",
     inputSchema: {
       type: "object",
       properties: { app_id: idArg },
@@ -164,7 +164,7 @@ export const actionTools: McpTool[] = [
       return {
         app_id: appId, name: game.name, finished: Boolean(outcome),
         saved_gb: outcome && now?.original_bytes && now.frozen_bytes != null ? gb(now.original_bytes - now.frozen_bytes) : null,
-        note: outcome ? null : "Still working in the background; library_list will show it compressed.",
+        note: outcome ? null : "Still working in the background; tasks_list shows its progress.",
       };
     },
   },
@@ -182,7 +182,7 @@ export const actionTools: McpTool[] = [
       const outcome = await briefly(startFreezeJob(game, "thaw").done);
       if (outcome && !outcome.ok) throw new ToolError(`Uncompressing ${game.name} failed: ${outcome.detail}`);
       if (outcome) await scanLibrary();
-      return { app_id: appId, name: game.name, finished: Boolean(outcome), note: outcome ? null : "Still working in the background." };
+      return { app_id: appId, name: game.name, finished: Boolean(outcome), note: outcome ? null : "Still working in the background; tasks_list shows its progress." };
     },
   },
   {

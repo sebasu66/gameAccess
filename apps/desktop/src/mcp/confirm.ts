@@ -24,8 +24,8 @@ async function confirmOn(): Promise<boolean> {
  * Asks the player to allow one action. Resolves when allowed (or when confirmations are off); throws a ToolError the AI
  * can repeat to the player when they say no or do not answer.
  */
-export async function askPlayer(game: CatalogGame, action: TranslationKey, reason: string | undefined, kind: "danger" | "frost" | "primary" = "danger"): Promise<void> {
-  const what = translate(action, { name: game.name });
+export async function askPlayer(game: CatalogGame, action: TranslationKey, reason: string | undefined, kind: "danger" | "frost" | "primary" = "danger", values: Record<string, string> = {}): Promise<void> {
+  const what = translate(action, { name: game.name, ...values });
   if (!(await confirmOn())) { void narrate(`IA: ${what}${reason ? ` (${reason})` : ""}`, { area: "AI" }); return; }
   void invoke("mcp_show_window").catch(() => undefined);
   let timer: ReturnType<typeof setTimeout> | undefined;
