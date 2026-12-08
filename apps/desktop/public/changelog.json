@@ -3,6 +3,24 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.14.0", "date": "2026-12-07",
+      "summary": {
+        "es": "Los botones y links web ya abren tu navegador, el catálogo suma miles de juegos de antes, la guía en pantalla habla en globos y llega una sola forma de editar lo visual.",
+        "en": "Web buttons and links now open your browser, the catalog adds thousands of older games, the on-screen guide speaks in balloons and there is now a single visual editor."
+      },
+      "changes": [
+        { "kind": "fixed", "es": "**Botones y links web** (tienda de Steam y links dentro de los textos): ahora abren en tu navegador.", "en": "**Web buttons and links** (Steam store and links inside texts): they now open in your browser." },
+        { "kind": "improved", "es": "**Catálogo**: suma los juegos conocidos de cualquier antigüedad, no solo los de los últimos 10 años.", "en": "**Catalog**: it adds well-known games of any age, not only those from the last 10 years." },
+        { "kind": "fixed", "es": "**Filtro «Demos»**: suma las demos a los resultados en lugar de mostrar solo demos.", "en": "**\"Demos\" filter**: it adds demos to the results instead of showing demos only." },
+        { "kind": "new", "es": "**Tu guía**: te acompaña a armar tu librería desde Integración, habla en globos de cómic, señala adónde ir y se puede mover o cerrar.", "en": "**Your guide**: it helps you build your library from Setup, speaks in comic balloons, points where to go and can be moved or closed." },
+        { "kind": "improved", "es": "**Control por IA**: ves en pantalla qué está haciendo la IA y cómo salió cada paso; también se puede usar desde Remote Desktop Commander.", "en": "**AI control**: you see on screen what the AI is doing and how each step went; it also works from Remote Desktop Commander." },
+        { "kind": "new", "es": "**Editor visual único**: todos los lápices abren el mismo editor, con las partes arriba y sus propiedades abajo.", "en": "**One visual editor**: every pencil opens the same editor, with the parts on top and their properties below." },
+        { "kind": "new", "es": "**Muestrario** (Configuración › Apariencia): los componentes y animaciones de la aplicación en un solo lugar.", "en": "**Showcase** (Settings › Appearance): the app's components and animations in one place." },
+        { "kind": "improved", "es": "**Botones y cierres** más chicos y parejos.", "en": "**Buttons and close controls** are smaller and consistent." },
+        { "kind": "improved", "es": "**Descargas detenidas**: abrís la carpeta, elegís el ejecutable y la das por terminada.", "en": "**Stopped downloads**: open the folder, pick the executable and mark them as finished." }
+      ]
+    },
+    {
       "version": "0.13.0", "date": "2026-12-07",
       "summary": {
         "es": "La colmena y el gráfico de afinidad se ven bien en la app instalada, la afinidad de un juego cuenta de verdad lo que te gusta y lo que jugaste, y el Perfil de gustos compara lo que buscás con lo que evitás.",
