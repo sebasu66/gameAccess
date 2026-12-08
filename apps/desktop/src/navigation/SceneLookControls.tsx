@@ -16,7 +16,7 @@ import {
   useFigureSrc, type FigureCheck, type SceneGradient, type SceneMode, type SceneWordFont,
 } from "./sceneLook";
 import {
-  applySceneVariation, deleteSceneVariation, fitSceneFigure, saveSceneVariation, setSceneFigure, setSceneFigureImage,
+  applySceneVariation, deleteSceneVariation, fitSceneFigure, saveSceneVariation, setSceneFigure,
   setSceneGradient, setScenePalette, setSceneWordFont,
 } from "./sceneLookActions";
 import { useFigureDrop } from "./useFigureDrop";
@@ -88,8 +88,9 @@ export function FigureControl({ mode }: { mode: SceneMode }) {
     : { text: t(check.reason), error: true });
   // The thumbnail takes a dropped image too, the same as the character on the scene.
   const drop = useFigureDrop(mode, told);
-  const pick = async (file: File | undefined) => { if (file) told(await setSceneFigureImage(mode, file, true)); };
+  const pick = (file: File | undefined) => { if (file) drop.place(file, told); };
   return <div className="ga-scene-look-figure">
+    {drop.dialog}
     <span className="ga-label">{t("lookFigure", { mode: t(modeLabel(mode)) })}</span>
     <div className="ga-scene-look-figure-row">
       <span className="ga-scene-look-thumb" data-dropping={drop.over || undefined} {...drop.handlers}><img src={src} alt="" /></span>
@@ -99,7 +100,7 @@ export function FigureControl({ mode }: { mode: SceneMode }) {
           <GaButton icon={<Wand2 size={16} />} disabled={!figure?.image} onClick={() => void fitSceneFigure(mode).then(done => done && setStatus({ text: t("lookFigureFitDone"), error: false }))}>{t("lookFigureFit")}</GaButton>
           <GaButton icon={<RotateCcw size={16} />} disabled={!figure} onClick={() => { setSceneFigure(mode, null); setStatus(null); }}>{t("lookOriginal")}</GaButton>
         </div>
-        <input ref={input} type="file" accept="image/png,image/webp" hidden onChange={event => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
+        <input ref={input} type="file" accept="image/png,image/webp,image/jpeg" hidden onChange={event => { pick(event.target.files?.[0]); event.target.value = ""; }} />
         <p className="ga-hint">{t("lookFigureHint")}</p>
         <p className="ga-hint">{t("lookFigureDropHint")}</p>
         {status && <p className={status.error ? "ga-status is-error" : "ga-status is-ok"} role="status">{status.text}</p>}

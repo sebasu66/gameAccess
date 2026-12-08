@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Cloud, Copy, Image as ImageIcon, Shapes, Trash2, Type } from "lucide-react";
+import { Cloud, Copy, Eraser, Image as ImageIcon, Shapes, Trash2, Type } from "lucide-react";
 import { GaLayerList, GaPropColor, GaPropGroup, GaPropRow, GaPropSelect, GaPropSlider, GaPropText, GaPropThumbs, GaPropTool, GaPropToggle, GaPropTools } from "../components/ga/Props";
 import { useI18n } from "../i18n";
 import type { TranslationKey } from "../i18n";
@@ -7,6 +7,7 @@ import "../collections/collection-editor.css";
 import { ADORN_ALIGNS, ADORN_BLENDS, ADORN_FONTS, ADORN_MOTIONS, newLayer, type Adorn, type AdornAlign, type AdornBlend, type AdornFont, type AdornKind, type AdornLayer, type AdornMotion } from "./adorn";
 import { ADORN_ICON_NAMES } from "./icons";
 import { usePicturePicker } from "./PictureField";
+import { useRemoveBackground } from "./useRemoveBackground";
 import { galleryByKind, GALLERY_LAYER_KINDS, type GalleryKind } from "../collections/gallery";
 
 export const KIND: Record<AdornKind, TranslationKey> = { image: "adornImage", text: "adornText", smoke: "adornSmoke", icon: "adornIcon" };
@@ -46,6 +47,7 @@ export const layerIcon = (kind: AdornKind) => kind === "text" ? <Type size={14} 
 export function LayerGroups({ layer, onChange }: { layer: AdornLayer; onChange: (extra: Partial<AdornLayer>) => void }) {
   const { t } = useI18n();
   const swap = usePicturePicker(src => onChange({ src }));
+  const cutout = useRemoveBackground();
   // The pictures that come with the app (collections/gallery.ts), by kind; only the kinds that have something.
   const kinds = GALLERY_LAYER_KINDS.filter(kind => galleryByKind(kind).length);
   const [kind, setKind] = useState<GalleryKind | undefined>(() => kinds.find(item => galleryByKind(item).some(picture => picture.ref === layer.src)) ?? kinds[0]);
@@ -60,7 +62,7 @@ export function LayerGroups({ layer, onChange }: { layer: AdornLayer; onChange: 
   const one = (key: Num, label: TranslationKey, min: number, max: number, step: number) => sliders([[key, label, min, max, step]]);
   const isText = layer.kind === "text", isImage = layer.kind === "image", isIcon = layer.kind === "icon", isSmoke = layer.kind === "smoke";
   return <>
-    {swap.input}
+    {swap.input}{cutout.dialog}
     {!isSmoke ? <GaPropGroup title={t("adornGroupContent")}>
       {isText ? <>
         <GaPropText label={t("adornText")} value={layer.text ?? ""} onChange={text => onChange({ text })} />
@@ -75,6 +77,7 @@ export function LayerGroups({ layer, onChange }: { layer: AdornLayer; onChange: 
       </> : <>
         <GaPropRow label={t("colPropImage")}><button type="button" className="ga-prop-button" onClick={swap.pick}><ImageIcon size={14} aria-hidden="true" />{t("adornOwnFile")}</button></GaPropRow>
         <GaPropRow label={t("colGridPickButton")}><button type="button" className="ga-prop-button" onClick={swap.steamGrid}><ImageIcon size={14} aria-hidden="true" />{t("colGridPickTitle")}</button></GaPropRow>
+        {layer.src ? <GaPropRow label={t("bgRemoveRow")}><button type="button" className="ga-prop-button" onClick={() => cutout.run(layer.src!, src => onChange({ src }))}><Eraser size={14} aria-hidden="true" />{t("bgRemoveAction")}</button></GaPropRow> : null}
         {kind ? <>
           <GaPropSelect label={t("adornGallery")} value={kind} options={kinds.map(item => ({ value: item, label: t(`adornGallery_${item}` as TranslationKey) }))} onChange={setKind} />
           <GaPropThumbs items={galleryByKind(kind).map(picture => ({ id: picture.ref, name: picture.name, url: picture.url }))} value={layer.src} onPick={src => onChange({ src })} />

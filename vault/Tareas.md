@@ -46,6 +46,8 @@ actualizado: 2026-11-03
 
 - [x] **Encargo 1 · Especificación del paquete** (Codex, 2026-11-19). Entregada en [[Formato de paquetes de colección]], con las cinco variantes y el ejemplo completo de carreras. Propuesta para revisión de Seba.
 - [x] **Encargo 2 · Maquetas de las cinco distribuciones** (Codex, 2026-11-19). [Vista previa en el marco Escena](../examples/colecciones/index.html) y un HTML autónomo por variante. Pendiente la elección visual de Seba.
+- [ ] **Quitar fondo con Lucida** (Seba, 2026-12-08). Botón «Quitar fondo» en la capa de imagen del editor de colecciones (`adorn/AdornLayers.tsx`) y, al soltar o elegir una figura con fondo en Apariencia, pregunta si se lo quita en vez de rechazarla (`navigation/useFigureDrop.ts`). Modelo `tomohisa/lucida-web` (ONNX fp16, MIT, ~450 MB) bajado una sola vez a pedido a la caché de la ventana; corre con `onnxruntime-web` 1.31.1 sobre WebGPU (`adorn/backgroundRemoval.ts`, `adorn/useRemoveBackground.tsx`); CSP con `'wasm-unsafe-eval'`. Hecho en código; **falta probarlo en la app** (descarga, WebGPU en WebView2 y recorte).
+- [ ] **Pack de imágenes por estilo** (Seba, 2026-12-08): 10 estilos × 5 piezas en `assets/colecciones/<estilo>/`, lista y prompts en `docs/COLLECTION_ART_PACK.md`. Las genera Seba (MOSS Turbo en ComfyUI); después se recortan y pasan a WebP.
 
 ## 🚀 Lanzamiento de la beta pública (Seba, 2026-11-03) — se tacha de a uno
 > Decisión de Seba: **salir ya con lo que funciona** y terminar el resto con usuarios reales. Esta lista manda sobre el resto de este archivo para el lanzamiento. Lo que no está acá no bloquea la salida.
