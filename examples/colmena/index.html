@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colmena — plantilla retro de colección</title>
+<style>
+  @font-face { font-family: "Anton P"; src: url("./Anton-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Outfit P"; src: url("./Outfit-variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    --fondo: #0b0b0d;
+    --texto: #f2f2f4;
+    --curva: cubic-bezier(.62, 0, .3, 1);
+    /* El ámbar del LED: es el color de la plantilla. Cambiarlo acá la retiñe entera. */
+    --ambar: #ffb347;
+    --bloom: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--fondo); color: var(--texto);
+    font-family: "Outfit P", system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  #escena { position: fixed; inset: 0; }
+  #escena::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(120% 90% at 50% 45%, #17171c 0%, #0b0b0d 62%, #06060a 100%);
+  }
+
+  /* El mundo: todo lo que la cámara mueve, en una sola transformación. */
+  #mundo {
+    position: absolute; left: 0; top: 0; width: 0; height: 0;
+    transform-origin: 0 0; will-change: transform; z-index: 1;
+  }
+
+  /* ---- La celda ----------------------------------------------------------
+     Dos capas para tener borde con forma de hexágono: la de afuera es el trazo
+     y la de adentro el contenido, metida por el grosor del trazo. Con
+     clip-path no existe `border`, así que el borde ES una capa. */
+  .celda {
+    position: absolute; transform: translate(-50%, -50%);
+    width: var(--ancho); height: var(--alto);
+    opacity: var(--lejania, 1);
+    transition: opacity .5s ease;
+  }
+  .hexagono {
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  .celda-trazo {
+    position: absolute; inset: 0;
+    background: var(--tono, var(--ambar));
+    opacity: var(--luz, .55);
+    filter: drop-shadow(0 0 var(--bloom) color-mix(in srgb, var(--tono, var(--ambar)) 70%, transparent));
+    transition: opacity .45s ease;
+  }
+  .celda-cuerpo {
+    position: absolute; inset: var(--grosor, 2px);
+    background: #0d0d10; overflow: hidden;
+  }
+  /* Sombreado interno, para que el borde se despegue del contenido. */
+  .celda-cuerpo::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 34px 6px rgba(0,0,0,.72);
+  }
+
+  /* El arte: imagen o video. Se mueve con el puntero —eso es el parallax— y
+     arranca desaturado, con los mismos valores que las cartas de la app. */
+  .celda-arte {
+    position: absolute; inset: -9%; width: 118%; height: 118%; object-fit: cover;
+    filter: saturate(.55) brightness(.9);
+    transform: translate(calc(var(--par-x, 0) * 1px), calc(var(--par-y, 0) * 1px)) scale(1.05);
+    transition: filter .3s ease;
+  }
+  .celda:hover .celda-arte { filter: saturate(1.13) brightness(1.02); }
+
+  /* El velo ámbar: lo que hace que todo se lea como un LED del mismo color. */
+  .celda-tinte {
+    position: absolute; inset: 0;
+    background: var(--tono, var(--ambar));
+    mix-blend-mode: overlay; opacity: var(--tinte, .2);
+    transition: opacity .4s ease;
+  }
+  .celda:hover .celda-tinte { opacity: calc(var(--tinte, .2) * .35); }
+
+  /* El reflejo: una franja diagonal que corre al mover el puntero. */
+  .celda-brillo {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(118deg, transparent 32%,
+      rgba(255,255,255,.09) 46%, rgba(255,255,255,.2) 50%, rgba(255,255,255,.09) 54%, transparent 68%);
+    opacity: .45;
+    transform: translateX(calc(var(--par-x, 0) * -1.7px));
+    transition: opacity .35s ease;
+  }
+  .celda:hover .celda-brillo { opacity: .85; }
+
+  /* El ícono, opcional, encima de todo. */
+  /* El ícono: un dibujo común de nuestro set, usado como máscara igual que
+     GaIcon en la app, así toma el color de la plantilla y no hace falta un
+     archivo por color. */
+  .celda-icono {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+    width: 46%; height: 40%; pointer-events: none;
+    background: var(--tono, var(--ambar));
+    -webkit-mask: var(--dibujo) center / contain no-repeat;
+    mask: var(--dibujo) center / contain no-repeat;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.8));
+    transition: transform .4s var(--curva), opacity .4s ease;
+  }
+  .celda:hover .celda-icono { transform: translate(-50%, -50%) scale(.88); opacity: .78; }
+
+  /* El rótulo, opcional. */
+  .celda-rotulo {
+    position: absolute; left: 6%; right: 6%; bottom: 16%;
+    text-align: center; pointer-events: none;
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 16px; letter-spacing: 1.2px; line-height: 1.1;
+    opacity: var(--rotulo, 0); transition: opacity .35s ease;
+    text-shadow: 0 2px 10px rgba(0,0,0,.95);
+  }
+  .celda:hover .celda-rotulo { opacity: 1; }
+  .celda-dato {
+    position: absolute; left: 0; right: 0; bottom: 9%;
+    text-align: center; pointer-events: none;
+    font-size: 11.5px; opacity: 0; transition: opacity .35s ease;
+    text-shadow: 0 2px 8px rgba(0,0,0,.95);
+  }
+  .celda:hover .celda-dato { opacity: .62; }
+
+  .celda--toca { cursor: pointer; }
+  .celda--vacia .celda-cuerpo { background: #09090b; }
+  .celda--centro .celda-rotulo { opacity: 1; bottom: 43%; font-size: 19px; }
+
+  /* ---- Encima de la escena ---------------------------------------------- */
+  #hud {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 24px 30px;
+  }
+  #ruta {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 14px; letter-spacing: 2.2px; opacity: .5;
+  }
+  #ruta b { opacity: 1; font-weight: 400; }
+  #pista { font-size: 12px; letter-spacing: .4px; opacity: .34; }
+
+  #volver {
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+    z-index: 5; opacity: 0; pointer-events: none; transition: opacity .35s ease;
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 12.5px; letter-spacing: 2px;
+    background: rgba(12,12,15,.8); color: var(--texto);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+    padding: 11px 26px; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  body.hay-vuelta #volver { opacity: 1; pointer-events: auto; }
+  #volver:hover { border-color: rgba(255,255,255,.45); }
+
+  /* ---- El panel de configuración de la plantilla ------------------------ */
+  #abrir-ajustes {
+    position: absolute; right: 18px; top: 18px; z-index: 7;
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 11.5px; letter-spacing: 1.6px;
+    background: rgba(12,12,15,.82); color: var(--texto);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+    padding: 9px 16px; cursor: pointer;
+  }
+  #ajustes {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 320px; z-index: 6;
+    background: rgba(11,11,14,.94); backdrop-filter: blur(14px);
+    border-left: 1px solid rgba(255,255,255,.1);
+    padding: 22px 20px 40px; overflow: auto;
+    transform: translateX(100%); transition: transform .45s var(--curva);
+  }
+  body.con-ajustes #ajustes { transform: none; }
+  #ajustes h2 {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 17px; letter-spacing: 1.4px; margin: 0 0 4px;
+  }
+  #ajustes .bajada { font-size: 12px; opacity: .5; margin: 0 0 18px; line-height: 1.45; }
+  .grupo { margin-bottom: 18px; }
+  .grupo > label.titulo { display: block; font-size: 11.5px; letter-spacing: .6px;
+    text-transform: uppercase; opacity: .55; margin-bottom: 8px; }
+  .fila { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 7px; }
+  .fila .nombre { width: 84px; flex: none; opacity: .8; }
+  .fila select, .fila input[type="number"] {
+    flex: 1; min-width: 0; background: rgba(255,255,255,.06); color: var(--texto);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 6px 8px;
+    font-family: inherit; font-size: 12.5px;
+  }
+  .interruptor { display: flex; align-items: center; gap: 8px; font-size: 12.5px;
+    margin-bottom: 8px; cursor: pointer; }
+  .sugerido { font-size: 11px; opacity: .45; margin: 2px 0 0 92px; }
+
+  /* ---- La confirmación, dentro del propio hexágono -----------------------
+     Al elegir un juego, el resto de la colmena se va de foco —el «autofocus»—
+     y la celda elegida se queda nítida y adelante. */
+  .celda.es-lejos { filter: blur(4px) brightness(.42); }
+  .celda { transition: opacity .5s ease, filter .5s ease, transform .5s var(--curva); }
+  .celda.es-elegida { z-index: 20; }
+  .celda.es-elegida .celda-arte { filter: saturate(1.2) brightness(1.05); }
+  .celda.es-elegida .celda-rotulo, .celda.es-elegida .celda-dato,
+  .celda.es-elegida .celda-icono { opacity: 0; }
+
+  .celda-confirma {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; opacity: 0; pointer-events: none;
+    background: radial-gradient(60% 60% at 50% 50%, rgba(8,8,10,.52), rgba(8,8,10,.86));
+  }
+  .celda.es-elegida .celda-confirma { pointer-events: auto; }
+  .confirma-titulo {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 22px; letter-spacing: 3px; text-shadow: 0 2px 12px rgba(0,0,0,.9);
+  }
+  .confirma-juego { font-size: 12.5px; opacity: .62; margin-top: -8px; }
+  .confirma-botones { display: flex; gap: 16px; }
+  .confirma-boton {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    border: 1.5px solid currentColor; background: rgba(10,10,12,.7);
+    font-size: 21px; line-height: 1; color: var(--texto);
+    transition: background .2s ease, transform .2s ease;
+  }
+  .confirma-boton:hover { transform: scale(1.1); }
+  .confirma-boton.si { color: #7bf0a8; }
+  .confirma-boton.si:hover { background: rgba(123,240,168,.16); }
+  .confirma-boton.no { color: #ff8a8a; }
+  .confirma-boton.no:hover { background: rgba(255,138,138,.16); }
+
+  /* El final: el juego toma el foco y Game Access queda atrás. */
+  #jugando {
+    position: absolute; inset: 0; z-index: 30; pointer-events: none;
+    display: grid; place-items: center; text-align: center;
+    background: #050506; opacity: 0;
+  }
+  #jugando .marca {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 30px; letter-spacing: 3px; margin-bottom: 8px;
+  }
+  #jugando .nota { font-size: 13px; opacity: .5; }
+
+  /* ---- La vista de un juego --------------------------------------------- */
+  #vista {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; align-items: flex-end; gap: 32px;
+    padding: 54px 60px 90px;
+    opacity: 0; pointer-events: none; transform: scale(1.04);
+    transition: opacity .5s ease, transform .6s var(--curva);
+    background: linear-gradient(180deg, rgba(11,11,13,.45) 0%, rgba(11,11,13,.93) 46%, #0b0b0d 100%);
+  }
+  #vista.abierta { opacity: 1; pointer-events: auto; transform: none; }
+  #vista-arte { width: 210px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; }
+  #vista-titulo {
+    font-family: "Anton P", Impact, sans-serif; text-transform: uppercase;
+    font-size: 50px; letter-spacing: 1.4px; margin: 0 0 6px;
+  }
+  #vista-dato { font-size: 14px; opacity: .55; margin: 0; }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="mundo"></div>
+
+  <div id="hud">
+    <div id="ruta"></div>
+    <div id="pista">Clic en un género para abrir sus juegos · Clic en un juego para entrar · Escape vuelve</div>
+  </div>
+
+  <div id="jugando">
+    <div>
+      <div class="marca" id="jugando-titulo"></div>
+      <div class="nota">El juego tiene el foco · Game Access queda atrás</div>
+    </div>
+  </div>
+
+  <button id="volver" type="button">Escape · volver</button>
+  <button id="abrir-ajustes" type="button">Configurar</button>
+
+  <aside id="ajustes">
+    <h2>Plantilla retro</h2>
+    <p class="bajada">Qué muestra esta colección y cómo. Todo se aplica en el momento.</p>
+
+    <div class="grupo">
+      <label class="titulo">Juegos por género</label>
+      <div class="fila">
+        <span class="nombre">Tope</span>
+        <input type="number" id="tope" min="1" max="12" step="1">
+      </div>
+      <p class="sugerido">La grilla no se extiende para siempre: 12 es el máximo que se sigue leyendo.</p>
+    </div>
+
+    <div class="grupo">
+      <label class="titulo">Qué se dibuja</label>
+      <label class="interruptor"><input type="checkbox" id="op-arte"> Imagen de fondo</label>
+      <label class="interruptor"><input type="checkbox" id="op-icono"> Ícono encima</label>
+      <label class="interruptor"><input type="checkbox" id="op-rotulo"> Rótulo siempre visible</label>
+      <label class="interruptor"><input type="checkbox" id="op-parallax"> Parallax con el puntero</label>
+    </div>
+
+    <div class="grupo">
+      <label class="titulo">Fondo de cada hexágono</label>
+      <p class="bajada" style="margin:-2px 0 10px">Una imagen o un MP4 liviano, con su escala y su encuadre.</p>
+      <div id="fondos-genero"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="./gsap.min.js"></script>
+<script src="./icono-led.js"></script>
+<script type="module" src="./colmena.js"></script>
+</body>
+</html>

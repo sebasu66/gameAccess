@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 64" width="46" height="64">
+  <!-- El signo de pregunta, dibujado con trazo para que la matriz encienda el signo y no un disco. -->
+  <path d="M6 20a17 17 0 1 1 17 17v8" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="23" cy="58" r="6" fill="#ffffff"/>
+</svg>

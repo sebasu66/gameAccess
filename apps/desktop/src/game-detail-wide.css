@@ -1,0 +1,142 @@
+/* EN10: the game's detail in the new shell (LibraryDetailPanel WideDetail): the dialog, the frame, the close and options,
+   the play modes, the media and the pad keys. Its layout as a file is detail-sheet.css (§4.43). Layout only: sizes in
+   templates/base.css, colours, fonts and the action and close roles (EN9) in the flavor. */
+.ga-detail-overlay:has(.ga-game-detail-wide) .ga-detail-dialog {
+  width: calc(100vw - 2 * var(--ga-detail-wide-inset-x));
+  height: calc(100svh - 2 * var(--ga-detail-wide-inset-y));
+  max-width: none;
+  border-radius: var(--ga-detail-wide-radius);
+}
+.ga-detail-overlay:has(.ga-game-detail-wide) .ga-detail-dialog::after { display: none; }
+
+.ga-game-detail.ga-game-detail-wide {
+  --ga-detail-pointer-x: 0;
+  --ga-detail-pointer-y: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--ga-detail-wide-side-w));
+  grid-template-rows: var(--ga-detail-wide-head-h) minmax(0, 1fr) auto;
+  column-gap: var(--ga-detail-wide-gap);
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--ga-detail-wide-pad-r) var(--ga-detail-wide-pad-b) var(--ga-detail-wide-pad-l);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ga-detail-wide-radius);
+  background: var(--ga-detail-wide-void);
+  box-shadow: var(--ga-detail-wide-shadow), inset 0 0 0 var(--ga-detail-wide-ring) var(--ga-detail-wide-frame);
+  color: var(--ga-detail-wide-ink);
+  font: var(--ga-detail-wide-body-font);
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+.ga-wide-actions { position: relative; z-index: 2; min-width: 0; }
+.ga-wide-more { background: var(--ga-detail-wide-deep); color: var(--ga-detail-wide-ink); }
+.ga-wide-more:hover, .ga-wide-more[aria-expanded="true"] { background: var(--ga-action-bg); color: var(--ga-action-ink); }
+.ga-wide-close { background: var(--ga-close-bg); color: var(--ga-close-ink); }
+.ga-wide-close:hover { background: var(--ga-close-bg-hover); color: var(--ga-close-ink); scale: 1.06; }
+.ga-game-detail.ga-game-detail-wide .ga-detail-modes { display: flex; flex-wrap: wrap; gap: var(--ga-detail-wide-tab-gap); margin: 0; }
+.ga-game-detail.ga-game-detail-wide .ga-detail-modes span {
+  display: inline-flex; align-items: center; gap: var(--ga-space-1);
+  height: var(--ga-detail-wide-chip-h); padding: 0 var(--ga-space-2);
+  border: 0; border-radius: var(--ga-detail-wide-chip-h); background: var(--ga-detail-wide-deep);
+  color: var(--ga-detail-wide-ink); font: var(--ga-detail-wide-small-font);
+}
+.ga-game-detail.ga-game-detail-wide .ga-detail-modes svg { width: var(--ga-detail-wide-chip-icon); height: var(--ga-detail-wide-chip-icon); color: var(--ga-detail-wide-accent); }
+
+/* The media keeps 16:9 while there is room and gives way (cropped) on a short window, so the rating always fits. */
+.ga-wide-media { display: flex; flex-direction: column; min-height: 0; }
+.ga-wide-media .library-detail-media { display: flex; flex-direction: column; gap: var(--ga-detail-wide-media-gap); position: relative; min-height: 0; max-height: 100%; }
+.ga-wide-media .library-room-feature-ambient { display: none; }
+.ga-wide-media .library-room-feature-media { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--ga-detail-wide-box-radius); background: var(--ga-detail-wide-deep); box-shadow: var(--ga-detail-wide-box-shadow); }
+.ga-wide-media :is(.library-room-hero-layer, .library-room-video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-wide-media .ga-media-thumbnails:empty { display: none; }
+.ga-wide-media .ga-media-thumbnails { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ga-detail-wide-media-gap); }
+.ga-wide-media .ga-media-thumbnails button { padding: 0; aspect-ratio: 16 / 9; overflow: hidden; border: 0; border-radius: var(--ga-detail-wide-thumb-radius); background: var(--ga-detail-wide-deep); box-shadow: inset 0 0 0 var(--ga-detail-wide-rule) var(--ga-detail-wide-line); cursor: pointer; }
+.ga-wide-media .ga-media-thumbnails button[aria-pressed="true"] { box-shadow: 0 0 0 calc(2 * var(--ga-detail-wide-ring)) var(--ga-detail-wide-accent); }
+.ga-wide-media .ga-media-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
+.ga-wide-media .ga-media-badge { border-radius: var(--ga-space-1); background: var(--ga-action-bg); color: var(--ga-action-ink); }
+.ga-wide-media .ga-media-play { background: var(--ga-action-bg); color: var(--ga-action-ink); border: 0; }
+
+/* Footer: the actions take the section's colour (EN9) with filled icons; how much it was played sits on the right. */
+.ga-wide-actions { --ga-pad-size: var(--ga-detail-wide-action-h); --ga-pad-color: var(--ga-detail-pad-color); grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: var(--ga-detail-wide-action-gap); margin-top: var(--ga-detail-wide-foot-gap); }
+.ga-wide-actions .library-room-actions { display: flex; align-items: center; gap: var(--ga-detail-wide-action-gap); min-height: 0; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions :is(.glass-action, .steam-store-small, .ga-favorite) {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ga-space-1);
+  position: relative; flex: none; overflow: hidden;
+  height: var(--ga-detail-wide-action-h); min-height: var(--ga-detail-wide-action-h); box-sizing: border-box;
+  border: 0; clip-path: none; backdrop-filter: none; filter: none;
+  background: var(--ga-action-bg); color: var(--ga-action-ink); box-shadow: none;
+  cursor: pointer; transition: background var(--ga-detail-wide-entry), color var(--ga-detail-wide-entry), translate var(--ga-detail-wide-entry);
+}
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .glass-action { width: auto; min-width: 0; padding: 0 var(--ga-detail-wide-action-pad); border-radius: var(--ga-detail-wide-action-h); }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions :is(.steam-store-small, .ga-favorite) { width: var(--ga-detail-wide-icon-btn); min-width: var(--ga-detail-wide-icon-btn); height: var(--ga-detail-wide-icon-btn); min-height: var(--ga-detail-wide-icon-btn); padding: 0; border-radius: 50%; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions :is(.glass-action, .steam-store-small, .ga-favorite):hover:not(:disabled) { background: var(--ga-action-bg-hover); color: var(--ga-action-ink); translate: 0 var(--ga-detail-wide-action-lift); box-shadow: none; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .ga-favorite[aria-pressed="true"] { background: var(--ga-action-on-bg); color: var(--ga-action-on-ink); box-shadow: 0 0 0 calc(2 * var(--ga-detail-wide-ring)) var(--ga-action-bg); }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions :is(.glass-action, .steam-store-small, .ga-favorite):disabled { opacity: .55; cursor: default; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions :is(.glass-action, .steam-store-small, .ga-favorite):focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-ink); outline-offset: var(--ga-space-1); }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .glass-action::after { content: none; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .glass-action-icon { position: static; transform: none; width: auto; height: auto; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .glass-action-label { position: static; display: block; opacity: 1; transform: none; max-width: none; color: inherit; font: var(--ga-detail-wide-action-font); letter-spacing: 0; text-transform: none; }
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions svg:not(.ga-pad svg) { width: var(--ga-detail-wide-action-icon); height: var(--ga-detail-wide-action-icon); stroke-width: 2.4; }
+
+/* The trailer can fill the whole detail and back (useExpandedMedia). */
+/* Where full screen is refused it covers the whole detail: absolute to the detail itself (a fixed box would follow the
+   dialog's entrance transform and land in the wrong place), so its ancestors in between give up their position. */
+.ga-game-detail.ga-game-detail-wide:has(.library-detail-media.is-expanded) :is(.ga-sheet-main, .ga-sheet-media),
+.ga-game-detail.ga-game-detail-wide .ga-wide-media .library-detail-media.is-expanded { position: static; }
+
+.ga-detail-dialog:has(.ga-game-detail-wide) .library-detail-media.is-expanded .library-room-feature-media { position: absolute; inset: 0; z-index: 40; width: auto; height: auto; max-height: none; aspect-ratio: auto; border-radius: var(--ga-detail-wide-radius); background: var(--ga-detail-wide-deep); }
+.ga-detail-dialog:has(.ga-game-detail-wide) .library-detail-media.is-expanded :is(.library-room-hero-layer, .library-room-video) { object-fit: contain; }
+.ga-detail-dialog:has(.ga-game-detail-wide) .library-detail-media.is-expanded .ga-media-badge { display: none; }
+
+
+
+/* The detail's buttons take the mode's colour with the ink that contrasts with it (--ga-action-ink), whatever polish.css says for the old Play button. */
+html body .ga-game-detail.ga-game-detail-wide .ga-wide-actions .glass-action:is(.play, .download) { color: var(--ga-action-ink) !important; border-color: transparent !important; filter: none; }
+
+
+/* The trailer's controls: a glass pill with round icon buttons that keep their icons visible. */
+.ga-wide-media .library-room-media-controls { position: absolute; right: var(--ga-space-2); bottom: var(--ga-space-2); z-index: 5; display: flex; align-items: center; gap: var(--ga-space-1); padding: var(--ga-detail-wide-controls-pad); border: 0; border-radius: var(--ga-detail-wide-media-btn); background: var(--ga-detail-wide-glass); box-shadow: var(--ga-detail-wide-tool-shadow); backdrop-filter: blur(var(--ga-detail-wide-controls-blur)); opacity: 1; }
+.ga-wide-media .library-room-media-controls button { display: grid; place-items: center; flex: none; width: var(--ga-detail-wide-media-btn); height: var(--ga-detail-wide-media-btn); padding: 0; border: 0; border-radius: 50%; appearance: none; background: none; color: var(--ga-detail-wide-ink); cursor: pointer; }
+.ga-wide-media .library-room-media-controls button:hover { background: var(--ga-detail-wide-fill-hover); }
+.ga-wide-media .library-room-media-controls button:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-accent); outline-offset: var(--ga-detail-wide-ring); }
+.ga-wide-media .library-room-media-controls svg { width: var(--ga-detail-wide-media-icon); height: var(--ga-detail-wide-media-icon); }
+.ga-wide-media .library-room-media-controls input[type="range"] { width: var(--ga-detail-wide-volume-w); accent-color: var(--ga-detail-wide-accent); cursor: pointer; }
+/* Full screen (useExpandedMedia): the whole picture fits, on the deep colour, with no rounded corners. */
+.ga-wide-media .library-room-feature-media:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background: var(--ga-detail-wide-deep); }
+.ga-wide-media .library-room-feature-media:fullscreen :is(.library-room-hero-layer, .library-room-video) { object-fit: contain; }
+.ga-wide-media .library-room-feature-media:fullscreen .ga-media-badge { display: none; }
+
+/* Downloads tab (DetailDownloads.tsx): one row per source with its own Download button. */
+.ga-detail-dl { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-detail-wide-summary-gap); }
+.ga-detail-dl-intro { margin: 0; color: var(--ga-detail-wide-muted); font: var(--ga-detail-wide-body-font); }
+.ga-detail-dl-wait { display: inline-flex; align-items: center; gap: var(--ga-space-1); color: var(--ga-detail-wide-muted); }
+.ga-detail-dl-list { display: flex; flex-direction: column; gap: var(--ga-space-1); width: 100%; margin: 0; padding: 0; list-style: none; }
+.ga-detail-dl-row { display: flex; align-items: center; gap: var(--ga-space-2); padding: var(--ga-space-2) var(--ga-space-2) var(--ga-space-2) var(--ga-space-3); border-radius: var(--ga-detail-wide-chip-radius); background: var(--ga-detail-wide-glass); box-shadow: inset 0 0 0 var(--ga-detail-wide-rule) var(--ga-detail-wide-line); }
+.ga-detail-dl-row.is-best { box-shadow: inset 0 0 0 var(--ga-detail-wide-ring) var(--ga-detail-wide-tab-ring); }
+.ga-detail-dl-row > .ga-btn-primary, .ga-detail-dl-row > .ga-btn-secondary { flex: none; }
+.ga-detail-dl-text { display: flex; flex: 1; flex-direction: column; gap: var(--ga-detail-wide-ring); min-width: 0; }
+.ga-detail-dl-text strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ga-detail-wide-ink); font: var(--ga-detail-wide-dd-font); }
+.ga-detail-dl-text span { color: var(--ga-detail-wide-muted); font: var(--ga-detail-wide-small-font); }
+.ga-detail-dl-best { align-self: flex-start; padding: var(--ga-detail-wide-ring) var(--ga-space-1); border-radius: var(--ga-radius-s); background: var(--ga-action-bg); color: var(--ga-action-ink) !important; font: var(--ga-detail-wide-chip-label) !important; letter-spacing: .08em; text-transform: uppercase; }
+.ga-detail-dl-lesson { color: var(--ga-detail-wide-mixed); font: var(--ga-detail-wide-small-font); font-style: normal; }
+/* The confirmation's facts: label over value, two columns. */
+.ga-detail-dl-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ga-space-2); margin: 0; }
+.ga-detail-dl-facts dt { color: var(--ga-muted); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; }
+.ga-detail-dl-facts dd { margin: var(--ga-detail-wide-ring) 0 0; overflow-wrap: anywhere; color: var(--ga-text-ink); font: var(--ga-field-font); }
+/* Grown over the new detail, the controls stay at the bottom right (the old detail's rule lifts them beside its close). */
+html body .ga-game-detail.ga-game-detail-wide .library-detail-media.is-expanded .library-room-media-controls { top: auto !important; right: var(--ga-space-3) !important; bottom: var(--ga-space-3) !important; }
+
+/* El video grande no se traba (Seba, 2026-11-24). Mientras la imagen ocupa todo el detalle, cada cuadro del video
+   obligaba a rehacer los vidrios esmerilados que tiene encima y detrás (el diálogo, el velo del fondo y la pastilla
+   de controles), y además se seguían componiendo la captura y el velo que quedan abajo. Nada de eso se ve con el
+   video arriba, así que se apaga mientras dura. */
+.ga-detail-overlay:has(.library-detail-media.is-expanded)::before,
+.ga-game-detail.ga-game-detail-wide:has(.library-detail-media.is-expanded),
+html body .ga-game-detail.ga-game-detail-wide .library-detail-media.is-expanded .library-room-media-controls {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ga-wide-media .library-detail-media.is-expanded .library-room-feature-shade { display: none; }
+.ga-wide-media .library-room-feature-media:has(.library-room-video.is-ready) .library-room-hero-layer { visibility: hidden; }

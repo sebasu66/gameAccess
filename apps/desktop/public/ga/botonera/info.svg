@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 64" width="22" height="64">
+  <!-- La «i» sola, sin círculo, ocupando todo el alto para que pese como el perfil y el engranaje. -->
+  <circle cx="11" cy="8" r="8" fill="#ffffff"/>
+  <rect x="2.5" y="22" width="17" height="42" rx="3" fill="#ffffff"/>
+</svg>

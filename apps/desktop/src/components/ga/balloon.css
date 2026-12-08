@@ -1,0 +1,42 @@
+/* The companion's balloons (Balloon.tsx): shapes and distribution; colours and type = the flavor's roles.
+   The paper is see-through, so the arrow starts exactly at the edge and never lies over the panel. */
+.ga-balloon { position: relative; flex: none; width: var(--ga-balloon-w); margin: 0; color: var(--ga-balloon-ink); filter: var(--ga-balloon-lift); }
+.ga-balloon-panel { position: relative; }
+.ga-balloon-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-1); padding: var(--ga-space-2); background: var(--ga-balloon-paper); text-align: left; }
+/* Only the corners are drawn. */
+.ga-balloon-body::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; --m: linear-gradient(var(--ga-balloon-mark-ink), var(--ga-balloon-mark-ink)); --l: var(--ga-balloon-mark); --w: var(--ga-balloon-mark-w);
+  background: var(--m) 0 0 / var(--l) var(--w), var(--m) 0 0 / var(--w) var(--l), var(--m) 100% 0 / var(--l) var(--w), var(--m) 100% 0 / var(--w) var(--l),
+    var(--m) 0 100% / var(--l) var(--w), var(--m) 0 100% / var(--w) var(--l), var(--m) 100% 100% / var(--l) var(--w), var(--m) 100% 100% / var(--w) var(--l);
+  background-repeat: no-repeat;
+}
+.ga-balloon-answers { display: flex; justify-content: flex-end; margin-top: var(--ga-space-1); }
+.ga-balloon[data-tail="down-end"] .ga-balloon-answers { justify-content: flex-start; }
+.ga-balloon-tail { position: absolute; background: var(--ga-balloon-paper); }
+
+/* Speech: one arrow growing out of the edge, towards the head. */
+.ga-balloon[data-kind="speech"] .ga-balloon-tail { width: var(--ga-balloon-tail); height: var(--ga-balloon-tail); }
+.ga-balloon[data-kind="speech"][data-tail="left"] .ga-balloon-tail { right: 100%; top: calc(50% - var(--ga-balloon-tail) * .5); clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.ga-balloon[data-kind="speech"][data-tail="right"] .ga-balloon-tail { left: 100%; top: calc(50% - var(--ga-balloon-tail) * .5); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ga-balloon[data-kind="speech"][data-tail="down"] .ga-balloon-tail { top: 100%; left: var(--ga-space-3); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.ga-balloon[data-kind="speech"][data-tail="down-end"] .ga-balloon-tail { top: 100%; right: var(--ga-space-3); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.ga-balloon[data-kind="speech"][data-tail="down-mid"] .ga-balloon-tail { top: 100%; left: calc(50% - var(--ga-balloon-tail) * .5); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ga-balloon[data-kind="speech"][data-tail="up"] .ga-balloon-tail { bottom: 100%; left: calc(50% - var(--ga-balloon-tail) * .5); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+
+/* Thought: two loose pieces, smaller on the way to the head. */
+.ga-balloon[data-kind="thought"] .ga-balloon-tail { clip-path: polygon(35% 0, 100% 0, 100% 65%, 65% 100%, 0 100%, 0 35%); }
+.ga-balloon[data-kind="thought"] .ga-balloon-tail:nth-of-type(1) { width: calc(var(--ga-balloon-tail) * .6); height: calc(var(--ga-balloon-tail) * .6); }
+.ga-balloon[data-kind="thought"] .ga-balloon-tail:nth-of-type(2) { width: calc(var(--ga-balloon-tail) * .38); height: calc(var(--ga-balloon-tail) * .38); }
+.ga-balloon[data-kind="thought"][data-tail="left"] .ga-balloon-tail:nth-of-type(1) { right: calc(100% + var(--ga-balloon-tail) * .25); bottom: calc(var(--ga-balloon-tail) * .3); }
+.ga-balloon[data-kind="thought"][data-tail="left"] .ga-balloon-tail:nth-of-type(2) { right: calc(100% + var(--ga-balloon-tail) * 1.1); bottom: calc(var(--ga-balloon-tail) * -.2); }
+.ga-balloon[data-kind="thought"][data-tail="right"] .ga-balloon-tail:nth-of-type(1) { left: calc(100% + var(--ga-balloon-tail) * .25); bottom: calc(var(--ga-balloon-tail) * .3); }
+.ga-balloon[data-kind="thought"][data-tail="right"] .ga-balloon-tail:nth-of-type(2) { left: calc(100% + var(--ga-balloon-tail) * 1.1); bottom: calc(var(--ga-balloon-tail) * -.2); }
+.ga-balloon[data-kind="thought"][data-tail="down"] .ga-balloon-tail:nth-of-type(1) { top: calc(100% + var(--ga-balloon-tail) * .25); left: var(--ga-space-3); }
+.ga-balloon[data-kind="thought"][data-tail="down"] .ga-balloon-tail:nth-of-type(2) { top: calc(100% + var(--ga-balloon-tail) * 1.05); left: var(--ga-space-2); }
+
+.ga-balloon-ask { display: block; max-width: 100%; color: var(--ga-balloon-ink); font: var(--ga-balloon-ask-font); }
+.ga-balloon-title { display: block; max-width: 100%; color: var(--ga-balloon-ink); font: var(--ga-balloon-title-font); }
+.ga-balloon .ga-balloon-text { display: block; max-width: 100%; margin: 0; color: var(--ga-balloon-detail); font: var(--ga-balloon-text-font); overflow-wrap: anywhere; }
+/* A second, quieter choice: words, not another button. */
+.ga-balloon button.ga-balloon-quiet { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ga-balloon-detail); font: var(--ga-balloon-text-font); text-decoration: underline; cursor: pointer; }
+.ga-balloon button.ga-balloon-quiet:is(:hover, :focus-visible) { color: var(--ga-balloon-ink); }

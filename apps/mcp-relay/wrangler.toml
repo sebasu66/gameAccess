@@ -1,0 +1,27 @@
+﻿# Relay del MCP de Game Access en Cloudflare (plan gratis). NO estÃ¡ publicado: ver docs/MCP_ONLINE.md.
+name = "gameaccess-mcp-relay"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+# Cuando exista el dominio en Cloudflare: routes = [{ pattern = "mcp.gameaccess.site", custom_domain = true }]
+
+[vars]
+# DirecciÃ³n pÃºblica del relay (la usan los documentos de OAuth). Cambiarla al publicar.
+PUBLIC_URL = "https://gameaccess-mcp-relay.gameaccess.workers.dev"
+# El servidor de cuentas y activaciones (apps/api): el relay le pregunta por el plan, nunca se lo cree a la app. Poner la direcciÃ³n real.
+API_URL = "https://gameaccess-api-dev.onrender.com"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[durable_objects.bindings]]
+name = "AUTH"
+class_name = "AuthStore"
+
+# El plan gratis solo admite Durable Objects con almacenamiento SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub", "AuthStore"]
+
+

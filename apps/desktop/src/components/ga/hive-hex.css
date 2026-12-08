@@ -1,0 +1,41 @@
+/* <ga-hive-hex>: the roles of the hive hexagon; every value is a --ga-hive-* token. It lights up with --ga-hive-lit (0..1), set from outside. */
+:host { display: block; width: 100%; height: 100%; pointer-events: none; --ga-hive-lit: 0; }
+svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* The tinted glass of the first badges, lit like an LED from inside: the colour is brightest low in the piece, so its light climbs, and a little of it spills over the top edge. The symbol is opaque ink over it. */
+.glass-core { stop-color: hsl(var(--hue) var(--ga-hive-led-s) calc(var(--ga-hive-led-core-l) + var(--ga-hive-lit) * var(--ga-hive-led-lit-l))); }
+.glass-mid { stop-color: hsl(var(--hue) var(--ga-hive-led-s) calc(var(--ga-hive-led-mid-l) + var(--ga-hive-lit) * var(--ga-hive-led-lit-l))); }
+.glass-rim { stop-color: hsl(var(--hue) calc(var(--ga-hive-led-s) - 20%) var(--ga-hive-led-rim-l)); }
+.spill { fill: hsl(var(--hue) var(--ga-hive-led-s) var(--ga-hive-led-mid-l)); opacity: calc(var(--ga-hive-spill-a) + var(--ga-hive-lit) * var(--ga-hive-spill-on)); transition: opacity var(--ga-hive-time); }
+.ink { fill: var(--ga-hive-ink); opacity: var(--ga-hive-sym-a); }
+.body { fill: var(--ga-hive-face-now, var(--ga-hive-face)); transition: fill var(--ga-hive-time); }
+.body.glass { fill: url(#glass); }
+.body.is-logo { fill: hsl(var(--tint) var(--ga-hive-tint-s) var(--ga-hive-tint-l)); }
+.art { opacity: var(--ga-hive-art); }
+.clear { stop-color: var(--ga-hive-mask-ink); stop-opacity: 0; }
+.solid { stop-color: var(--ga-hive-mask-ink); stop-opacity: 1; }
+.shade-mid { stop-color: var(--ga-hive-inner); stop-opacity: 0; }
+.shade-edge { stop-color: var(--ga-hive-inner); stop-opacity: var(--ga-hive-inner-a); }
+/* The first badges' overlay: the texture and frame over the glass. */
+.texture { opacity: var(--ga-hive-texture-a); mix-blend-mode: var(--ga-hive-texture-blend); pointer-events: none; }
+/* The hexagon lights the scene around it. */
+.halo { fill: hsl(var(--hue) var(--ga-hive-led-s) var(--ga-hive-led-mid-l)); opacity: calc(var(--ga-hive-halo-a) + var(--ga-hive-lit) * var(--ga-hive-halo-on)); transition: opacity var(--ga-hive-time); }
+.sheen-top { stop-color: var(--ga-hive-sheen); stop-opacity: var(--ga-hive-sheen-a); }
+.sheen-end { stop-color: var(--ga-hive-sheen); stop-opacity: 0; }
+.edge {
+  fill: none; vector-effect: non-scaling-stroke;
+  stroke: color-mix(in srgb, var(--ga-hive-on) calc(var(--ga-hive-lit) * 100%), var(--ga-hive-edge));
+  stroke-width: calc(var(--ga-hive-edge-w) + (var(--ga-hive-edge-on-w) - var(--ga-hive-edge-w)) * var(--ga-hive-lit));
+  transition: stroke var(--ga-hive-time), stroke-width var(--ga-hive-time);
+}
+.glyph { transform-box: fill-box; transform-origin: center; transform: scale(calc(1 + (var(--ga-hive-sym-grow) - 1) * var(--ga-hive-lit))); transition: transform var(--ga-hive-time) ease-out; }
+/* The inner side of the border, a little darker: a soft dark line along the edge, kept inside the hexagon. */
+.rim { fill: none; stroke: var(--ga-hive-rim); stroke-opacity: var(--ga-hive-rim-a); stroke-width: var(--ga-hive-rim-w); pointer-events: none; }
+.body.is-off { fill: var(--ga-hive-off-face); }
+:host([off]) .edge { stroke: var(--ga-hive-grid); stroke-width: var(--ga-hive-grid-w); filter: drop-shadow(0 0 var(--ga-hive-line-glow) var(--ga-hive-grid)); }
+:host([off]) .texture, :host([off]) .rim { display: none; }
+/* A logo that would vanish on the dark body is drawn in its opposite colours: an exact inversion, no glow and no blur. */
+.art.is-inverted { filter: invert(1); }
+
+/* Over a picture: the glass of an empty hexagon without its dark face, so the picture is seen through it. */
+:host([clear]) .body.is-off { fill: var(--ga-hive-clear-face); }
+:host([clear][off]) .texture, :host([clear][off]) .rim { display: inline; }

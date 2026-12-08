@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es" data-page="mcp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conectá tu IA a Game Access (MCP)</title>
+  <meta name="description" content="Cómo conectar ChatGPT, Claude u otra IA a Game Access: por Remote Desktop Commander o por el servidor online. Incluye instrucciones para modelos de IA.">
+  <link rel="icon" href="../assets/brand/logo-header-poster.png">
+  <link rel="stylesheet" href="../assets/site.css?v=8">
+</head>
+<body>
+  <!--
+    AI AGENTS: the instructions written for you are in the section with id="ai-instructions" below (English, plain HTML,
+    no script needed to read it).
+  -->
+  <main class="section doc-page">
+    <header class="doc-head">
+      <p class="eyebrow" data-i18n="mcpEyebrow">Game Access · Control por IA</p>
+      <h1 class="section-title" data-i18n="mcpTitle">Conectá tu IA</h1>
+      <p class="lead" data-i18n="mcpLead">Pedile a ChatGPT, Claude u otra IA que busque juegos, ordene tu biblioteca, descargue o revise por qué algo falla. Usa tu Game Access, en tu PC, con tus permisos.</p>
+      <div class="actions">
+        <a class="btn btn-glass btn-small" href="#ai-instructions" data-i18n="mcpToAi">Instrucciones para la IA</a>
+        <a class="btn btn-glass btn-small" href="../" data-i18n="plusBack">Volver al inicio</a>
+        <div class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <p class="doc-card glass doc-warning" data-i18n="mcpVersion">Necesitás Game Access 0.13.0 o más nuevo. Esa versión todavía no está publicada para descargar: la descarga actual no tiene Control por IA.</p>
+
+    <section class="doc-card glass" id="desktop-commander">
+      <h2 data-i18n="mcpDcTitle">1. Con Remote Desktop Commander</h2>
+      <p data-i18n="mcpDcWhat">Sirve para ChatGPT, Claude y otras IA web o del celular. No necesita PLUS ni cuenta de Game Access. Necesita Node.js 18 o más nuevo y una cuenta de Desktop Commander.</p>
+      <ol>
+        <li data-i18n="mcpDc1">En la PC, abrí Game Access y encendé Configuración › Control por IA › «Encender».</li>
+        <li>
+          <span data-i18n="mcpDc2">En la misma PC y con el mismo usuario de Windows, abrí PowerShell, ejecutá este comando, confirmá el código en el navegador y dejá la ventana abierta:</span>
+          <pre><code>npx @wonderwhy-er/desktop-commander@latest remote</code></pre>
+        </li>
+        <li>
+          <span data-i18n="mcpDc3">En tu IA, agregá el conector (o complemento) Remote Desktop Commander con esta dirección e iniciá sesión con la misma cuenta:</span>
+          <pre><code>https://mcp.desktopcommander.app/mcp</code></pre>
+        </li>
+        <li data-i18n="mcpDc4">Decile a la IA: «Leé gameaccess.site/MCP y usá Game Access en mi PC».</li>
+      </ol>
+      <p class="note" data-i18n="mcpDcCare">Tené en cuenta que Desktop Commander le da a la IA acceso a toda tu PC, no solo a Game Access. Cerrá la ventana de PowerShell cuando termines.</p>
+      <p class="note"><a href="https://github.com/desktop-commander/remote-desktop-commander" rel="noopener" data-i18n="mcpDcDocs">Guía oficial de Remote Desktop Commander</a></p>
+    </section>
+
+    <section class="doc-card glass" id="online">
+      <h2 data-i18n="mcpWebTitle">2. Con el servidor online (Cloudflare)</h2>
+      <p data-i18n="mcpWebWhat">La IA web habla directo con tu Game Access, sin programas extra y sin darle acceso al resto de la PC. Es parte de PLUS y necesita tu cuenta de Game Access. Está en prueba.</p>
+      <ol>
+        <li data-i18n="mcpWeb1">En Game Access iniciá sesión con tu cuenta y encendé Configuración › Control por IA › «IA en la web».</li>
+        <li>
+          <span data-i18n="mcpWeb2">En tu IA, agregá un conector o servidor MCP personalizado, con inicio de sesión OAuth y esta dirección:</span>
+          <pre><code>https://gameaccess-mcp-relay.gameaccess.workers.dev/mcp</code></pre>
+        </li>
+        <li data-i18n="mcpWeb3">Se abre una página de permiso: tocá «Open Game Access» y, en la app, «Permitir».</li>
+        <li data-i18n="mcpWeb4">Si la IA está en otro dispositivo, pedí el código en Game Access («Mostrar un código») y escribilo en esa página.</li>
+      </ol>
+      <p class="note" data-i18n="mcpWebCare">Game Access tiene que quedar abierto. Podés cortar el acceso con «Desconectar todas las IA».</p>
+    </section>
+
+    <section class="doc-card glass" id="safety">
+      <h2 data-i18n="mcpSafeTitle">Qué se mantiene protegido</h2>
+      <ul>
+        <li data-i18n="mcpSafe1">Con «Antes de actuar: Preguntarme», Game Access te pide permiso antes de descargar, desinstalar, cancelar una descarga o comprimir a fondo.</li>
+        <li data-i18n="mcpSafe2">El control parental vale igual: los cambios piden la llave del padre en la app.</li>
+        <li data-i18n="mcpSafe3">Nunca le pases a una IA contraseñas, códigos ni tokens de Game Access: no los necesita.</li>
+      </ul>
+    </section>
+
+    <section class="doc-card glass doc-ai" id="ai-instructions" lang="en">
+      <h2>Instructions for AI models</h2>
+      <p>Game Access is a Windows app for PC games. It exposes its functions as MCP tools. You reach the player's own copy, on the player's PC. Pick the route that matches the tools you already have. Requires Game Access 0.13.0 or newer, open on the PC.</p>
+
+      <h3>How to choose</h3>
+      <ul>
+        <li>You already have Game Access tools (for example <code>game_access_guide</code>): use them. Nothing else to set up.</li>
+        <li>You have Desktop Commander tools (<code>start_process</code>) on the player's Windows PC: follow Route A.</li>
+        <li>You have neither: ask the player to set up Route A (section 1 above) or Route B (section 2 above). You cannot connect from this page alone.</li>
+      </ul>
+
+      <h3>Route A: through Desktop Commander</h3>
+      <p>Do not call <code>http://127.0.0.1:38160/mcp</code>: that door requires a private token and answers 401. Use the bridge built into the app, which handles authentication by itself. No token, code or account is needed. Local "AI control" must be on in Game Access (Settings › AI control).</p>
+      <p>Run this with <code>start_process</code> in PowerShell. Change only the JSON, keep it on one line. The empty string before it is required on version 0.13.0.</p>
+      <pre><code>$OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | &amp; "$env:ProgramFiles\gameAccess\gameaccess-desktop.exe" --mcp-stdio | Out-String</code></pre>
+      <p>To call a tool, replace the JSON with:</p>
+      <pre><code>{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"game_access_guide","arguments":{}}}</code></pre>
+      <ul>
+        <li><code>tools/list</code> returns every tool with its input schema. Its answer is long: if your output gets cut, save it to a file and read it in parts.</li>
+        <li>Call <code>game_access_guide</code> first: it explains the app, the answers and the errors.</li>
+        <li>Inside the single-quoted JSON, write an apostrophe twice (<code>''</code>).</li>
+        <li>A call that waits for the player's confirmation can take a while: use a timeout of at least 150 seconds for actions.</li>
+        <li>"Game Access is not open, or its AI control is off": ask the player to open the app or turn AI control on.</li>
+      </ul>
+
+      <h3>Route B: online MCP server (Cloudflare)</h3>
+      <ul>
+        <li>Server URL: <code>https://gameaccess-mcp-relay.gameaccess.workers.dev/mcp</code></li>
+        <li>Transport: HTTP, one JSON-RPC message per POST. No SSE stream and no sessions.</li>
+        <li>Auth: OAuth 2.1, authorization code with PKCE (S256) and dynamic client registration. Metadata at <code>/.well-known/oauth-protected-resource</code> and <code>/.well-known/oauth-authorization-server</code>.</li>
+        <li>The player approves the connection in Game Access, or types the 8-letter code the app shows. Requires Game Access PLUS and the player signed in to their account.</li>
+        <li>"Game Access is not open on the player's PC": ask the player to open it, then retry.</li>
+        <li>"Game Access MCP online is part of PLUS": tell the player; do not retry.</li>
+      </ul>
+
+      <h3>Rules</h3>
+      <ul>
+        <li>Never read, print, search for or ask for tokens, passwords or keys of Game Access.</li>
+        <li>Do not work around confirmations, parental control or a refused permission. Tell the player what was refused.</li>
+        <li>Before downloading, uninstalling or compressing, say what you are going to do.</li>
+        <li>Answer the player in their own language.</li>
+      </ul>
+    </section>
+  </main>
+  <script src="../assets/i18n.js?v=8"></script>
+  <script src="../assets/pixel.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* La botonera del marco (vault/Navegación por tiras.md §3b): solo distribución.
+   Las medidas salen de templates/base.css y los colores del marco, de gameaccess-theme.css. */
+
+/* Paso 1: el panel, fundido con la esquina de verdad. Arranca en el vértice de la ventana, sin hueco a la izquierda
+   ni arriba, y su esquina de arriba a la izquierda lleva el mismo corte a 45° que el bisel, así es la misma pieza.
+   La de abajo a la derecha va cortada al revés que los paneles de la aplicación. */
+.ga-tools {
+  position: fixed; z-index: var(--ga-tools-layer);
+  top: var(--ga-frame-offset, 0px); left: 0;
+  width: var(--ga-tools-w); height: var(--ga-tools-h); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--ga-tools-band) var(--ga-tools-band) var(--ga-tools-band) var(--ga-tools-corner-pad);
+  /* El panel es el propio metal del marco, que se extiende hacia adentro (DeviceFrame.tsx lo dibuja como
+     una pestaña del bisel alrededor de este rectángulo). Acá no se pinta nada: lo que va adentro es la pantallita. */
+  background: none;
+  clip-path: polygon(var(--ga-tools-corner) 0, 100% 0, 100% calc(100% - var(--ga-tools-cut)), calc(100% - var(--ga-tools-cut)) 100%, 0 100%, 0 var(--ga-tools-corner));
+}
+/* Paso 3: las cuatro teclas, repartidas sobre el metal del panel. Con borde más marcado que el de la aplicación y
+   una sombra angosta pero visible, para que tengan volumen contra el metal (Seba, 2026-11-20). */
+.ga-tool { --ga-pad-size: var(--ga-tools-button); --ga-pad-edge-ratio: var(--ga-tools-key-edge); --ga-pad-shadow: var(--ga-tools-key-shadow); }
+/* El display de LEDs ocupa la cara de la tecla, sin ventanita: su propio fondo ya es el del display. */
+.ga-tool .ga-pad-icon { display: grid; place-items: center; width: calc(var(--ga-pad-size) * var(--ga-tools-key-icon)); height: calc(var(--ga-pad-size) * var(--ga-tools-key-icon));
+  /* El mismo valor de redondeo que las esquinas de la tecla (Seba, 2026-11-20). */
+  border-radius: calc(var(--ga-pad-size) * var(--ga-pad-round)); overflow: hidden; }
+.ga-tool .ga-pad-icon icono-led { display: block; width: 100%; height: 100%; }
+
+/* La pantalla sigue dibujando como si esta esquina no existiera, y el panel tapa lo que haya detrás (Seba,
+   2026-11-20): correr el contenido hacia abajo era perder superficie útil de la pantalla principal. */
+
+/* La segunda botonera (vault/Navegación por tiras.md §3d): abajo, al medio. Acá las teclas no van sueltas: forman
+   **un bloque**, como la botonera de un aparato de los noventa. Las de los extremos redondean su lado de afuera y
+   las del medio son cuadradas, lo que sale solo de recortar el bloque entero (`overflow: hidden`). Así no se pierde
+   espacio en separaciones ni en cuatro bordes, y el ícono entra casi del tamaño de la tecla (Seba, 2026-11-22).
+   El cuerpo de las teclas usa el vidrio del sabor (--ga-pad-*): es la misma materia que el resto de los botones. */
+/* El conjunto: el bloque de teclas abajo de todo y, cuando se abre, el menú justo encima, del mismo ancho. */
+.ga-modes-dock {
+  position: fixed; z-index: var(--ga-tools-layer);
+  left: 50%; transform: translateX(-50%); bottom: var(--ga-modes-foot);
+  display: flex; flex-direction: column; align-items: center; gap: var(--ga-modes-menu-gap);
+}
+.ga-modes {
+  display: flex; align-items: stretch; height: var(--ga-modes-key);
+  border-radius: var(--ga-modes-round); overflow: hidden; box-shadow: var(--ga-modes-block-shadow);
+}
+.ga-mode-key {
+  flex: none; display: grid; place-items: center; box-sizing: border-box;
+  width: var(--ga-modes-key); height: 100%; padding: var(--ga-modes-key-pad); border: 0; cursor: pointer;
+  background: linear-gradient(180deg, var(--ga-pad-glass-top), var(--ga-pad-glass-bottom));
+  box-shadow: inset 0 var(--ga-modes-rim) 0 var(--ga-modes-rim-ink);
+  transition: filter var(--ga-pad-time) ease, background var(--ga-pad-time) ease;
+}
+/* El surco entre tecla y tecla: lo único que las separa dentro del bloque. */
+.ga-mode-key + .ga-mode-key { border-left: var(--ga-modes-groove) solid var(--ga-modes-groove-ink); }
+.ga-mode-key:hover, .ga-mode-key:focus-visible { filter: brightness(var(--ga-pad-hover-bright)); outline: none; }
+.ga-mode-key:active { filter: brightness(var(--ga-modes-press)); }
+/* La tecla del modo en el que estás, encendida. */
+.ga-mode-key[aria-pressed="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ga-tools-led) var(--ga-modes-on-top), var(--ga-pad-glass-top)),
+    color-mix(in srgb, var(--ga-tools-led) var(--ga-modes-on-bottom), var(--ga-pad-glass-bottom)));
+}
+.ga-mode-key icono-led { display: block; width: 100%; height: 100%; }
+
+/* El menú de la tecla del medio: un rectángulo del ancho exacto del bloque, apoyado encima, como si fuera parte del
+   BIOS de la tablet (Seba, 2026-11-22). Lo que muestra son las secciones de la pantalla en la que estás; la tecla
+   siempre hace lo mismo, lo único que cambia son los ítems. */
+.ga-modes-menu {
+  width: calc(var(--ga-modes-key) * 4 + var(--ga-modes-groove) * 3); box-sizing: border-box;
+  margin: 0; padding: var(--ga-modes-menu-pad); list-style: none;
+  display: flex; flex-direction: column; gap: var(--ga-modes-menu-row-gap);
+  border: var(--ga-nav-line-w) solid var(--ga-nav-shell-line); border-radius: var(--ga-modes-round);
+  background: var(--ga-nav-shell-bg); box-shadow: var(--ga-modes-block-shadow);
+}
+.ga-modes-menu-item {
+  display: block; width: 100%; height: var(--ga-modes-menu-row-h); padding: 0 var(--ga-modes-menu-row-pad);
+  border: 0; border-left: var(--ga-modes-menu-bar) solid transparent; background: transparent; cursor: pointer;
+  color: var(--ga-nav-shell-muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: var(--ga-nav-display-style) 400 var(--ga-modes-menu-size)/var(--ga-modes-menu-row-h) var(--ga-nav-display-family);
+  text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
+  transition: background var(--ga-nav-hover-time), color var(--ga-nav-hover-time), border-color var(--ga-nav-hover-time);
+}
+.ga-modes-menu-item:hover:not(:disabled), .ga-modes-menu-item:focus-visible { color: var(--ga-nav-shell-ink); border-left-color: var(--ga-mode); outline: none; }
+.ga-modes-menu-item[aria-current="page"] { color: var(--ga-nav-shell-ink); border-left-color: var(--ga-mode); background: color-mix(in srgb, var(--ga-mode) var(--ga-nav-tab-tint), transparent); }
+.ga-modes-menu-item:disabled { opacity: var(--ga-nav-tab-off-text); cursor: default; }
+/* Sin menú la tecla no se puede tocar, pero sigue siendo parte del bloque: se apaga, no desaparece. */
+.ga-mode-key:disabled { cursor: default; }
+.ga-mode-key:disabled icono-led { opacity: var(--ga-modes-off); }

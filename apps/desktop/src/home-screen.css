@@ -1,0 +1,41 @@
+/* Home (HomeScreen.tsx, docs/GUI_DESIGN.md §0b and §4.26): one column of cards, the screen's text sizes. */
+/* `both-edges`: la barra de desplazamiento se reserva de los dos lados, así lo que va centrado queda centrado de
+   verdad y no corrido los píxeles que ocupa la barra. */
+.ga-home-content { overflow: auto; padding: 0 0 var(--ga-space-3); }
+.ga-home-card { display: grid; gap: var(--ga-space-2); padding: var(--ga-space-2) var(--ga-space-3); border-radius: var(--ga-radius-l); border: 1px solid var(--ga-line); background: var(--ga-surface); }
+.ga-home-card-title { display: flex; align-items: center; gap: var(--ga-row-gap); margin: 0; font: var(--ga-home-title-weight) var(--ga-t2-size)/var(--ga-t2-leading) var(--ga-text-family); color: var(--ga-home-title-ink); }
+.ga-home-plus { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ga-space-3); }
+.ga-home-plus .ga-home-card-title { color: var(--ga-home-warm-ink); }
+.ga-home-plus.is-on { border-color: var(--ga-home-warm-line); background: var(--ga-home-warm-tint); }
+.ga-home-plus p { max-width: var(--ga-home-measure); }
+/* Subscription › Plan: the two plan cards side by side, the same width and the same height (§4.41). */
+/* Las dos tarjetas van centradas en su zona: con el tope de ancho quedaban pegadas a la izquierda y el aire sobraba
+   todo del otro lado (Seba, 2026-11-19). Va con `justify-self` y no con márgenes automáticos: el contenedor es una
+   grilla y ahí los márgenes automáticos de un hijo estirado no reparten el sobrante. */
+.ga-plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ga-plan-card-min)), var(--ga-plan-card-max))); gap: var(--ga-space-4); align-items: stretch; width: 100%; max-width: var(--ga-plan-cards-max); justify-self: center; justify-content: center; }
+.ga-plan-card { --ga-plan-accent: var(--ga-plan-base-accent); }
+.ga-plan-card.is-plus { --ga-plan-accent: var(--ga-plan-plus-accent); }
+.ga-plan-lead { --ga-p-size: var(--ga-plan-lead-size); color: var(--ga-plan-accent); font-weight: 700; }
+.ga-plan-list { display: grid; gap: var(--ga-space-1); margin: 0; padding: 0; list-style: none; }
+.ga-plan-list li { display: flex; align-items: flex-start; gap: var(--ga-space-1); color: var(--ga-text-ink); font: var(--ga-plan-item-font); }
+.ga-plan-list svg { flex: none; margin-top: var(--ga-plan-check-nudge); color: var(--ga-plan-accent); }
+.ga-plan-current { color: var(--ga-plan-accent); font: var(--ga-plan-current-font); letter-spacing: var(--ga-plan-current-track); text-transform: uppercase; }
+/* The news and the help keep their own layout; inside a card they need no second frame. */
+.ga-home-card .ga-news { padding: 0; }
+.ga-home-help .ga-help-topic ol { font-size: var(--ga-text-size); }
+/* The contact form at the screen's size: nothing under 16 px on a screen (§4.26). */
+.ga-home-help .ga-help-contact { --ga-p-size: var(--ga-text-size); }
+.ga-home-help .ga-field, .ga-home-help .ga-field input, .ga-home-help .ga-field textarea, .ga-home-help .ga-help-check { font-size: var(--ga-text-size); }
+/* My account (AccountCard.tsx): signed in, the name and PLUS beside "Sign out"; signed out, the form at the screen's size. */
+.ga-home-account { --ga-p-size: var(--ga-text-size); }
+.ga-home-account-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ga-space-3); }
+.ga-home-account-form { max-width: var(--ga-home-form-w); }
+.ga-home-account .ga-field, .ga-home-account .ga-field input { font-size: var(--ga-text-size); }
+/* The welcome (announcements.json, kind "welcome"): its body at the screen's size, its subheads in the card's orange. */
+.ga-home-welcome { --ga-p-size: var(--ga-text-size); }
+.ga-home-welcome .ga-home-card-title { color: var(--ga-home-warm-ink); }
+.ga-home-welcome-body { max-width: var(--ga-home-measure); font-size: var(--ga-text-size); }
+.ga-home-welcome-body ul { display: grid; gap: var(--ga-space-1); margin: 0; padding-left: var(--ga-space-3); }
+/* Contact inside its note on the smoke: no rule or box of its own. */
+.ga-home-help .ga-help-contact { display: grid; gap: var(--ga-space-2); margin-top: 0; padding: 0; border: 0; }
+.ga-home-help .ga-help-actions { margin-top: 0; gap: var(--ga-row-gap); }

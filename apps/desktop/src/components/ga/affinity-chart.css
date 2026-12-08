@@ -1,0 +1,27 @@
+/* <ga-affinity-chart> (AffinityChart.ts): the fit between a game and the player, one box with a title and a radar. Layout only; sizes --ga-affinity-* in
+   templates/base.css, colours and type from the roles of the page it is put in (custom properties cross the shadow edge). */
+/* A band the height of its panel, fading to both sides, with the title and the radar centred in it; the player's taste is drawn first (below) and the game on top of it. */
+/* It fills the space it is given and adds nothing to the height of its neighbours (contain: size), so a panel keeps its proportions. */
+:host { contain: size; position: relative; min-width: 0; min-height: 0; display: grid; align-content: end; justify-items: center; padding: 0 var(--ga-affinity-pad) var(--ga-affinity-foot-pad); box-sizing: border-box; }
+.band { position: absolute; inset: 0; background: linear-gradient(to right, transparent, var(--ga-affinity-plate) 35%, var(--ga-affinity-plate) 65%, transparent), linear-gradient(to right, transparent, var(--ga-affinity-plate) 35%, var(--ga-affinity-plate) 65%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, var(--ga-shade) var(--ga-affinity-fade), var(--ga-shade) calc(100% - var(--ga-affinity-fade)), transparent); mask-image: linear-gradient(to bottom, transparent, var(--ga-shade) var(--ga-affinity-fade), var(--ga-shade) calc(100% - var(--ga-affinity-fade)), transparent); }
+.group { position: relative; }
+.group { display: grid; justify-items: center; row-gap: var(--ga-affinity-title-gap); width: 100%; }
+:host([hidden]) { display: none; }
+svg.radar { width: calc(100% * var(--ga-affinity-scale)); height: auto; aspect-ratio: 1; overflow: visible; }
+.ring, .spoke { fill: none; stroke: var(--ga-sheet-edge); stroke-width: var(--ga-frame-line); }
+.game { fill: url(#game); stroke: var(--ga-affinity-game); stroke-width: var(--ga-affinity-line); stroke-linejoin: round; }
+.game-core { stop-color: var(--ga-affinity-core); stop-opacity: .7; }
+.game-mid { stop-color: color-mix(in srgb, var(--ga-affinity-game) 28%, var(--ga-affinity-core)); stop-opacity: .6; }
+.game-rim { stop-color: color-mix(in srgb, var(--ga-affinity-game) 70%, var(--ga-affinity-core)); stop-opacity: .72; }
+.user { fill: url(#user); stroke: var(--ga-affinity-user); stroke-width: var(--ga-affinity-line); stroke-linejoin: round; }
+.user-core { stop-color: var(--ga-affinity-core); stop-opacity: .7; }
+.user-mid { stop-color: color-mix(in srgb, var(--ga-affinity-user) 28%, var(--ga-affinity-core)); stop-opacity: .6; }
+.user-rim { stop-color: color-mix(in srgb, var(--ga-affinity-user) 70%, var(--ga-affinity-core)); stop-opacity: .72; }
+.icon { color: var(--ga-detail-wide-soft); }
+.icon image { opacity: var(--ga-affinity-art-dim); }
+.icon.is-on image { opacity: 1; }
+.icon.is-on { color: var(--ga-sheet-ink); }
+.icon svg { stroke-width: var(--ga-affinity-icon-stroke); }
+.score { display: flex; align-items: baseline; justify-content: center; gap: var(--ga-affinity-title-gap); margin-block-start: var(--ga-affinity-score-gap); font: var(--ga-sheet-stat-font); font-size: var(--ga-affinity-score-size); text-transform: uppercase; }
+.score span { color: var(--ga-detail-wide-soft); }
+.score b { color: var(--ga-affinity-user); font: inherit; }

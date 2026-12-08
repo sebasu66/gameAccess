@@ -1,0 +1,55 @@
+/*
+ * La ventana de propiedades (FloatPanel.tsx, variante `inspector`): una herramienta de trabajo, no una pantalla del juego.
+ * Tiene su propio estilo, claro y de sistema, para que se distinga de lo que se edita detrás (Seba, 2026-12-05). Solo
+ * distribución: las medidas son de `templates/base.css` (--ga-insp-*) y los colores y la letra, del sabor.
+ * Adentro se reasignan las variables de texto, línea y campo, así que todas las piezas de Props.tsx y Tree.tsx quedan claras.
+ */
+/* Both classes: float-panel.css may load after this file, and its card look must not win. */
+.ga-inspector, .ga-float.ga-inspector {
+  --ga-text-ink: var(--ga-insp-ink); --ga-label-ink: var(--ga-insp-muted); --ga-muted: var(--ga-insp-muted);
+  --ga-line: var(--ga-insp-line); --ga-surface: var(--ga-insp-field); --ga-orange-tint: var(--ga-insp-select);
+  --ga-label-font: var(--ga-insp-font); --ga-prop-head-bg: var(--ga-insp-head); --ga-prop-head-ink: var(--ga-insp-ink); --ga-prop-head-font: var(--ga-insp-head-font);
+  --ga-btn-h: var(--ga-insp-btn-h); --ga-btn-pad: var(--ga-space-2); --ga-btn-font: var(--ga-insp-title-font);
+  width: calc(var(--ga-insp-w) + 2 * var(--ga-insp-frame)); max-height: var(--ga-insp-max-h); gap: 0; padding: 0; overflow: visible;
+  /* The shadow follows the cut shape because it is cast by this box, which does not cut anything. */
+  border: 0; border-radius: 0; background: none; backdrop-filter: none; box-shadow: none; filter: var(--ga-insp-lift);
+  color: var(--ga-insp-ink); font: var(--ga-insp-font); animation: none;
+}
+/* Corners cut at the top left and bottom right, like the buttons. The edge is the frame showing around the sheet, so it never takes room from the content. */
+.ga-insp-frame, .ga-insp-sheet { display: flex; flex-direction: column; min-height: 0; }
+.ga-insp-frame {
+  padding: var(--ga-insp-frame); background: var(--ga-insp-edge);
+  clip-path: polygon(var(--ga-insp-cut) 0, 100% 0, 100% calc(100% - var(--ga-insp-cut)), calc(100% - var(--ga-insp-cut)) 100%, 0 100%, 0 var(--ga-insp-cut));
+}
+.ga-insp-sheet {
+  --cut: calc(var(--ga-insp-cut) - var(--ga-insp-frame) * .59); background: var(--ga-insp-bg);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.ga-inspector .ga-float-bar { height: var(--ga-insp-bar-h); padding: 0 var(--ga-space-1) 0 var(--ga-space-2); background: var(--ga-insp-head); border-bottom: 1px solid var(--ga-insp-line); }
+.ga-inspector .ga-float-title { color: var(--ga-insp-ink); font: var(--ga-insp-title-font); letter-spacing: 0; text-transform: none; }
+.ga-inspector .ga-float-lead { margin: 0; padding: var(--ga-space-1) var(--ga-space-2); color: var(--ga-insp-muted); font: var(--ga-insp-font); border-bottom: 1px solid var(--ga-insp-line); }
+.ga-inspector .ga-float-body { gap: 0; }
+.ga-inspector .ga-float-foot { padding: var(--ga-space-1) var(--ga-space-2); border-top: 1px solid var(--ga-insp-line); background: var(--ga-insp-head); }
+/* The buttons share one row; they only wrap when their words do not fit. */
+.ga-inspector .ga-float-foot button { flex: 1 1 0; min-width: max-content; }
+.ga-inspector .ga-float-foot button[aria-label] { flex: none; min-width: 0; }
+.ga-inspector .ga-hint { color: var(--ga-insp-muted); font: var(--ga-insp-font); }
+
+/* Tree on top, tools under it, properties below; the tree and the properties scroll on their own. */
+.ga-insp-tree { flex: none; max-height: var(--ga-insp-tree-h); overflow: auto; border-bottom: 1px solid var(--ga-insp-line); }
+.ga-insp-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); padding: var(--ga-space-1) var(--ga-space-2); border-bottom: 1px solid var(--ga-insp-line); background: var(--ga-insp-head); }
+.ga-insp-tools > .ga-insp-grow { flex: 1 1 auto; }
+.ga-insp-props { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.ga-insp-title { display: flex; align-items: center; gap: var(--ga-space-1); padding: var(--ga-space-1) var(--ga-space-2); color: var(--ga-insp-ink); font: var(--ga-insp-title-font); border-bottom: 1px solid var(--ga-insp-line); }
+.ga-insp-title > svg { color: var(--ga-insp-muted); }
+.ga-insp-section { display: grid; gap: var(--ga-space-1); padding: var(--ga-space-2); }
+.ga-inspector :is(button.ga-col-edit-choice, .ga-prop-tool) { color: var(--ga-insp-ink); }
+
+/* The «+ Add child» button and its menu (AddChildMenu.tsx). */
+.ga-insp-children { flex: 1 1 100%; min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; color: var(--ga-insp-muted); font: var(--ga-insp-font); }
+.ga-tree-add { display: inline-flex; align-items: center; justify-content: center; width: var(--ga-prop-h); height: var(--ga-prop-h); padding: 0; border: 0; background: none; color: var(--ga-muted); cursor: pointer; }
+.ga-tree-add:is(:hover, :focus-visible) { color: var(--ga-orange); }
+.ga-insp-menu { z-index: calc(var(--ga-float-layer) + 1); min-width: var(--ga-insp-menu-w); padding: var(--ga-space-1); border: 1px solid var(--ga-insp-edge); border-radius: var(--ga-insp-radius); background: var(--ga-insp-bg); box-shadow: var(--ga-insp-shadow); }
+.ga-insp-menu-item { display: flex; align-items: center; gap: var(--ga-space-2); height: var(--ga-prop-h); padding: 0 var(--ga-space-2); border-radius: var(--ga-radius-s); outline: 0; color: var(--ga-insp-ink); font: var(--ga-insp-font); cursor: pointer; }
+.ga-insp-menu-item[data-highlighted] { background: var(--ga-insp-select); }
+.ga-insp-error { margin: 0; padding: var(--ga-space-1) var(--ga-space-2); }

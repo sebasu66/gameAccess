@@ -1,0 +1,7 @@
+# Game Access
+
+> Windows app for PC games (catalog, library, downloads). The player's own AI can use it through MCP.
+
+## For AI agents
+
+- [Connect to Game Access (MCP)](https://gameaccess.site/MCP/): how to reach the player's Game Access through Remote Desktop Commander or the online MCP server, with the exact commands and rules. Read the section "Instructions for AI models".

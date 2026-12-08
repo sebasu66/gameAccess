@@ -1,0 +1,40 @@
+/*
+ * El aviso que pide algo (GaNotice.tsx, docs/GUI_DESIGN.md §4.9) **es una tarjeta de la pila de avisos**
+ * (activity/ActivityCard.tsx): el vidrio, la letra, el círculo de estado y los botones son los de ella. Acá solo va
+ * dónde queda y los renglones que ella no tiene: los pasos, el registro y el avance.
+ */
+.ga-notice {
+  position: fixed; z-index: var(--ga-toast-ask-layer); right: calc(var(--ga-frame-right, 0px) + var(--ga-toast-edge)); top: calc(var(--ga-frame-offset, 0px) + var(--ga-toast-edge));
+  width: min(var(--ga-toast-w), calc(100vw - 2 * var(--ga-toast-edge)));
+}
+/* Dentro de la columna es una más: arriba de la pila. Sin columna (la pantalla de un chico) se acomoda sola. */
+.ga-toasts-card > .ga-notice { position: relative; top: auto; right: auto; width: 100%; }
+/* Pide una decisión: el título y el texto se leen enteros. */
+.ga-notice .ga-note-head b { white-space: normal; }
+.ga-notice .ga-note-text { display: block; max-height: var(--ga-note-text-max-h); overflow-y: auto; white-space: pre-line; }
+.ga-notice .ga-note-text:empty { display: none; }
+.ga-notice .ga-note-actions { justify-content: flex-end; }
+
+.ga-notice-steps { display: flex; flex-direction: column; gap: var(--ga-space-1); margin: 0; padding: 0; color: var(--ga-muted); font: var(--ga-label-font); list-style: none; }
+.ga-notice-steps li { display: flex; align-items: center; gap: var(--ga-space-1); }
+.ga-notice-steps li i { flex: none; width: var(--ga-note-step); height: var(--ga-note-step); box-sizing: border-box; border: var(--ga-note-ring-w) solid var(--ga-line); border-radius: 50%; }
+.ga-notice-steps li[data-state="running"] { color: var(--ga-white); }
+.ga-notice-steps li[data-state="running"] i { border-color: var(--ga-accent) transparent; animation: ga-note-spin var(--ga-note-spin-time) linear infinite; }
+.ga-notice-steps li[data-state="done"] i { border-color: var(--ga-nav-ok); background: var(--ga-nav-ok); }
+.ga-notice-steps li[data-state="failed"] { color: var(--ga-nav-bad); }
+.ga-notice-steps li[data-state="failed"] i { border-color: var(--ga-nav-bad); background: var(--ga-nav-bad); }
+
+.ga-notice-progress { display: block; position: relative; height: var(--ga-note-bar-h); overflow: hidden; border-radius: var(--ga-note-bar-h); background: var(--ga-field-bg); }
+.ga-notice-progress b { position: absolute; inset: 0; background: var(--ga-note-ink); transform-origin: left; transition: transform var(--ga-note-in) ease; }
+.ga-notice-progress[data-indeterminate] b { width: 35%; animation: ga-notice-sweep var(--ga-note-spin-time) ease-in-out infinite; }
+@keyframes ga-notice-sweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* Una sección plegada (el registro de una descarga que falló): su texto se desplaza dentro de un alto fijo. */
+.ga-notice-details { color: var(--ga-muted); font: var(--ga-label-font); }
+.ga-notice-details summary { width: max-content; cursor: pointer; color: var(--ga-text-ink); }
+.ga-notice-details summary:hover, .ga-notice-details summary:focus-visible { color: var(--ga-white); outline: none; }
+.ga-notice-details pre {
+  max-height: var(--ga-note-log-h); margin: var(--ga-space-1) 0 0; padding: var(--ga-space-1) var(--ga-space-2); overflow: auto;
+  border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-field-bg);
+  color: var(--ga-text-ink); font: 400 var(--ga-note-time)/1.5 var(--ga-mono-family); white-space: pre-wrap; overflow-wrap: anywhere;
+}

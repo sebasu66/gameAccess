@@ -1,0 +1,55 @@
+/* Framed tabs (GaTabs `frame`): slanted selectors over one panel drawn as a blueprint (a grid, a bevel at two corners, an
+   inner glow). Layout only: sizes --ga-frame-* in templates/base.css, ink, glass and glow = the flavor's frame roles. */
+/* Registered as lengths so the drawn shapes read them already resolved in pixels (the tick scales with the window). */
+@property --ga-frame-tick { syntax: "<length>"; inherits: true; initial-value: 40px; }
+.ga-tabs.is-frame > .ga-tabs-list { flex-wrap: nowrap; gap: var(--ga-frame-tab-gap); padding: 0 0 var(--ga-frame-tab-gap); }
+.ga-tabs.is-frame > .ga-tabs-list > .ga-tab {
+  --ga-shape-a: var(--ga-frame-tab-a); --ga-shape-b: var(--ga-frame-tab-b); --ga-shape-edge-ink: var(--ga-frame-edge); --ga-shape-cap-w: 0;
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: flex-start; text-align: start; flex: 1 1 0; min-width: 0; height: var(--ga-frame-tab-h); padding: 0 var(--ga-frame-lean) 0 calc(var(--ga-frame-lean) + var(--ga-frame-tab-pad));
+  border: 0; border-radius: 0; background: none; background-image: none;
+  color: var(--ga-frame-dim); font: var(--ga-frame-tab-font); letter-spacing: var(--ga-frame-tab-track); text-transform: uppercase; text-shadow: none; font-synthesis: style;
+}
+.ga-tabs.is-frame > .ga-tabs-list > .ga-tab:hover { background-image: none; color: var(--ga-frame-bright); --ga-shape-a: var(--ga-frame-tab-hover-a); --ga-shape-b: var(--ga-frame-tab-hover-b); }
+.ga-tabs.is-frame > .ga-tabs-list > .ga-tab[aria-selected="true"] { background-image: none; color: var(--ga-frame-bright); --ga-shape-a: var(--ga-frame-tab-on-a); --ga-shape-b: var(--ga-frame-tab-on-b); --ga-shape-edge-ink: var(--ga-frame-line-bright); --ga-shape-cap-w: var(--ga-frame-cap-w); }
+.ga-tabs.is-frame > .ga-tabs-list > .ga-tab[aria-selected="true"] .ga-shape { filter: drop-shadow(0 0 var(--ga-space-2) var(--ga-frame-glow)); }
+.ga-tabs.is-frame > .ga-tabs-list > .ga-tab:focus-visible { outline: none; --ga-shape-edge-ink: var(--ga-frame-bright); }
+
+/* The drawn shapes (FrameShape.tsx): an SVG behind the label of each tab and over the panel for its moulding. */
+.ga-shape { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ga-shape-stop-a { stop-color: var(--ga-shape-a); }
+.ga-shape-stop-b { stop-color: var(--ga-shape-b); }
+.ga-shape-edge { fill: none; stroke: var(--ga-shape-edge-ink); stroke-width: var(--ga-frame-line); stroke-linejoin: round; }
+.ga-shape-ring { fill: none; stroke: var(--ga-frame-ring); stroke-width: var(--ga-frame-line); stroke-linejoin: round; }
+.ga-shape-cap { fill: none; stroke: var(--ga-frame-line-bright); stroke-width: var(--ga-shape-cap-w, 0); stroke-linecap: round; }
+.ga-shape-notch { fill: none; stroke: var(--ga-frame-edge); stroke-width: var(--ga-frame-line); stroke-linejoin: round; }
+.ga-shape-bracket { fill: none; stroke: var(--ga-frame-line-bright); stroke-width: var(--ga-frame-bracket-w); stroke-linecap: square; stroke-linejoin: miter; filter: drop-shadow(0 0 var(--ga-space-1) var(--ga-frame-glow)); }
+.ga-panel-moulding { z-index: 1; }
+.ga-tabs.is-frame > .ga-tabs-body { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+
+/* The panel (also `.ga-frame` on any box): the edge only along the foot and the right side, a line that is whole at the bottom right corner and fades out going up and to the left, with that corner bevelled; the top and the left
+   melt into the background (the glass starts clear there) and carry a grid. `.is-clear`: the glass lets what is behind show through. */
+.ga-tabs.is-frame > .ga-tabs-panel, .ga-frame {
+  --ga-frame-cut-b: linear-gradient(315deg, transparent calc(50% - var(--ga-frame-line)), var(--ga-frame-edge) calc(50% - var(--ga-frame-line)) 50%, transparent 50%);
+  position: relative; box-sizing: border-box;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ga-frame-cut)), calc(100% - var(--ga-frame-cut)) 100%, var(--ga-frame-cut) 100%, 0 calc(100% - var(--ga-frame-cut)));
+  background:
+    linear-gradient(to top, var(--ga-frame-edge), transparent) right bottom / var(--ga-frame-line) 100% no-repeat,
+    linear-gradient(to left, var(--ga-frame-edge), transparent) right bottom / 100% var(--ga-frame-line) no-repeat,
+    var(--ga-frame-cut-b) bottom right / var(--ga-frame-cut) var(--ga-frame-cut) no-repeat,
+    linear-gradient(var(--ga-frame-grid) 1px, transparent 1px) 0 0 / var(--ga-frame-grid-size) var(--ga-frame-grid-size),
+    linear-gradient(90deg, var(--ga-frame-grid) 1px, transparent 1px) 0 0 / var(--ga-frame-grid-size) var(--ga-frame-grid-size),
+    var(--ga-frame-glass);
+  border: 0; border-radius: 0;
+  box-shadow: inset calc(-1 * var(--ga-frame-glow-r) / 3) calc(-1 * var(--ga-frame-glow-r) / 3) var(--ga-frame-glow-r) calc(-1 * var(--ga-frame-glow-r) / 3) var(--ga-frame-glow);
+}
+.ga-frame.is-clear { background-color: transparent; --ga-frame-glass: var(--ga-frame-glass-clear); backdrop-filter: blur(var(--ga-frame-blur)); }
+
+.ga-shape-bracket.is-tab { stroke: var(--ga-shape-edge-ink); filter: none; }
+.ga-tabs.is-frame > .ga-tabs-list > .ga-tab[aria-selected="true"] .ga-shape-bracket.is-tab { stroke: var(--ga-frame-line-bright); }
+.ga-shape-dots { fill: none; stroke: var(--ga-frame-edge); stroke-width: var(--ga-frame-bracket-w); stroke-linecap: round; stroke-dasharray: 0 var(--ga-frame-dot-gap); }
+
+/* The plate behind the selectors: one slanted shape that holds all of them and runs down into the top of the panel, fading to nothing as it goes. */
+.ga-tabs.is-frame { position: relative; isolation: isolate; }
+.ga-tabs.is-frame::before { content: ""; position: absolute; inset: 0 0 auto 0; z-index: -1; height: var(--ga-frame-plate-h); pointer-events: none;
+  background: linear-gradient(to bottom, var(--ga-frame-plate), transparent); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(to right, transparent, var(--ga-frame-plate-ink) var(--ga-frame-lean), var(--ga-frame-plate-ink) calc(100% - var(--ga-frame-lean)), transparent); }
