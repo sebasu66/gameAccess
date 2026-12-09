@@ -1,40 +1,40 @@
 {
   "schema_version": 1,
-  "revision": "ffa04516c028a376",
-  "generated_at": "2026-12-08T16:41:34.353343+00:00",
-  "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-cache-ffa04516c028a376.sqlite.gz",
-  "sha256": "b20b122d36be0cb9f4c8746908566b79e3ff2acbf1bd8f12f29f11afdceb87bc",
-  "catalog_count": 74297,
+  "revision": "d850f559e090bbbe",
+  "generated_at": "2026-12-09T19:07:18.445508+00:00",
+  "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-cache-d850f559e090bbbe.sqlite.gz",
+  "sha256": "eb6de19f0f7946c2cb4edb8ddee5b0d7dc9684c949b44cc9d6ce8327f96a7c76",
+  "catalog_count": 74531,
   "detail_count": 677,
-  "compressed_bytes": 35192529,
-  "uncompressed_bytes": 188895232,
+  "compressed_bytes": 35366831,
+  "uncompressed_bytes": 190013440,
   "coverage": {
-    "released_since": "2025-12-08",
-    "through": "2026-12-08",
+    "released_since": "2025-12-09",
+    "through": "2026-12-09",
     "recent_complete": true,
-    "recent_count": 34079,
+    "recent_count": 34218,
     "popular_limit": 5000,
     "source": "https://store.steampowered.com/search/?sort_by=Released_DESC&category1=998&ignore_preferences=1",
-    "important_since": "1966-12-08",
+    "important_since": "1966-12-09",
     "important_min_reviews": 100,
-    "important_count": 22475,
+    "important_count": 22471,
     "demo_limit": 2000,
-    "demo_count": 1174,
+    "demo_count": 1507,
     "demo_source": "https://store.steampowered.com/search/?category1=10&ignore_preferences=1",
     "dataset": {
       "seen": 154221,
-      "matched": 69634,
-      "genres": 4,
-      "descriptions": 4,
-      "categories": 4
+      "matched": 69643,
+      "genres": 9,
+      "descriptions": 9,
+      "categories": 9
     },
     "steam_details": {
       "asked": 598,
       "seen": 0,
-      "matched": 588,
-      "genres": 587,
-      "descriptions": 587,
-      "categories": 585
+      "matched": 586,
+      "genres": 584,
+      "descriptions": 585,
+      "categories": 580
     },
     "cooptimus": {
       "processed": 0,
@@ -42,48 +42,48 @@
       "state": "not-requested"
     },
     "artwork": {
-      "matched": 74124,
-      "capsule": 74106,
-      "hero": 69547,
-      "header": 74090,
-      "missing": 173,
-      "descriptors": 18003,
-      "adult_only": 4229,
-      "nudity": 7156,
-      "categories": 74001,
-      "reviews": 65401,
-      "tags": 74108,
-      "free_promos": 1,
-      "developers": 74051,
-      "franchises": 11488,
-      "spanish": 29032,
+      "matched": 74353,
+      "capsule": 74335,
+      "hero": 69777,
+      "header": 74319,
+      "missing": 178,
+      "descriptors": 18049,
+      "adult_only": 4234,
+      "nudity": 7170,
+      "categories": 74230,
+      "reviews": 65669,
+      "tags": 74337,
+      "free_promos": 2,
+      "developers": 74280,
+      "franchises": 11506,
+      "spanish": 29166,
       "required_age": 1181,
-      "steam_deck": 27764,
-      "controller": 28436,
-      "requests": 743,
+      "steam_deck": 27796,
+      "controller": 28538,
+      "requests": 746,
       "cache_hits": 0
     },
     "server_games_added": 0,
     "server_fields_filled": 0,
-    "genres_deduced_from_tags": 1694,
-    "updated_at": "2026-12-08T16:41:30.153296+00:00",
-    "tagged_count": 74222
+    "genres_deduced_from_tags": 1336,
+    "updated_at": "2026-12-09T19:07:14.022474+00:00",
+    "tagged_count": 74456
   },
   "updates": {
+    "ffa04516c028a376": {
+      "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-update-ffa04516c028a376-d850f559e090bbbe.json.gz",
+      "sha256": "f709661bfd0c2989b024c36eb0917a096ef45f3fac08bdbad5041bae7c6e5b4a",
+      "compressed_bytes": 6642610
+    },
     "c4ed932bd657fe76": {
-      "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-update-c4ed932bd657fe76-ffa04516c028a376.json.gz",
-      "sha256": "6ffc19312d795fd7cfe90a69b93f06c291eb73bad3cb3377363d478de96e9226",
-      "compressed_bytes": 1405004
+      "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-update-c4ed932bd657fe76-d850f559e090bbbe.json.gz",
+      "sha256": "ede4fffee2fd0b43f39ca04434baa5392337ee260aff06b1e1432a0036df583f",
+      "compressed_bytes": 7356669
     },
     "0d5b9703aadd5bdd": {
-      "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-update-0d5b9703aadd5bdd-ffa04516c028a376.json.gz",
-      "sha256": "814a98539d856ed41c6306c0bd28d346363f5638bf13260bd89cebfc271dbada",
-      "compressed_bytes": 3217384
-    },
-    "22ec373915464b30": {
-      "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-update-22ec373915464b30-ffa04516c028a376.json.gz",
-      "sha256": "99775e5f0ad3aeb257e5544071f9a235775d515542d4b7f23a4ac3bcfc91de1d",
-      "compressed_bytes": 3874950
+      "artifact_url": "https://raw.githubusercontent.com/sebasu66/gameAccess/refs/heads/dev/deploy/catalog-cache/catalog-update-0d5b9703aadd5bdd-d850f559e090bbbe.json.gz",
+      "sha256": "4dd011e786a43c690c4fda932208caa841a3ca8b923ee939f15dfc79273dc634",
+      "compressed_bytes": 8613537
     }
   }
 }
