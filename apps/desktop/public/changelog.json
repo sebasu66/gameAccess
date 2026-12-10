@@ -3,6 +3,16 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.17.0", "date": "2026-12-09",
+      "summary": {
+        "es": "Las imágenes para armar colecciones ahora son tuyas: están en una carpeta donde podés cambiarlas y sumar las que quieras.",
+        "en": "The pictures for building collections are now yours: they live in a folder where you can replace them and add your own."
+      },
+      "changes": [
+        { "kind": "new", "es": "**Biblioteca de imágenes**: al cargar una imagen desde un archivo, el editor de colecciones abre una carpeta con imágenes por género. Lo que agregues ahí aparece en el editor.", "en": "**Picture library**: when you load a picture from a file, the collection editor opens a folder with pictures by genre. Whatever you add there shows up in the editor." }
+      ]
+    },
+    {
       "version": "0.16.0", "date": "2026-12-09",
       "summary": {
         "es": "Llega «Miniaturas», una distribución de colección con figuras de mesa bajo un arco, y las colecciones pueden mostrar también los juegos que todavía no tenés.",
