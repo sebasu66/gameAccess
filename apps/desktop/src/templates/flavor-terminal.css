@@ -939,7 +939,6 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-rim-4 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 55%, var(--ga-juke-deep)); }
 .ga-juke-track { fill: none; stroke: color-mix(in srgb, var(--ga-juke-deep) 38%, transparent); }
 .ga-juke-halo { background: var(--ga-juke-deep); }
-.ga-juke[data-dial-art] .ga-juke-hub { border-width: 0; box-shadow: 0 0 30px color-mix(in srgb, var(--ga-juke-accent) 38%, transparent); }
 .ga-juke-halo img { filter: blur(16px) saturate(1.15) brightness(.8); }
 .ga-juke-track[data-dial="genres"] { stroke: color-mix(in srgb, var(--ga-juke-deep) 82%, #3a3d48); }
 .ga-juke-wedge { fill: var(--ga-juke-glass); stroke: rgb(255 255 255 / .13); stroke-width: .18; }

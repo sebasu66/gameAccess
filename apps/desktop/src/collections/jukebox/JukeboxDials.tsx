@@ -22,6 +22,15 @@ export const SIZES = {
   games: { hub: 38.5, genre: { from: 39, to: 49.5 }, game: { from: 50.5, to: 75, lift: 81 }, icon: { at: 44.25, scale: .78 } },
 } as const;
 export type DialFocus = keyof typeof SIZES;
+/**
+ * Con los diales ilustrados la esquina no cambia de tamaño: no tiene más detalle que mostrar al agrandarse. Eligiendo
+ * género, su anillo se ensancha solo hacia afuera.
+ */
+const STEADY = {
+  genres: { hub: SIZES.games.hub, genre: { from: SIZES.games.genre.from, to: SIZES.genres.genre.to }, game: SIZES.genres.game, icon: { at: 42.8, scale: .75 } },
+  games: SIZES.games,
+};
+export const sizesOf = (focus: DialFocus, steady: boolean) => (steady ? STEADY : SIZES)[focus];
 /** Dónde queda el elegido: arriba y un poco a la derecha, apuntando a la ficha. */
 const POINTER = 55;
 /** Seis géneros a la vista, y el de más abajo termina justo en el piso: tres gajos y medio entran bajo el puntero. */
@@ -44,8 +53,10 @@ const wheel = (spin: (by: number) => void) => (event: WheelEvent) => {
   spin(Math.sign(event.deltaY));
 };
 
-export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenreHover, onGenreLeave, games, gameTurn, onGame, pictureOf }: {
+export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre, onGenreHover, onGenreLeave, games, gameTurn, onGame, pictureOf }: {
   focus: DialFocus;
+  /** La esquina se queda de un mismo tamaño. */
+  steady: boolean;
   genres: readonly DialGenre[]; genreTurn: number; onGenre: (by: number) => void;
   /** El puntero anda sobre el dial de géneros, o lo dejó. */
   onGenreHover: () => void; onGenreLeave: () => void;
@@ -56,7 +67,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
   const { t } = useI18n();
   const id = useId().replace(/:/g, "");
   const current = genres[wrap(genreTurn, genres.length)];
-  const size = SIZES[focus];
+  const size = sizesOf(focus, steady);
   const genreHalf = GENRE.step / 2 - .25, gameHalf = GAME.step / 2 - .3;
   const genreShape = sector(size.genre.from, size.genre.to, genreHalf);
   const gameShape = sector(size.game.from, size.game.to, gameHalf);

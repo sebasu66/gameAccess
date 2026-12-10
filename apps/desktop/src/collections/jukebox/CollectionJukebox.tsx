@@ -16,7 +16,7 @@ import JukeboxAmbience from "./JukeboxAmbience";
 import JukeboxArtEditor from "./JukeboxArtEditor";
 import JukeboxBackdrop from "./JukeboxBackdrop";
 import JukeboxCutout from "./JukeboxCutout";
-import JukeboxDials, { GAME, SIZES } from "./JukeboxDials";
+import JukeboxDials, { GAME, sizesOf } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
 import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
 import { dialOf, heroOf } from "./jukeboxHeroes";
@@ -128,18 +128,21 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const dial = edit?.src ? undefined : dialOf(group.id, locale);
   const hero = edit?.src ?? dial ?? heroOf(art);
   const colours = dialOf(group.id, "es") ? group.id : SAME_ART[group.id] ?? group.id;
+  // Si la colección tiene diales ilustrados, la esquina mide siempre lo mismo (también en los géneros que aún no tienen),
+  // para que no salte al pasar de uno a otro.
+  const steady = groups.some(item => dialOf(item.id, locale));
   const fit = edit ? { transform: `translate(${edit.dx}%, ${edit.dy}%) scale(${edit.zoom})` } : undefined;
   // Mientras se edita, la esquina queda grande para verla.
   const shownFocus = editingArt ? "games" : focus;
 
-  return <div ref={stage} className="ga-juke" data-genre={colours} data-dial-art={dial ? true : undefined} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[shownFocus].hub } as CSSProperties}>
+  return <div ref={stage} className="ga-juke" data-genre={colours} data-dial-art={dial ? true : undefined} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": sizesOf(shownFocus, steady).hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
     <div className="ga-juke-shade" />
     {/* La imagen del género otra vez, enorme y borrosa, detrás del dial de juegos: es su fondo donde no hay cartas. */}
     <div className="ga-juke-halo" data-art={hero ? art : undefined} aria-hidden="true">
       {hero ? <img key={hero} src={hero} alt="" draggable={false} /> : null}
     </div>
-    <JukeboxDials focus={shownFocus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
+    <JukeboxDials focus={shownFocus} steady={steady} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
 
     <div className="ga-juke-hub" data-art={hero ? art : undefined} aria-hidden="true">
