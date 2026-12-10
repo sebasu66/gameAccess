@@ -66,11 +66,12 @@
 .ga-arch-name { white-space: nowrap; }
 .ga-arch-figure[data-flag="left"] .ga-arch-banner { left: auto; right: 70%; }
 .ga-arch-figure[data-flag="left"] .ga-arch-key { left: auto; right: 100%; padding-inline: calc(var(--ga-arch-u) * 1.7) calc(var(--ga-arch-u) * 1); }
-/* Los datos del juego: un estandarte angosto que cuelga del mástil, con todo en una columna. Su vidrio arranca arriba,
-   **detrás** de la bandera del nombre (va antes que ella en el código) y de la figura (capa 0, la imagen está en la 1), y
-   el texto empieza debajo de la bandera. Apenas girado sobre el mástil. Solo al pasar por encima. */
-.ga-arch-facts { position: absolute; z-index: 0; left: calc(70% + var(--ga-arch-u) * .32); top: calc(var(--ga-arch-u) * .1 - 11%); padding-top: calc(var(--ga-arch-u) * 3.6); display: flex; flex-direction: column; width: calc(var(--ga-arch-u) * 7.8); padding-bottom: calc(var(--ga-arch-u) * 1.1); padding-left: calc(var(--ga-arch-u) * 2.2); text-align: center; pointer-events: none; transform-origin: 0 50%; transform: perspective(calc(var(--ga-arch-u) * 30)) rotateY(-16deg); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+/* Los datos del juego: un estandarte angosto que cuelga del mástil, debajo de la bandera, con todo en una columna. En
+   profundidad va **detrás** de la bandera y su mástil (va antes que ellos en el código) y de la figura (capa 0, la imagen
+   está en la 1). Apenas girado sobre el mástil. Solo al pasar por encima. */
+.ga-arch-facts { position: absolute; z-index: 0; left: calc(70% + var(--ga-arch-u) * .32); top: calc(var(--ga-arch-u) * 2.75 - 11%); padding-top: calc(var(--ga-arch-u) * 1.1); display: flex; flex-direction: column; width: calc(var(--ga-arch-u) * 7.8); padding-bottom: calc(var(--ga-arch-u) * 1.1); padding-left: calc(var(--ga-arch-u) * 2.2); text-align: center; pointer-events: none; transform-origin: 0 50%; transform: perspective(calc(var(--ga-arch-u) * 30)) rotateY(-16deg); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
 .ga-arch-facts span { display: flex; flex-direction: column; align-items: center; }
+.ga-arch-facts .ga-arch-since > span { display: block; }
 .ga-arch-facts > span:not(.ga-arch-modes), .ga-arch-mode { gap: calc(var(--ga-arch-u) * .2); padding: calc(var(--ga-arch-u) * .4) calc(var(--ga-arch-u) * .45); }
 .ga-arch-facts svg { flex: none; width: 1.35em; height: 1.35em; }
 .ga-arch-dot { flex: none; width: .75em; height: .75em; }
