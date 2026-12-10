@@ -860,11 +860,12 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-bookend::after { border-radius: 3px; background: linear-gradient(#8a6c44, #31251a 45%, #140f0a); box-shadow: 0 6px 10px rgb(0 0 0 / .8); }
 .ga-arch-lantern { filter: drop-shadow(0 0 30px rgb(255 160 60 / .55)); }
 .ga-arch-floor { background: radial-gradient(34% 75% at 50% 55%, rgb(255 190 120 / .35), transparent 72%), linear-gradient(rgb(12 9 10 / 0), rgb(12 9 10 / .15) 60%, rgb(8 6 7 / .65)), url("../assets/arco/piso.webp") center / cover; }
-.ga-arch-key { background: linear-gradient(rgb(255 255 255 / .28), rgb(255 255 255 / 0) 30%, rgb(0 0 0 / .55)), var(--ga-arch-color);
-  filter: brightness(.72) saturate(.9); transition: transform .35s cubic-bezier(.2, .8, .25, 1), filter .25s; }
-.ga-arch-key[data-on] { filter: brightness(1.18) saturate(1.08); }
-.ga-arch-key[data-missing] { filter: brightness(.55) saturate(.35); }
-.ga-arch-key[data-missing][data-on] { filter: brightness(1) saturate(.7); }
+/* Cada nombre, una placa del color de su juego, cortada en diagonal hacia las figuras. */
+.ga-arch-key { background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / 0) 35%, rgb(0 0 0 / .4)), var(--ga-arch-color);
+  clip-path: polygon(calc(var(--ga-arch-u) * .9) 0, 100% 0, 100% 100%, 0 100%); filter: brightness(.82) saturate(.9); }
+.ga-arch-key[data-on] { filter: brightness(1.25) saturate(1.1); }
+.ga-arch-key[data-missing] { filter: brightness(.68) saturate(.55); }
+.ga-arch-key[data-missing][data-on] { filter: brightness(1.12) saturate(.9); }
 .ga-arch-key[data-color="1"] { --ga-arch-color: #8a6a1f; }
 .ga-arch-key[data-color="2"] { --ga-arch-color: #7a1f2b; }
 .ga-arch-key[data-color="3"] { --ga-arch-color: #46586b; }
@@ -876,7 +877,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-arch-key[data-color="9"] { --ga-arch-color: #8c2f18; }
 .ga-arch-key[data-color="10"] { --ga-arch-color: #4f5f28; }
 .ga-arch-key[data-color="11"] { --ga-arch-color: #5a2a7c; }
-.ga-arch-name { font: 400 1px/.86 var(--ga-nav-display-family); letter-spacing: .01em; text-transform: uppercase; color: #f6ead0; }
+.ga-arch-name { font: 400 calc(var(--ga-arch-u) * 1.35)/1.2 var(--ga-nav-display-family); letter-spacing: .03em; text-transform: uppercase; color: #f6ead0; text-shadow: 0 1px 3px #000; }
 .ga-arch-figure { transition: left .35s cubic-bezier(.2, .8, .25, 1), height .35s cubic-bezier(.2, .8, .25, 1), bottom .35s; }
 .ga-arch-figure::before { border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .95), rgb(0 0 0 / .6) 55%, transparent); }
 .ga-arch-figure img { filter: brightness(.86) drop-shadow(0 4px 6px rgb(0 0 0 / .6)); transition: filter .25s; }

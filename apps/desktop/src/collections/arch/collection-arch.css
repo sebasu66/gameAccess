@@ -56,11 +56,13 @@
 .ga-arch-smoke::after { transform: scaleX(-1); opacity: .45; animation-duration: 140s; }
 @keyframes ga-arch-drift { to { background-position-x: calc(var(--ga-arch-u) * 74); } }
 
-/* El tablero: las medidas de cada franja y figura las pone el código (archLayout.ts). */
-.ga-arch-board { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--ga-arch-u) * .4); }
-.ga-arch-piece { display: contents; }
-.ga-arch-key { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: auto; cursor: pointer; }
-.ga-arch-name { position: absolute; left: 50%; bottom: calc(var(--ga-arch-u) * 1.38); translate: -50% 0; writing-mode: vertical-rl; rotate: 180deg; white-space: pre; text-align: center; }
+/* El tablero: dónde va cada figura lo pone el código (archLayout.ts). Corrido a la izquierda, para dejarle lugar a la pila. */
+.ga-arch-board { position: absolute; left: calc(50% - var(--ga-arch-u) * 3); translate: -50% 0; bottom: calc(var(--ga-arch-u) * 3); }
+/* La pila de nombres: quieta, abajo a la derecha. El elegido sobresale hacia las figuras. */
+.ga-arch-list { position: absolute; z-index: 5; right: calc(var(--ga-arch-u) * 1.5); bottom: calc(var(--ga-arch-u) * 3); display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--ga-arch-u) * .35); }
+.ga-arch-key { display: flex; align-items: center; width: calc(var(--ga-arch-u) * 15); height: calc(var(--ga-arch-u) * 2.7); padding-inline: calc(var(--ga-arch-u) * 1); cursor: pointer; transition: width .25s cubic-bezier(.2, .8, .25, 1); }
+.ga-arch-key[data-on] { width: calc(var(--ga-arch-u) * 17.5); }
+.ga-arch-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ga-arch-figure { position: absolute; translate: -50% 0; z-index: 2; pointer-events: auto; border: 0; background: none; padding: 0; cursor: pointer; display: flex; justify-content: center; }
 .ga-arch-figure[data-near] { z-index: 3; }
 .ga-arch-figure[data-on] { z-index: 4; }

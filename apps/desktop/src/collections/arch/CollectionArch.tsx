@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Info, LayoutTemplate, Play } from "lucide-react";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
 import { useI18n } from "../../i18n";
@@ -8,8 +8,8 @@ import { RaceLogo, useGameText } from "../CollectionRace";
 import { useCollectionPage } from "../collectionPageServices";
 import { openCollectionStudio, type Collection } from "../collections";
 import ArchEmbers from "./ArchEmbers";
-import { ARCH_PAGE, archPieces, type ArchPiece } from "./archGames";
-import { archSpots, BOARD, nameRoom } from "./archLayout";
+import { ARCH_PAGE, archPieces } from "./archGames";
+import { archSpots, BOARD } from "./archLayout";
 import arch from "../../assets/arco/arco-ventanas.webp";
 import sky from "../../assets/arco/cielo.webp";
 import lantern from "../../assets/arco/farol.webp";
@@ -19,8 +19,9 @@ import "./collection-arch.css";
 
 /**
  * La distribución **«miniaturas»** de una colección (maqueta `examples/colecciones-libreria`, Seba, 2026-12-08): cada
- * juego es una figura de mesa parada al fondo de una franja en perspectiva con su nombre; acercarse a una la agranda y
- * su imagen aparece en el cielo del arco, con su logo, su descripción y Jugar (o su ficha, si no lo tenés).
+ * juego es una figura de mesa parada en primer plano y su nombre está en una pila al costado; acercarse a una (o a su
+ * nombre) la agranda y su imagen aparece en el cielo del arco, con su logo, su descripción y Jugar (o su ficha, si no
+ * lo tenés).
  */
 const steamHero = (appId: number) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
 /** Proporción de `library_hero.jpg`. */
@@ -52,7 +53,6 @@ export default function CollectionArch({ collection, games }: { collection: Coll
   }, [games.length === 0]);
   const u = Math.min(size.width, size.height * 16 / 9) / 100;
   const spots = archSpots(pieces.map(piece => piece.near), index, u || 1);
-  const name = useNameSize(pieces, u);
 
   // El parallax: la hoja corre cada plano según su profundidad.
   const follow = (event: PointerEvent<HTMLDivElement>) => {
@@ -96,20 +96,20 @@ export default function CollectionArch({ collection, games }: { collection: Coll
         {pieces.map((piece, place) => {
           const spot = spots[place], on = place === index;
           const choose = () => setChosen(piece.game.id);
-          const owns = services.owned(piece.game);
-          return <div key={piece.game.id} className="ga-arch-piece">
-            <div className="ga-arch-key" data-color={piece.color} data-on={on || undefined} data-missing={owns ? undefined : true}
-              style={{ width: spot.width, height: spot.height, transform: spot.transform }} onPointerEnter={choose} onClick={choose} aria-hidden="true">
-              <span className="ga-arch-name" style={{ fontSize: name }}>{piece.short}</span>
-            </div>
-            <button type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-missing={owns ? undefined : true}
-              aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
-              onPointerEnter={choose} onFocus={choose} onClick={choose}>
-              <img src={piece.figure} alt="" draggable={false} />
-            </button>
-          </div>;
+          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-missing={services.owned(piece.game) ? undefined : true}
+            aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
+            onPointerEnter={choose} onFocus={choose} onClick={choose}>
+            <img src={piece.figure} alt="" draggable={false} />
+          </button>;
         })}
       </div>
+    </div>
+    {/* Los nombres, en una pila al costado y en el mismo orden que las figuras de izquierda a derecha. */}
+    <div className="ga-arch-list" aria-hidden="true">
+      {pieces.map((piece, place) => <div key={piece.game.id} className="ga-arch-key" data-color={piece.color} data-on={place === index || undefined} data-missing={services.owned(piece.game) ? undefined : true}
+        onPointerEnter={() => setChosen(piece.game.id)} onClick={() => setChosen(piece.game.id)}>
+        <span className="ga-arch-name">{piece.short}</span>
+      </div>)}
     </div>
     {/* La ficha va delante del arco para poder tocar sus botones. */}
     <div className="ga-arch-plane" data-depth="card">
@@ -135,17 +135,4 @@ export default function CollectionArch({ collection, games }: { collection: Coll
       <GaIconButton icon={<ChevronRight size={18} />} label={t("colRaceNext")} disabled={shownPage === pages - 1} onClick={() => { setPage(shownPage + 1); setChosen(null); }} />
     </div> : null}
   </div>;
-}
-
-/** Un solo tamaño de letra para todas las franjas: el más grande con el que todavía entra el nombre más ajustado. */
-function useNameSize(pieces: readonly ArchPiece[], u: number): number {
-  const [fonts, setFonts] = useState(0);
-  useEffect(() => { void document.fonts?.ready.then(() => setFonts(1)); }, []);
-  return useMemo(() => {
-    const ruler = document.createElement("canvas").getContext("2d");
-    if (!ruler || !u || !pieces.length) return 1;
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--ga-nav-display-family").trim() || "sans-serif";
-    ruler.font = `100px ${family}`;
-    return Math.min(...pieces.map(({ short, near }) => nameRoom(near) * u / (ruler.measureText(short.toUpperCase()).width / 100 + short.length * .01)));
-  }, [pieces, u, fonts]);
 }
