@@ -101,11 +101,11 @@ export default function CollectionArch({ collection, games }: { collection: Coll
             onPointerEnter={choose} onFocus={choose} onClick={choose}>
             {/* Su sombra en el piso: la luz viene de la cámara, así que cae hacia atrás y se abre hacia afuera. */}
             <span className="ga-arch-shadow" aria-hidden="true"><img src={piece.figure} alt="" draggable={false} /></span>
+            {on ? <ArchFacts game={piece.game} /> : null}
             {/* El mástil detrás de la figura, con la bandera de su nombre. */}
             <span className="ga-arch-banner" aria-hidden="true">
               <span className="ga-arch-key" data-color={piece.color}><span className="ga-arch-name">{piece.short}</span></span>
             </span>
-            {on ? <ArchFacts game={piece.game} /> : null}
             <img src={piece.figure} alt="" draggable={false} />
           </button>;
         })}
