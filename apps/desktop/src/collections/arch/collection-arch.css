@@ -72,5 +72,8 @@
 .ga-arch-figure::before { content: ""; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 13%; }
 .ga-arch-figure img { position: relative !important; z-index: 1; height: 100%; }
 .ga-arch-figure[data-mirror] img { scale: -1 1; }
+/* La sombra: la misma silueta, acostada desde la base hacia el fondo y volcada hacia el lado de afuera. */
+.ga-arch-shadow { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; transform-origin: 50% 93%; transform: skewX(44deg) scaleY(.66); }
+.ga-arch-figure[data-flag="right"] .ga-arch-shadow { transform: skewX(-44deg) scaleY(.66); }
 .ga-arch > .ga-col-gear-corner { z-index: 5; }
 .ga-arch-pages { position: absolute; z-index: 5; inset-block-start: var(--ga-space-2); inset-inline-end: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }

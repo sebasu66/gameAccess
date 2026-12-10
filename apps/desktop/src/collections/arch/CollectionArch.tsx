@@ -98,6 +98,8 @@ export default function CollectionArch({ collection, games }: { collection: Coll
           return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-flag={piece.flag}data-missing={services.owned(piece.game) ? undefined : true}
             aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
             onPointerEnter={choose} onFocus={choose} onClick={choose}>
+            {/* Su sombra en el piso: la luz viene de la cámara, así que cae hacia atrás y se abre hacia afuera. */}
+            <span className="ga-arch-shadow" aria-hidden="true"><img src={piece.figure} alt="" draggable={false} /></span>
             {/* El mástil detrás de la figura, con la bandera de su nombre. */}
             <span className="ga-arch-banner" aria-hidden="true">
               <span className="ga-arch-key" data-color={piece.color}><span className="ga-arch-name">{piece.short}</span></span>
