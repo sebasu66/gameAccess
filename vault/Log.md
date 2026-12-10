@@ -1018,3 +1018,4 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
 - 2026-12-09 — Claude (pedido de Seba): en «Miniaturas», la imagen y la ficha del juego se miden desde el arco y quedan dentro de su hueco. Visto en la vista previa.
 - 2026-12-09 — Claude (anotación de Seba): en Administrar › Inventario, «Cuentas» pasa al botonero con las demás acciones (cinco en una fila). Visto en la vista previa.
 - 2026-12-09 — Claude (pedido de Seba): la columna del juego en Administrar › Inventario pasa a verse como el editor de propiedades (grupos plegables, filas y botones chicos: `GaPropButton` nuevo en Props.tsx). Visto en la vista previa; tsc, i18n, CSS y vitest (1007) bien.
+- 2026-12-09 — Claude (pedido de Seba): Inventario y Descargas toman el estilo de Espacio, y las tres usan los negros de la columna de propiedades del juego. Vistas las tres en la vista previa; tsc, i18n, CSS y vitest (1007) bien.

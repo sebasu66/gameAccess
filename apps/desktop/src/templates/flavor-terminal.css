@@ -648,7 +648,8 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-taste-words { border: var(--ga-taste-rule-w) solid color-mix(in srgb, var(--ga-taste-side) 55%, transparent); background: color-mix(in srgb, var(--ga-taste-side) 6%, transparent); }
 
 /*
- * Manager › Espacio, una pantalla temática (Seba, 2026-11-30): toda ella es el mismo equipo que el rack. El cuarto en
+ * Librería › Inventario, Descargas y Espacio son una sola pantalla temática (Seba, 2026-11-30 Espacio; 2026-12-09 las
+ * tres): todas son el mismo equipo que el rack, con los negros de la columna de propiedades del juego. El cuarto en
  * metal gris, las placas y botones con las molduras y los materiales de la bahía (cuerpo grafito, línea grabada, aleta
  * rosa y cable verde), plata para lo que se toca y Bahnschrift con monoespaciada para los datos.
  */
@@ -661,8 +662,12 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
   --ga-sys-title-font: 600 22px/1 Bahnschrift, "Segoe UI", sans-serif; --ga-sys-title-track: .16em;
   --ga-sys-data-font: 600 12px/1.2 var(--ga-mono-family); --ga-sys-data-track: .1em;
 }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] { --ga-app-center: #40444a; --ga-app-edge: #1b1d20; --ga-app-wash: var(--ga-sys-room); }
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] :is(.ga-manager-view, .ga-scene-content-title, .ga-toasts-card), .ga-sys {
+html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) { --ga-app-center: #40444a; --ga-app-edge: #1b1d20; --ga-app-wash: var(--ga-sys-room); }
+html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) :is(.ga-manager-view, .ga-downloads-screen, .ga-scene-content-title, .ga-toasts-card), .ga-sys {
+  --ga-sys-deep: var(--ga-insp-bg); --ga-sys-row: var(--ga-insp-bg); --ga-sys-row-alt: var(--ga-insp-head); --ga-sys-body: var(--ga-insp-head); --ga-sys-body-2: var(--ga-insp-field); --ga-row-alt: var(--ga-sys-row-alt);
+  --ga-mode-acc: var(--ga-sys-silver); --ga-nav-shell-ink: var(--ga-sys-ink); --ga-nav-shell-muted: var(--ga-sys-muted); --ga-nav-pale: var(--ga-sys-ink); --ga-nav-ink-dark: var(--ga-insp-bg);
+  --ga-wz-card: var(--ga-sys-body); --ga-wz-line: var(--ga-sys-hair); --ga-wz-step-rest: var(--ga-sys-body-2); --ga-wz-log-bg: var(--ga-sys-deep); --ga-wz-log-line: var(--ga-sys-hair); --ga-wz-ok: var(--ga-sys-cable);
+  --ga-wz-title-font: 600 32px/1 var(--ga-manager-family);
   --ga-orange: var(--ga-sys-silver); --ga-orange-ink: var(--ga-sys-ink); --ga-orange-line: var(--ga-sys-engrave); --ga-orange-tint: #ffffff14;
   --ga-accent: var(--ga-sys-silver); --ga-mode: var(--ga-sys-silver); --ga-label-ink: var(--ga-sys-muted);
   --ga-line: var(--ga-sys-hair); --ga-surface: var(--ga-sys-deep); --ga-surface-2: var(--ga-sys-body-2); --ga-text-ink: var(--ga-sys-ink); --ga-muted: var(--ga-sys-muted); --ga-white: var(--ga-sys-ink);
@@ -680,6 +685,9 @@ html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] :is(.ga-manager-vie
   --ga-wizard-eyebrow-font: var(--ga-sys-data-font); --ga-wizard-title-font: 600 40px/1.05 var(--ga-manager-family); --ga-wizard-lead-font: 400 var(--ga-wizard-lead-size)/1.5 var(--ga-manager-family);
   --ga-wizard-step-font: 600 14px/1.2 var(--ga-manager-family); --ga-wizard-mark-font: var(--ga-sys-data-font); --ga-wizard-group-font: 600 20px/1.25 var(--ga-manager-family); --ga-wizard-item-font: 400 15px/1.5 var(--ga-mono-family);
 }
+/* Las tarjetas de Descargas, con el borde grabado de las placas. */
+.digital-downloads-screen .ga-wz { border-color: var(--ga-sys-engrave); }
+.digital-downloads-screen .digital-download-section-label { color: var(--ga-sys-silver); }
 /* La placa. */
 .ga-plate { background: var(--ga-sys-edge-fill); }
 .ga-plate::before { background: var(--ga-sys-engrave); opacity: .55; }
@@ -688,25 +696,31 @@ html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] :is(.ga-manager-vie
 .ga-plate-head::before { content: ""; position: absolute; left: 0; bottom: -2px; width: 56px; height: 2px; background: var(--ga-sys-pink); }
 .ga-plate-title { color: var(--ga-sys-ink); font: var(--ga-sys-title-font); font-stretch: 85%; letter-spacing: var(--ga-sys-title-track); text-transform: uppercase; }
 /* Datos, columnas y rótulos en monoespaciada. */
-.lm-space :is(.ga-path-control > span, .lm-grid thead th, .lm-grid thead th > button, .lm-space-policy th, .lm-space-transfers > .ga-label) { font: var(--ga-sys-data-font); letter-spacing: var(--ga-sys-data-track); text-transform: uppercase; color: var(--ga-sys-muted); }
+:is(.lm-space, .lm-root) :is(.ga-path-control > span, .lm-grid thead th, .lm-grid thead th > button, .lm-space-policy th, .lm-space-transfers > .ga-label) { font: var(--ga-sys-data-font); letter-spacing: var(--ga-sys-data-track); text-transform: uppercase; color: var(--ga-sys-muted); }
 .lm-space .lm-cell-num, .lm-space .lm-drive-mark { font: var(--ga-sys-data-font); letter-spacing: .04em; color: var(--ga-sys-silver); }
 .lm-space-lead { color: var(--ga-sys-silver); }
-.ga-manager-view .lm-space .lm-grid-wrap { border: 1px solid var(--ga-sys-hair); border-radius: 0; background: var(--ga-sys-deep); }
-.ga-manager-view .lm-space .lm-grid thead th { background: var(--ga-sys-body-2); border-bottom: 1px solid var(--ga-sys-engrave); }
-.ga-manager-view .lm-space .lm-grid td { border-bottom: 1px solid var(--ga-sys-hair); }
+.ga-manager-view :is(.lm-space, .lm-root) .lm-grid-wrap { border: 1px solid var(--ga-sys-hair); border-radius: 0; background: var(--ga-sys-deep); }
+.ga-manager-view :is(.lm-space, .lm-root) .lm-grid thead th { background: var(--ga-sys-body-2); border-bottom: 1px solid var(--ga-sys-engrave); }
+.ga-manager-view :is(.lm-space, .lm-root) .lm-grid td { border-bottom: 1px solid var(--ga-sys-hair); }
 .ga-manager-view .lm-space .lm-grid tbody tr:nth-child(odd) > td { background: var(--ga-sys-row); }
 .ga-manager-view .lm-space .lm-grid tbody tr:nth-child(even) > td { background: var(--ga-sys-row-alt); }
 .ga-manager-view .lm-space .lm-grid tbody tr:is(:hover, :focus-within) > td { background: var(--ga-sys-row-over); }
-.lm-space .lm-sort:is(:hover, .is-active), .lm-space .lm-sort.is-active svg { color: var(--ga-sys-ink); }
-.lm-space .lm-sort:focus-visible { outline-color: var(--ga-sys-silver); }
+/* En Inventario las filas alternas las pone list-detail.css (--ga-row-alt); acá van el fondo, la de encima y la elegida. */
+.ga-manager-view .lm-root .lm-grid tbody tr.lm-row > td { background: var(--ga-sys-row); }
+.ga-manager-view .lm-root .lm-grid tbody tr.lm-row:nth-child(even of .lm-row) > td { background: var(--ga-sys-row-alt); }
+.ga-manager-view .lm-root .lm-grid tbody tr.lm-row:is(:hover, :focus-within, .is-selected, .is-picked, .is-focus) > td { background: var(--ga-sys-row-over); }
+.lm-root .lm-detail-pane, .lm-root .lm-detail-art { border-radius: 0; }
+.lm-root .lm-detail-pane { border-color: var(--ga-sys-engrave); }
+:is(.lm-space, .lm-root) .lm-sort:is(:hover, .is-active), :is(.lm-space, .lm-root) .lm-sort.is-active svg { color: var(--ga-sys-ink); }
+:is(.lm-space, .lm-root) .lm-sort:focus-visible { outline-color: var(--ga-sys-silver); }
 .ga-manager-view .lm-space .lm-space-policy.lm-grid { border-color: var(--ga-sys-hair); background: var(--ga-sys-deep); }
 /* Todo lo que se toca, cortado como las placas; lo principal, en plata. */
-:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button, .ga-settings-select) { border-radius: 0 !important; }
-:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button) { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button):focus-visible { clip-path: none; outline-color: var(--ga-sys-silver); }
-:is(.lm-space, .ga-sys, html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-toasts-card) button.ga-btn-primary { background-image: var(--ga-sys-silver-fill) !important; }
+:is(.lm-space, .lm-root, .digital-downloads-screen, .ga-sys, html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button, .ga-settings-select) { border-radius: 0 !important; }
+:is(.lm-space, .lm-root, .digital-downloads-screen, .ga-sys, html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button) { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+:is(.lm-space, .lm-root, .digital-downloads-screen, .ga-sys, html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) .ga-toasts-card) :is(button.ga-btn-primary, button.ga-btn-secondary, button.ga-btn-frost, .ga-midsheet-choice button):focus-visible { clip-path: none; outline-color: var(--ga-sys-silver); }
+:is(.lm-space, .lm-root, .digital-downloads-screen, .ga-sys, html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) .ga-toasts-card) button.ga-btn-primary { background-image: var(--ga-sys-silver-fill) !important; }
 /* La ruta de arriba, con las mismas piezas. */
-html[data-ga-nav-mode="manage"][data-ga-nav-section="space"] .ga-scene-content-title { --ga-scene-ink: var(--ga-sys-deep); --ga-nav-shell-line: var(--ga-sys-engrave); }
+html[data-ga-nav-mode="manage"]:is([data-ga-nav-section="inventory"], [data-ga-nav-section="downloads"], [data-ga-nav-section="space"]) .ga-scene-content-title { --ga-scene-ink: var(--ga-sys-deep); --ga-nav-shell-line: var(--ga-sys-engrave); }
 /* El cabezal del rack. */
 .lm-crown-plate { fill: var(--ga-sys-body); }
 .lm-crown-line { fill: none; stroke: var(--ga-sys-engrave); stroke-width: 1.25; opacity: .8; }
