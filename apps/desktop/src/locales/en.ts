@@ -156,7 +156,7 @@ export const en: Record<keyof typeof es, string> = {
   colEditTitle: "The collection", colEditLead: "Choose the games below, by genre or one by one. It has {{n}} now. Changes show right away.",
   colEditLayout: "Layout",
   colLayoutMosaico: "Mosaic", colLayoutCarreras: "Diagonal bars", colLayoutPortada: "Strip cover", colPortadaKicker: "Collection", colPortadaLead: "{{n}} games. Tap a strip to read about it and play.", colLayoutFila: "Horizontal row",
-  colLayoutMazos: "Decks", colLayoutEstante: "Shelf",
+  colLayoutMazos: "Decks", colLayoutEstante: "Arcane library", colLayoutEstanteHint: "Each game is a tome in an old bookcase; touch it to see its cover.", colIncludedArch: "RPG · Miniatures", colIncludedShelf: "RPG · Arcane library", colIncludedRacing: "Racing", colPieceRemove: "Remove from the collection", colPieceGame: "Game in this spot", colPieceUnknown: "Game not in the catalog",
   colEditPanel: "Side panel", colEditPanelOn: "Show it",
   colEditCharacter: "Character",
   colEditArt: "Panel image", colEditArtPick: "Pick an image", colEditArtChange: "Change the image",

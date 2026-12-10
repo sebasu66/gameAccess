@@ -4,6 +4,7 @@ import CollectionPortada from "./CollectionPortada";
 import CollectionSlider from "./CollectionSlider";
 import CollectionDome from "./dome/CollectionDome";
 import CollectionArch from "./arch/CollectionArch";
+import CollectionShelf from "./shelf/CollectionShelf";
 import { CollectionPageServicesProvider, type CollectionPageProps } from "./collectionPageServices";
 import { LAYOUT_RULES, LAYOUT_WIDGETS, isStripeLayout, layoutAllowsPanel, layoutHasGrid, type Collection, type CollectionLayout, type LayoutWidget } from "./collections";
 
@@ -64,6 +65,10 @@ class ArchPage extends CollectionLayoutPage {
   readonly layout = "arco";
   protected content({ collection, games }: CollectionPageProps) { return <CollectionArch collection={collection} games={games} />; }
 }
+class ShelfPage extends CollectionLayoutPage {
+  readonly layout = "estante";
+  protected content({ collection, games }: CollectionPageProps) { return <CollectionShelf collection={collection} games={games} />; }
+}
 /** The layouts that are in the model but not drawn yet: the library's grid shows them. */
 class PlainPage extends CollectionLayoutPage {
   constructor(readonly layout: CollectionLayout) { super(); }
@@ -73,7 +78,7 @@ class PlainPage extends CollectionLayoutPage {
 
 const PAGES: Record<CollectionLayout, CollectionLayoutPage> = {
   mosaico: new MosaicPage(), carreras: new RacePage(), portada: new CoverPage(), domo: new DomePage(), arco: new ArchPage(),
-  fila: new PlainPage("fila"), mazos: new PlainPage("mazos"), estante: new PlainPage("estante"),
+  fila: new PlainPage("fila"), mazos: new PlainPage("mazos"), estante: new ShelfPage(),
 };
 
 /** The page class of a collection's layout. */

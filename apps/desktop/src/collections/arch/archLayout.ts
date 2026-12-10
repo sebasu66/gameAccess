@@ -2,6 +2,8 @@
  * La geometría de la vista de miniaturas: cada figura tiene su carril en perspectiva y está parada al fondo de su
  * franja. Todo se mide en `u`, una centésima del ancho de una escena 16:9 que entra en la página.
  */
+import { ARCH_PAGE } from "./archGames";
+
 export interface ArchSpot {
   /** El tamaño plano de la franja y la transformación que la acuesta en el suelo. */
   width: number; height: number; transform: string;
@@ -23,19 +25,25 @@ const feetOf = (near: boolean) => (near ? 10.4 : 14.6);
 /** Largo de franja libre para el nombre, en `u`: menos lo que queda fuera de la página o bajo la figura. */
 export const nameRoom = (near: boolean) => feetOf(near) + .5 - 2.95;
 
+/** Cuánto crece la elegida: lo mismo la figura que su franja, para que sigan midiendo lo que mide la base. */
+const GROW = .18;
+
 export function archSpots(near: readonly boolean[], chosen: number, u: number): ArchSpot[] {
   const W = BOARD.width * u, H = BOARD.height * u, horizon = 78 * u, middle = W / 2;
   // La elegida se ensancha lo que sus vecinas ceden: el resto no se mueve y el puntero no pierde su carril.
   const weights = near.map(() => 1);
-  if (chosen >= 0) for (const side of [chosen - 1, chosen + 1]) if (side >= 0 && side < near.length) { weights[side] = .72; weights[chosen] += .28; }
-  const lane = W / Math.max(near.length, 9);
+  const sides = chosen >= 0 ? [chosen - 1, chosen + 1].filter(side => side >= 0 && side < near.length) : [];
+  for (const side of sides) weights[side] = 1 - GROW / sides.length;
+  if (sides.length) weights[chosen] = 1 + GROW;
+  // El carril de una página llena, haya las figuras que haya: a su altura mide lo mismo que la base de la miniatura.
+  const lane = W / ARCH_PAGE;
   const at = (x: number, y: number) => middle + (x - middle) * (1 - y / horizon);
   let left = (W - lane * near.length) / 2;
   return near.map((front, index) => {
     const right = left + weights[index] * lane, centre = (left + right) / 2, gap = .12 * u;
     const feet = feetOf(front) * u, top = feet + .5 * u;
     const transform = lay(lane, top, [[at(left + gap, top), H - top], [at(right - gap, top), H - top], [at(right - gap, 0), H], [at(left + gap, 0), H]]);
-    const scale = index === chosen ? 1.18 : weights[index] < 1 ? .86 : 1;
+    const scale = weights[index];
     left = right;
     return { width: lane, height: top, transform, left: at(centre, feet), bottom: feet - .5 * u, figure: (front ? 13 : 11.4) * u * scale };
   });

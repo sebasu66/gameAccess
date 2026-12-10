@@ -17,7 +17,7 @@ const LABEL: Record<CollectionLayout, TranslationKey> = {
   mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", portada: "colLayoutPortada", domo: "colLayoutDomo", arco: "colLayoutArco", fila: "colLayoutFila", mazos: "colLayoutMazos", estante: "colLayoutEstante",
 };
 const HINT: Record<CollectionLayout, TranslationKey> = {
-  mosaico: "colLayoutMosaicoHint", carreras: "colLayoutCarrerasHint", portada: "colLayoutPortadaHint", domo: "colLayoutDomoHint", arco: "colLayoutArcoHint", fila: "colLayoutMosaicoHint", mazos: "colLayoutMosaicoHint", estante: "colLayoutMosaicoHint",
+  mosaico: "colLayoutMosaicoHint", carreras: "colLayoutCarrerasHint", portada: "colLayoutPortadaHint", domo: "colLayoutDomoHint", arco: "colLayoutArcoHint", fila: "colLayoutMosaicoHint", mazos: "colLayoutMosaicoHint", estante: "colLayoutEstanteHint",
 };
 
 /**

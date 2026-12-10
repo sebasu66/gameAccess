@@ -16,8 +16,10 @@ import { gameKey, setCollectionMissing, useCollections } from "./collections";
  *
  * Con «mostrar los que no tenés» (Seba, 2026-12-08) el buscador trae además juegos del catálogo.
  */
-export default function CollectionGamePicker({ collectionId, games: own, selected, onChange, min, max }: {
+export default function CollectionGamePicker({ collectionId, games: own, selected, onChange, min, max, single = false }: {
   collectionId: string; games: readonly CatalogGame[]; selected: readonly number[]; onChange: (next: number[]) => void; min: number; max: number;
+  /** Uno solo, para una pieza: tocar un juego lo pone en lugar del que estaba. */
+  single?: boolean;
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
@@ -56,11 +58,12 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
       && (!needle || game.name.toLocaleLowerCase().includes(needle)));
   }, [games, query, only]);
   const count = selected.length;
-  const full = count >= max;
+  const full = !single && count >= max;
 
   const toggleGame = (game: CatalogGame) => {
     const key = gameKey(game);
-    if (chosen.has(key)) onChange(selected.filter(each => each !== key));
+    if (single) onChange([key]);
+    else if (chosen.has(key)) onChange(selected.filter(each => each !== key));
     else if (!full) onChange([...selected, key]);
   };
   const toggleFilter = (id: string) => setOnly(was => was.includes(id) ? was.filter(each => each !== id) : [...was, id]);
@@ -72,7 +75,7 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
   return <div className="ga-col-pick">
     <GaSwitch label={t("colMissing")} checked={missing} onChange={on => setCollectionMissing(collectionId, on)} />
     {missing ? <p className="ga-hint">{t("colMissingHint")}</p> : null}
-    <div className="ga-col-edit-group">
+    {single ? null : <div className="ga-col-edit-group">
       <span className="ga-col-edit-head">{t("colPickGenres")}</span>
       <div className="ga-col-edit-choices">
         {genres.map(id => {
@@ -82,15 +85,17 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
           </button>;
         })}
       </div>
-    </div>
+    </div>}
     <label className="ga-col-edit-field">
-      <span>{t("colPickGames", { n: count })}</span>
+      <span>{single ? t("colPieceGame") : t("colPickGames", { n: count })}</span>
       <input type="search" value={query} placeholder={t("colPickSearch")} onChange={event => setQuery(event.target.value)} />
     </label>
-    <div className="ga-col-edit-choices">
-      <button type="button" className="ga-col-edit-choice" disabled={!shown.length} onClick={toggleShown}>{t(allShown ? "colPickNone" : "colPickAll", { n: shown.length })}</button>
-    </div>
-    <p className={count < min || full ? "ga-status is-warn" : "ga-hint"} role="status">{t("colPickLimit", { n: count, min, max })}</p>
+    {single ? null : <>
+      <div className="ga-col-edit-choices">
+        <button type="button" className="ga-col-edit-choice" disabled={!shown.length} onClick={toggleShown}>{t(allShown ? "colPickNone" : "colPickAll", { n: shown.length })}</button>
+      </div>
+      <p className={count < min || full ? "ga-status is-warn" : "ga-hint"} role="status">{t("colPickLimit", { n: count, min, max })}</p>
+    </>}
     {!shown.length ? <p className="ga-hint">{t("colPickEmpty")}</p> : null}
     <ul className="ga-col-pick-grid">
       {shown.map(game => <li key={game.id}>

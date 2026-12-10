@@ -34,10 +34,10 @@ export const gameKey = (game: CatalogGame): number => game.app_id ?? game.id;
 export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "portada", "domo", "arco", "fila", "mazos", "estante"] as const;
 export type CollectionLayout = (typeof COLLECTION_LAYOUTS)[number];
 /**
- * Las que se ofrecen al crear una colección: las que de verdad se dibujan. Fila, mazos y estante siguen en el modelo
+ * Las que se ofrecen al crear una colección: las que de verdad se dibujan. Fila y mazos siguen en el modelo
  * (lo guardado no se pierde) pero no se ofrecen hasta que existan (Seba, 2026-12-05).
  */
-export const OFFERED_LAYOUTS: readonly CollectionLayout[] = ["mosaico", "carreras", "portada", "domo", "arco"];
+export const OFFERED_LAYOUTS: readonly CollectionLayout[] = ["mosaico", "carreras", "portada", "domo", "arco", "estante"];
 /** Un layout con una pieza grande por juego no admite más de siete; los de grilla, muchos más. Nunca menos de tres. */
 export const LAYOUT_RULES: Record<CollectionLayout, { min: number; max: number }> = {
   mosaico: { min: 3, max: 100 }, domo: { min: 3, max: 40 }, mazos: { min: 3, max: 60 }, fila: { min: 3, max: 40 }, estante: { min: 3, max: 40 },
@@ -47,6 +47,8 @@ export const LAYOUT_RULES: Record<CollectionLayout, { min: number; max: number }
 };
 /** Si el layout muestra un juego por pieza grande (barras, portada): ahí se elige cuál va en cada franja. */
 export const isStripeLayout = (layout: CollectionLayout) => layout === "carreras" || layout === "portada";
+/** Los que se arman juego por juego: se editan en el inspector de piezas (inspector/PiecesInspector.tsx). */
+export const hasPieces = (layout: CollectionLayout) => isStripeLayout(layout) || layout === "arco" || layout === "estante";
 /** Los layouts que admiten el panel del costado: todos menos la portada de franjas, que ya ocupa todo el ancho. */
 export const layoutAllowsPanel = (layout: CollectionLayout) => layout === "mosaico";
 
@@ -61,7 +63,7 @@ export const LAYOUT_WIDGETS: Record<CollectionLayout, readonly LayoutWidget[]> =
   portada: [{ id: "stripes", parts: ["stripes", "games"] }],
   domo: [{ id: "wall", parts: ["grid", "games"] }],
   arco: [{ id: "figures", parts: ["games"] }],
-  fila: [{ id: "grid", parts: ["games"] }], mazos: [{ id: "grid", parts: ["games"] }], estante: [{ id: "grid", parts: ["games"] }],
+  fila: [{ id: "grid", parts: ["games"] }], mazos: [{ id: "grid", parts: ["games"] }], estante: [{ id: "figures", parts: ["games"] }],
 };
 const isLayout = (value: unknown): value is CollectionLayout => (COLLECTION_LAYOUTS as readonly unknown[]).includes(value);
 
@@ -207,15 +209,16 @@ function read(): readonly Collection[] {
 }
 
 export const getCollections = () => collections;
-const gridView = (raw: any): { view?: GridView; slider?: SliderSettings } => {
+// Son `function` y no `const`: `read()` corre al cargar el módulo, antes de llegar a estas líneas.
+function gridView(raw: any): { view?: GridView; slider?: SliderSettings } {
   const view = readGridView(raw?.view);
   return view === "grid" ? {} : { view, slider: readSlider(raw?.slider, view) };
-};
-const readCovers = (raw: unknown): Record<string, string> | undefined => {
+}
+function readCovers(raw: unknown): Record<string, string> | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const found = Object.entries(raw as Record<string, unknown>).filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string" && value.trim() && value.length <= 600_000).map(([key, value]) => [key, (value as string).trim()] as const);
   return found.length ? Object.fromEntries(found) : undefined;
-};
+}
 export const useCollections = () => useSyncExternalStore(subscribe, getCollections, getCollections);
 export const findCollection = (id: string) => collections.find(item => item.id === id);
 
@@ -236,6 +239,13 @@ export function createCollection(name: string, games: readonly number[] = [], op
   collections = [...collections, made];
   changed();
   return made;
+}
+
+/** Suma colecciones ya armadas (included.ts); una que ya está no se toca. Devuelve si se pudieron guardar. */
+export function addCollections(list: readonly Collection[]): boolean {
+  const have = new Set(collections.map(item => item.id));
+  collections = [...collections, ...list.filter(item => !have.has(item.id))];
+  return changed();
 }
 
 /** Termina de armar una colección: desde ahora se lista y se puede abrir. */
@@ -435,12 +445,14 @@ export function openCollectionEditor(id: string | null): void {
 export type CollectionPart = "banner" | "stripes" | "view" | "games" | "general" | "panel" | "grid" | "mbanner" | "mleft" | "mright";
 let studioPart: CollectionPart = "stripes";
 export const getStudioPart = () => studioPart;
-/** Qué colección tiene abierto el ajuste de un componente (studio/CollectionStudio.tsx y CollectionSettings.tsx). */
+/** Qué colección tiene abierto el ajuste de un componente (CollectionSettings.tsx). */
 let studio: string | null = null;
 const studios = new Set<() => void>();
 const onStudio = (listener: () => void) => { studios.add(listener); return () => { studios.delete(listener); }; };
 const getStudio = () => studio;
 export const useCollectionStudio = () => useSyncExternalStore(onStudio, getStudio, getStudio);
+/** La parte abierta: pasar de un engranaje a otro con el panel abierto no cambia la colección, solo esto. */
+export const useCollectionStudioPart = () => useSyncExternalStore(onStudio, getStudioPart, getStudioPart);
 export function openCollectionStudio(id: string | null, part: CollectionPart = "stripes"): void {
   if (studio === id && studioPart === part) return;
   studio = id;

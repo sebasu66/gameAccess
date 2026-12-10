@@ -154,7 +154,7 @@ export const es = {
   colEditTitle: "La colección", colEditLead: "Elegí los juegos acá abajo, por género o uno por uno. Ahora tiene {{n}}. Los cambios se ven al instante.",
   colEditLayout: "Distribución",
   colLayoutMosaico: "Mosaico", colLayoutCarreras: "Barras diagonales", colLayoutPortada: "Portada de franjas", colPortadaKicker: "Colección", colPortadaLead: "{{n}} juegos. Tocá una franja para ver su descripción y jugar.", colLayoutFila: "Fila horizontal",
-  colLayoutMazos: "Mazos", colLayoutEstante: "Estante",
+  colLayoutMazos: "Mazos", colLayoutEstante: "Librería arcana", colLayoutEstanteHint: "Cada juego es un tomo en un mueble antiguo; al tocarlo muestra su portada.", colIncludedArch: "RPG · Miniaturas", colIncludedShelf: "RPG · Librería arcana", colIncludedRacing: "Carreras", colPieceRemove: "Quitar de la colección", colPieceGame: "Juego de este lugar", colPieceUnknown: "Juego fuera del catálogo",
   colEditPanel: "Panel del costado", colEditPanelOn: "Mostrarlo",
   colEditCharacter: "Personaje",
   colEditArt: "Imagen del panel", colEditArtPick: "Elegir una imagen", colEditArtChange: "Cambiar la imagen",

@@ -14,22 +14,25 @@ import type { CatalogGame } from "../types";
 import CollectionPicker from "./CollectionGamePicker";
 import { PART_LABEL } from "./CollectionGear";
 import CollectionInspector, { GEAR_NODE } from "./inspector/CollectionInspector";
+import PiecesInspector from "./inspector/PiecesInspector";
 import { CHARACTERS, DEFAULT_CHARACTER } from "./characters";
 import {
   COLLECTION_ART_MAX, DEFAULT_GRID, deleteCollection, GRID_ARTS, GRID_ORDERS, GRID_SIZES, setCollectionGrid, gameKey, LAYOUT_RULES, openCollectionEditor, openCollectionStudio, renameCollection, setCollectionArt,
-  setCollectionCharacter, setCollectionGames, setCollectionHome, setCollectionPanel, layoutAllowsPanel, type Collection, type CollectionPart,
+  setCollectionCharacter, setCollectionGames, setCollectionHome, setCollectionPanel, layoutAllowsPanel, hasPieces, type Collection, type CollectionPart,
 } from "./collections";
 import "./collection-editor.css";
 
 /**
  * Los ajustes de los componentes que no son de las barras (Seba, 2026-12-05): **general** (nombre, página de inicio,
  * borrar), **juegos** (solo los que se pueden jugar, entre el mínimo y el máximo del layout) y **panel del costado**.
- * El banner, las franjas y la vista de las barras siguen en su editor (studio/CollectionStudio.tsx), abierto en esa parte.
+ * Las colecciones de una pieza por juego usan el inspector (inspector/PiecesInspector.tsx).
  */
-export default function CollectionSettings(props: { collection: Collection; part: Extract<CollectionPart, "general" | "games" | "panel" | "grid" | "mbanner" | "mleft" | "mright">; games: readonly CatalogGame[] }) {
+export default function CollectionSettings(props: { collection: Collection; part: CollectionPart; games: readonly CatalogGame[] }) {
+  // Las de una pieza por juego, en el inspector con el árbol de sus juegos.
+  if (hasPieces(props.collection.layout)) return <PiecesInspector {...props} />;
   // El mosaico con partes se edita en el inspector: una ventana flotante con el árbol de la página.
   if (props.collection.mosaic) return <MosaicInspector collection={props.collection} part={props.part} games={props.games} />;
-  return <PlainSettings {...props} />;
+  return <PlainSettings {...props} part={props.part as PlainPart} />;
 }
 
 function MosaicInspector({ collection, part, games }: { collection: Collection; part: string; games: readonly CatalogGame[] }) {
@@ -37,7 +40,9 @@ function MosaicInspector({ collection, part, games }: { collection: Collection; 
   return <CollectionInspector id={collection.id} games={games} node={node} onNode={setNode} onClose={() => openCollectionStudio(null)} />;
 }
 
-function PlainSettings({ collection, part, games }: { collection: Collection; part: Extract<CollectionPart, "general" | "games" | "panel" | "grid" | "mbanner" | "mleft" | "mright">; games: readonly CatalogGame[] }) {
+type PlainPart = Exclude<CollectionPart, "banner" | "stripes" | "view">;
+
+function PlainSettings({ collection, part, games }: { collection: Collection; part: PlainPart; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
   const close = () => openCollectionStudio(null);
   const rules = LAYOUT_RULES[collection.layout];

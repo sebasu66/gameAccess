@@ -1,8 +1,9 @@
 import { Seg } from "../../components/ga/SettingControls";
 import { GaSwitch } from "../../components/ga/Switch";
 import { useI18n, type TranslationKey } from "../../i18n";
-import { RACE_HEIGHTS, RACE_SLANTS, type RaceHeight, type RaceSetup, type RaceSlant, type RaceSwitch } from "../raceTemplate";
-import type { Design } from "./CollectionStudio";
+import { RACE_HEIGHTS, RACE_SLANTS, type RaceHeight, type RaceSetup, type RaceSlant, type RaceSwitch, type RaceTemplate } from "../raceTemplate";
+
+export interface Design { name: string; race: RaceTemplate }
 
 const SLANT: Record<RaceSlant, TranslationKey> = { straight: "studioSlantStraight", soft: "studioSlantSoft", normal: "studioNormal", strong: "studioSlantStrong" };
 const HEIGHT: Record<RaceHeight, TranslationKey> = { low: "studioHeightLow", normal: "studioNormal", tall: "studioHeightTall" };

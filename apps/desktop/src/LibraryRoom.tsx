@@ -8,10 +8,9 @@ import { useLibraryGames } from "./libraryMembership";
 import { applyInstalledSnapshot, STORAGE_SNAPSHOT_EVENT } from "./libraryStorageSnapshot";
 import { setPlayFavoritesOnly, setPlayOrder, usePlayView } from "./playView";
 import { playCollection, playLayout, selectNavigationSection, useNavigationSelection } from "./navigation/navigationSelection";
-import { collectionSectionId, findCollection, gamesOfCollection, getStudioPart, layoutHasGrid, openCollectionEditor, orderedForGrid, openCollectionStudio, useCollectionEditor, useCollections, useCollectionStudio } from "./collections/collections";
+import { collectionSectionId, findCollection, gamesOfCollection, layoutHasGrid, openCollectionEditor, orderedForGrid, openCollectionStudio, useCollectionEditor, useCollections, useCollectionStudio, useCollectionStudioPart } from "./collections/collections";
 import CollectionSettings from "./collections/CollectionSettings";
 import { useMissingGames } from "./collections/missingGames";
-import CollectionStudio from "./collections/studio/CollectionStudio";
 import { buildLibraryCollection, type CatalogSort, type LibraryLayout, type LibraryView } from "./librarySections";
 import { useCatalogQuery } from "./useCatalogQuery";
 import { rememberTasteGame } from "./tasteProfile";
@@ -169,6 +168,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   useEffect(() => { if (editingId && editingId !== openCollection) openCollectionEditor(null); }, [editingId, openCollection]);
   // El editor de la plantilla, un diálogo sobre la colección que se está mirando.
   const studioId = useCollectionStudio();
+  const studioPart = useCollectionStudioPart();
   const designing = studioId && studioId === openCollection ? collection : studioId ? collections.find(item => item.id === studioId && item.draft === true) : undefined;
   useEffect(() => { if (studioId && studioId !== openCollection && !collections.some(item => item.id === studioId && item.draft)) openCollectionStudio(null); }, [studioId, openCollection, collections]);
   const isWindowMaximized = useDesktopWindowMaximized();
@@ -835,12 +835,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
         </>
       ) : <EmptyLibraryContent gridRef={gridRef} loading={loading} />}
       {/* Cambiar la colección: la segunda columna de la barra, al lado de la grilla donde se eligen los juegos. */}
-      {designing && libraryView !== "catalog" ? (() => {
-        const part = getStudioPart();
-        return part === "banner" || part === "stripes" || part === "view"
-          ? <CollectionStudio key={`${designing.id}-${part}`} collection={designing} games={designGames} part={part} onClose={() => openCollectionStudio(null)} />
-          : <CollectionSettings key={`${designing.id}-${part}`} collection={designing} games={designGames} part={part} />;
-      })() : null}
+      {designing && libraryView !== "catalog" ? <CollectionSettings key={`${designing.id}-${studioPart}`} collection={designing} games={designGames} part={studioPart} /> : null}
       <LibraryHint />
     </section>
   );

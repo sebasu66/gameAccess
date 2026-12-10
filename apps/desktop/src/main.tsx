@@ -33,6 +33,7 @@ import { startSteamGuide } from "./steamGuide";
 import { startSmokeStage } from "./components/ga/smokeStage";
 import { startMcpBridge } from "./mcp/bridge";
 import { loadGallery } from "./collections/gallery";
+import { addIncludedCollections } from "./collections/included";
 import { startExternalLinks } from "./externalLinks";
 import McpWorking from "./mcp/McpWorking";
 import SetupCompanion from "./integration/SetupCompanion";
@@ -177,7 +178,7 @@ const demoKid = (): KidSession | null => import.meta.env.DEV && new URLSearchPar
 // A child's Windows account (kidMode.ts) gets only its games, in big picture mode, and nothing else of the app.
 void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => session ?? demoKid()).then(kid => loadGallery().then(() => kid)).then(kid => {
   // Web links open the browser (externalLinks.ts), never from a child's account, where Game Access is the whole desktop.
-  if (!kid) startExternalLinks();
+  if (!kid) { startExternalLinks(); addIncludedCollections(); }
   if (kid) {
     // The adult's Game Access language (Seba, 2026-10-31), not the child's Windows one.
     if (kid.kid.language === "es" || kid.kid.language === "en") setAppLocale(kid.kid.language);

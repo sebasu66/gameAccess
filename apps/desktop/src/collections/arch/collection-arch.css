@@ -35,10 +35,13 @@
 .ga-arch-text { max-width: calc(var(--ga-arch-u) * 21.5); text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 
 .ga-arch-title { position: absolute; left: 50%; translate: -50% 0; top: 4%; margin: 0; white-space: nowrap; }
+.ga-arch-title-logo { position: static !important; width: calc(var(--ga-arch-u) * 13); }
 .ga-arch-invite { position: absolute; left: 50%; translate: -50% 0; top: 24%; white-space: nowrap; }
+/* Los faroles cuelgan de los costados del arco: como él, se miden con el alto de la escena y no con su ancho. */
+.ga-arch-plane[data-depth="front"] { container-type: size; }
 .ga-arch-lantern { top: -2%; height: 33%; transform-origin: 50% 0; animation: ga-arch-sway 7s ease-in-out infinite alternate; }
-.ga-arch-lantern[data-side="left"] { left: 22.5%; }
-.ga-arch-lantern[data-side="right"] { right: 22.5%; animation-delay: -3.5s; }
+.ga-arch-lantern[data-side="left"] { left: calc(50% - 49.8cqh); }
+.ga-arch-lantern[data-side="right"] { right: calc(50% - 49.8cqh); animation-delay: -3.5s; }
 @keyframes ga-arch-sway { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
 .ga-arch-floor { position: absolute; left: -5%; right: -5%; bottom: 0; height: calc(var(--ga-arch-u) * 20); mask-image: linear-gradient(transparent, black 34%); }
 
@@ -59,4 +62,5 @@
 .ga-arch-figure::before { content: ""; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 13%; }
 .ga-arch-figure img { position: relative !important; height: 100%; }
 .ga-arch-figure[data-mirror] img { scale: -1 1; }
+.ga-arch > .ga-col-gear-corner { z-index: 5; }
 .ga-arch-pages { position: absolute; z-index: 5; inset-block-start: var(--ga-space-2); inset-inline-end: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }

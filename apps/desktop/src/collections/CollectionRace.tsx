@@ -21,7 +21,7 @@ import "./collection-race.css";
  * La distribución **«barras diagonales»** de una colección (maqueta `examples/colecciones/carreras.html` y la imagen de
  * referencia de Seba, 2026-11-29): un banner ancho arriba y, debajo, los juegos en barras inclinadas. Al hacer clic una
  * barra se abre y muestra nombre, descripción, la marca de Steam, Jugar y la ficha. Lo que se ve es una plantilla
- * (raceTemplate.ts) que se cambia en un diálogo (studio/CollectionStudio.tsx), el que también usa esta vista como
+ * (raceTemplate.ts) que se cambia en un diálogo (inspector/PiecesInspector.tsx), el que también usa esta vista como
  * muestra de lo que se va armando.
  */
 export interface CollectionRaceProps {

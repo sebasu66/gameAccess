@@ -1,0 +1,41 @@
+/*
+ * La librería arcana (CollectionShelf.tsx): solo distribución. `--ga-shelf-u` es una centésima del ancho de la escena
+ * y todo se mide con ella; colores, letras, filtros y luces están en `templates/flavor-terminal.css`.
+ */
+.library-room:has(.ga-shelf) { padding-bottom: 0 !important; }
+.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-shelf) { padding-bottom: 0 !important; overflow: hidden !important; }
+.ga-shelf { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
+/* Cada plano se corre según su profundidad; mueble, libros y sujetalibros comparten uno para no patinar. */
+.ga-shelf-plane { --ga-shelf-d: 10; position: absolute; inset: -3% -4%; pointer-events: none; transition: translate .5s ease-out;
+  translate: calc(var(--ga-shelf-px, 0) * var(--ga-shelf-d) * -1px) calc(var(--ga-shelf-py, 0) * var(--ga-shelf-d) * -.35px); }
+.ga-shelf-plane[data-depth="cabinet"] { --ga-shelf-d: 22; z-index: 2; }
+.ga-shelf-plane[data-depth="front"] { --ga-shelf-d: 48; z-index: 3; }
+.ga-shelf-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-shelf-glow { position: absolute; inset: 0; }
+
+/* Las medidas del hueco están tomadas de la imagen del mueble. */
+.ga-shelf-cabinet { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--ga-shelf-u) * 2.2); width: calc(var(--ga-shelf-u) * 90); aspect-ratio: 1784 / 1002; }
+.ga-shelf-wood { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-shelf-inside { position: absolute; left: 13.2%; right: 12.9%; top: 26.5%; bottom: 16.8%; display: flex; align-items: flex-end; pointer-events: auto; }
+.ga-shelf-books { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--ga-shelf-u) * .12); }
+.ga-shelf-book { position: relative; flex: 0 1 auto; width: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); height: calc(var(--ga-shelf-u) * var(--ga-shelf-h)); transition: width .55s cubic-bezier(.2, .85, .25, 1), translate .25s; }
+.ga-shelf-book[data-open] { flex: none; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .667); }
+.ga-shelf-spine { position: absolute; inset: 0; border: 0; padding: 0; overflow: hidden; cursor: pointer; }
+.ga-shelf-skin { position: absolute; inset: 0; }
+.ga-shelf-skin :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover; }
+.ga-shelf-name { position: absolute; top: 50%; left: 50%; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .68); height: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); translate: -50% -50%; rotate: -90deg; display: grid; place-items: center; overflow: hidden; }
+.ga-shelf-name img { max-width: 92%; max-height: 80%; object-fit: contain; }
+.ga-shelf-name span { white-space: nowrap; }
+.ga-shelf-actions { position: absolute; z-index: 1; inset-inline: var(--ga-space-1); inset-block-end: var(--ga-space-1); justify-content: center; }
+
+.ga-shelf-bookend { position: relative; flex: none; width: calc(var(--ga-shelf-u) * 9.2); height: calc(var(--ga-shelf-u) * 21); display: flex; align-items: flex-end; }
+.ga-shelf-bookend[data-side="left"] { justify-content: flex-end; }
+.ga-shelf-bookend img { max-width: 100%; max-height: 100%; }
+
+.ga-shelf-plaque { position: absolute; left: 50%; translate: -50% 0; bottom: 3.6%; margin: 0; white-space: nowrap; }
+.ga-shelf-candles { position: absolute; height: 24%; bottom: -1%; }
+.ga-shelf-candles[data-side="left"] { left: 1%; }
+.ga-shelf-candles[data-side="right"] { right: 1%; scale: -1 1; }
+.ga-shelf-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.ga-shelf > .ga-col-gear-corner { z-index: 5; }
+.ga-shelf-pages { position: absolute; z-index: 5; inset-block-start: var(--ga-space-2); inset-inline-end: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }
