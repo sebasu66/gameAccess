@@ -907,16 +907,24 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke { --ga-juke-accent: #cb8a56; --ga-juke-deep: #100c0a; --ga-juke-ink: #f6f1ea; --ga-juke-shine: color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); background: var(--ga-juke-deep); color: var(--ga-juke-ink); outline: none; }
 .ga-juke[data-genre="moba"] { --ga-juke-accent: #cf5263; --ga-juke-deep: #14070d; }
 .ga-juke[data-genre="sci_fi"] { --ga-juke-accent: #5586cc; --ga-juke-deep: #060b18; }
-.ga-juke[data-genre="shooter"] { --ga-juke-accent: #cc454d; --ga-juke-deep: #12090b; }
-.ga-juke[data-genre="racing"] { --ga-juke-accent: #cf7a48; --ga-juke-deep: #0a0c14; }
+.ga-juke[data-genre="shooter"] { --ga-juke-accent: #4f8fd6; --ga-juke-deep: #06101c; }
+.ga-juke[data-genre="racing"] { --ga-juke-accent: #4a86d4; --ga-juke-deep: #060d1a; }
 .ga-juke[data-genre="rpg"] { --ga-juke-accent: #9a76c4; --ga-juke-deep: #120b1f; }
-.ga-juke[data-genre="action"] { --ga-juke-accent: #cb8a4a; --ga-juke-deep: #150c06; }
-.ga-juke[data-genre="adventure"] { --ga-juke-accent: #52a283; --ga-juke-deep: #07130f; }
-.ga-juke[data-genre="strategy"] { --ga-juke-accent: #bd9c62; --ga-juke-deep: #14100a; }
-.ga-juke[data-genre="simulation"] { --ga-juke-accent: #4d9cba; --ga-juke-deep: #07111a; }
-.ga-juke[data-genre="puzzle"] { --ga-juke-accent: #8289c2; --ga-juke-deep: #0c0c1e; }
-.ga-juke[data-genre="horror"] { --ga-juke-accent: #ab4357; --ga-juke-deep: #0c0708; }
+.ga-juke[data-genre="action"] { --ga-juke-accent: #d8683a; --ga-juke-deep: #150805; }
+.ga-juke[data-genre="adventure"] { --ga-juke-accent: #cc9448; --ga-juke-deep: #130d05; }
+.ga-juke[data-genre="strategy"] { --ga-juke-accent: #44aeb8; --ga-juke-deep: #051315; }
+.ga-juke[data-genre="simulation"] { --ga-juke-accent: #6ba855; --ga-juke-deep: #08130a; }
+.ga-juke[data-genre="puzzle"] { --ga-juke-accent: #d1a041; --ga-juke-deep: #140e04; }
+.ga-juke[data-genre="horror"] { --ga-juke-accent: #c2424a; --ga-juke-deep: #0e0506; }
 .ga-juke[data-genre="sports"] { --ga-juke-accent: #74a35a; --ga-juke-deep: #08130a; }
+.ga-juke[data-genre="survival"] { --ga-juke-accent: #4fa9a8; --ga-juke-deep: #061312; }
+.ga-juke[data-genre="sandbox"] { --ga-juke-accent: #c4b04a; --ga-juke-deep: #131105; }
+.ga-juke[data-genre="indie"] { --ga-juke-accent: #d4508e; --ga-juke-deep: #17060f; }
+.ga-juke[data-genre="massively_multiplayer"] { --ga-juke-accent: #8a6fd8; --ga-juke-deep: #0c0820; }
+.ga-juke[data-genre="platformer"] { --ga-juke-accent: #c94fb8; --ga-juke-deep: #170616; }
+.ga-juke[data-genre="roguelike"] { --ga-juke-accent: #9467d6; --ga-juke-deep: #0f0820; }
+.ga-juke[data-genre="open_world"] { --ga-juke-accent: #46a8cc; --ga-juke-deep: #05121a; }
+.ga-juke[data-genre="visual_novel"] { --ga-juke-accent: #cf6d93; --ga-juke-deep: #160a10; }
 .ga-juke-shade { background: linear-gradient(0deg, color-mix(in srgb, var(--ga-juke-deep) 92%, #000), transparent 20%), linear-gradient(color-mix(in srgb, var(--ga-juke-deep) 70%, transparent), transparent 34%), radial-gradient(75% 90% at 0% 100%, color-mix(in srgb, var(--ga-juke-deep) 85%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, var(--ga-juke-deep) 65%, transparent), transparent 30%); }
 /* Acabado satinado (como la foto de referencia de Seba): vidrio ahumado, color hondo en el medio y un filo fino que brilla. */
 .ga-juke-glass-0, .ga-juke-glass-3 { stop-color: color-mix(in srgb, var(--ga-juke-deep) 88%, #8b93a6); }
@@ -931,6 +939,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-rim-4 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 55%, var(--ga-juke-deep)); }
 .ga-juke-track { fill: none; stroke: color-mix(in srgb, var(--ga-juke-deep) 38%, transparent); }
 .ga-juke-halo { background: var(--ga-juke-deep); }
+.ga-juke[data-dial-art] .ga-juke-hub { border-width: 0; box-shadow: 0 0 30px color-mix(in srgb, var(--ga-juke-accent) 38%, transparent); }
 .ga-juke-halo img { filter: blur(16px) saturate(1.15) brightness(.8); }
 .ga-juke-track[data-dial="genres"] { stroke: color-mix(in srgb, var(--ga-juke-deep) 82%, #3a3d48); }
 .ga-juke-wedge { fill: var(--ga-juke-glass); stroke: rgb(255 255 255 / .13); stroke-width: .18; }
