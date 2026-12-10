@@ -18,18 +18,14 @@ const LANES = 6;
 const GROW = .18;
 
 export function archSpots(near: readonly boolean[], chosen: number, u: number): ArchSpot[] {
-  // La elegida se ensancha lo que sus vecinas ceden: el resto no se mueve y el puntero no pierde su lugar.
-  const weights = near.map(() => 1);
-  const sides = chosen >= 0 ? [chosen - 1, chosen + 1].filter(side => side >= 0 && side < near.length) : [];
-  for (const side of sides) weights[side] = 1 - GROW / sides.length;
-  if (sides.length) weights[chosen] = 1 + GROW;
+  // Solo crece la elegida: las demás no se achican ni se mueven.
   const pass = near.length > 1 ? PASS * u : 0, half = Math.ceil(near.length / 2);
   const lane = (BOARD.width - PASS) * u / Math.max(LANES, near.length);
   let left = (BOARD.width * u - lane * near.length - pass) / 2;
   return near.map((front, index) => {
     if (index === half) left += pass;
-    const width = weights[index] * lane, centre = left + width / 2;
-    left += width;
-    return { left: centre, bottom: (front ? .8 : 6.4) * u, figure: (front ? 17.5 : 15) * u * weights[index] };
+    const centre = left + lane / 2;
+    left += lane;
+    return { left: centre, bottom: (front ? .8 : 6.4) * u, figure: (front ? 17.5 : 15) * u * (index === chosen ? 1 + GROW : 1) };
   });
 }

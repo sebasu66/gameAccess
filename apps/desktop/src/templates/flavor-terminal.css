@@ -867,9 +867,9 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
   border-block: 2px solid #a77d33; clip-path: polygon(0 0, 100% 0, calc(100% - var(--ga-arch-u) * 1) 50%, 100% 100%, 0 100%); filter: brightness(.95); transition: filter .25s; }
 .ga-arch-figure[data-flag="left"] .ga-arch-key { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, calc(var(--ga-arch-u) * 1) 50%); }
 .ga-arch-figure[data-on] .ga-arch-key { filter: brightness(1.35) saturate(1.1); }
-/* Los datos de la figura señalada, vestidos como la ficha del juego y cortados como un estandarte: filete de acento
-   arriba, líneas entre dato y dato y la punta abajo en cola de golondrina. */
-.ga-arch-facts { font: 500 max(9px, calc(var(--ga-arch-u) * .62))/1.2 var(--ga-scene-text-family); color: var(--ga-detail-wide-ink); background: var(--ga-detail-wide-glass); border-top: 2px solid var(--ga-detail-wide-accent); box-shadow: inset 1px 0 var(--ga-detail-wide-frame), inset -1px 0 var(--ga-detail-wide-frame); backdrop-filter: blur(6px); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ga-arch-u) * 1.1), 0 100%); }
+/* Los datos de la figura señalada, vestidos como la ficha del juego y cortados como un estandarte: sin borde,
+   líneas entre dato y dato y la punta abajo en cola de golondrina. */
+.ga-arch-facts { font: 500 max(9px, calc(var(--ga-arch-u) * .62))/1.2 var(--ga-scene-text-family); color: var(--ga-detail-wide-ink); text-shadow: 0 1px 3px #000; background: linear-gradient(105deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 38%), rgb(24 22 22 / .5); backdrop-filter: blur(3px) saturate(.75) brightness(.85); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ga-arch-u) * 1.1), 0 100%); }
 .ga-arch-facts > span + span, .ga-arch-mode + .ga-arch-mode { border-top: 1px solid var(--ga-detail-wide-line); }
 .ga-arch-state { font-weight: 700; }
 .ga-arch-dot { border-radius: var(--ga-radius-round); background: var(--ga-detail-wide-muted); }
