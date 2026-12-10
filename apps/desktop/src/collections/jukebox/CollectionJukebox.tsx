@@ -7,7 +7,7 @@ import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
 import { useHiveSound } from "../../library-hive/hive";
-import { hiveKey, setHiveSoundOn } from "../../library-hive/hiveSound";
+import { jukeGameTick, jukeGenreClunk, setHiveSoundOn } from "../../library-hive/hiveSound";
 import { genreLabel, primaryGenre } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
@@ -33,7 +33,6 @@ import "./collection-jukebox.css";
  */
 const OTHER = "other";
 const EFFECT_NAME = { circle: "colJukeEffectCircle", fade: "colJukeEffectFade", cubes: "colJukeEffectCubes", paint: "colJukeEffectPaint", wipe: "colJukeEffectWipe" } as const;
-const backgrounds = import.meta.glob<string>("../../assets/rocola/esquina-*.webp", { eager: true, query: "?url", import: "default" });
 /** Los géneros que comparten arte con otro. */
 const SAME_ART: Record<string, string> = {
   turn_based_strategy: "strategy", real_time_strategy: "strategy", tactical: "strategy", card_and_board: "strategy",
@@ -41,9 +40,8 @@ const SAME_ART: Record<string, string> = {
   sandbox: "simulation", fantasy: "rpg", massively_multiplayer: "rpg", open_world: "adventure",
   platformer: "adventure", metroidvania: "adventure", point_and_click: "puzzle", visual_novel: "puzzle",
 };
-const sceneOf = (art: string) => backgrounds[`../../assets/rocola/esquina-${art}.webp`];
 /** Qué arte le toca a un género: el suyo, el que comparte con otro, o el genérico. */
-const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return heroOf(art) || sceneOf(art) ? art : "other"; };
+const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return heroOf(art) ? art : "other"; };
 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
@@ -51,7 +49,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const [effect, chooseEffect] = useJukeboxEffect();
   const arts = useSlantArt();
   const [editingArt, setEditingArt] = useState(false);
-  // Cada paso de un dial suena como una tecla de la colmena, y se apaga con el mismo ajuste.
+  // Cada dial suena distinto, y los dos se apagan con el ajuste de sonido de la colmena.
   const sound = useHiveSound();
   useEffect(() => { setHiveSoundOn(sound); }, [sound]);
 
@@ -76,12 +74,12 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const spinGames = (by: number) => {
     release();
     if (!group || !by) return;
-    hiveKey(turn + by, 0);
+    jukeGameTick(turn + by);
     setTurns(was => ({ ...was, [group.id]: (was[group.id] ?? 0) + by }));
   };
   const spinGenres = (by: number) => {
     use();
-    if (by) hiveKey(0, genreTurn + by);
+    if (by) jukeGenreClunk(genreTurn + by);
     setGenreTurn(was => was + by);
   };
   const keys = (event: KeyboardEvent) => {
@@ -127,7 +125,6 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const fit = edit ? { transform: `translate(${edit.dx}%, ${edit.dy}%) scale(${edit.zoom})` } : undefined;
   // Mientras se edita, la esquina queda grande para verla.
   const shownFocus = editingArt ? "games" : focus;
-  const scene = hero ?? sceneOf(art);
 
   return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[shownFocus].hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
@@ -137,7 +134,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
 
     <div className="ga-juke-hub" data-art={hero ? art : undefined} aria-hidden="true">
       {hero ? <JukeboxAmbience key={art} art={art} /> : null}
-      {scene ? <img key={scene} src={scene} alt="" draggable={false} style={fit} /> : null}
+      {hero ? <img key={hero} src={hero} alt="" draggable={false} style={fit} /> : null}
     </div>
     <JukeboxCutout art={art} own={edit?.src} fit={fit} />
     <GaIconButton className="ga-juke-art-button" icon={<ImagePlus size={16} aria-hidden="true" />} label={t("colJukeArtEdit")} pressed={editingArt} onClick={() => setEditingArt(was => !was)} />

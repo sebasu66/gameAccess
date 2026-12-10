@@ -63,6 +63,29 @@ export function hiveKey(q: number, r: number) {
   play([{ type: "triangle", from: pitch(step), peak: .03, length: .07, low: 3200 }]);
 }
 
+/** The jukebox dials (Seba, 2026-12-10): louder than the hive, and each dial with its own voice. */
+let lastDial = 0;
+function dial(voices: Voice[]) {
+  const nowMs = performance.now();
+  if (nowMs - lastDial < 45) return;
+  lastDial = nowMs;
+  play(voices);
+}
+/** The games dial: a short bright click, like a ratchet. */
+export function jukeGameTick(step: number) {
+  dial([
+    { type: "triangle", from: pitch(Math.abs(step), 1), peak: .14, length: .08, low: 4200 },
+    { type: "square", from: 2600, peak: .04, length: .02, low: 5200 },
+  ]);
+}
+/** The genres dial: a deeper clunk followed by its note. */
+export function jukeGenreClunk(step: number) {
+  dial([
+    { type: "sine", from: 210, to: 90, peak: .32, length: .2, low: 1400 },
+    { type: "square", from: pitch(Math.abs(step) + 2, -1), peak: .09, length: .16, at: .06, low: 1800 },
+  ]);
+}
+
 export function hivePip() {
   play([
     { type: "square", from: 1180, peak: .035, length: .06, low: 4200 },

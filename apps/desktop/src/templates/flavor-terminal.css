@@ -920,7 +920,6 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-shade { background: linear-gradient(color-mix(in srgb, var(--ga-juke-deep) 70%, transparent), transparent 34%), radial-gradient(75% 90% at 0% 100%, color-mix(in srgb, var(--ga-juke-deep) 85%, transparent), transparent 70%), linear-gradient(270deg, color-mix(in srgb, var(--ga-juke-deep) 80%, transparent), transparent 48%), linear-gradient(135deg, color-mix(in srgb, var(--ga-juke-deep) 65%, transparent), transparent 30%); }
 .ga-juke-track { fill: none; stroke: color-mix(in srgb, var(--ga-juke-deep) 80%, transparent); }
 .ga-juke-track[data-dial="genres"] { stroke: color-mix(in srgb, var(--ga-juke-deep) 82%, #3a3d48); }
-.ga-juke-ticks { fill: none; stroke: var(--ga-juke-accent); stroke-dasharray: .25 2.2; opacity: .8; }
 .ga-juke-wedge { fill: color-mix(in srgb, var(--ga-juke-deep) 72%, #3a3d48); stroke: rgb(255 255 255 / .14); stroke-width: .2; }
 .ga-juke-slot:hover .ga-juke-wedge { fill: color-mix(in srgb, var(--ga-juke-accent) 30%, var(--ga-juke-deep)); }
 .ga-juke-slot[data-on] .ga-juke-wedge { fill: color-mix(in srgb, var(--ga-juke-accent) 72%, var(--ga-juke-deep)); stroke: var(--ga-juke-accent); stroke-width: .6; filter: drop-shadow(0 0 1.6px var(--ga-juke-accent)); }
@@ -928,6 +927,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-icon image { opacity: .75; }
 .ga-juke-slot[data-on] .ga-juke-icon image { opacity: 1; }
 .ga-juke-label { font: 700 2.5px/1 var(--ga-nav-display-family); text-transform: uppercase; letter-spacing: .04em; fill: var(--ga-juke-ink); }
+.ga-juke-art-fill { opacity: .4; }
 .ga-juke-blank { fill: color-mix(in srgb, var(--ga-juke-deep) 70%, #444); }
 .ga-juke-veil { fill: rgb(0 0 0 / .18); }
 .ga-juke-title { fill: #fff; font: 700 3px var(--ga-nav-display-family); text-transform: uppercase; paint-order: stroke; stroke: rgb(0 0 0 / .7); stroke-width: .6px; }
@@ -935,10 +935,13 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-edge { fill: rgb(0 0 0 / .38); stroke: rgb(255 255 255 / .28); stroke-width: .3; transition: fill .3s; }
 .ga-juke-slot:hover .ga-juke-edge { fill: rgb(0 0 0 / .12); }
 .ga-juke-slot[data-on] .ga-juke-edge { fill: none; stroke: var(--ga-juke-accent); stroke-width: .8; filter: drop-shadow(0 0 2px var(--ga-juke-accent)); }
-.ga-juke-meter { fill: none; stroke: var(--ga-juke-accent); opacity: .85; transition: stroke-dasharray .8s cubic-bezier(.2, .9, .25, 1); }
-.ga-juke-ticks { stroke: var(--ga-juke-ink); }
-.ga-juke-score-plate { fill: none; stroke: var(--ga-juke-deep); stroke-width: 5; filter: drop-shadow(0 0 1.2px var(--ga-juke-accent)); }
-.ga-juke-score text { fill: var(--ga-juke-ink); font: 700 3.4px var(--ga-nav-display-family); letter-spacing: .08em; }
+.ga-juke-meter, .ga-juke-score { --ga-juke-level: #ff3b30; }
+.ga-juke-meter[data-level="mid"], .ga-juke-score[data-level="mid"] { --ga-juke-level: #ff9d0a; }
+.ga-juke-meter[data-level="high"], .ga-juke-score[data-level="high"] { --ga-juke-level: #1fe03a; }
+.ga-juke-cell { fill: color-mix(in srgb, var(--ga-juke-deep) 82%, #fff); stroke: rgb(0 0 0 / .6); stroke-width: .25; transition: fill .3s; }
+.ga-juke-cell[data-lit] { fill: var(--ga-juke-level); filter: drop-shadow(0 0 .9px var(--ga-juke-level)); }
+.ga-juke-score-plate { fill: var(--ga-juke-deep); stroke: var(--ga-juke-level); stroke-width: .4; filter: drop-shadow(0 0 1.2px var(--ga-juke-level)); }
+.ga-juke-score text { fill: var(--ga-juke-level); font: 700 3.4px var(--ga-nav-display-family); letter-spacing: .08em; }
 .ga-juke-pop img { filter: drop-shadow(0 8px 14px #000); }
 .ga-juke-hub { background: var(--ga-juke-deep); border: solid var(--ga-juke-accent); border-width: 3px 3px 0 0; box-shadow: 0 0 34px color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); }
 /* El fondo vivo de cada personaje: su luz de base y los dos colores de sus partículas. */

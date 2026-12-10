@@ -30,7 +30,8 @@ export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: Cat
     const watch = new ResizeObserver(measure);
     watch.observe(box);
     return () => watch.disconnect();
-  });
+    // Una sola vez: medir después de cada dibujo podía encadenarse sin fin si el tamaño bailaba un píxel.
+  }, []);
   const [shown, setShown] = useState(game);
   const [failed, setFailed] = useState<readonly string[]>([]);
   useEffect(() => {
