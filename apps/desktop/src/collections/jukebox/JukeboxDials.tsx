@@ -22,14 +22,14 @@ export const SIZES = {
   games: { hub: 38.5, genre: { from: 39, to: 49.5 }, game: { from: 50.5, to: 75, lift: 81 }, icon: { at: 44.25, scale: .78 } },
 } as const;
 export type DialFocus = keyof typeof SIZES;
-/** Nunca más de seis géneros a la vista: gajos de 15°, con lugar para el símbolo y el nombre. */
-const GENRE = { step: 15, reach: 3, first: -2 };
+/** Dónde queda el elegido: arriba y un poco a la derecha, apuntando a la ficha. */
+const POINTER = 55;
+/** Seis géneros a la vista, y el de más abajo termina justo en el piso: tres gajos y medio entran bajo el puntero. */
+const GENRE = { step: POINTER / 3.5, reach: 3, first: -2 };
 /** Por dónde corre el nombre de un género: un arco cerca del borde de afuera del gajo. */
 const LABEL = SIZES.genres.genre.to - 5;
 /** El cuarto que se ve muestra unos tres lugares a cada lado del elegido; los demás esperan fuera de la pantalla. */
 export const GAME = { step: 18, reach: 6 };
-/** Dónde queda el elegido: arriba y un poco a la derecha, apuntando a la ficha. */
-const POINTER = 55;
 /** Lo mínimo entre dos pasos de la rueda: corto, para que girar se sienta inmediato. */
 const WHEEL_PAUSE = 60;
 const steam = (appId: number, file: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;

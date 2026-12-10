@@ -25,10 +25,10 @@ interface Media { video?: string; shots: readonly string[] }
 const NO_MEDIA: Media = { shots: [] };
 
 /** El radio por el que pasan las etiquetas, un poco afuera del dial (en unidades de la rocola, desde su centro). */
-const CURVE = 84;
+const CURVE = 82;
 /** Dónde va la etiqueta número `step`, contando desde abajo. */
 function onCurve(step: number): CSSProperties {
-  const y = 20 + step * 6.2;
+  const y = 23 + step * 6.2;
   return { "--ga-juke-x": Math.sqrt(CURVE * CURVE - y * y), "--ga-juke-y": y } as CSSProperties;
 }
 
