@@ -807,7 +807,8 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-book[data-open] { translate: 0 calc(var(--ga-shelf-u) * -.5); }
 .ga-shelf-spine { background: #1b1210; border-radius: calc(var(--ga-shelf-u) * .35) calc(var(--ga-shelf-u) * .35) 2px 2px; box-shadow: inset 2px 0 3px rgb(255 235 190 / .25), inset -4px 0 8px rgb(0 0 0 / .75), 0 6px 12px rgb(0 0 0 / .7); color: inherit; }
 .ga-shelf-skin { filter: brightness(.45) saturate(.85) sepia(.25); transition: filter .4s; }
-.ga-shelf-spine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .72), rgb(255 255 255 / .1) 28%, transparent 55%, rgb(0 0 0 / .68)); border-block: calc(var(--ga-shelf-u) * .25) double #d6ab5c; }
+.ga-shelf-spine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .72), rgb(255 255 255 / .1) 28%, transparent 55%, rgb(0 0 0 / .68)); }
+.ga-shelf-band { border-block: 2px solid #d6ab5c; background: linear-gradient(90deg, #4a3417, #b98d45 40%, #3b2810); }
 .ga-shelf-spine:hover .ga-shelf-skin, .ga-shelf-spine:focus-visible .ga-shelf-skin { filter: brightness(.7); }
 .ga-shelf-book[data-open] .ga-shelf-spine { box-shadow: 0 0 0 2px #d6ab5c, 0 0 30px rgb(255 170 60 / .6), 0 10px 20px #000; }
 .ga-shelf-book[data-open] .ga-shelf-spine::after { display: none; }

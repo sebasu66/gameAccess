@@ -80,7 +80,11 @@ export default function CollectionShelf({ collection, games }: { collection: Col
               return <div key={game.id} className="ga-shelf-book" data-open={on || undefined} data-missing={owned ? undefined : true} style={style}>
                 <button type="button" className="ga-shelf-spine" aria-label={game.name} aria-expanded={on} title={game.name} onClick={() => setChosen(game.id)}>
                   <span className="ga-shelf-skin"><SteamCover game={game} /></span>
-                  {on ? null : <span className="ga-shelf-name"><RaceLogo appId={game.app_id} name={game.name} /></span>}
+                  {on ? null : <>
+                    <span className="ga-shelf-band" data-edge="top" aria-hidden="true" />
+                    <span className="ga-shelf-band" data-edge="bottom" aria-hidden="true" />
+                    <span className="ga-shelf-name"><RaceLogo appId={game.app_id} name={game.name} /></span>
+                  </>}
                 </button>
                 {on ? <div className="ga-shelf-actions ga-actions">
                   {owned ? <>

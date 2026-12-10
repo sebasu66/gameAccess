@@ -23,9 +23,14 @@
 .ga-shelf-book[data-open] { flex: none; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .667); }
 .ga-shelf-spine { position: absolute; inset: 0; border: 0; padding: 0; overflow: hidden; cursor: pointer; }
 .ga-shelf-skin { position: absolute; inset: 0; }
-.ga-shelf-skin :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover; }
-.ga-shelf-name { position: absolute; top: 50%; left: 50%; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .68); height: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); translate: -50% -50%; rotate: -90deg; display: grid; place-items: center; overflow: hidden; }
-.ga-shelf-name img { max-width: 92%; max-height: 80%; object-fit: contain; }
+/* La tapa llena el lomo, recortada. La portada común pide verse entera con un estilo en línea: de ahí el !important. */
+.ga-shelf-skin :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover !important; }
+.ga-shelf-band { position: absolute; z-index: 1; inset-inline: 0; height: 5.2%; }
+.ga-shelf-band[data-edge="top"] { top: 5%; }
+.ga-shelf-band[data-edge="bottom"] { bottom: 7%; }
+/* Girado: su ancho corre a lo alto del lomo y su alto es el grueso del tomo; el logo entra entero en esa caja. */
+.ga-shelf-name { position: absolute; top: 50%; left: 50%; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .68); height: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); translate: -50% -50%; rotate: -90deg; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
+.ga-shelf-name img { width: 92%; height: 80%; min-height: 0; object-fit: contain; }
 .ga-shelf-name span { white-space: nowrap; }
 .ga-shelf-actions { position: absolute; z-index: 1; inset-inline: var(--ga-space-1); inset-block-end: var(--ga-space-1); justify-content: center; }
 
