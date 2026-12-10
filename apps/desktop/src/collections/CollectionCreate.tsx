@@ -14,10 +14,10 @@ import {
 import "./collection-create.css";
 
 const LABEL: Record<CollectionLayout, TranslationKey> = {
-  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", portada: "colLayoutPortada", domo: "colLayoutDomo", fila: "colLayoutFila", mazos: "colLayoutMazos", estante: "colLayoutEstante",
+  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", portada: "colLayoutPortada", domo: "colLayoutDomo", arco: "colLayoutArco", fila: "colLayoutFila", mazos: "colLayoutMazos", estante: "colLayoutEstante",
 };
 const HINT: Record<CollectionLayout, TranslationKey> = {
-  mosaico: "colLayoutMosaicoHint", carreras: "colLayoutCarrerasHint", portada: "colLayoutPortadaHint", domo: "colLayoutDomoHint", fila: "colLayoutMosaicoHint", mazos: "colLayoutMosaicoHint", estante: "colLayoutMosaicoHint",
+  mosaico: "colLayoutMosaicoHint", carreras: "colLayoutCarrerasHint", portada: "colLayoutPortadaHint", domo: "colLayoutDomoHint", arco: "colLayoutArcoHint", fila: "colLayoutMosaicoHint", mazos: "colLayoutMosaicoHint", estante: "colLayoutMosaicoHint",
 };
 
 /**
@@ -38,7 +38,7 @@ export default function CollectionCreate({ games, onCreated }: { games: readonly
   const [wizPart, setWizPart] = useState<MosaicPart | null>(null);
   const draft = collections.find(item => item.id === draftId);
   const available = useMemo(() => new Set(games.map(gameKey)), [games]);
-  const usable = draft ? draft.games.filter(key => available.has(key)).length : 0;
+  const usable = draft ? draft.games.filter(key => draft.missing || available.has(key)).length : 0;
   const rules = layout ? LAYOUT_RULES[layout] : null;
   const leaving = useRef(true);
 

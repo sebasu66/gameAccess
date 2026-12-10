@@ -1343,7 +1343,7 @@ dependencies = [
 
 [[package]]
 name = "gameaccess-desktop"
-version = "0.14.0"
+version = "0.16.0"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -1775,6 +1775,12 @@ dependencies = [
  "http-body",
  "pin-project-lite",
 ]
+
+[[package]]
+name = "http-range"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2149c4b4b83390c71fab669730347d578ec6bdf759f2160c581ad8b8819733b4"
 
 [[package]]
 name = "httparse"
@@ -4315,6 +4321,7 @@ dependencies = [
  "gtk",
  "heck 0.5.0",
  "http",
+ "http-range",
  "jni 0.21.1",
  "libc",
  "log",

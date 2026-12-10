@@ -48,7 +48,7 @@ export default function CollectionSlider({ collection, games }: { collection: Co
       icon: <span key="icon" className="ga-slider-icon"><GameThumb appId={game.app_id} image={game.capsule_image ?? game.header_image} /></span>,
       text: <SliderText key={`text-${gameKey(game)}`} game={game} />,
       buttons: <div key="buttons" className="ga-actions">
-        <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+        {services.owned(game) ? <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton> : null}
         <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
       </div>,
     };

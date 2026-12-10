@@ -1,23 +1,47 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
+import { queryCatalogCache } from "../catalogCache";
+import { GaSwitch } from "../components/ga/Switch";
 import SteamCover from "../SteamCover";
 import { useI18n } from "../i18n";
 import { genreConceptIds, genreLabel, offeredGenres } from "../libraryGenres";
 import type { CatalogGame } from "../types";
-import { gameKey } from "./collections";
+import { gameKey, setCollectionMissing, useCollections } from "./collections";
 
 /**
  * Elegir los juegos de una colección como una grilla. **Solo se ofrecen los que se pueden jugar** (instalados o
  * enlazados a la biblioteca): `games` es esa lista, la misma que dibuja la página. Arriba, los géneros de esa lista:
  * tocar uno pone (o saca) todos sus juegos de una vez; abajo, cada juego se toca, con un buscador por nombre. El
  * layout fija un mínimo y un máximo: pasado el máximo no se puede poner otro (Seba, 2026-12-05).
+ *
+ * Con «mostrar los que no tenés» (Seba, 2026-12-08) el buscador trae además juegos del catálogo.
  */
-export default function CollectionGamePicker({ games, selected, onChange, min, max }: {
-  games: readonly CatalogGame[]; selected: readonly number[]; onChange: (next: number[]) => void; min: number; max: number;
+export default function CollectionGamePicker({ collectionId, games: own, selected, onChange, min, max }: {
+  collectionId: string; games: readonly CatalogGame[]; selected: readonly number[]; onChange: (next: number[]) => void; min: number; max: number;
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const chosen = useMemo(() => new Set(selected), [selected]);
+  const missing = useCollections().find(item => item.id === collectionId)?.missing === true;
+  // Lo que se va encontrando en el catálogo queda a mano: un juego elegido sigue visible al borrar la búsqueda.
+  const [found, setFound] = useState<readonly CatalogGame[]>([]);
+  useEffect(() => {
+    const needle = query.trim();
+    if (!missing || needle.length < 2) return;
+    let alive = true;
+    const wait = window.setTimeout(() => {
+      void queryCatalogCache({ query: needle, limit: 24, sort_by: "steam-popularity", sort_direction: "desc" })
+        .then(result => { if (alive) setFound(was => [...was, ...result.items.filter(game => game.app_id && !was.some(old => old.app_id === game.app_id))]); })
+        .catch(() => { /* quedan los propios */ });
+    }, 250);
+    return () => { alive = false; window.clearTimeout(wait); };
+  }, [missing, query]);
+  const games = useMemo(() => {
+    if (!missing) return own;
+    const have = new Set(own.map(gameKey));
+    const needle = query.trim();
+    return [...own, ...found.filter(game => !have.has(gameKey(game)) && (needle || chosen.has(gameKey(game))))];
+  }, [missing, own, found, query, chosen]);
   const byGenre = useMemo(() => {
     const map = new Map<string, CatalogGame[]>();
     for (const game of games) for (const id of new Set(genreConceptIds(game.genres))) map.set(id, [...(map.get(id) ?? []), game]);
@@ -46,6 +70,8 @@ export default function CollectionGamePicker({ games, selected, onChange, min, m
   const toggleShown = () => onChange(allShown ? selected.filter(key => !shownKeys.includes(key)) : [...new Set([...selected, ...shownKeys])].slice(0, max));
 
   return <div className="ga-col-pick">
+    <GaSwitch label={t("colMissing")} checked={missing} onChange={on => setCollectionMissing(collectionId, on)} />
+    {missing ? <p className="ga-hint">{t("colMissingHint")}</p> : null}
     <div className="ga-col-edit-group">
       <span className="ga-col-edit-head">{t("colPickGenres")}</span>
       <div className="ga-col-edit-choices">

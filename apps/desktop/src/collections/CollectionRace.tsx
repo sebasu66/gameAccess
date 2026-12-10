@@ -139,7 +139,7 @@ export default function CollectionRace({ collection, games, preview }: Collectio
               {setup.text === false ? null : <RaceText key={`text-${game.id}`} game={game} own={look.text} />}
               {/* En la muestra del editor no hay nada que jugar: sin los botones, el texto entra. */}
               {preview ? null : <div className="ga-actions">
-                <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+                {services.owned(game) ? <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton> : null}
                 <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
               </div>}
             </div>

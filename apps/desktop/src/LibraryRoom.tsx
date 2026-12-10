@@ -10,6 +10,7 @@ import { setPlayFavoritesOnly, setPlayOrder, usePlayView } from "./playView";
 import { playCollection, playLayout, selectNavigationSection, useNavigationSelection } from "./navigation/navigationSelection";
 import { collectionSectionId, findCollection, gamesOfCollection, getStudioPart, layoutHasGrid, openCollectionEditor, orderedForGrid, openCollectionStudio, useCollectionEditor, useCollections, useCollectionStudio } from "./collections/collections";
 import CollectionSettings from "./collections/CollectionSettings";
+import { useMissingGames } from "./collections/missingGames";
 import CollectionStudio from "./collections/studio/CollectionStudio";
 import { buildLibraryCollection, type CatalogSort, type LibraryLayout, type LibraryView } from "./librarySections";
 import { useCatalogQuery } from "./useCatalogQuery";
@@ -335,6 +336,10 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const scan = useLibraryScan();
   const playGames = useMemo(() => playableGames(libraryGames, effectiveDownloads, scan.games), [libraryGames, effectiveDownloads, scan.games]);
   const readingLibrary = scan.scanning && !scan.summary;
+  // Los que la colección muestra sin tenerlos (collections/missingGames.ts), para su página y para elegirlos.
+  const pageMissing = useMissingGames(collection, playGames);
+  const designMissing = useMissingGames(designing, playGames);
+  const designGames = useMemo(() => designMissing.length ? [...playGames, ...designMissing] : playGames, [playGames, designMissing]);
   const catalogCollection = useMemo(() => {
     if (aiMode && !bigScreen) {
       // Only the AI's games, in the AI's order.
@@ -372,7 +377,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
     }
     // The library shows each game as the player's card says: its own name, and not in Play when it is hidden.
     // Una colección muestra solo sus juegos que se pueden jugar; en modo edición también (lo que se ve es lo que queda).
-    const inPage = collection ? orderedForGrid(gamesOfCollection(playGames, collection), collection) : playGames;
+    const inPage = collection ? orderedForGrid(gamesOfCollection(pageMissing.length ? [...playGames, ...pageMissing] : playGames, collection), collection) : playGames;
     const nonCatalogGames = filterLibraryGames(inPage, activeQuery, visibleFilters);
     const built = buildLibraryCollection(
       downloadManager.pinGames(nonCatalogGames, effectiveDownloads, trackedAppIds),
@@ -381,13 +386,13 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       history,
       libraryView,
       catalogSort,
-      libraryIds,
+      pageMissing.length ? new Set([...libraryIds, ...pageMissing.map(game => game.app_id ?? game.id)]) : libraryIds,
       bigScreen ? "last-played" : libraryOrder,
       !bigScreen && favoritesOnly,
     );
     // El orden de la grilla de una colección lo elige el jugador en sus ajustes: le gana al de la biblioteca.
     return collection && layoutHasGrid(collection.layout) ? { ...built, games: orderedForGrid(built.games, collection) } : built;
-  }, [gameCards, libraryGames, playGames, collection, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, catalogBase, aiMode, aiResult, bigScreen]);
+  }, [gameCards, libraryGames, playGames, pageMissing, collection, libraryOrder, favoritesOnly, libraryView, catalogQuery.items, catalogQuery.total, catalogQuery.error, catalogSort, games, activeQuery, visibleFilters, effectiveDownloads, trackedAppIds, preferences, history, libraryIds, locale, isInstalledGame, catalogBase, aiMode, aiResult, bigScreen]);
   const displayGames = catalogCollection.games;
   const selectedIndexRaw = displayGames.findIndex((game) => game.id === selectedGameId);
   const selectedIndex = selectedIndexRaw >= 0 ? selectedIndexRaw : 0;
@@ -833,8 +838,8 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
       {designing && libraryView !== "catalog" ? (() => {
         const part = getStudioPart();
         return part === "banner" || part === "stripes" || part === "view"
-          ? <CollectionStudio key={`${designing.id}-${part}`} collection={designing} games={playGames} part={part} onClose={() => openCollectionStudio(null)} />
-          : <CollectionSettings key={`${designing.id}-${part}`} collection={designing} games={playGames} part={part} />;
+          ? <CollectionStudio key={`${designing.id}-${part}`} collection={designing} games={designGames} part={part} onClose={() => openCollectionStudio(null)} />
+          : <CollectionSettings key={`${designing.id}-${part}`} collection={designing} games={designGames} part={part} />;
       })() : null}
       <LibraryHint />
     </section>

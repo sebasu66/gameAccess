@@ -88,7 +88,7 @@ export default function CollectionPortada({ collection, games, preview }: {
         <h3 className="ga-portada-name"><RaceLogo key={game.id} appId={game.app_id} name={game.name} /></h3>
         {text ? <p>{text}</p> : null}
         {preview ? null : <div className="ga-actions">
-          <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+          {services.owned(game) ? <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton> : null}
           <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
         </div>}
       </>,

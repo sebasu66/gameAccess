@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Image as ImageIcon, Trash2 } from "lucide-react";
 import { editAdorn } from "../adorn/adorn";
 import { adornKey } from "../adorn/CollectionAdorn";
@@ -42,15 +42,23 @@ function PlainSettings({ collection, part, games }: { collection: Collection; pa
   const close = () => openCollectionStudio(null);
   const rules = LAYOUT_RULES[collection.layout];
   const available = useMemo(() => new Set(games.map(gameKey)), [games]);
+  const [picked, setPicked] = useState<number[]>(() => collection.games.filter(key => available.has(key)));
+  // Los guardados que ya pasaron por la selección. Los que no tenés pueden llegar después (missingGames.ts): entonces se suman.
+  const offered = useRef(new Set(picked));
+  useEffect(() => {
+    const fresh = collection.games.filter(key => available.has(key) && !offered.current.has(key));
+    if (!fresh.length) return;
+    fresh.forEach(key => offered.current.add(key));
+    setPicked(was => [...new Set([...was, ...fresh])]);
+  }, [collection.games, available]);
   // Lo guardado de un juego que ya no se puede jugar se oculta, no se borra: queda como estaba al guardar.
   const hidden = useMemo(() => collection.games.filter(key => !available.has(key)), [collection.games, available]);
-  const [picked, setPicked] = useState<number[]>(() => collection.games.filter(key => available.has(key)));
   const [name, setName] = useState(collection.name);
   const [asking, setAsking] = useState(false);
   const [tooBig, setTooBig] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
-  const saveGames = () => { setCollectionGames(collection.id, [...picked, ...hidden]); close(); };
+  const saveGames = () => { setCollectionGames(collection.id, [...new Set([...picked, ...collection.games.filter(key => !offered.current.has(key))])]); close(); };
   const pickArt = (chosen: File | undefined) => {
     if (!chosen) return;
     const reader = new FileReader();
@@ -81,7 +89,7 @@ function PlainSettings({ collection, part, games }: { collection: Collection; pa
         </div>
       </div> : null}
 
-      {part === "games" ? <CollectionPicker games={games} selected={picked} onChange={setPicked} min={rules.min} max={rules.max} /> : null}
+      {part === "games" ? <CollectionPicker collectionId={collection.id} games={games} selected={picked} onChange={setPicked} min={rules.min} max={rules.max} /> : null}
 
       {part === "grid" ? <>
         <GaChoice label={t("colGridOrder")} value={grid.order} onChange={order => setCollectionGrid(collection.id, { ...grid, order })}

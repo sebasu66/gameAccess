@@ -41,7 +41,7 @@ import SteamGlobalSearch from "./SteamGlobalSearch";
 import { managerView, playCollection, useNavigationSelection } from "./navigation/navigationSelection";
 import { CollectionCoversProvider } from "./collections/collectionCovers";
 import { INTRO_PLAY_EVENT, playIntro } from "./collections/intro";
-import { collectionSectionId, layoutHasGrid, openCollectionEditor, openCollectionStudio, useCollectionEditor, useCollections } from "./collections/collections";
+import { gameKey, collectionSectionId, layoutHasGrid, openCollectionEditor, openCollectionStudio, useCollectionEditor, useCollections } from "./collections/collections";
 import { withPageTransition } from "./navigation/pageTransition";
 import CollectionCreate from "./collections/CollectionCreate";
 import CollectionMosaic from "./collections/mosaic/CollectionMosaic";
@@ -601,6 +601,11 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   // todavía se dibujan como el mosaico.
   // The layout's own page (collections/CollectionPage.tsx), when the collection has one: the same way for every layout.
   const layoutPage = shownCollection && pageOf(shownCollection).draws(shownCollection) ? pageOf(shownCollection) : null;
+  const isOwned = useMemo(() => {
+    if (!props.libraryGames) return undefined;
+    const have = new Set(props.libraryGames.map(gameKey));
+    return (game: CatalogGame) => have.has(gameKey(game));
+  }, [props.libraryGames]);
   // El buscador de una colección va plegado: una lupa, y el campo si la tocás.
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => { if (!pageCollection) setSearchOpen(false); }, [pageCollection]);
@@ -690,7 +695,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
             <GaButton icon={<HardDrive size={16} aria-hidden="true" />} onClick={() => toggleManager(true)}>{t("libraryManagerButton")}</GaButton>
             <GaButton icon={<LayoutGrid size={16} aria-hidden="true" />} onClick={() => onViewChange("catalog")}>{t("tabCatalog")}</GaButton>
           </div>
-        </section> : layoutPage ? layoutPage.render({ collection: shownCollection!, games: displaySection.games, onPlay: props.onPlay, onDetails: game => props.onOpenGame?.(game) }) : hive ? <LibraryHive games={props.libraryGames ?? displaySection.games} query={searchQuery} history={props.history} onPlay={props.onPlay} onSelect={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} curated={pageCollection !== null} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf reveal={{ effect: catalogPrefs.effect, speed: catalogPrefs.speed }} section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
+        </section> : layoutPage ? layoutPage.render({ collection: shownCollection!, games: displaySection.games, onPlay: props.onPlay, onDetails: game => props.onOpenGame?.(game), isOwned }) : hive ? <LibraryHive games={props.libraryGames ?? displaySection.games} query={searchQuery} history={props.history} onPlay={props.onPlay} onSelect={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : view !== "catalog" && genreDecks ? <LibraryGenreDecks games={displaySection.games} indexes={indexes} onSelect={props.onSelect} /> : view !== "catalog" ? <LibraryBento infoTarget={infoTarget} curated={pageCollection !== null} games={displaySection.games} downloads={props.downloads} preferences={props.preferences} pill={libraryPill} indexes={indexes} selectedId={props.games[props.selectedIndex]?.id} onSelect={props.onSelect} onContextMenu={setContextMenu} onPlay={props.onPlay} onInstall={props.onInstall} onManage={game => { setManagerFocus(game.app_id ?? game.id); toggleManager(true); }} /> : aiReasons ? <AiResults games={displaySection.games} reasons={aiReasons} menuGameId={contextMenu?.game.id} renderCard={gameCard} /> : <LibrarySectionShelf reveal={{ effect: catalogPrefs.effect, speed: catalogPrefs.speed }} section={displaySection} selectedId={props.games[props.selectedIndex]?.id} reset={sectionReset} scrollRoot={props.gridRef} renderGame={gameCard} />}
       </div>
       {typeof window !== "undefined" && !showManager ? <CircularScrollbar key="grid" targetRef={props.gridRef} label={t("uiDesplazarJuegos")} /> : null}
       </div>

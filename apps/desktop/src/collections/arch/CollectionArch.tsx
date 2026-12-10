@@ -1,0 +1,145 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { ChevronLeft, ChevronRight, Info, LayoutTemplate, Play } from "lucide-react";
+import { GaButton, GaIconButton } from "../../components/ga/Buttons";
+import { useI18n } from "../../i18n";
+import type { CatalogGame } from "../../types";
+import { RaceLogo, useGameText } from "../CollectionRace";
+import { useCollectionPage } from "../collectionPageServices";
+import { openCollectionStudio, type Collection } from "../collections";
+import ArchEmbers from "./ArchEmbers";
+import { ARCH_PAGE, archPieces, type ArchPiece } from "./archGames";
+import { archSpots, BOARD, nameRoom } from "./archLayout";
+import arch from "../../assets/arco/arco-ventanas.webp";
+import sky from "../../assets/arco/cielo.webp";
+import lantern from "../../assets/arco/farol.webp";
+import mountains from "../../assets/arco/montanas.webp";
+import "./collection-arch.css";
+
+/**
+ * La distribución **«miniaturas»** de una colección (maqueta `examples/colecciones-libreria`, Seba, 2026-12-08): cada
+ * juego es una figura de mesa parada al fondo de una franja en perspectiva con su nombre; acercarse a una la agranda y
+ * su imagen aparece en el cielo del arco, con su logo, su descripción y Jugar (o su ficha, si no lo tenés).
+ */
+const steamHero = (appId: number) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
+/** Proporción de `library_hero.jpg`. */
+const HERO_RATIO = 1920 / 620;
+
+export default function CollectionArch({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
+  const { t } = useI18n();
+  const services = useCollectionPage();
+  const [page, setPage] = useState(0);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const pages = Math.max(1, Math.ceil(games.length / ARCH_PAGE));
+  const shownPage = Math.min(page, pages - 1);
+  const pieces = useMemo(() => archPieces(games.slice(shownPage * ARCH_PAGE, (shownPage + 1) * ARCH_PAGE)), [games, shownPage]);
+  const index = pieces.findIndex(piece => piece.game.id === chosen);
+  const current = index >= 0 ? pieces[index] : null;
+  const text = useGameText(current?.game);
+
+  const stage = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [games.length === 0]);
+  const u = Math.min(size.width, size.height * 16 / 9) / 100;
+  const spots = archSpots(pieces.map(piece => piece.near), index, u || 1);
+  const name = useNameSize(pieces, u);
+
+  // El parallax: la hoja corre cada plano según su profundidad.
+  const follow = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--ga-arch-px", ((event.clientX - box.left) / box.width - .5).toFixed(3));
+    event.currentTarget.style.setProperty("--ga-arch-py", ((event.clientY - box.top) / box.height - .5).toFixed(3));
+  };
+
+  if (!games.length) return <div className="ga-race-empty ga-stack">
+    <p>{t("colRaceEmpty")}</p>
+    <div className="ga-actions"><GaButton variant="primary" icon={<LayoutTemplate size={18} aria-hidden="true" />} onClick={() => openCollectionStudio(collection.id, "games")}>{t("colGearGames")}</GaButton></div>
+  </div>;
+
+  // La imagen del elegido, con su punto de interés al centro de la visión y sin huecos a los costados.
+  const artWidth = 30 * u, drawn = 21.2 * .86 * u * HERO_RATIO;
+  const shift = current ? Math.min(0, Math.max(artWidth - drawn, artWidth / 2 - current.focus * drawn)) : 0;
+  const hero = current?.game.app_id ? steamHero(current.game.app_id) : undefined;
+  const owned = current ? services.owned(current.game) : true;
+
+  return <div ref={stage} className="ga-arch" onPointerMove={follow} style={{ "--ga-arch-u": `${u}px` } as CSSProperties}>
+    <div className="ga-arch-plane" data-depth="sky"><img className="ga-arch-sky" src={sky} alt="" draggable={false} /></div>
+    <div className="ga-arch-plane" data-depth="mountains"><img className="ga-arch-mountains" src={mountains} alt="" draggable={false} /></div>
+    <div className="ga-arch-plane" data-depth="haze"><div className="ga-arch-haze" /></div>
+    <div className="ga-arch-plane" data-depth="vision">
+      <div className="ga-arch-vision"><div key={hero} className="ga-arch-art" data-on={hero ? true : undefined} style={hero ? { backgroundImage: `url("${hero}")`, backgroundPosition: `${shift}px 0` } : undefined} /></div>
+    </div>
+    <div className="ga-arch-plane" data-depth="arch"><img className="ga-arch-stone" src={arch} alt="" draggable={false} /></div>
+    <ArchEmbers />
+    <div className="ga-arch-plane" data-depth="front">
+      <h2 className="ga-arch-title">{collection.name}</h2>
+      {current ? null : <p className="ga-arch-invite">{t("colArchInvite")}</p>}
+      <img className="ga-arch-lantern" data-side="left" src={lantern} alt="" draggable={false} />
+      <img className="ga-arch-lantern" data-side="right" src={lantern} alt="" draggable={false} />
+    </div>
+    <div className="ga-arch-plane" data-depth="floor"><div className="ga-arch-floor" /></div>
+    <div className="ga-arch-plane" data-depth="smoke"><div className="ga-arch-smoke" /></div>
+    <div className="ga-arch-plane" data-depth="board">
+      <div className="ga-arch-board" style={{ width: BOARD.width * u, height: BOARD.height * u }}>
+        {pieces.map((piece, place) => {
+          const spot = spots[place], on = place === index;
+          const choose = () => setChosen(piece.game.id);
+          const owns = services.owned(piece.game);
+          return <div key={piece.game.id} className="ga-arch-piece">
+            <div className="ga-arch-key" data-color={piece.color} data-on={on || undefined} data-missing={owns ? undefined : true}
+              style={{ width: spot.width, height: spot.height, transform: spot.transform }} onPointerEnter={choose} onClick={choose} aria-hidden="true">
+              <span className="ga-arch-name" style={{ fontSize: name }}>{piece.short}</span>
+            </div>
+            <button type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-missing={owns ? undefined : true}
+              aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
+              onPointerEnter={choose} onFocus={choose} onClick={choose}>
+              <img src={piece.figure} alt="" draggable={false} />
+            </button>
+          </div>;
+        })}
+      </div>
+    </div>
+    {/* La ficha va delante del arco para poder tocar sus botones. */}
+    <div className="ga-arch-plane" data-depth="card">
+      {current ? <div key={current.game.id} className="ga-arch-vision">
+        <div className="ga-arch-card">
+          <h3 className="ga-arch-logo"><RaceLogo appId={current.game.app_id} name={current.game.name} /></h3>
+          {owned ? null : <p className="ga-arch-note">{t("colNotOwned")}</p>}
+          {text ? <p className="ga-arch-text">{text}</p> : null}
+          <div className="ga-actions">
+            {owned ? <>
+              <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(current.game)}>{t("flipPlay")}</GaButton>
+              <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(current.game)}>{t("infoMenu")}</GaButton>
+            </> : <GaButton variant="primary" icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(current.game)}>{t("colArchSheet")}</GaButton>}
+          </div>
+        </div>
+      </div> : null}
+    </div>
+    <div className="ga-arch-vignette" />
+    {pages > 1 ? <div className="ga-arch-pages">
+      <span className="ga-hint">{t("colRaceCount", { from: shownPage * ARCH_PAGE + 1, to: shownPage * ARCH_PAGE + pieces.length, total: games.length })}</span>
+      <GaIconButton icon={<ChevronLeft size={18} />} label={t("colRacePrev")} disabled={shownPage === 0} onClick={() => { setPage(shownPage - 1); setChosen(null); }} />
+      <GaIconButton icon={<ChevronRight size={18} />} label={t("colRaceNext")} disabled={shownPage === pages - 1} onClick={() => { setPage(shownPage + 1); setChosen(null); }} />
+    </div> : null}
+  </div>;
+}
+
+/** Un solo tamaño de letra para todas las franjas: el más grande con el que todavía entra el nombre más ajustado. */
+function useNameSize(pieces: readonly ArchPiece[], u: number): number {
+  const [fonts, setFonts] = useState(0);
+  useEffect(() => { void document.fonts?.ready.then(() => setFonts(1)); }, []);
+  return useMemo(() => {
+    const ruler = document.createElement("canvas").getContext("2d");
+    if (!ruler || !u || !pieces.length) return 1;
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--ga-nav-display-family").trim() || "sans-serif";
+    ruler.font = `100px ${family}`;
+    return Math.min(...pieces.map(({ short, near }) => nameRoom(near) * u / (ruler.measureText(short.toUpperCase()).width / 100 + short.length * .01)));
+  }, [pieces, u, fonts]);
+}

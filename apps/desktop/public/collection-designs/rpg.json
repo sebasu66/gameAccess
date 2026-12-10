@@ -1,0 +1,28 @@
+{
+  "format": "gameaccess-collection-design", "version": 1, "name": "RPG", "layout": "mosaico",
+  "grid": { "order": "added", "size": "m", "art": "cover" },
+  "mosaic": {
+    "banner": { "on": true, "size": 28, "fade": 35, "fadeEdge": "bottom",
+      "bg": { "kind": "image", "art": "gallery:rpg/fondos/banner", "alpha": 1 },
+      "adorn": { "parallax": 1, "layers": [
+        { "id": "title", "kind": "image", "src": "gallery:rpg/varios/titulo", "x": 50, "y": 52, "size": 24, "depth": 70, "motion": "none", "shadowAlpha": 0.85, "shadowBlur": 18, "shadowY": 6 },
+        { "id": "emblem", "kind": "image", "src": "gallery:rpg/iconos/emblema", "x": 28, "y": 52, "size": 8, "depth": 60, "motion": "float", "time": 7, "shadowAlpha": 0.7, "shadowBlur": 16 }
+      ] } },
+    "left": { "on": true, "size": 18, "bleed": true, "fade": 55,
+      "bg": { "kind": "image", "art": "gallery:rpg/fondos/columna", "alpha": 0.9 },
+      "adorn": { "parallax": 1, "layers": [
+        { "id": "hero", "kind": "image", "src": "gallery:rpg/personajes/heroe-2", "x": 54, "y": 62, "size": 115, "depth": 75, "motion": "float", "time": 6, "shadowAlpha": 0.7, "shadowBlur": 18, "shadowY": 10 }
+      ] } },
+    "right": { "on": true, "size": 18, "bleed": true, "fade": 55,
+      "bg": { "kind": "image", "art": "gallery:rpg/fondos/columna", "alpha": 0.9 },
+      "adorn": { "parallax": 1, "layers": [
+        { "id": "foe", "kind": "image", "src": "gallery:rpg/personajes/antagonista-2", "x": 54, "y": 62, "size": 115, "depth": 75, "motion": "float", "time": 7, "shadowAlpha": 0.7, "shadowBlur": 18, "shadowY": 10 }
+      ] } },
+    "grid": { "kind": "regular", "bg": "image", "art": "gallery:rpg/fondos/grilla" },
+    "intro": [
+      { "target": "left", "effect": "slide-right", "start": 0.1, "duration": 0.9, "distance": 12 },
+      { "target": "right", "effect": "slide-left", "start": 0.1, "duration": 0.9, "distance": 12 },
+      { "target": "banner:title", "effect": "zoom-out", "start": 0.6, "duration": 0.8 }
+    ]
+  }
+}

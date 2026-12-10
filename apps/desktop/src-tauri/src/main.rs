@@ -17,6 +17,7 @@ mod download_lifecycle;
 mod game_uninstall;
 mod steam_artwork;
 mod collection_designs;
+mod picture_library;
 
 mod activity_log;
 mod visual_debug;
@@ -241,6 +242,7 @@ fn main() {
             collection_designs::collection_asset_save,
             collection_designs::collection_asset_read,
             collection_designs::collection_asset_delete,
+            picture_library::collection_library,
             steam_commands::machine_profile,
             download_events::register_download_job,
             download_events::record_download_completion,

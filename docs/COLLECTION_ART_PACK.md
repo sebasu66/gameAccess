@@ -2,7 +2,31 @@
 
 Imágenes que vienen con la app para armar el diseño de una colección (banner, columnas, emblema) cuando el jugador no
 tiene las suyas. Se generan afuera (ComfyUI con MOSS Turbo dio buen resultado, 2026-12-08) y se guardan en
-`apps/desktop/src/assets/colecciones/<estilo>/`, igual que el set `carreras`.
+`apps/desktop/biblioteca-imagenes/<estilo>/`, igual que el set `carreras`.
+
+## Cómo se genera (2026-12-08)
+
+La lista vigente de estilos y prompts es `tools/collection-art/build_prompts.py` (escribe `prompts.json` y
+`biblioteca-imagenes/catalogo.json`). Con el motor de ComfyUI encendido:
+
+```
+python tools/collection-art/generate.py              # lo que falte
+python tools/collection-art/generate.py rpg --piezas heroe --rehacer
+python tools/collection-art/sheet.py hoja.png rpg    # para revisar
+```
+
+Modelo MOSS Turbo (4 pasos); el recorte lo hace BiRefNet dentro de ComfyUI. Originales en `C:/DEV/ComfyGenerations/colecciones/`.
+
+**14 estilos:** rpg, scifi, terror, shooter, tactico, moba, supervivencia, carreras, deportes, plataformas, arcade,
+estrategia, retro, anime. **9 piezas:** `personajes/heroe`, `heroe-2`, `antagonista`, `antagonista-2`; `fondos/banner`,
+`columna`, `grilla`; `iconos/emblema`; `varios/titulo`.
+
+Lo aprendido:
+- En personajes, la referencia a un juego conocido ayuda mucho, pero puede copiar a sus protagonistas: revisar.
+- En fondos y títulos **no** nombrar el juego: MOSS escribe su nombre en la imagen.
+- Los títulos son imágenes en español (salvo RPG, SCI-FI, MOBA, ARCADE): no cambian con el idioma de la app.
+
+Lo que sigue es la propuesta inicial (10 estilos × 5 piezas), que queda como referencia.
 
 ## Receta que funcionó
 

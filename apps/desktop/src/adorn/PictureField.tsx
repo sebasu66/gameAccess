@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import SteamGridDialog from "./SteamGridDialog";
 import { useI18n } from "../i18n";
 import { hasTauriRuntime } from "../native";
+import { galleryFolder, galleryRefOfFile, loadGallery } from "../collections/gallery";
 
 /**
  * Una imagen guardada adentro de la colección tiene tope de peso (COLLECTION_ART_MAX). En vez de rechazar una foto grande,
@@ -27,15 +28,22 @@ export async function shrinkPicture(source: string): Promise<string> {
   return source;
 }
 
-/** Elegir una imagen del disco: en la app queda su ruta; en la vista previa, la imagen misma. */
+/**
+ * Elegir una imagen del disco: en la app el diálogo abre en la biblioteca de imágenes (gallery.ts). Una de la biblioteca
+ * queda como referencia `gallery:`; cualquier otra, como su ruta. En la vista previa queda la imagen misma.
+ */
 export function usePicturePicker(onPick: (source: string) => void) {
   const { t } = useI18n();
   const file = useRef<HTMLInputElement>(null);
   const pick = async () => {
     if (!hasTauriRuntime()) { file.current?.click(); return; }
     const { open } = await import("@tauri-apps/plugin-dialog");
-    const picked = await open({ multiple: false, directory: false, filters: [{ name: t("artImagesFilter"), extensions: ["png", "jpg", "jpeg", "webp", "gif"] }] });
-    if (typeof picked === "string") onPick(picked);
+    await loadGallery();
+    const picked = await open({ multiple: false, directory: false, defaultPath: galleryFolder(), filters: [{ name: t("artImagesFilter"), extensions: ["png", "jpg", "jpeg", "webp", "gif"] }] });
+    if (typeof picked !== "string") return;
+    // Una imagen recién copiada a la biblioteca tiene que aparecer en las miniaturas.
+    await loadGallery();
+    onPick(galleryRefOfFile(picked) ?? picked);
   };
   const read = (event: ChangeEvent<HTMLInputElement>) => {
     const chosen = event.target.files?.[0];

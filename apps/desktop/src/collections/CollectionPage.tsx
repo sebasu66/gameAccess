@@ -3,6 +3,7 @@ import CollectionRace from "./CollectionRace";
 import CollectionPortada from "./CollectionPortada";
 import CollectionSlider from "./CollectionSlider";
 import CollectionDome from "./dome/CollectionDome";
+import CollectionArch from "./arch/CollectionArch";
 import { CollectionPageServicesProvider, type CollectionPageProps } from "./collectionPageServices";
 import { LAYOUT_RULES, LAYOUT_WIDGETS, isStripeLayout, layoutAllowsPanel, layoutHasGrid, type Collection, type CollectionLayout, type LayoutWidget } from "./collections";
 
@@ -37,7 +38,7 @@ export abstract class CollectionLayoutPage {
 
   /** The page, always inside the shared services: the only way a layout is put on screen. */
   render(props: CollectionPageProps): ReactNode {
-    return <CollectionPageServicesProvider onPlay={props.onPlay} onDetails={props.onDetails}>{this.content(props)}</CollectionPageServicesProvider>;
+    return <CollectionPageServicesProvider onPlay={props.onPlay} onDetails={props.onDetails} isOwned={props.isOwned}>{this.content(props)}</CollectionPageServicesProvider>;
   }
 }
 
@@ -59,6 +60,10 @@ class DomePage extends CollectionLayoutPage {
   readonly layout = "domo";
   protected content({ collection, games }: CollectionPageProps) { return <CollectionDome art={collection.grid?.art} games={games} />; }
 }
+class ArchPage extends CollectionLayoutPage {
+  readonly layout = "arco";
+  protected content({ collection, games }: CollectionPageProps) { return <CollectionArch collection={collection} games={games} />; }
+}
 /** The layouts that are in the model but not drawn yet: the library's grid shows them. */
 class PlainPage extends CollectionLayoutPage {
   constructor(readonly layout: CollectionLayout) { super(); }
@@ -67,7 +72,7 @@ class PlainPage extends CollectionLayoutPage {
 }
 
 const PAGES: Record<CollectionLayout, CollectionLayoutPage> = {
-  mosaico: new MosaicPage(), carreras: new RacePage(), portada: new CoverPage(), domo: new DomePage(),
+  mosaico: new MosaicPage(), carreras: new RacePage(), portada: new CoverPage(), domo: new DomePage(), arco: new ArchPage(),
   fila: new PlainPage("fila"), mazos: new PlainPage("mazos"), estante: new PlainPage("estante"),
 };
 

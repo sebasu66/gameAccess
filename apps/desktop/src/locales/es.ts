@@ -134,6 +134,7 @@ export const es = {
   adornBlendSoft: "Luz suave", adornBlendLighten: "Aclarar", adornBlendDodge: "Sobreexponer", adornColor: "Color",
   adornX: "Horizontal", adornY: "Vertical", adornSize: "Escala", adornDepth: "Profundidad", adornOpacity: "Transparencia",
   adornBlur: "Desenfoque", adornTint: "Colorizar", adornTime: "Duración del movimiento", adornFocus: "Autofoco", adornFocusDepth: "Plano enfocado",
+  colLayoutArco: "Miniaturas", colLayoutArcoHint: "Cada juego es una figura de mesa bajo un arco; la elegida muestra su imagen.", colWidgetFigures: "Figuras", colArchInvite: "Acercate a una figura", colMissing: "Mostrar también los que no tenés", colMissingHint: "Buscá por nombre para sumar juegos del catálogo. En la colección se ven, y en vez de Jugar abren su ficha.", colNotOwned: "No está en tu biblioteca", colArchSheet: "Ver ficha",
   colLayoutDomo: "Domo", colEditGenre: "Traer un género entero", colEditGenreNone: "Ninguno: solo los elegidos",
   domeLabel: "Pared de {{n}} juegos: arrastrá, usá la rueda o las flechas; Enter elige el del centro.", domeOpen: "Jugar {{name}}",
   settingsFolders: "Carpetas",

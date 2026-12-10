@@ -110,6 +110,17 @@ A picture is one of:
 
 A path of a file on one PC is not valid in a design.
 
+**Style packs built into the app.** For each of `rpg scifi terror shooter tactico moba supervivencia carreras deportes
+plataformas arcade estrategia retro anime`:
+
+- `gallery:<style>/personajes/heroe`, `heroe-2` (left column) and `antagonista`, `antagonista-2` (right column). All face
+  right: the right column mirrors them, so they face each other.
+- `gallery:<style>/fondos/banner` (3:1), `columna` (tall, behind a character) and `grilla` (dim, behind the games).
+- `gallery:<style>/iconos/emblema` (no text) and `gallery:<style>/varios/titulo` (a lettered title of the style, in Spanish).
+
+For a column background use `bg: { "kind": "image", "art": "gallery:<style>/fondos/columna" }` with `fade` 40–70: the edge
+next to the grid dissolves.
+
 ## Design advice
 
 - Think in layers of depth: far background picture (depth 10–20, `overlay`/`soft-light` blend, low opacity), the subject

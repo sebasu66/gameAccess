@@ -212,7 +212,7 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
           {mosaic.grid.bg === "image" ? <GaPropTool icon={<ImageIcon size={14} aria-hidden="true" />} label={t("colGridPickButton")} onClick={gridPicture.steamGrid} /> : null}
         </GaPropGroup>
         <GaPropGroup title={t("colPropGames")}>
-          <CollectionPicker games={games} selected={picked} onChange={next => setCollectionGames(id, [...next, ...hidden])} min={rules.min} max={rules.max} />
+          <CollectionPicker collectionId={id} games={games} selected={picked} onChange={next => setCollectionGames(id, [...next, ...hidden])} min={rules.min} max={rules.max} />
         </GaPropGroup>
       </> : null}
     </GaInspector>
