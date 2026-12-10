@@ -4,7 +4,7 @@ import { GaButton } from "../../components/ga/Buttons";
 import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
-import { genreIcon, genreLabel, primaryGenre } from "../../libraryGenres";
+import { genreLabel, primaryGenre } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
 import { gameKey, openCollectionStudio, type Collection } from "../collections";
@@ -19,8 +19,7 @@ import "./collection-jukebox.css";
  * La distribución **«rocola»** de una colección (maquetas de Seba, 2026-12-10): dos diales con el centro en la esquina
  * de abajo a la izquierda, de los que se ve un cuarto. El de adentro elige el género; el de afuera recorre los juegos de
  * ese género y el elegido se eleva sobre los demás. En la esquina opuesta, su ficha. El fondo grande es del juego
- * elegido; el género se ve en el color de todo, en su nombre arriba a la izquierda y en el arte del círculo de la
- * esquina, que crece cuando no se está eligiendo género.
+ * elegido; el género se ve en el color de todo, en su nombre y el arte del círculo de la esquina de abajo,, que crece cuando no se está eligiendo género.
  */
 const OTHER = "other";
 const backgrounds = import.meta.glob<string>("../../assets/rocola/fondo-*.webp", { eager: true, query: "?url", import: "default" });
@@ -96,20 +95,15 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   </div>;
 
   const art = artOf(group.id);
-  const icon = genreIcon(group.id);
 
   return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={focus} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[focus].hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} />
     <div className="ga-juke-shade" />
-    <div className="ga-juke-genre-tag">
-      {icon ? <img src={icon} alt="" draggable={false} /> : null}
-      <b>{nameOf(group.id)}</b>
-      <span>{t("colJukeCount", { n: group.games.length })}</span>
-    </div>
     <JukeboxDials focus={focus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
 
     <div className="ga-juke-hub" aria-hidden="true">{art ? <img key={art} src={art} alt="" draggable={false} /> : null}</div>
+    <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>
 
     <JukeboxSheet key={game.id} game={game} genre={nameOf(group.id)} />
     <CollectionGear collection={collection} part="games" className="ga-col-gear-corner" />

@@ -22,9 +22,8 @@
 .ga-juke-morph { transition: d .35s cubic-bezier(.2, .9, .25, 1), r .35s cubic-bezier(.2, .9, .25, 1), stroke-width .35s, transform .35s cubic-bezier(.2, .9, .25, 1), fill .3s; }
 .ga-juke-games { transition: opacity .3s; }
 
-/* El nombre del género, arriba a la izquierda. */
-.ga-juke-genre-tag { position: absolute; z-index: 1; top: calc(var(--ga-juke-u) * 3); left: calc(var(--ga-juke-u) * 3); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 1.2); pointer-events: none; }
-.ga-juke-genre-tag img { width: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 5); }
+/* El nombre del género, en la esquina de abajo a la izquierda, sobre su imagen. */
+.ga-juke-genre-tag { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 2); pointer-events: none; }
 
 /* El logo y la descripción del juego elegido, arriba y a la derecha del nombre del género. */
 .ga-juke-about { position: absolute; z-index: 1; top: calc(var(--ga-juke-u) * 3); left: calc(var(--ga-juke-u) * 36); width: calc(var(--ga-juke-u) * 52); display: flex; flex-direction: column; gap: calc(var(--ga-juke-u) * 1.2); pointer-events: none; animation: ga-juke-rise .5s both; }
