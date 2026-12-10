@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import type { SlantArtEdit } from "../../components/ga/slantArt";
 import type { CatalogGame } from "../../types";
 import JukeboxCubes from "./JukeboxCubes";
 import { frame } from "./jukeboxFraming";
@@ -12,9 +13,10 @@ const READY_MS = 450;
  * El fondo grande: la imagen del juego elegido —la que le puso el jugador, si le puso una—. Apenas se pasa a otro juego,
  * la imagen vieja se apaga en un fondo de espera del color del género: nunca queda un juego bajo el logo de otro. La
  * nueva entra con el efecto elegido apenas el dial se queda quieto; si todavía no estaba precargada, espera un poco más. Cada imagen se
- * encuadra según dónde tiene su motivo, para que quede en la parte despejada de la pantalla.
+ * encuadra según dónde tiene su motivo, para que quede en la parte despejada de la pantalla. Con el lápiz, el jugador
+ * puede correrla, agrandarla o cambiarla por otra (`editOf`).
  */
-export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: CatalogGame; pictureOf: (game: CatalogGame) => string | undefined; effect: string }) {
+export default function JukeboxBackdrop({ game, pictureOf, editOf, effect }: { game: CatalogGame; pictureOf: (game: CatalogGame) => string | undefined; editOf: (game: CatalogGame) => SlantArtEdit | undefined; effect: string }) {
   const [loaded, setLoaded] = useState("");
   const [waved, setWaved] = useState("");
   const [stage, setStage] = useState({ width: 0, height: 0 });
@@ -34,17 +36,19 @@ export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: Cat
   const [failed, setFailed] = useState<readonly string[]>([]);
   useEffect(() => {
     if (game.id === shown.id) return;
-    const first = pictureOf(game) ?? backdropsOf(game)[0];
+    const first = editOf(game)?.src ?? pictureOf(game) ?? backdropsOf(game)[0];
     const timer = setTimeout(() => setShown(game), first && pictures.has(first) ? READY_MS : SETTLE_MS);
     return () => clearTimeout(timer);
   }, [game, shown.id]);
   const leaving = game.id !== shown.id;
-  const own = pictureOf(shown);
-  const source = [...own ? [own] : [], ...backdropsOf(shown)].find(item => !failed.includes(item));
+  const edit = editOf(shown);
+  const source = [edit?.src, pictureOf(shown), ...backdropsOf(shown)].find((item): item is string => Boolean(item) && !failed.includes(item!));
   const ready = Boolean(source) && loaded === source;
   const take = `${source} ${effect}`;
   const waving = ready && !leaving && effect === "cubes" && waved !== take;
   const framing = source ? frame(pictures.get(source), stage.width, stage.height) : undefined;
+  // El corrimiento del jugador se suma al encuadre automático.
+  const placed: CSSProperties = { ...framing, ...edit ? { translate: `${edit.dx / 100 * stage.width}px ${edit.dy / 100 * stage.height}px`, scale: String(edit.zoom) } : {} };
   // El círculo tiene su centro en el del dial (la esquina de abajo a la izquierda de la rocola, fuera de la ventana de
   // la imagen) y nace ya del tamaño del dial: si empezara de cero, la mitad del recorrido pasaría tapada por él. Llega
   // justo hasta la esquina opuesta, para que no sobre recorrido fuera de la pantalla.
@@ -58,9 +62,9 @@ export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: Cat
   <div className="ga-juke-window ga-juke-scene">
     <span ref={probe} className="ga-juke-probe" aria-hidden="true" />
     <span className="ga-juke-wait" aria-hidden="true" />
-    {source ? <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ ...framing, ...circle }}
+    {source ? <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ ...placed, ...circle }}
       onLoad={event => void arrived(event.currentTarget, source)} onError={() => setFailed(was => [...was, source])} /> : null}
-    {source && waving ? <JukeboxCubes key={`wave ${take}`} source={source} style={framing} onDone={() => setWaved(take)} /> : null}
+    {source && waving ? <JukeboxCubes key={`wave ${take}`} source={source} style={placed} onDone={() => setWaved(take)} /> : null}
   </div>
   {/* El filo de luz que va abriendo la imagen: fuera de la ventana, así se lo ve salir desde abajo de todo. */}
   {effect === "circle" && ready && !leaving ? <span key={`ring ${take}`} className="ga-juke-ring" aria-hidden="true" style={{ "--ga-juke-reach": `${reach}px` } as CSSProperties} /> : null}

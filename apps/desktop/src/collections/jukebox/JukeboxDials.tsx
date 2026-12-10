@@ -24,10 +24,10 @@ export const SIZES = {
 export type DialFocus = keyof typeof SIZES;
 /**
  * Con los diales ilustrados la esquina no cambia de tamaño: no tiene más detalle que mostrar al agrandarse. Eligiendo
- * género, su anillo se ensancha solo hacia afuera.
+ * género, su anillo se ensancha solo hacia afuera y los símbolos se corren sin cambiar de tamaño.
  */
 const STEADY = {
-  genres: { hub: SIZES.games.hub, genre: { from: SIZES.games.genre.from, to: SIZES.genres.genre.to }, game: SIZES.genres.game, icon: { at: 42.8, scale: .75 } },
+  genres: { hub: SIZES.games.hub, genre: { from: SIZES.games.genre.from, to: SIZES.genres.genre.to }, game: SIZES.genres.game, icon: { at: 42.8, scale: SIZES.games.icon.scale } },
   games: SIZES.games,
 };
 export const sizesOf = (focus: DialFocus, steady: boolean) => (steady ? STEADY : SIZES)[focus];
@@ -46,11 +46,20 @@ const turnTo = (offset: number, step: number) => ({ "--ga-juke-angle": `${POINTE
 
 export interface DialGenre { id: string; name: string }
 
+/** Hasta dónde llega la rueda para los juegos, medido desde la esquina: bastante más allá de las cartas. */
+const WHEEL_REACH = 96;
 let lastWheel = 0;
-const wheel = (spin: (by: number) => void) => (event: WheelEvent) => {
-  if (event.timeStamp - lastWheel < WHEEL_PAUSE) return;
+/**
+ * La rueda vale en dos zonas anchas, no solo encima de las franjas dibujadas: en el círculo de la esquina (la imagen y
+ * el anillo) cambia el género, y de ahí hasta un poco afuera del dial, el juego.
+ */
+export const dialWheel = (genreEdge: number, onGenre: (by: number) => void, onGame: (by: number) => void) => (event: WheelEvent<HTMLElement>) => {
+  const dial = event.currentTarget.querySelector(".ga-juke-dials")?.getBoundingClientRect();
+  if (!dial) return;
+  const from = Math.hypot(event.clientX - dial.left, dial.bottom - event.clientY) / (dial.width / DIAL);
+  if (from > WHEEL_REACH || event.timeStamp - lastWheel < WHEEL_PAUSE) return;
   lastWheel = event.timeStamp;
-  spin(Math.sign(event.deltaY));
+  (from <= genreEdge + 1 ? onGenre : onGame)(Math.sign(event.deltaY));
 };
 
 export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre, onGenreHover, onGenreLeave, games, gameTurn, onGame, pictureOf }: {
@@ -101,13 +110,11 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
       <path id={`${id}-label`} d={`M ${labelEnd(-genreHalf)} A ${LABEL} ${LABEL} 0 0 1 ${labelEnd(genreHalf)}`} />
     </defs>
 
-    <g className="ga-juke-games" role="listbox" aria-label={t("colJukeGames", { genre: current.name })} onWheel={wheel(onGame)}>
+    <g className="ga-juke-games" role="listbox" aria-label={t("colJukeGames", { genre: current.name })}>
       <circle className="ga-juke-track ga-juke-morph" data-dial="games" r={(size.game.from + size.game.to) / 2} style={ring(size.game)} />
       <g aria-hidden="true">
         <circle className="ga-juke-molding" r={(MOLDING.from + MOLDING.to) / 2} strokeWidth={MOLDING.to - MOLDING.from} />
-        <circle className="ga-juke-molding-line" r={MOLDING.to - .15} strokeWidth={.3} />
-        {/* Tramos más gruesos y desparejos: le dan el aire de pieza armada. */}
-        <circle className="ga-juke-molding-seg" r={MOLDING.to + .35} strokeWidth={.9} />
+        <circle className="ga-juke-neon" r={MOLDING.to} />
       </g>
       <JukeboxMeter score={score} />
       <g key={current.id} className="ga-juke-spin">
@@ -126,8 +133,9 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
       <JukeboxScore score={score} label={t("colJukeFactScore")} />
     </g>
 
-    <g role="listbox" aria-label={t("colJukeGenres")} onWheel={wheel(onGenre)} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>
+    <g role="listbox" aria-label={t("colJukeGenres")} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>
       <circle className="ga-juke-track ga-juke-morph" data-dial="genres" r={(size.genre.from + size.genre.to) / 2} style={ring(size.genre)} />
+      <circle className="ga-juke-neon ga-juke-morph" aria-hidden="true" r={size.genre.to + .7} style={{ r: `${size.genre.to + .7}px` } as CSSProperties} />
       {dialOffsets(genres.length, GENRE.reach).filter(offset => offset >= GENRE.first).map(offset => {
         const genre = genres[wrap(genreTurn + offset, genres.length)];
         const icon = genreIcon(genre.id);

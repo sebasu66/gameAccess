@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { ImagePlus, LayoutTemplate } from "lucide-react";
+import { ImagePlus, LayoutTemplate, Wallpaper } from "lucide-react";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
-import { GaChoice } from "../../components/ga/Choice";
 import { useSlantArt } from "../../components/ga/slantArt";
 import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
@@ -11,15 +10,15 @@ import { jukeGameTick, jukeGenreClunk, setHiveSoundOn } from "../../library-hive
 import { genreLabel, primaryGenre } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
-import { gameKey, openCollectionStudio, type Collection } from "../collections";
+import { gameKey, openCollectionStudio, useCollectionEditor, type Collection } from "../collections";
 import JukeboxAmbience from "./JukeboxAmbience";
 import JukeboxArtEditor from "./JukeboxArtEditor";
 import JukeboxBackdrop from "./JukeboxBackdrop";
 import JukeboxCutout from "./JukeboxCutout";
-import JukeboxDials, { GAME, sizesOf } from "./JukeboxDials";
+import JukeboxDials, { dialWheel, GAME, sizesOf } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
-import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
-import { dialOf, heroOf } from "./jukeboxHeroes";
+import { useJukeboxEffect } from "./jukeboxEffects";
+import { cornerOf, dialOf, heroOf } from "./jukeboxHeroes";
 import { usePreloadBackdrops } from "./jukeboxLoad";
 import { dialOffsets, wrap } from "./jukeboxMath";
 import { useGenreFocus } from "./useGenreFocus";
@@ -33,7 +32,6 @@ import "./collection-jukebox.css";
  * esquina de abajo, que crece cuando no se está eligiendo género y deja asomar a su personaje.
  */
 const OTHER = "other";
-const EFFECT_NAME = { circle: "colJukeEffectCircle", fade: "colJukeEffectFade", cubes: "colJukeEffectCubes", paint: "colJukeEffectPaint", wipe: "colJukeEffectWipe" } as const;
 /** Los géneros que comparten arte con otro. */
 const SAME_ART: Record<string, string> = {
   turn_based_strategy: "strategy", real_time_strategy: "strategy", tactical: "strategy", card_and_board: "strategy",
@@ -47,9 +45,14 @@ const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t, locale } = useI18n();
   const cards = useGameCards();
-  const [effect, chooseEffect] = useJukeboxEffect();
+  const [effect] = useJukeboxEffect();
   const arts = useSlantArt();
-  const [editingArt, setEditingArt] = useState(false);
+  // Cambiar la imagen de un género o el fondo de un juego es parte de editar la pantalla: solo con el lápiz puesto.
+  const editing = useCollectionEditor() === collection.id;
+  const [open, setOpen] = useState<"genre" | "back" | null>(null);
+  const editingArt = editing && open === "genre";
+  const editingBack = editing && open === "back";
+  useEffect(() => { if (!editing) setOpen(null); }, [editing]);
   // Cada dial suena distinto, y los dos se apagan con el ajuste de sonido de la colmena.
   const sound = useHiveSound();
   useEffect(() => { setHiveSoundOn(sound); }, [sound]);
@@ -114,6 +117,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const pictures = useOwnPictures(group ? dialOffsets(group.games.length, GAME.reach, true).map(offset => ownOf(group.games[wrap(turn + offset, group.games.length)])) : []);
 
   const pictureOf = (item: CatalogGame) => { const source = ownOf(item); return source ? pictures.get(source) || undefined : undefined; };
+  const backKey = (item: CatalogGame) => `jukeback:${gameKey(item)}`;
 
   if (!games.length || !group || !game) return <div className="ga-race-empty ga-stack">
     <p>{t("colRaceEmpty")}</p>
@@ -126,18 +130,21 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const edit = arts[artKey];
   // El dial ilustrado es solo del género exacto: uno prestado diría otro nombre.
   const dial = edit?.src ? undefined : dialOf(group.id, locale);
-  const hero = edit?.src ?? dial?.src ?? heroOf(art);
+  const hero = edit?.src ?? dial ?? heroOf(art);
   const colours = dialOf(group.id, "es") ? group.id : SAME_ART[group.id] ?? group.id;
   // Si la colección tiene diales ilustrados, la esquina mide siempre lo mismo (también en los géneros que aún no tienen),
   // para que no salte al pasar de uno a otro.
   const steady = groups.some(item => dialOf(item.id, locale));
+  const corner = cornerOf(group.id);
   const fit = edit ? { transform: `translate(${edit.dx}%, ${edit.dy}%) scale(${edit.zoom})` } : undefined;
   // Mientras se edita, la esquina queda grande para verla.
   const shownFocus = editingArt ? "games" : focus;
 
-  return <div ref={stage} className="ga-juke" data-genre={colours} data-dial-art={dial ? (dial.full ? "full" : "drawn") : undefined} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": sizesOf(shownFocus, steady).hub } as CSSProperties}>
-    <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
+  return <div ref={stage} className="ga-juke" data-genre={colours} data-dial-art={dial ? true : undefined} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} onWheel={dialWheel(sizesOf(shownFocus, steady).genre.to, spinGenres, spinGames)} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": sizesOf(shownFocus, steady).hub } as CSSProperties}>
+    <JukeboxBackdrop game={game} pictureOf={pictureOf} editOf={item => arts[backKey(item)]} effect={effect} />
     <div className="ga-juke-shade" />
+    {/* El paisaje del género, en la esquina opuesta al dial: enmarca a todos sus juegos. */}
+    {corner ? <div key={corner} className="ga-juke-corner" aria-hidden="true"><span><img src={corner} alt="" draggable={false} /></span></div> : null}
     {/* La imagen del género otra vez, enorme y borrosa, detrás del dial de juegos: es su fondo donde no hay cartas. */}
     <div className="ga-juke-halo" data-art={hero ? art : undefined} aria-hidden="true">
       {hero ? <img key={hero} src={hero} alt="" draggable={false} /> : null}
@@ -150,15 +157,15 @@ export default function CollectionJukebox({ collection, games }: { collection: C
       {hero ? <img key={hero} src={hero} alt="" draggable={false} style={fit} /> : null}
     </div>
     {dial ? null : <JukeboxCutout art={art} own={edit?.src} fit={fit} />}
-    <GaIconButton className="ga-juke-art-button" icon={<ImagePlus size={16} aria-hidden="true" />} label={t("colJukeArtEdit")} pressed={editingArt} onClick={() => setEditingArt(was => !was)} />
-    {editingArt ? <JukeboxArtEditor artKey={artKey} genre={nameOf(group.id)} edit={edit} onClose={() => setEditingArt(false)} /> : null}
+    {editing ? <>
+      <GaIconButton className="ga-juke-art-button" icon={<ImagePlus size={16} aria-hidden="true" />} label={t("colJukeArtEdit")} pressed={editingArt} onClick={() => setOpen(was => was === "genre" ? null : "genre")} />
+      <GaIconButton className="ga-juke-art-button ga-juke-back-button" icon={<Wallpaper size={16} aria-hidden="true" />} label={t("colJukeBackEdit")} pressed={editingBack} onClick={() => setOpen(was => was === "back" ? null : "back")} />
+    </> : null}
+    {editingArt ? <JukeboxArtEditor artKey={artKey} panel="rocola-imagen" title={t("colJukeArtTitle", { genre: nameOf(group.id) })} hint={t("colJukeArtHint")} dragClassName="ga-juke-art-drag" maxWidth={900} edit={edit} onClose={() => setOpen(null)} /> : null}
+    {editingBack ? <JukeboxArtEditor key={`back ${game.id}`} artKey={backKey(game)} panel="rocola-fondo" title={t("colJukeBackTitle", { game: game.name })} hint={t("colJukeBackHint")} dragClassName="ga-juke-back-drag" maxWidth={1600} game={game.app_id ? { appId: game.app_id, name: game.name } : undefined} edit={arts[backKey(game)]} onClose={() => setOpen(null)} /> : null}
     {dial ? null : <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>}
 
     <JukeboxSheet key={game.id} game={game} genre={nameOf(group.id)} />
-    {/* Sus flechas son de la lista, no de los diales. */}
-    <div className="ga-juke-effect" onKeyDown={event => event.stopPropagation()}>
-      <GaChoice label={t("colJukeEffect")} value={effect} onChange={chooseEffect} options={EFFECTS.map(value => ({ value, label: t(EFFECT_NAME[value]) }))} />
-    </div>
     <CollectionGear collection={collection} part="games" className="ga-col-gear-corner" />
   </div>;
 }

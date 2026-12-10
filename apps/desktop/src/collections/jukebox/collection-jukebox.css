@@ -9,6 +9,8 @@
    para las miniaturas. Solo ella se achica; todo lo demás se mide sobre la rocola entera. */
 .ga-juke { --ga-juke-left: calc(var(--ga-juke-u) * 18); --ga-juke-bottom: calc(var(--ga-juke-u) * 18); }
 .ga-juke-window { position: absolute; top: 0; right: 0; bottom: var(--ga-juke-bottom); left: var(--ga-juke-left); overflow: hidden; pointer-events: none; }
+/* Con el lápiz, el fondo se arrastra: la zona ocupa el mismo lugar que la imagen. */
+.ga-juke-back-drag { position: absolute; z-index: 1; top: 0; right: 0; bottom: var(--ga-juke-bottom); left: var(--ga-juke-left); cursor: move; touch-action: none; }
 .ga-juke-back, .ga-juke-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ga-juke-back { object-fit: cover; object-position: 50% 20%; }
 .ga-juke-back:not([data-ready]) { opacity: 0; }
@@ -34,11 +36,14 @@
 /* El círculo de la esquina, con el arte del género: crece cuando no se está eligiendo género. */
 .ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-hub img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; animation: ga-juke-fade .35s both; }
-/* Un dial ilustrado no crece al elegir juegos. */
-.ga-juke[data-dial-art] .ga-juke-hub img { scale: 1; }
-/* El que trae dibujado su cuarto de círculo es más ancho que alto y no se estira: crece parejo hasta cubrir el círculo, corrido un poco a la
-   izquierda para que el nombre entre entero. Lo que sobra a la derecha lo recorta el círculo. */
-.ga-juke[data-dial-art="drawn"] .ga-juke-hub img { position: absolute; left: -9%; bottom: 0; width: auto; max-width: none; height: 103%; }
+/* El dial ilustrado va un poco más chico, desde la esquina: así el borde del motivo queda dentro del círculo. */
+.ga-juke[data-dial-art] .ga-juke-hub img { position: absolute; left: 0; bottom: 0; width: 90%; height: 90%; }
+/* El paisaje del género, en la esquina de arriba a la derecha: la pieza que le encaja enfrente al dial. */
+.ga-juke-corner { position: absolute; z-index: 2; top: 0; right: 0; width: calc(var(--ga-juke-u) * 68); height: calc(var(--ga-juke-u) * 62); overflow: hidden; pointer-events: none; animation: ga-juke-fade .5s both; }
+/* El recorte queda quieto y el paisaje se corre adentro, hacia la esquina, para que se vea lo que muestra. */
+.ga-juke-corner span { position: absolute; inset: 0; overflow: hidden; }
+.ga-juke-corner img { position: absolute; top: -16%; right: -6%; width: 94%; aspect-ratio: 1; height: auto; }
+.ga-juke-corner::after { content: ""; position: absolute; inset: 0; }
 .ga-juke-ambience { position: absolute; inset: 0; width: 100%; height: 100%; animation: ga-juke-fade .35s both; }
 /* El personaje recortado, sobre la misma caja que la escena (sin el borde del círculo) pero sin recorte. */
 .ga-juke-pop { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1), scale .45s cubic-bezier(.2, .9, .25, 1); }
@@ -49,6 +54,8 @@
 .ga-juke-hub img, .ga-juke-pop { transform-origin: 0 100%; }
 .ga-juke-hub img { transition: scale .45s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke[data-focus="games"] .ga-juke-hub img, .ga-juke[data-focus="games"] .ga-juke-pop { scale: 1.18; }
+/* El dial ilustrado va siempre al mismo tamaño: si se achica, asoma el paisaje entero que el círculo recorta. */
+.ga-juke[data-dial-art] .ga-juke-hub img { scale: 1.18; }
 .ga-juke-score { pointer-events: none; }
 /* Lo que cambia de tamaño con el foco: gajos, anillos y símbolos. */
 .ga-juke-morph { transition: d .35s cubic-bezier(.2, .9, .25, 1), r .35s cubic-bezier(.2, .9, .25, 1), stroke-width .35s, transform .35s cubic-bezier(.2, .9, .25, 1), fill .3s; }
@@ -62,7 +69,7 @@
 
 /* Arriba a la izquierda, una sola pieza: el logo del juego, grande, y a su derecha la descripción. */
 .ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 2.2); left: calc(var(--ga-juke-u) * 5); display: flex; align-items: flex-start; gap: calc(var(--ga-juke-u) * 5); pointer-events: none; animation: ga-juke-rise .5s both; }
-.ga-juke-logo { flex: none; display: flex; align-items: flex-start; max-width: calc(var(--ga-juke-u) * 46); height: calc(var(--ga-juke-u) * 16); margin: 0; }
+.ga-juke-logo { flex: none; display: flex; align-items: flex-start; max-width: calc(var(--ga-juke-u) * 60); height: calc(var(--ga-juke-u) * 22); margin: 0; }
 .ga-juke-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: left top; }
 .ga-juke-text[data-empty] { visibility: hidden; }
 /* El texto crece hacia abajo hasta donde empieza el dial; si es más largo, se desplaza. */
@@ -103,8 +110,8 @@
 .ga-juke .ga-juke-art-button { position: absolute; z-index: 6; left: calc(var(--ga-juke-u) * 1.5); bottom: calc(var(--ga-juke-u) * 18); }
 /* Con un dial ilustrado sube, para no tapar el dibujo. */
 .ga-juke[data-dial-art] .ga-juke-art-button { bottom: calc(var(--ga-juke-u) * 30); }
+.ga-juke .ga-juke-art-button.ga-juke-back-button { left: calc(var(--ga-juke-u) * 8.5); }
 .ga-juke-art-drag { position: absolute; z-index: 5; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); cursor: move; touch-action: none; }
-.ga-juke-effect { position: absolute; z-index: 5; top: calc(var(--ga-juke-u) * 1.5); right: calc(var(--ga-juke-u) * 8); }
 .ga-juke .ga-col-gear-corner { z-index: 5; }
 
 @keyframes ga-juke-fade { from { opacity: 0; } }

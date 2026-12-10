@@ -13,6 +13,7 @@ import { withPageTransition } from "../navigation/pageTransition";
 import type { CatalogGame } from "../types";
 import CollectionPicker from "./CollectionGamePicker";
 import { PART_LABEL } from "./CollectionGear";
+import JukeboxSettings from "./jukebox/JukeboxSettings";
 import CollectionInspector, { GEAR_NODE } from "./inspector/CollectionInspector";
 import PiecesInspector from "./inspector/PiecesInspector";
 import { CHARACTERS, DEFAULT_CHARACTER } from "./characters";
@@ -87,6 +88,7 @@ function PlainSettings({ collection, part, games }: { collection: Collection; pa
         </label>
         <GaSwitch label={t("colHome")} checked={collection.home === true} onChange={on => setCollectionHome(collection.id, on)} />
         <p className="ga-hint">{t("colHomeHint")}</p>
+        {collection.layout === "rocola" ? <JukeboxSettings /> : null}
         {hidden.length ? <p className="ga-status is-warn">{t("colGamesHidden", { n: hidden.length })}</p> : null}
         {layoutAllowsPanel(collection.layout) ? <GaSwitch label={t("colCreatePanel")} checked={collection.panel === true} onChange={on => setCollectionPanel(collection.id, on)} /> : null}
         <div className="ga-actions">
