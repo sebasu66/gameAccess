@@ -16,8 +16,9 @@
 /* Las medidas del hueco están tomadas de la imagen del mueble. */
 .ga-shelf-cabinet { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--ga-shelf-u) * 2.2); width: calc(var(--ga-shelf-u) * 90); aspect-ratio: 1784 / 1002; }
 .ga-shelf-wood { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ga-shelf-inside { position: absolute; left: 13.2%; right: 12.9%; top: 26.5%; bottom: 16.8%; display: flex; align-items: flex-end; pointer-events: auto; }
-.ga-shelf-books { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--ga-shelf-u) * .12); }
+.ga-shelf-inside { position: absolute; left: 13.2%; right: 12.9%; top: 26.5%; bottom: 16.8%; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; }
+/* La fila ocupa solo lo que miden sus tomos: así los sujetalibros quedan apoyados contra ellos, sean cuantos sean. */
+.ga-shelf-books { flex: 0 1 auto; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--ga-shelf-u) * .12); }
 .ga-shelf-book { position: relative; flex: 0 1 auto; width: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); height: calc(var(--ga-shelf-u) * var(--ga-shelf-h)); transition: width .55s cubic-bezier(.2, .85, .25, 1), translate .25s; }
 .ga-shelf-book[data-open] { flex: none; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .667); }
 .ga-shelf-spine { position: absolute; inset: 0; border: 0; padding: 0; overflow: hidden; cursor: pointer; }
@@ -30,9 +31,18 @@
 
 .ga-shelf-bookend { position: relative; flex: none; width: calc(var(--ga-shelf-u) * 9.2); height: calc(var(--ga-shelf-u) * 21); display: flex; align-items: flex-end; }
 .ga-shelf-bookend[data-side="left"] { justify-content: flex-end; }
-.ga-shelf-bookend img { max-width: 100%; max-height: 100%; }
+/* La chapa que sostiene los libros y su pie; la figura se apoya contra ella. */
+.ga-shelf-bookend::before { content: ""; position: absolute; bottom: 0; width: calc(var(--ga-shelf-u) * .8); height: 96%; }
+.ga-shelf-bookend::after { content: ""; position: absolute; bottom: 0; inset-inline: 0; height: calc(var(--ga-shelf-u) * 1.1); }
+.ga-shelf-bookend[data-side="left"]::before { right: 0; }
+.ga-shelf-bookend[data-side="right"]::before { left: 0; }
+.ga-shelf-bookend img { position: relative; z-index: 1; max-width: calc(100% - var(--ga-shelf-u) * .5); max-height: calc(100% - var(--ga-shelf-u)); margin-block-end: var(--ga-shelf-u); }
+.ga-shelf-bookend[data-side="left"] img { margin-inline-end: calc(var(--ga-shelf-u) * .45); }
+.ga-shelf-bookend[data-side="right"] img { margin-inline-start: calc(var(--ga-shelf-u) * .45); }
 
 .ga-shelf-plaque { position: absolute; left: 50%; translate: -50% 0; bottom: 3.6%; margin: 0; white-space: nowrap; }
+.ga-shelf-logo { position: absolute; left: 50%; translate: -50% 0; bottom: 1.5%; margin: 0; }
+.ga-shelf-logo img { display: block; height: calc(var(--ga-shelf-u) * 5.4); }
 .ga-shelf-candles { position: absolute; height: 24%; bottom: -1%; }
 .ga-shelf-candles[data-side="left"] { left: 1%; }
 .ga-shelf-candles[data-side="right"] { right: 1%; scale: -1 1; }

@@ -21,7 +21,8 @@
 .ga-arch-sky { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
 .ga-arch-mountains { left: -2%; width: 104%; bottom: 32%; }
 .ga-arch-haze { position: absolute; inset: 52% -10% 0; }
-.ga-arch-stone { left: 50%; translate: -50% 0; bottom: 23.5%; height: 83%; }
+/* El alto deja la punta del arco adentro del cuadro. */
+.ga-arch-stone { left: 50%; translate: -50% 0; bottom: 23.5%; height: 72%; }
 .ga-arch-embers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ga-arch-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 
@@ -39,9 +40,9 @@
 .ga-arch-invite { position: absolute; left: 50%; translate: -50% 0; top: 24%; white-space: nowrap; }
 /* Los faroles cuelgan de los costados del arco: como él, se miden con el alto de la escena y no con su ancho. */
 .ga-arch-plane[data-depth="front"] { container-type: size; }
-.ga-arch-lantern { top: -2%; height: 33%; transform-origin: 50% 0; animation: ga-arch-sway 7s ease-in-out infinite alternate; }
-.ga-arch-lantern[data-side="left"] { left: calc(50% - 49.8cqh); }
-.ga-arch-lantern[data-side="right"] { right: calc(50% - 49.8cqh); animation-delay: -3.5s; }
+.ga-arch-lantern { top: -2%; height: 31%; transform-origin: 50% 0; animation: ga-arch-sway 7s ease-in-out infinite alternate; }
+.ga-arch-lantern[data-side="left"] { left: calc(50% - 43.6cqh); }
+.ga-arch-lantern[data-side="right"] { right: calc(50% - 43.6cqh); animation-delay: -3.5s; }
 @keyframes ga-arch-sway { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
 .ga-arch-floor { position: absolute; left: -5%; right: -5%; bottom: 0; height: calc(var(--ga-arch-u) * 20); mask-image: linear-gradient(transparent, black 34%); }
 

@@ -14,7 +14,7 @@ import arch from "../../assets/arco/arco-ventanas.webp";
 import sky from "../../assets/arco/cielo.webp";
 import lantern from "../../assets/arco/farol.webp";
 import mountains from "../../assets/arco/montanas.webp";
-import rpgTitle from "../../assets/arco/titulo-rpg.webp";
+import { titleLogo } from "../rpgTitle";
 import "./collection-arch.css";
 
 /**
@@ -23,13 +23,12 @@ import "./collection-arch.css";
  * su imagen aparece en el cielo del arco, con su logo, su descripción y Jugar (o su ficha, si no lo tenés).
  */
 const steamHero = (appId: number) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
-/** Las colecciones que se llaman «RPG» (o «RPG · …») llevan el logo dorado en vez del nombre escrito. */
-const RPG_NAME = /^rpg(\s*·.*)?$/i;
 /** Proporción de `library_hero.jpg`. */
 const HERO_RATIO = 1920 / 620;
 
 export default function CollectionArch({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
+  const logo = titleLogo(collection.name);
   const services = useCollectionPage();
   const [page, setPage] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -83,7 +82,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
     <div className="ga-arch-plane" data-depth="arch"><img className="ga-arch-stone" src={arch} alt="" draggable={false} /></div>
     <ArchEmbers />
     <div className="ga-arch-plane" data-depth="front">
-      <h2 className="ga-arch-title">{RPG_NAME.test(collection.name.trim()) ? <img className="ga-arch-title-logo" src={rpgTitle} alt={collection.name} draggable={false} /> : collection.name}</h2>
+      <h2 className="ga-arch-title">{logo ? <img className="ga-arch-title-logo" src={logo} alt={collection.name} draggable={false} /> : collection.name}</h2>
       {current ? null : <p className="ga-arch-invite">{t("colArchInvite")}</p>}
       <img className="ga-arch-lantern" data-side="left" src={lantern} alt="" draggable={false} />
       <img className="ga-arch-lantern" data-side="right" src={lantern} alt="" draggable={false} />

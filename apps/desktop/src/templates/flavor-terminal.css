@@ -802,7 +802,6 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-book[data-missing][data-open] .ga-shelf-skin { filter: brightness(.8) saturate(.55); }
 .ga-shelf-name { z-index: 1; font: 400 calc(var(--ga-shelf-u) * 1.2)/1 var(--ga-nav-display-family); text-transform: uppercase; }
 .ga-shelf-name img { filter: drop-shadow(0 2px 4px #000) drop-shadow(0 0 6px #000); }
-.ga-shelf-bookend { border-block-end: calc(var(--ga-shelf-u) * 1) solid #31251a; }
 .ga-shelf-bookend img { filter: brightness(1.08) drop-shadow(0 0 8px rgb(0 0 0 / .8)); }
 .ga-shelf-plaque { padding: .35em 2.2em; font: 400 calc(var(--ga-shelf-u) * 1.35)/1.2 var(--ga-nav-display-family); letter-spacing: .3em; text-transform: uppercase; color: #2a1a05; background: linear-gradient(#f1d18a, #a77d33 60%, #7d5a22); border: 1px solid #3d2a0c; border-radius: 3px; box-shadow: 0 3px 8px #000, inset 0 0 0 3px rgb(61 42 12 / .35); }
 .ga-shelf-candles { filter: drop-shadow(0 0 36px rgb(255 160 60 / .6)); }
@@ -836,6 +835,9 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-arch-title { font: 400 calc(var(--ga-arch-u) * 5)/1 var(--ga-nav-display-family); letter-spacing: .08em; text-transform: uppercase; color: #e9c987; text-shadow: 0 6px 14px #000; }
 .ga-arch-invite { font-size: calc(var(--ga-arch-u) * .95); letter-spacing: .34em; text-transform: uppercase; color: #e9c987; text-shadow: 0 2px 8px #000; }
 .ga-arch-title-logo { filter: drop-shadow(0 6px 14px #000); }
+.ga-shelf-logo img { filter: drop-shadow(0 4px 8px #000) drop-shadow(0 0 12px #000); }
+.ga-shelf-bookend::before { border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #17110c, #7a5f3c 40%, #2a2016); box-shadow: 0 0 12px rgb(0 0 0 / .8); }
+.ga-shelf-bookend::after { border-radius: 3px; background: linear-gradient(#8a6c44, #31251a 45%, #140f0a); box-shadow: 0 6px 10px rgb(0 0 0 / .8); }
 .ga-arch-lantern { filter: drop-shadow(0 0 30px rgb(255 160 60 / .55)); }
 .ga-arch-floor { background: radial-gradient(34% 75% at 50% 55%, rgb(255 190 120 / .35), transparent 72%), linear-gradient(rgb(12 9 10 / 0), rgb(12 9 10 / .15) 60%, rgb(8 6 7 / .65)), url("../assets/arco/piso.webp") center / cover; }
 .ga-arch-key { background: linear-gradient(rgb(255 255 255 / .28), rgb(255 255 255 / 0) 30%, rgb(0 0 0 / .55)), var(--ga-arch-color);

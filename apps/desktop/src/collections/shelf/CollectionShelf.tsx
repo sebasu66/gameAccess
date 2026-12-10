@@ -9,6 +9,7 @@ import CollectionGear from "../CollectionGear";
 import { RaceLogo } from "../CollectionRace";
 import { useCollectionPage } from "../collectionPageServices";
 import { openCollectionStudio, type Collection } from "../collections";
+import { titleLogo } from "../rpgTitle";
 import wall from "../../assets/estante/pared.webp";
 import cabinet from "../../assets/estante/mueble.webp";
 import hero from "../../assets/estante/sujeta-heroe.webp";
@@ -29,6 +30,7 @@ const HEIGHTS = [24, 22.4, 25, 23.2, 21.8, 24.4, 22.8];
  */
 export default function CollectionShelf({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
+  const logo = titleLogo(collection.name);
   const services = useCollectionPage();
   const [page, setPage] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -91,7 +93,7 @@ export default function CollectionShelf({ collection, games }: { collection: Col
           </div>
           <div className="ga-shelf-bookend" data-side="right"><img src={foe} alt="" draggable={false} /></div>
         </div>
-        <h2 className="ga-shelf-plaque">{collection.name}</h2>
+        <h2 className={logo ? "ga-shelf-logo" : "ga-shelf-plaque"}>{logo ? <img src={logo} alt={collection.name} draggable={false} /> : collection.name}</h2>
       </section>
     </div>
     <div className="ga-shelf-plane" data-depth="front">
