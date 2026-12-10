@@ -105,8 +105,8 @@ export default function CollectionArch({ collection, games }: { collection: Coll
             <span className="ga-arch-banner" aria-hidden="true">
               <span className="ga-arch-key" data-color={piece.color}><span className="ga-arch-name">{piece.short}</span></span>
             </span>
-            <img src={piece.figure} alt="" draggable={false} />
             {on ? <ArchFacts game={piece.game} /> : null}
+            <img src={piece.figure} alt="" draggable={false} />
           </button>;
         })}
       </div>
