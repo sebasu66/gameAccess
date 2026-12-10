@@ -49,7 +49,7 @@
 .ga-juke[data-focus="genres"] .ga-juke-genre-tag { opacity: 0; }
 
 /* Arriba a la izquierda, una sola pieza: el logo del juego, grande, y a su derecha la descripción. */
-.ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 2); left: calc(var(--ga-juke-u) * 3); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 3); height: calc(var(--ga-juke-u) * 18); pointer-events: none; animation: ga-juke-rise .5s both; }
+.ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 3); left: calc(var(--ga-juke-u) * 5); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 18); pointer-events: none; animation: ga-juke-rise .5s both; }
 .ga-juke-logo { flex: none; display: flex; align-items: center; max-width: calc(var(--ga-juke-u) * 46); height: 100%; margin: 0; }
 .ga-juke-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: left center; }
 .ga-juke-text { width: calc(var(--ga-juke-u) * 38); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

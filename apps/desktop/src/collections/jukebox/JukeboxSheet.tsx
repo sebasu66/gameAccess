@@ -101,8 +101,9 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
 
   return <>
     <div className="ga-juke-about">
-      <h3 className="ga-juke-logo"><RaceLogo appId={game.app_id} name={game.name} /></h3>
+      {/* La descripción va en la esquina y el logo a su lado: ahí no queda apretado (Seba, 2026-12-10). */}
       {text ? <p className="ga-juke-text">{text}</p> : null}
+      <h3 className="ga-juke-logo"><RaceLogo appId={game.app_id} name={game.name} /></h3>
     </div>
 
     <div className="ga-juke-video">

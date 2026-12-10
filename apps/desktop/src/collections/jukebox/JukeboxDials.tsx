@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type CSSProperties, type SyntheticEvent, type WheelEvent } from "react";
+import { edgeColors } from "../../CatalogSpotlight";
 import { usePortraitArtwork } from "../../GameArt";
 import { useI18n } from "../../i18n";
 import { isPortraitArtwork } from "../../libraryArtwork";
@@ -157,6 +158,28 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
   </svg>;
 }
 
+/** En cuántos tramos se lee cada costado de una carátula. */
+const EDGE_STEPS = 8;
+type Sides = { left: string[]; right: string[] };
+/** Los colores ya leídos: al girar, un gajo que vuelve no parpadea. */
+const sidesOf = new Map<string, Sides>();
+
+/** Los colores de los dos costados de la carátula; nada mientras se leen, o si su servidor no deja leerla. */
+function useSides(url?: string): Sides | undefined {
+  const [, read] = useState(0);
+  useEffect(() => {
+    if (!url || sidesOf.has(url)) return;
+    let live = true;
+    void edgeColors(url, .02, undefined, EDGE_STEPS).then(found => {
+      if (!found) return;
+      sidesOf.set(url, found);
+      if (live) read(times => times + 1);
+    });
+    return () => { live = false; };
+  }, [url]);
+  return url ? sidesOf.get(url) : undefined;
+}
+
 /**
  * El arte de un gajo: siempre una carta vertical. La del jugador, si puso una vertical; si no, la de Steam. Solo cuando
  * el juego no tiene ninguna se usa una imagen apaisada, con el logo encima.
@@ -186,6 +209,8 @@ function SliceArt({ game, own, half, from, to }: { game: CatalogGame; own?: stri
   const [noLogo, setNoLogo] = useState(false);
   const tall = own && ownTall === own ? own : card.loaded ? card.source ?? undefined : undefined;
   const source = tall ?? (card.exhausted && !card.waiting ? others.find(item => !failed.includes(item)) : undefined);
+  const sides = useSides(tall);
+  const paint = useId();
   const radians = half * Math.PI / 180;
   const width = 2 * to * Math.sin(radians);
   const inner = from * Math.cos(radians);
@@ -194,9 +219,15 @@ function SliceArt({ game, own, half, from, to }: { game: CatalogGame; own?: stri
   // La caja del gajo, con su «arriba» hacia afuera.
   return <g transform={`translate(${(top + inner) / 2} 0) rotate(90)`}>
     <rect className="ga-juke-blank" x={-width / 2} y={-height / 2} width={width} height={height} />
-    {/* La carta entra entera en el alto del gajo; a los costados, ella misma apagada. */}
-    {source ? <image className={tall ? "ga-juke-art-fill" : undefined} href={source} x={-width / 2} y={-height / 2} width={width} height={height} preserveAspectRatio="xMidYMid slice" onError={() => setFailed(was => [...was, source])} /> : null}
-    {tall ? <image href={tall} x={-width / 2} y={-height / 2} width={width} height={height} preserveAspectRatio="xMidYMid meet" /> : null}
+    {/* La carta entra entera en el alto del gajo; a cada costado sigue el color de ese borde, tramo por tramo.
+        Mientras se lee (o si no se puede), ella misma apagada. */}
+    {sides ? (["left", "right"] as const).map(side => <g key={side}>
+      <linearGradient id={`${paint}-${side}`} x1={0} y1={0} x2={0} y2={1}>
+        {sides[side].map((colour, index) => <stop key={index} offset={(index + .5) / EDGE_STEPS} stopColor={colour} />)}
+      </linearGradient>
+      <rect x={side === "left" ? -width / 2 : 0} y={-height / 2} width={width / 2} height={height} fill={`url("#${paint}-${side}")`} />
+    </g>) : source ? <image className={tall ? "ga-juke-art-fill" : undefined} href={source} x={-width / 2} y={-height / 2} width={width} height={height} preserveAspectRatio="xMidYMid slice" onError={() => setFailed(was => [...was, source])} /> : null}
+    {tall ? <image className="ga-juke-card" href={tall} x={-width / 2} y={-height / 2} width={width} height={height} preserveAspectRatio="xMidYMid meet" /> : null}
     {/* Las cartas ya traen su título; solo la apaisada de Steam y el gajo vacío lo necesitan. */}
     {source && source !== wide ? null : <>
       <rect className="ga-juke-veil" x={-width / 2} y={-height / 2} width={width} height={height * .55} />
