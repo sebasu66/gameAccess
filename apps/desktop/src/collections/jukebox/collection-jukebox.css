@@ -34,9 +34,11 @@
 /* El círculo de la esquina, con el arte del género: crece cuando no se está eligiendo género. */
 .ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-hub img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; animation: ga-juke-fade .35s both; }
-/* El dial ilustrado es más ancho que alto y no se estira: crece parejo hasta cubrir el círculo, corrido un poco a la
+/* Un dial ilustrado no crece al elegir juegos. */
+.ga-juke[data-dial-art] .ga-juke-hub img { scale: 1; }
+/* El que trae dibujado su cuarto de círculo es más ancho que alto y no se estira: crece parejo hasta cubrir el círculo, corrido un poco a la
    izquierda para que el nombre entre entero. Lo que sobra a la derecha lo recorta el círculo. */
-.ga-juke[data-dial-art] .ga-juke-hub img { position: absolute; left: -9%; bottom: 0; width: auto; max-width: none; height: 103%; scale: 1; }
+.ga-juke[data-dial-art="drawn"] .ga-juke-hub img { position: absolute; left: -9%; bottom: 0; width: auto; max-width: none; height: 103%; }
 .ga-juke-ambience { position: absolute; inset: 0; width: 100%; height: 100%; animation: ga-juke-fade .35s both; }
 /* El personaje recortado, sobre la misma caja que la escena (sin el borde del círculo) pero sin recorte. */
 .ga-juke-pop { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1), scale .45s cubic-bezier(.2, .9, .25, 1); }
@@ -99,6 +101,8 @@
 .ga-juke-facts svg { flex: none; width: calc(var(--ga-juke-u) * 2); height: calc(var(--ga-juke-u) * 2); }
 /* Editar la imagen del género: su botón sobre la esquina y, mientras se edita, una zona para arrastrarla. */
 .ga-juke .ga-juke-art-button { position: absolute; z-index: 6; left: calc(var(--ga-juke-u) * 1.5); bottom: calc(var(--ga-juke-u) * 18); }
+/* Con un dial ilustrado sube, para no tapar el dibujo. */
+.ga-juke[data-dial-art] .ga-juke-art-button { bottom: calc(var(--ga-juke-u) * 30); }
 .ga-juke-art-drag { position: absolute; z-index: 5; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); cursor: move; touch-action: none; }
 .ga-juke-effect { position: absolute; z-index: 5; top: calc(var(--ga-juke-u) * 1.5); right: calc(var(--ga-juke-u) * 8); }
 .ga-juke .ga-col-gear-corner { z-index: 5; }

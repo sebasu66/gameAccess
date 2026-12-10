@@ -126,7 +126,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const edit = arts[artKey];
   // El dial ilustrado es solo del género exacto: uno prestado diría otro nombre.
   const dial = edit?.src ? undefined : dialOf(group.id, locale);
-  const hero = edit?.src ?? dial ?? heroOf(art);
+  const hero = edit?.src ?? dial?.src ?? heroOf(art);
   const colours = dialOf(group.id, "es") ? group.id : SAME_ART[group.id] ?? group.id;
   // Si la colección tiene diales ilustrados, la esquina mide siempre lo mismo (también en los géneros que aún no tienen),
   // para que no salte al pasar de uno a otro.
@@ -135,7 +135,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   // Mientras se edita, la esquina queda grande para verla.
   const shownFocus = editingArt ? "games" : focus;
 
-  return <div ref={stage} className="ga-juke" data-genre={colours} data-dial-art={dial ? true : undefined} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": sizesOf(shownFocus, steady).hub } as CSSProperties}>
+  return <div ref={stage} className="ga-juke" data-genre={colours} data-dial-art={dial ? (dial.full ? "full" : "drawn") : undefined} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": sizesOf(shownFocus, steady).hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
     <div className="ga-juke-shade" />
     {/* La imagen del género otra vez, enorme y borrosa, detrás del dial de juegos: es su fondo donde no hay cartas. */}

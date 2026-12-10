@@ -905,8 +905,8 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 
 /* ── La rocola: dos diales en gajos; cada género trae su color y su arte de fondo ── */
 .ga-juke { --ga-juke-accent: #cb8a56; --ga-juke-deep: #100c0a; --ga-juke-ink: #f6f1ea; --ga-juke-shine: color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); background: var(--ga-juke-deep); color: var(--ga-juke-ink); outline: none; }
-.ga-juke[data-genre="moba"] { --ga-juke-accent: #cf5263; --ga-juke-deep: #14070d; }
-.ga-juke[data-genre="sci_fi"] { --ga-juke-accent: #5586cc; --ga-juke-deep: #060b18; }
+.ga-juke[data-genre="moba"] { --ga-juke-accent: #e0405a; --ga-juke-deep: #160509; }
+.ga-juke[data-genre="sci_fi"] { --ga-juke-accent: #5b7cfa; --ga-juke-deep: #050a1e; }
 .ga-juke[data-genre="shooter"] { --ga-juke-accent: #4f8fd6; --ga-juke-deep: #06101c; }
 .ga-juke[data-genre="racing"] { --ga-juke-accent: #4a86d4; --ga-juke-deep: #060d1a; }
 .ga-juke[data-genre="rpg"] { --ga-juke-accent: #9a76c4; --ga-juke-deep: #120b1f; }
@@ -925,6 +925,16 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke[data-genre="roguelike"] { --ga-juke-accent: #9467d6; --ga-juke-deep: #0f0820; }
 .ga-juke[data-genre="open_world"] { --ga-juke-accent: #46a8cc; --ga-juke-deep: #05121a; }
 .ga-juke[data-genre="visual_novel"] { --ga-juke-accent: #cf6d93; --ga-juke-deep: #160a10; }
+.ga-juke[data-genre="fantasy"] { --ga-juke-accent: #34c98a; --ga-juke-deep: #04140d; }
+.ga-juke[data-genre="casual"] { --ga-juke-accent: #6fc4e8; --ga-juke-deep: #05131c; }
+.ga-juke[data-genre="arcade"] { --ga-juke-accent: #ee8426; --ga-juke-deep: #160b03; }
+.ga-juke[data-genre="stealth"] { --ga-juke-accent: #8a9bb8; --ga-juke-deep: #0a0e17; }
+.ga-juke[data-genre="other"] { --ga-juke-accent: #aab2c4; --ga-juke-deep: #0b0e15; }
+.ga-juke[data-genre="turn_based_strategy"] { --ga-juke-accent: #2fbfaf; --ga-juke-deep: #031413; }
+.ga-juke[data-genre="real_time_strategy"] { --ga-juke-accent: #94c93a; --ga-juke-deep: #0b1303; }
+.ga-juke[data-genre="tactical"] { --ga-juke-accent: #9aa850; --ga-juke-deep: #0e1006; }
+.ga-juke[data-genre="card_and_board"] { --ga-juke-accent: #c0426e; --ga-juke-deep: #17050d; }
+.ga-juke[data-genre="hack_and_slash"] { --ga-juke-accent: #e85a38; --ga-juke-deep: #170704; }
 .ga-juke-shade { background: linear-gradient(0deg, color-mix(in srgb, var(--ga-juke-deep) 92%, #000), transparent 20%), linear-gradient(color-mix(in srgb, var(--ga-juke-deep) 70%, transparent), transparent 34%), radial-gradient(75% 90% at 0% 100%, color-mix(in srgb, var(--ga-juke-deep) 85%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, var(--ga-juke-deep) 65%, transparent), transparent 30%); }
 /* Acabado satinado (como la foto de referencia de Seba): vidrio ahumado, color hondo en el medio y un filo fino que brilla. */
 .ga-juke-glass-0, .ga-juke-glass-3 { stop-color: color-mix(in srgb, var(--ga-juke-deep) 88%, #8b93a6); }
