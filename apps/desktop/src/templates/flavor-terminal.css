@@ -904,25 +904,36 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-prop-button[data-tone="danger"] { border-color: var(--ga-danger); color: var(--ga-danger); }
 
 /* ── La rocola: dos diales en gajos; cada género trae su color y su arte de fondo ── */
-.ga-juke { --ga-juke-accent: #ff9a3c; --ga-juke-deep: #100c0a; --ga-juke-ink: #f6f1ea; background: var(--ga-juke-deep); color: var(--ga-juke-ink); outline: none; }
-.ga-juke[data-genre="moba"] { --ga-juke-accent: #ff4d5e; --ga-juke-deep: #14070d; }
-.ga-juke[data-genre="sci_fi"] { --ga-juke-accent: #3d8bff; --ga-juke-deep: #060b18; }
-.ga-juke[data-genre="shooter"] { --ga-juke-accent: #ff3b42; --ga-juke-deep: #12090b; }
-.ga-juke[data-genre="racing"] { --ga-juke-accent: #ff7a1a; --ga-juke-deep: #0a0c14; }
-.ga-juke[data-genre="rpg"] { --ga-juke-accent: #b46cff; --ga-juke-deep: #120b1f; }
-.ga-juke[data-genre="action"] { --ga-juke-accent: #ffa022; --ga-juke-deep: #150c06; }
-.ga-juke[data-genre="adventure"] { --ga-juke-accent: #3fd18c; --ga-juke-deep: #07130f; }
-.ga-juke[data-genre="strategy"] { --ga-juke-accent: #e0b04a; --ga-juke-deep: #14100a; }
-.ga-juke[data-genre="simulation"] { --ga-juke-accent: #35c6f4; --ga-juke-deep: #07111a; }
-.ga-juke[data-genre="puzzle"] { --ga-juke-accent: #7f8cff; --ga-juke-deep: #0c0c1e; }
-.ga-juke[data-genre="horror"] { --ga-juke-accent: #d12c4a; --ga-juke-deep: #0c0708; }
-.ga-juke[data-genre="sports"] { --ga-juke-accent: #6fd93a; --ga-juke-deep: #08130a; }
+.ga-juke { --ga-juke-accent: #cb8a56; --ga-juke-deep: #100c0a; --ga-juke-ink: #f6f1ea; --ga-juke-shine: color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); background: var(--ga-juke-deep); color: var(--ga-juke-ink); outline: none; }
+.ga-juke[data-genre="moba"] { --ga-juke-accent: #cf5263; --ga-juke-deep: #14070d; }
+.ga-juke[data-genre="sci_fi"] { --ga-juke-accent: #5586cc; --ga-juke-deep: #060b18; }
+.ga-juke[data-genre="shooter"] { --ga-juke-accent: #cc454d; --ga-juke-deep: #12090b; }
+.ga-juke[data-genre="racing"] { --ga-juke-accent: #cf7a48; --ga-juke-deep: #0a0c14; }
+.ga-juke[data-genre="rpg"] { --ga-juke-accent: #9a76c4; --ga-juke-deep: #120b1f; }
+.ga-juke[data-genre="action"] { --ga-juke-accent: #cb8a4a; --ga-juke-deep: #150c06; }
+.ga-juke[data-genre="adventure"] { --ga-juke-accent: #52a283; --ga-juke-deep: #07130f; }
+.ga-juke[data-genre="strategy"] { --ga-juke-accent: #bd9c62; --ga-juke-deep: #14100a; }
+.ga-juke[data-genre="simulation"] { --ga-juke-accent: #4d9cba; --ga-juke-deep: #07111a; }
+.ga-juke[data-genre="puzzle"] { --ga-juke-accent: #8289c2; --ga-juke-deep: #0c0c1e; }
+.ga-juke[data-genre="horror"] { --ga-juke-accent: #ab4357; --ga-juke-deep: #0c0708; }
+.ga-juke[data-genre="sports"] { --ga-juke-accent: #74a35a; --ga-juke-deep: #08130a; }
 .ga-juke-shade { background: linear-gradient(color-mix(in srgb, var(--ga-juke-deep) 70%, transparent), transparent 34%), radial-gradient(75% 90% at 0% 100%, color-mix(in srgb, var(--ga-juke-deep) 85%, transparent), transparent 70%), linear-gradient(270deg, color-mix(in srgb, var(--ga-juke-deep) 80%, transparent), transparent 48%), linear-gradient(135deg, color-mix(in srgb, var(--ga-juke-deep) 65%, transparent), transparent 30%); }
+/* Acabado satinado (como la foto de referencia de Seba): vidrio ahumado, color hondo en el medio y un filo fino que brilla. */
+.ga-juke-glass-0, .ga-juke-glass-3 { stop-color: color-mix(in srgb, var(--ga-juke-deep) 88%, #8b93a6); }
+.ga-juke-glass-1 { stop-color: color-mix(in srgb, var(--ga-juke-deep) 80%, #8b93a6); }
+.ga-juke-glass-2 { stop-color: color-mix(in srgb, var(--ga-juke-deep) 66%, #aab2c4); }
+.ga-juke-on-0, .ga-juke-on-3 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 88%, #fff); }
+.ga-juke-on-1 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 42%, var(--ga-juke-deep)); }
+.ga-juke-on-2 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 68%, var(--ga-juke-deep)); }
+.ga-juke-rim-0, .ga-juke-rim-5 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 35%, var(--ga-juke-deep)); }
+.ga-juke-rim-1, .ga-juke-rim-3 { stop-color: var(--ga-juke-accent); }
+.ga-juke-rim-2 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 35%, #fff); }
+.ga-juke-rim-4 { stop-color: color-mix(in srgb, var(--ga-juke-accent) 55%, var(--ga-juke-deep)); }
 .ga-juke-track { fill: none; stroke: color-mix(in srgb, var(--ga-juke-deep) 80%, transparent); }
 .ga-juke-track[data-dial="genres"] { stroke: color-mix(in srgb, var(--ga-juke-deep) 82%, #3a3d48); }
-.ga-juke-wedge { fill: color-mix(in srgb, var(--ga-juke-deep) 72%, #3a3d48); stroke: rgb(255 255 255 / .14); stroke-width: .2; }
-.ga-juke-slot:hover .ga-juke-wedge { fill: color-mix(in srgb, var(--ga-juke-accent) 30%, var(--ga-juke-deep)); }
-.ga-juke-slot[data-on] .ga-juke-wedge { fill: color-mix(in srgb, var(--ga-juke-accent) 72%, var(--ga-juke-deep)); stroke: var(--ga-juke-accent); stroke-width: .6; filter: drop-shadow(0 0 1.6px var(--ga-juke-accent)); }
+.ga-juke-wedge { fill: var(--ga-juke-glass); stroke: rgb(255 255 255 / .13); stroke-width: .18; }
+.ga-juke-slot:hover .ga-juke-wedge { stroke: color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); stroke-width: .3; }
+.ga-juke-slot[data-on] .ga-juke-wedge { fill: var(--ga-juke-glass-on); stroke: color-mix(in srgb, var(--ga-juke-accent) 45%, #fff); stroke-width: .35; filter: drop-shadow(0 0 .5px var(--ga-juke-accent)) drop-shadow(0 0 2.4px color-mix(in srgb, var(--ga-juke-accent) 65%, transparent)); }
 .ga-juke-icon { fill: var(--ga-juke-ink); }
 .ga-juke-icon image { opacity: .75; }
 .ga-juke-slot[data-on] .ga-juke-icon image { opacity: 1; }
@@ -932,18 +943,21 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-veil { fill: rgb(0 0 0 / .18); }
 .ga-juke-title { fill: #fff; font: 700 3px var(--ga-nav-display-family); text-transform: uppercase; paint-order: stroke; stroke: rgb(0 0 0 / .7); stroke-width: .6px; }
 .ga-juke-slot > g > g image { filter: drop-shadow(0 .3px .5px rgb(0 0 0 / .7)); }
-.ga-juke-edge { fill: rgb(0 0 0 / .38); stroke: rgb(255 255 255 / .28); stroke-width: .3; transition: fill .3s; }
+.ga-juke-edge { fill: rgb(0 0 0 / .38); stroke: rgb(255 255 255 / .18); stroke-width: .22; transition: fill .3s; }
 .ga-juke-slot:hover .ga-juke-edge { fill: rgb(0 0 0 / .12); }
-.ga-juke-slot[data-on] .ga-juke-edge { fill: none; stroke: var(--ga-juke-accent); stroke-width: .8; filter: drop-shadow(0 0 2px var(--ga-juke-accent)); }
-.ga-juke-meter, .ga-juke-score { --ga-juke-level: #ff3b30; }
-.ga-juke-meter[data-level="mid"], .ga-juke-score[data-level="mid"] { --ga-juke-level: #ff9d0a; }
-.ga-juke-meter[data-level="high"], .ga-juke-score[data-level="high"] { --ga-juke-level: #1fe03a; }
-.ga-juke-cell { fill: color-mix(in srgb, var(--ga-juke-deep) 82%, #fff); stroke: rgb(0 0 0 / .6); stroke-width: .25; transition: fill .3s; }
-.ga-juke-cell[data-lit] { fill: var(--ga-juke-level); filter: drop-shadow(0 0 .9px var(--ga-juke-level)); }
-.ga-juke-score-plate { fill: var(--ga-juke-deep); stroke: var(--ga-juke-level); stroke-width: .4; filter: drop-shadow(0 0 1.2px var(--ga-juke-level)); }
-.ga-juke-score text { fill: var(--ga-juke-level); font: 700 3.4px var(--ga-nav-display-family); letter-spacing: .08em; }
+.ga-juke-slot[data-on] .ga-juke-edge { fill: none; stroke: color-mix(in srgb, var(--ga-juke-accent) 45%, #fff); stroke-width: .45; filter: drop-shadow(0 0 .7px var(--ga-juke-accent)) drop-shadow(0 0 2.6px color-mix(in srgb, var(--ga-juke-accent) 70%, transparent)); }
+.ga-juke-meter, .ga-juke-score { --ga-juke-level: #bf4a50; }
+.ga-juke-meter[data-level="mid"], .ga-juke-score[data-level="mid"] { --ga-juke-level: #c98a45; }
+.ga-juke-meter[data-level="high"], .ga-juke-score[data-level="high"] { --ga-juke-level: #48a96a; }
+.ga-juke-gem-0 { stop-color: color-mix(in srgb, var(--ga-juke-level) 55%, #000); }
+.ga-juke-gem-1 { stop-color: color-mix(in srgb, var(--ga-juke-level) 76%, #fff); }
+.ga-juke-gem-2 { stop-color: color-mix(in srgb, var(--ga-juke-level) 82%, #000); }
+.ga-juke-cell { fill: color-mix(in srgb, var(--ga-juke-deep) 86%, #fff); stroke: rgb(0 0 0 / .55); stroke-width: .22; transition: fill .3s; }
+.ga-juke-cell[data-lit] { fill: var(--ga-juke-cell-fill); stroke: color-mix(in srgb, var(--ga-juke-level) 60%, #fff); stroke-width: .1; filter: drop-shadow(0 0 .6px color-mix(in srgb, var(--ga-juke-level) 70%, transparent)); }
+.ga-juke-score-plate { fill: color-mix(in srgb, var(--ga-juke-deep) 88%, var(--ga-juke-level)); stroke: color-mix(in srgb, var(--ga-juke-level) 70%, #fff); stroke-width: .22; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--ga-juke-level) 65%, transparent)); }
+.ga-juke-score text { fill: color-mix(in srgb, var(--ga-juke-level) 35%, #fff); font: 700 3.4px var(--ga-nav-display-family); letter-spacing: .08em; }
 .ga-juke-pop img { filter: drop-shadow(0 8px 14px #000); }
-.ga-juke-hub { background: var(--ga-juke-deep); border: solid var(--ga-juke-accent); border-width: 3px 3px 0 0; box-shadow: 0 0 34px color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); }
+.ga-juke-hub { background: var(--ga-juke-deep); border: solid color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); border-width: 1px 1px 0 0; box-shadow: 0 0 6px var(--ga-juke-accent), 0 0 30px color-mix(in srgb, var(--ga-juke-accent) 38%, transparent), inset 0 0 26px color-mix(in srgb, var(--ga-juke-accent) 34%, transparent); }
 /* El fondo vivo de cada personaje: su luz de base y los dos colores de sus partículas. */
 .ga-juke-hub[data-art] { --ga-juke-fx-a: var(--ga-juke-accent); --ga-juke-fx-b: var(--ga-juke-ink); background: radial-gradient(circle at 36% 42%, color-mix(in srgb, var(--ga-juke-accent) 60%, var(--ga-juke-deep)), var(--ga-juke-deep) 80%); }
 .ga-juke-hub[data-art="sports"] { --ga-juke-fx-a: #4fc3ff; --ga-juke-fx-b: #ff9a2b; background: radial-gradient(circle at 36% 42%, #2f7fc4, #12345c 46%, #06101f 92%); }
@@ -966,13 +980,13 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-text { font-size: max(13px, calc(var(--ga-juke-u) * 1.85)); line-height: 1.45; border-left: 3px solid var(--ga-juke-accent); padding: 4px 0 4px 24px; text-shadow: 0 0 6px #000, 0 2px 10px #000; }
 .ga-juke-video { mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(transparent, #000 24%); mask-composite: intersect; }
 .ga-juke-sound { background: color-mix(in srgb, var(--ga-juke-deep) 70%, transparent); }
-.ga-juke-shot { border: 1px solid color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); border-radius: 10px; background: #000; box-shadow: 0 14px 30px rgb(0 0 0 / .7); }
-.ga-juke-shot:hover, .ga-juke-shot[aria-pressed="true"] { border-color: var(--ga-juke-accent); box-shadow: 0 18px 38px rgb(0 0 0 / .8), 0 0 24px color-mix(in srgb, var(--ga-juke-accent) 70%, transparent); }
-.ga-juke-molding { fill: none; stroke: color-mix(in srgb, var(--ga-juke-accent) 24%, var(--ga-juke-deep)); }
-.ga-juke-molding-line { fill: none; stroke: var(--ga-juke-accent); }
-.ga-juke-molding-seg { fill: none; stroke: var(--ga-juke-accent); stroke-dasharray: 17 3 2 1.2 2 9 27 2 5 14; filter: drop-shadow(0 0 .8px var(--ga-juke-accent)); }
-.ga-juke-facts li { border: 1px solid color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--ga-juke-deep) 82%, transparent); box-shadow: 0 4px 12px rgb(0 0 0 / .45); }
-.ga-juke-facts svg { color: var(--ga-juke-accent); }
+.ga-juke-shot { border: 1px solid rgb(255 255 255 / .18); border-radius: 10px; background: #000; box-shadow: 0 14px 30px rgb(0 0 0 / .7); }
+.ga-juke-shot:hover, .ga-juke-shot[aria-pressed="true"] { border-color: color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); box-shadow: 0 18px 38px rgb(0 0 0 / .8), 0 0 18px color-mix(in srgb, var(--ga-juke-accent) 45%, transparent); }
+.ga-juke-molding { fill: none; stroke: color-mix(in srgb, var(--ga-juke-deep) 90%, #8b93a6); }
+.ga-juke-molding-line { fill: none; stroke: var(--ga-juke-rim); filter: drop-shadow(0 0 .7px var(--ga-juke-accent)); }
+.ga-juke-molding-seg { fill: none; stroke: var(--ga-juke-rim); stroke-width: .5px; stroke-dasharray: 17 3 2 1.2 2 9 27 2 5 14; filter: drop-shadow(0 0 1.1px color-mix(in srgb, var(--ga-juke-accent) 80%, transparent)); }
+.ga-juke-facts li { border: 1px solid rgb(255 255 255 / .16); border-radius: 999px; background: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / .02) 45%, rgb(0 0 0 / .18)), color-mix(in srgb, var(--ga-juke-deep) 76%, transparent); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 4px 12px rgb(0 0 0 / .45); }
+.ga-juke-facts svg { color: var(--ga-juke-shine); }
 .ga-juke-facts b { font-weight: 600; font-size: max(12px, calc(var(--ga-juke-u) * 1.55)); white-space: nowrap; }
 .ga-juke-effect { padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ga-juke-deep) 78%, transparent); opacity: .75; }
 .ga-juke-effect:hover, .ga-juke-effect:focus-within { opacity: 1; }
@@ -994,10 +1008,10 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke[data-effect="wipe"] .ga-juke-back[data-ready] { animation: ga-juke-wipe .75s cubic-bezier(.3, .7, .2, 1) both; }
 /* Al pasar a otro juego, la imagen se va enseguida, con cualquier efecto. */
 .ga-juke[data-effect] .ga-juke-back[data-leaving][data-ready] { animation: ga-juke-leave .35s ease-out both; }
-/* Jugar: un botón redondo y bien saturado, con su propio aspecto (no el de los botones de la aplicación). Lo demás, chico y apagado. */
-.ga-juke button.ga-juke-go { border: 3px solid #d9ffd0 !important; border-radius: 50% !important; background: radial-gradient(circle at 50% 28%, #5dff4a, #12d81f 48%, #008f12) !important; color: #fff !important; font: 800 max(13px, calc(var(--ga-juke-u) * 2.1))/1 var(--ga-nav-display-family); text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 1px 3px rgb(0 40 0 / .8); box-shadow: 0 0 0 5px rgb(0 60 8 / .75), 0 0 30px 6px rgb(40 255 50 / .65), 0 10px 22px rgb(0 0 0 / .6) !important; }
+/* Jugar: un botón redondo con su propio aspecto, verde hondo y satinado. Lo demás, chico y de vidrio. */
+.ga-juke button.ga-juke-go { border: 1px solid rgb(188 238 205 / .7) !important; border-radius: 50% !important; background: radial-gradient(110% 70% at 50% 0%, rgb(255 255 255 / .26), transparent 62%), linear-gradient(168deg, #4c9f6d, #256f47 50%, #10442b) !important; color: #fff !important; font: 800 max(13px, calc(var(--ga-juke-u) * 2.1))/1 var(--ga-nav-display-family); text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 1px 3px rgb(0 30 12 / .8); box-shadow: inset 0 1px 1px rgb(255 255 255 / .45), inset 0 -10px 18px rgb(0 0 0 / .32), 0 0 0 4px rgb(8 22 14 / .72), 0 0 22px 3px rgb(74 190 120 / .36), 0 10px 22px rgb(0 0 0 / .6) !important; }
 .ga-juke button.ga-juke-go svg { filter: drop-shadow(0 1px 3px rgb(0 40 0 / .8)); }
-.ga-juke button.ga-juke-more { border: 2px solid color-mix(in srgb, var(--ga-juke-ink) 45%, transparent) !important; border-radius: 50% !important; background: var(--ga-juke-deep) !important; color: var(--ga-juke-ink) !important; box-shadow: 0 6px 16px rgb(0 0 0 / .55) !important; opacity: .9; }
+.ga-juke button.ga-juke-more { border: 1px solid rgb(255 255 255 / .28) !important; border-radius: 50% !important; background: linear-gradient(168deg, rgb(255 255 255 / .14), rgb(255 255 255 / .02) 50%, rgb(0 0 0 / .2)), var(--ga-juke-deep) !important; color: var(--ga-juke-ink) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 6px 16px rgb(0 0 0 / .55) !important; opacity: .94; }
 .ga-juke button.ga-juke-more:hover, .ga-juke button.ga-juke-more:focus-visible { border-color: var(--ga-juke-accent) !important; opacity: 1; }
 .ga-juke .ga-juke-art-button.ga-cube { border: 1px solid var(--ga-juke-accent) !important; border-radius: 50% !important; background: var(--ga-juke-deep) !important; color: var(--ga-juke-ink) !important; opacity: .92; }
 .ga-juke .ga-juke-art-button.ga-cube:hover, .ga-juke .ga-juke-art-button.ga-cube:focus-visible, .ga-juke .ga-juke-art-button.ga-cube[aria-pressed="true"] { opacity: 1; }

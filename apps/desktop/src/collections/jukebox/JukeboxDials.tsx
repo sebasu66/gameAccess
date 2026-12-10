@@ -80,8 +80,21 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
   /** Lo que mide el arco de un gajo: un nombre más largo se aprieta para entrar. */
   const room = LABEL * genreHalf * 2 * Math.PI / 180 - 1.2;
 
-  return <svg className="ga-juke-dials" viewBox={`0 ${-DIAL} ${DIAL} ${DIAL}`}>
+  // Los degradés del dial. El aspecto (sus colores) lo pone el sabor; acá solo se dice por dónde corren.
+  const paints = { "--ga-juke-glass": `url("#${id}-glass")`, "--ga-juke-glass-on": `url("#${id}-on")`, "--ga-juke-rim": `url("#${id}-rim")` } as CSSProperties;
+  const around = { gradientUnits: "userSpaceOnUse", cx: 0, cy: 0 } as const;
+
+  return <svg className="ga-juke-dials" viewBox={`0 ${-DIAL} ${DIAL} ${DIAL}`} style={paints}>
     <defs>
+      <radialGradient id={`${id}-glass`} {...around} r={DIAL}>
+        {[.39, .5, .63, .66].map((at, index) => <stop key={at} offset={at} className={`ga-juke-glass-${index}`} />)}
+      </radialGradient>
+      <radialGradient id={`${id}-on`} {...around} r={DIAL}>
+        {[.39, .45, .56, .63].map((at, index) => <stop key={at} offset={at} className={`ga-juke-on-${index}`} />)}
+      </radialGradient>
+      <linearGradient id={`${id}-rim`} gradientUnits="userSpaceOnUse" x1={0} y1={-DIAL} x2={DIAL} y2={0}>
+        {[0, .22, .42, .66, .84, 1].map((at, index) => <stop key={at} offset={at} className={`ga-juke-rim-${index}`} />)}
+      </linearGradient>
       <clipPath id={`${id}-game`}><path className="ga-juke-morph" d={gameShape} style={shape(gameShape)} /></clipPath>
       <clipPath id={`${id}-lifted`}><path className="ga-juke-morph" d={liftedShape} style={shape(liftedShape)} /></clipPath>
       <path id={`${id}-label`} d={`M ${labelEnd(-genreHalf)} A ${LABEL} ${LABEL} 0 0 1 ${labelEnd(genreHalf)}`} />
@@ -96,7 +109,11 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
         <circle className="ga-juke-molding-seg" r={MOLDING.to + .35} strokeWidth={.9} />
       </g>
       {/* El puntaje del elegido: celdas encendidas según cuánto tiene, rojas, naranjas o verdes, y el número. */}
-      <g className="ga-juke-meter" data-level={score ? levelOf(score) : undefined} aria-hidden="true">
+      <g className="ga-juke-meter" data-level={score ? levelOf(score) : undefined} aria-hidden="true" style={{ "--ga-juke-cell-fill": `url("#${id}-cell")` } as CSSProperties}>
+        {/* Adentro del medidor, para que tome el color del puntaje. */}
+        <radialGradient id={`${id}-cell`} {...around} r={METER.to}>
+          {[METER.from / METER.to, (METER.from + (METER.to - METER.from) * .68) / METER.to, 1].map((at, index) => <stop key={index} offset={at} className={`ga-juke-gem-${index}`} />)}
+        </radialGradient>
         {Array.from({ length: METER.cells }, (_, index) => <path key={index} className="ga-juke-cell" data-lit={index < Math.round((score ?? 0) / 100 * METER.cells) || undefined} d={cellShape(index)} style={{ transitionDelay: `${index * 18}ms` }} />)}
       </g>
       <g key={current.id} className="ga-juke-spin">
