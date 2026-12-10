@@ -9,11 +9,11 @@ const figure = (name: string) => files[`../../assets/arco/mini-${name}.webp`];
 
 interface Known { mini: string; short: string; focus: number; color: number; /** Ya mira a la izquierda. */ left?: boolean }
 const KNOWN: Record<number, Known> = {
-  1245620: { mini: "elden", short: "Elden Ring", focus: .5, color: 1 },
+  1245620: { mini: "elden", short: "Elden Ring", focus: .5, color: 1, left: true },
   1086940: { mini: "bg3", short: "Baldur's Gate 3", focus: .27, color: 2 },
   292030: { mini: "witcher", short: "The Witcher 3", focus: .66, color: 3 },
   489830: { mini: "skyrim", short: "Skyrim", focus: .74, color: 4 },
-  374320: { mini: "souls", short: "Dark Souls III", focus: .64, color: 5 },
+  374320: { mini: "souls", short: "Dark Souls III", focus: .64, color: 5, left: true },
   435150: { mini: "divinity", short: "Divinity 2", focus: .7, color: 6, left: true },
   1096530: { mini: "solasta", short: "Solasta", focus: .55, color: 7 },
   1903340: { mini: "clair", short: "Clair Obscur", focus: .58, color: 8 },
