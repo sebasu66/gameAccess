@@ -1,24 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { CatalogGame } from "../../types";
 import JukeboxCubes from "./JukeboxCubes";
-import { findFocus, frame, type Picture } from "./jukeboxFraming";
+import { frame } from "./jukeboxFraming";
+import { backdropsOf, corsOf, describe, pictures } from "./jukeboxLoad";
 import { SETTLE_MS } from "./jukeboxMath";
 
-const picturesOf = (game: CatalogGame) => [
-  game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/library_hero.jpg` : undefined,
-  game.hero_image ?? undefined, game.header_image ?? undefined,
-].filter((source): source is string => Boolean(source));
+/** Con el fondo ya precargado no hay nada que esperar: alcanza con que el dial deje de girar. */
+const READY_MS = 450;
 
 /**
  * El fondo grande: la imagen del juego elegido —la que le puso el jugador, si le puso una—. Apenas se pasa a otro juego,
  * la imagen vieja se apaga en un fondo de espera del color del género: nunca queda un juego bajo el logo de otro. La
- * nueva se pide cuando el dial se queda quieto (la primera, enseguida) y entra con el efecto elegido. Cada imagen se
+ * nueva entra con el efecto elegido apenas el dial se queda quieto; si todavía no estaba precargada, espera un poco más. Cada imagen se
  * encuadra según dónde tiene su motivo, para que quede en la parte despejada de la pantalla.
  */
 export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: CatalogGame; pictureOf: (game: CatalogGame) => string | undefined; effect: string }) {
   const [loaded, setLoaded] = useState("");
   const [waved, setWaved] = useState("");
-  const [pictures, setPictures] = useState<Record<string, Picture>>({});
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const probe = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -36,30 +34,29 @@ export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: Cat
   const [failed, setFailed] = useState<readonly string[]>([]);
   useEffect(() => {
     if (game.id === shown.id) return;
-    const timer = setTimeout(() => setShown(game), SETTLE_MS);
+    const first = pictureOf(game) ?? backdropsOf(game)[0];
+    const timer = setTimeout(() => setShown(game), first && pictures.has(first) ? READY_MS : SETTLE_MS);
     return () => clearTimeout(timer);
   }, [game, shown.id]);
   const leaving = game.id !== shown.id;
   const own = pictureOf(shown);
-  const source = [...own ? [own] : [], ...picturesOf(shown)].find(item => !failed.includes(item));
+  const source = [...own ? [own] : [], ...backdropsOf(shown)].find(item => !failed.includes(item));
   const ready = Boolean(source) && loaded === source;
   const take = `${source} ${effect}`;
   const waving = ready && !leaving && effect === "cubes" && waved !== take;
-  const framing = source ? frame(pictures[source], stage.width, stage.height) : undefined;
-  // El círculo nace en el centro del dial: la esquina de abajo a la izquierda de la escena, vista desde la imagen.
-  const circle = { "--ga-juke-cx": `${-(framing?.left ?? 0)}px`, "--ga-juke-reach": `${Math.ceil(Math.hypot(stage.width, stage.height))}px` } as CSSProperties;
+  const framing = source ? frame(pictures.get(source), stage.width, stage.height) : undefined;
+  // El círculo nace en el centro del dial: la esquina de abajo a la izquierda de la rocola, que queda fuera de la
+  // ventana de la imagen, a su izquierda y debajo (collection-jukebox.css dice cuánto).
+  const circle = { "--ga-juke-cx": `calc(var(--ga-juke-left) * -1 - ${framing?.left ?? 0}px)`, "--ga-juke-reach": `${Math.ceil(Math.hypot(stage.width, stage.height) * 1.3)}px` } as CSSProperties;
   const arrived = async (image: HTMLImageElement, from: string) => {
-    const ratio = image.naturalWidth / image.naturalHeight || 16 / 9;
-    const focus = await findFocus(from);
-    setPictures(was => ({ ...was, [from]: { ratio, focus } }));
+    await describe(image, from);
     setLoaded(from);
   };
-  return <>
+  return <div className="ga-juke-window ga-juke-scene">
     <span ref={probe} className="ga-juke-probe" aria-hidden="true" />
     <span className="ga-juke-wait" aria-hidden="true" />
-    {source ? <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} src={source} alt="" draggable={false} style={{ ...framing, ...circle }}
+    {source ? <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ ...framing, ...circle }}
       onLoad={event => void arrived(event.currentTarget, source)} onError={() => setFailed(was => [...was, source])} /> : null}
     {source && waving ? <JukeboxCubes key={`wave ${take}`} source={source} style={framing} onDone={() => setWaved(take)} /> : null}
-    {ready && !leaving && framing && framing.left + framing.width < stage.width - 1 ? <span className="ga-juke-back-fade" aria-hidden="true" style={{ left: framing.left + framing.width }} /> : null}
-  </>;
+  </div>;
 }

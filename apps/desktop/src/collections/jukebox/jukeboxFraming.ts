@@ -1,7 +1,5 @@
-/** Dónde queda libre el fondo: arriba, entre el dial y las capturas, sobre el video. El motivo de la imagen va ahí. */
+/** Dónde queda libre el fondo: la ventana de la imagen, a la derecha del dial. El motivo de la imagen va ahí. */
 const SPOT = .6;
-/** La imagen puede correrse a la izquierda hasta dejar descubierto esto: lo tapan las capturas y el video. */
-const RIGHT_EDGE = .88;
 const SAMPLE = 96;
 
 export type Picture = { ratio: number; focus: number };
@@ -64,6 +62,6 @@ export function findFocus(source: string): Promise<number> {
 export function frame(picture: Picture | undefined, width: number, height: number) {
   if (!picture || !width || !height) return undefined;
   const wide = Math.max(width, height * picture.ratio);
-  const left = Math.min(0, Math.max(width * RIGHT_EDGE - wide, width * SPOT - wide * picture.focus));
+  const left = Math.min(0, Math.max(width - wide, width * SPOT - wide * picture.focus));
   return { left: Math.round(left), width: Math.round(wide), right: "auto" };
 }

@@ -20,6 +20,7 @@ import JukeboxDials, { GAME, SIZES } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
 import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
 import { heroOf } from "./jukeboxHeroes";
+import { usePreloadBackdrops } from "./jukeboxLoad";
 import { dialOffsets, wrap } from "./jukeboxMath";
 import { useGenreFocus } from "./useGenreFocus";
 import "./collection-jukebox.css";
@@ -69,6 +70,8 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const group = groups.length ? groups[wrap(genreTurn, groups.length)] : undefined;
   const turn = group ? turns[group.id] ?? 0 : 0;
   const game = group?.games[wrap(turn, group.games.length)];
+  // Los fondos de toda la colección, por detrás: primero los del género que se está mirando.
+  usePreloadBackdrops(useMemo(() => group ? [...group.games, ...groups.filter(item => item !== group).flatMap(item => item.games)] : [], [group, groups]));
   const nameOf = (id: string) => id === OTHER ? t("colJukeOther") : genreLabel(id);
   const { focus, use, hover, leave, release } = useGenreFocus();
   const spinGames = (by: number) => {

@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from "react";
+import { corsOf } from "./jukeboxLoad";
 
 const COLS = 20, ROWS = 12;
 /** Cuánto tarda la ola en llegar a la otra punta, y cuánto tarda cada cubito en asentarse. */
@@ -18,7 +19,7 @@ export default function JukeboxCubes({ source, style, onDone }: { source: string
   }, [source]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="ga-juke-cubes" style={style} aria-hidden="true">
     {TILES.map(({ index, col, row, delay }) => <span key={index} style={{ left: `${col / COLS * 100}%`, top: `${row / ROWS * 100}%`, width: `${100 / COLS}%`, height: `${100 / ROWS}%`, animationDelay: `${delay}ms` }}>
-      <img src={source} alt="" draggable={false} style={{ "--col": col, "--row": row } as CSSProperties} />
+      <img crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ "--col": col, "--row": row } as CSSProperties} />
     </span>)}
   </div>;
 }

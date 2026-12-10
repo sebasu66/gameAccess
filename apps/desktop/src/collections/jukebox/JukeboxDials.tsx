@@ -33,8 +33,8 @@ const MOLDING = { from: 75, to: 79 };
 const POINTER = 55;
 /** Lo mínimo entre dos pasos de la rueda: corto, para que girar se sienta inmediato. */
 const WHEEL_PAUSE = 60;
-/** El medidor del puntaje: las celdas que van dentro de la moldura y se llenan desde abajo. */
-const METER = { from: MOLDING.from + .45, to: MOLDING.to - .55, cells: 30, gap: .4 };
+/** El medidor del puntaje: aberturas chicas en el medio de la moldura, que se encienden desde abajo. */
+const METER = { from: MOLDING.from + 1.25, to: MOLDING.to - 1.45, cells: 40, gap: .55 };
 /** Dónde va el número: abajo, sobre las primeras celdas (que casi siempre están llenas), y derecho para leerlo. */
 const SCORE = { x: 76.6, y: -7.4, width: 11.5, height: 5.4 };
 const onCircle = (radius: number, degrees: number) => `${(radius * Math.cos(degrees * Math.PI / 180)).toFixed(3)} ${(-radius * Math.sin(degrees * Math.PI / 180)).toFixed(3)}`;
@@ -115,6 +115,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
         <radialGradient id={`${id}-cell`} {...around} r={METER.to}>
           {[METER.from / METER.to, (METER.from + (METER.to - METER.from) * .68) / METER.to, 1].map((at, index) => <stop key={index} offset={at} className={`ga-juke-gem-${index}`} />)}
         </radialGradient>
+        {score ? <path className="ga-juke-bloom" d={`M ${onCircle((METER.from + METER.to) / 2, 0)} A ${(METER.from + METER.to) / 2} ${(METER.from + METER.to) / 2} 0 0 0 ${onCircle((METER.from + METER.to) / 2, Math.round(score / 100 * METER.cells) * 90 / METER.cells)}`} /> : null}
         {Array.from({ length: METER.cells }, (_, index) => <path key={index} className="ga-juke-cell" data-lit={index < Math.round((score ?? 0) / 100 * METER.cells) || undefined} d={cellShape(index)} style={{ transitionDelay: `${index * 18}ms` }} />)}
       </g>
       <g key={current.id} className="ga-juke-spin">
