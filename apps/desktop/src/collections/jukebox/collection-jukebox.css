@@ -7,7 +7,9 @@
 .ga-juke { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
 .ga-juke-back, .ga-juke-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ga-juke-back { object-fit: cover; object-position: 50% 20%; }
-.ga-juke-back:not([data-old]):not([data-ready]) { opacity: 0; }
+.ga-juke-back:not([data-ready]) { opacity: 0; }
+/* Lo que se ve mientras llega la imagen de un juego. */
+.ga-juke-wait { position: absolute; inset: 0; pointer-events: none; }
 .ga-juke-probe { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
 /* Cuando la imagen se corre a la izquierda, su borde derecho se funde con el fondo. */
 .ga-juke-back-fade { position: absolute; top: 0; bottom: 0; width: calc(var(--ga-juke-u) * 18); transform: translateX(-100%); pointer-events: none; }
@@ -65,13 +67,15 @@
 .ga-juke-shot:nth-child(4) { animation-delay: .24s; }
 .ga-juke-shot:hover, .ga-juke-shot:focus-visible { transform: scale(1.35); z-index: 4; }
 
-/* Junto al dial: el botón redondo de jugar y, al lado, el de administrar. */
-.ga-juke-foot { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 85); bottom: calc(var(--ga-juke-u) * 3); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 2); }
+/* Junto al dial: el botón redondo de jugar y, al lado y apoyado en la misma base, el de administrar, de la mitad. */
+.ga-juke-foot { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 85); bottom: calc(var(--ga-juke-u) * 3); display: flex; align-items: flex-end; gap: calc(var(--ga-juke-u) * 2); }
 .ga-juke-go { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * .3); width: calc(var(--ga-juke-u) * 14); height: calc(var(--ga-juke-u) * 14); padding: 0; cursor: pointer; transition: scale .2s; }
 .ga-juke-go:hover, .ga-juke-go:focus-visible { scale: 1.08; }
 .ga-juke-go svg { width: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 5); }
 .ga-juke-note { margin: 0; }
-.ga-juke-manage { flex: none; }
+.ga-juke-more { display: flex; flex: none; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 7); height: calc(var(--ga-juke-u) * 7); padding: 0; cursor: pointer; transition: scale .2s; }
+.ga-juke-more:hover, .ga-juke-more:focus-visible { scale: 1.08; }
+.ga-juke-more svg { width: 60%; height: 60%; }
 /* Cada etiqueta calcula su lugar sobre el círculo (JukeboxSheet.tsx). */
 .ga-juke-facts { position: absolute; z-index: 4; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; animation: ga-juke-rise .4s both; }
 .ga-juke-facts li { position: absolute; left: calc(var(--ga-juke-u) * var(--ga-juke-x)); bottom: calc(var(--ga-juke-u) * var(--ga-juke-y)); display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * .6) calc(var(--ga-juke-u) * 1.3); }

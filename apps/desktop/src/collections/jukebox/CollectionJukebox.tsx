@@ -32,7 +32,7 @@ import "./collection-jukebox.css";
  * esquina de abajo, que crece cuando no se está eligiendo género y deja asomar a su personaje.
  */
 const OTHER = "other";
-const EFFECT_NAME = { fade: "colJukeEffectFade", cubes: "colJukeEffectCubes", paint: "colJukeEffectPaint", wipe: "colJukeEffectWipe" } as const;
+const EFFECT_NAME = { circle: "colJukeEffectCircle", fade: "colJukeEffectFade", cubes: "colJukeEffectCubes", paint: "colJukeEffectPaint", wipe: "colJukeEffectWipe" } as const;
 const backgrounds = import.meta.glob<string>("../../assets/rocola/esquina-*.webp", { eager: true, query: "?url", import: "default" });
 /** Los géneros que comparten arte con otro. */
 const SAME_ART: Record<string, string> = {

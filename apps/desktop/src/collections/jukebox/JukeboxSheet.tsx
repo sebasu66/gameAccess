@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { History, Info, Play, SlidersHorizontal, Tag, Users, Volume2, VolumeX } from "lucide-react";
+import { Ellipsis, History, Info, Play, Tag, Users, Volume2, VolumeX } from "lucide-react";
 import { loadDetails } from "../../api";
-import { GaButton, GaIconButton } from "../../components/ga/Buttons";
+import { GaIconButton } from "../../components/ga/Buttons";
 import { uiDemo } from "../../devDemo/uiDemo";
 import { useI18n } from "../../i18n";
 import { gameMatchesLibraryFeature } from "../../libraryCapabilities";
@@ -91,10 +91,11 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
   const entry = useLibraryEntry(game.app_id ?? undefined);
   const steamLast = game.app_id ? loadPlaytime()[game.app_id]?.last_played : 0;
   const since = ago(entry?.last_played || (steamLast ? new Date(steamLast * 1000).toISOString() : undefined), localeTag);
-  const modes = MODES.filter(([feature]) => gameMatchesLibraryFeature(game, feature)).map(([, label]) => t(label)).join(" · ");
+  const modes = MODES.filter(([feature]) => gameMatchesLibraryFeature(game, feature)).map(([, label]) => t(label));
   const facts = [
     { Icon: Tag, name: t("colJukeFactGenre"), value: genre },
-    modes ? { Icon: Users, name: t("colJukeFactPlayers"), value: modes } : null,
+    // Un modo por pastilla: juntos hacían una mucho más larga que las otras.
+    ...modes.map(value => ({ Icon: Users, name: t("colJukeFactPlayers"), value })),
     since ? { Icon: History, name: t("colJukeFactLast"), value: since } : null,
   ].filter(fact => fact !== null);
 
@@ -121,7 +122,7 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
 
     {/* Las etiquetas, una arriba de otra, acompañando la curva del dial de juegos. */}
     <ul className="ga-juke-facts">
-      {facts.map(({ Icon, name, value }, index) => <li key={name} title={name} style={onCurve(facts.length - 1 - index)}><Icon aria-label={name} /><b>{value}</b></li>)}
+      {facts.map(({ Icon, name, value }, index) => <li key={value} title={name} style={onCurve(facts.length - 1 - index)}><Icon aria-label={name} /><b>{value}</b></li>)}
     </ul>
 
     <div className="ga-juke-foot">
@@ -129,8 +130,9 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
         {owned ? <Play aria-hidden="true" fill="currentColor" /> : <Info aria-hidden="true" />}
         <span>{t(owned ? "flipPlay" : "colArchSheet")}</span>
       </button>
-      {owned ? <GaButton className="ga-juke-manage" icon={<SlidersHorizontal size={16} aria-hidden="true" />} onClick={() => entry ? manageGame(game.app_id, game.id) : services.details(game)}>{t(entry ? "flipManage" : "infoMenu")}</GaButton>
-        : <p className="ga-juke-note">{t("colNotOwned")}</p>}
+      {owned ? <button type="button" className="ga-juke-more" aria-label={t(entry ? "flipManage" : "infoMenu")} title={t(entry ? "flipManage" : "infoMenu")} onClick={() => entry ? manageGame(game.app_id, game.id) : services.details(game)}>
+        <Ellipsis aria-hidden="true" />
+      </button> : <p className="ga-juke-note">{t("colNotOwned")}</p>}
     </div>
   </>;
 }

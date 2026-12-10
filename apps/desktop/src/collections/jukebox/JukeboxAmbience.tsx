@@ -2,7 +2,10 @@ import { useEffect, useRef } from "react";
 
 type Kind = "confetti" | "speed" | "embers" | "magic" | "stars";
 /** Qué se mueve detrás de cada personaje. */
-const KIND: Record<string, Kind> = { sports: "confetti", racing: "speed", shooter: "embers", moba: "magic", sci_fi: "stars" };
+const KIND: Record<string, Kind> = {
+  sports: "confetti", racing: "speed", shooter: "embers", moba: "magic", sci_fi: "stars",
+  action: "embers", adventure: "confetti", horror: "embers", rpg: "magic", puzzle: "magic", simulation: "stars", strategy: "embers", other: "stars",
+};
 const SIDE = 480;
 const COUNT: Record<Kind, number> = { confetti: 70, speed: 38, embers: 70, magic: 55, stars: 90 };
 

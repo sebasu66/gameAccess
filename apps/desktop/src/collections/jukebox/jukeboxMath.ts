@@ -24,4 +24,4 @@ export function sector(from: number, to: number, half: number): string {
 }
 
 /** Cuánto hay que quedarse quieto en un juego para que empiece a cargar lo pesado (su fondo, las capturas, el video). */
-export const SETTLE_MS = 2000;
+export const SETTLE_MS = 1500;

@@ -1,5 +1,7 @@
-import { useId, useState, type CSSProperties, type WheelEvent } from "react";
+import { useEffect, useId, useState, type CSSProperties, type SyntheticEvent, type WheelEvent } from "react";
+import { usePortraitArtwork } from "../../GameArt";
 import { useI18n } from "../../i18n";
+import { isPortraitArtwork } from "../../libraryArtwork";
 import { genreIcon } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import { dialOffsets, sector, wrap } from "./jukeboxMath";
@@ -36,6 +38,9 @@ const POINTER = 55;
 const WHEEL_PAUSE = 60;
 
 const onCircle = (radius: number, degrees: number) => `${(radius * Math.cos(degrees * Math.PI / 180)).toFixed(3)} ${(-radius * Math.sin(degrees * Math.PI / 180)).toFixed(3)}`;
+/** La franja de medidas, de abajo (la horizontal) hacia arriba: se llena según el puntaje. */
+const METER = (MOLDING.from + MOLDING.to) / 2;
+const meterArc = `M ${METER} 0 A ${METER} ${METER} 0 0 0 0 ${-METER}`;
 const scoreArc = `M ${onCircle(SCORE.radius, SCORE.at + SCORE.half)} A ${SCORE.radius} ${SCORE.radius} 0 0 1 ${onCircle(SCORE.radius, SCORE.at - SCORE.half)}`;
 const steam = (appId: number, file: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
 const turnTo = (offset: number, step: number) => ({ "--ga-juke-angle": `${POINTER - offset * step}deg` }) as CSSProperties;
@@ -87,6 +92,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
       <circle className="ga-juke-track ga-juke-morph" data-dial="games" r={(size.game.from + size.game.to) / 2} style={ring(size.game)} />
       <g aria-hidden="true">
         <circle className="ga-juke-molding" r={(MOLDING.from + MOLDING.to) / 2} strokeWidth={MOLDING.to - MOLDING.from} />
+        <path className="ga-juke-meter" d={meterArc} pathLength={100} strokeWidth={MOLDING.to - MOLDING.from - .6} style={{ strokeDasharray: `${score ?? 0} 100` }} />
         <circle className="ga-juke-ticks" r={MOLDING.from + .7} strokeWidth={.9} />
         <circle className="ga-juke-molding-line" r={MOLDING.to - .15} strokeWidth={.3} />
         {/* Tramos más gruesos y desparejos: le dan el aire de pieza armada. */}
@@ -134,13 +140,35 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
   </svg>;
 }
 
-/** El arte de un gajo: la carta vertical —la del jugador, si puso una, o la de Steam—. Si no hay, la imagen apaisada con el logo encima. */
+/**
+ * El arte de un gajo: siempre una carta vertical. La del jugador, si puso una vertical; si no, la de Steam. Solo cuando
+ * el juego no tiene ninguna se usa una imagen apaisada, con el logo encima.
+ */
 function SliceArt({ game, own, half }: { game: CatalogGame; own?: string; half: number }) {
+  const card = usePortraitArtwork(game);
+  // El gajo dibuja en SVG, que no dice el tamaño de la imagen: se la carga aparte para saber si sirve.
+  useEffect(() => {
+    if (!card.source) return;
+    const probe = new Image();
+    probe.onload = () => card.onLoad({ currentTarget: probe } as unknown as SyntheticEvent<HTMLImageElement>);
+    probe.onerror = () => card.onError();
+    probe.src = card.source;
+    return () => { probe.onload = probe.onerror = null; };
+  }, [card.source]);
+  const [ownTall, setOwnTall] = useState("");
+  useEffect(() => {
+    if (!own) return;
+    const probe = new Image();
+    probe.onload = () => { if (isPortraitArtwork(probe.naturalWidth, probe.naturalHeight)) setOwnTall(own); };
+    probe.src = own;
+    return () => { probe.onload = null; };
+  }, [own]);
   const wide = game.app_id ? steam(game.app_id, "library_hero.jpg") : undefined;
-  const sources = [own, game.app_id ? steam(game.app_id, "library_600x900.jpg") : undefined, game.capsule_image ?? undefined, wide, game.header_image ?? undefined].filter((source): source is string => Boolean(source));
+  const others = [own, wide, game.header_image ?? undefined].filter((source): source is string => Boolean(source));
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [noLogo, setNoLogo] = useState(false);
-  const source = sources.find(item => !failed.includes(item));
+  const tall = own && ownTall === own ? own : card.loaded ? card.source ?? undefined : undefined;
+  const source = tall ?? (card.exhausted && !card.waiting ? others.find(item => !failed.includes(item)) : undefined);
   const radians = half * Math.PI / 180;
   const width = 2 * ART.to * Math.sin(radians);
   const inner = ART.from * Math.cos(radians);

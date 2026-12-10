@@ -72,6 +72,14 @@ export function useWideArtwork(game: WideGame, prefer: Array<string | null | und
   return useResolvingChain(appId, "wide", "wide", candidates);
 }
 
+/** The portrait chain of a game (never a landscape picture): what the grids resolved, Steam's paths, then the hashed path. */
+export function usePortraitArtwork(game: Pick<CatalogGame, "app_id" | "capsule_image">) {
+  const appId = game.app_id ?? null;
+  const [candidates] = useState(() => artworkChain(appId, "portrait",
+    [cachedLibraryCover(appId, "1x"), cachedLibraryCover(appId, "2x"), ...portraitCandidates(game, "1x"), game.capsule_image]));
+  return useResolvingChain(appId, "portrait", "1x", candidates, isPortraitArtwork);
+}
+
 /**
  * A small portrait thumbnail (a notice, an Activity entry): the image it was given, then what the grids resolved or
  * remembered for the game, then Steam's paths. When nothing loads it draws `fallback` (the notice's icon), never a
