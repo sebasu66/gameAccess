@@ -24,11 +24,11 @@ const KNOWN: Record<number, Known> = {
 const GENERIC = 4;
 export const ARCH_PAGE = 11;
 
-export interface ArchPiece { game: CatalogGame; figure: string; short: string; focus: number; color: number; mirror: boolean; near: boolean }
+export interface ArchPiece { game: CatalogGame; figure: string; short: string; focus: number; color: number; mirror: boolean; near: boolean; flag: "left" | "right" }
 
 /**
  * Las figuras de una página, en su orden de izquierda a derecha: los nombres largos van atrás (donde la franja es más
- * larga) y los cortos adelante, intercalados; las de la mitad derecha miran hacia el centro.
+ * larga) y los cortos adelante, intercalados; todas miran hacia el centro.
  */
 export function archPieces(games: readonly CatalogGame[]): ArchPiece[] {
   const found = games.map((game, index) => {
@@ -47,6 +47,8 @@ export function archPieces(games: readonly CatalogGame[]): ArchPiece[] {
   const half = Math.ceil(found.length / 2);
   return found.map((_, index) => {
     const { known, ...piece } = (index % 2 ? fore : rear)[Math.floor(index / 2)];
-    return { ...piece, near: (index % half) % 2 === 0, mirror: index > (found.length - 1) / 2 && !known?.left };
+    const right = index >= half;
+    // Todas miran al centro (se espeja la que mira para el otro lado) y su bandera sale hacia afuera, a su espalda.
+    return { ...piece, near: (index % half) % 2 === 0, mirror: right !== Boolean(known?.left), flag: right ? "right" as const : "left" as const };
   });
 }

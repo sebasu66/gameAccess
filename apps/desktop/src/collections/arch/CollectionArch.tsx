@@ -95,7 +95,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
         {pieces.map((piece, place) => {
           const spot = spots[place], on = place === index;
           const choose = () => setChosen(piece.game.id);
-          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-missing={services.owned(piece.game) ? undefined : true}
+          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-flag={piece.flag}data-missing={services.owned(piece.game) ? undefined : true}
             aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
             onPointerEnter={choose} onFocus={choose} onClick={choose}>
             {/* El mástil detrás de la figura, con la bandera de su nombre. */}

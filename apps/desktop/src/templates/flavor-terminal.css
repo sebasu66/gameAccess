@@ -865,6 +865,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-arch-banner::before { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c4, #a77d33 55%, #4a3417); }
 .ga-arch-key { background: linear-gradient(90deg, rgb(0 0 0 / .4), rgb(255 255 255 / .16) 22%, rgb(0 0 0 / .2) 48%, rgb(255 255 255 / .12) 72%, rgb(0 0 0 / .3)), var(--ga-arch-color);
   border-block: 2px solid #a77d33; clip-path: polygon(0 0, 100% 0, calc(100% - var(--ga-arch-u) * 1) 50%, 100% 100%, 0 100%); filter: brightness(.95); transition: filter .25s; }
+.ga-arch-figure[data-flag="left"] .ga-arch-key { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, calc(var(--ga-arch-u) * 1) 50%); }
 .ga-arch-figure[data-on] .ga-arch-key { filter: brightness(1.35) saturate(1.1); }
 .ga-arch-figure[data-missing] .ga-arch-key { filter: brightness(.75) saturate(.6); }
 .ga-arch-figure[data-missing][data-on] .ga-arch-key { filter: brightness(1.2) saturate(.9); }

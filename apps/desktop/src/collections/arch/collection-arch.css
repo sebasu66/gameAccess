@@ -58,12 +58,14 @@
 
 /* El tablero: dónde va cada figura lo pone el código (archLayout.ts). */
 .ga-arch-board { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--ga-arch-u) * 2); }
-/* El mástil, parado en la base detrás de la figura, y arriba su bandera: sale hacia la derecha, a la altura de la
-   cabeza, y es tan larga como el nombre. */
+/* El mástil, parado en la base detrás de la figura, y arriba su bandera: sale a su espalda (`data-flag`), a la altura
+   de la cabeza, y es tan larga como el nombre. */
 .ga-arch-banner { position: absolute; left: 70%; bottom: 8%; width: calc(var(--ga-arch-u) * .32); height: 103%; }
 .ga-arch-banner::before { content: ""; position: absolute; left: 50%; translate: -50% 0; bottom: 100%; width: calc(var(--ga-arch-u) * .75); height: calc(var(--ga-arch-u) * .75); }
 .ga-arch-key { position: absolute; left: 100%; top: calc(var(--ga-arch-u) * .25); display: flex; align-items: center; width: max-content; height: calc(var(--ga-arch-u) * 2.3); padding-inline: calc(var(--ga-arch-u) * 1) calc(var(--ga-arch-u) * 1.7); }
 .ga-arch-name { white-space: nowrap; }
+.ga-arch-figure[data-flag="left"] .ga-arch-banner { left: auto; right: 70%; }
+.ga-arch-figure[data-flag="left"] .ga-arch-key { left: auto; right: 100%; padding-inline: calc(var(--ga-arch-u) * 1.7) calc(var(--ga-arch-u) * 1); }
 .ga-arch-figure { position: absolute; translate: -50% 0; z-index: 2; pointer-events: auto; border: 0; background: none; padding: 0; cursor: pointer; display: flex; justify-content: center; }
 .ga-arch-figure[data-near] { z-index: 3; }
 .ga-arch-figure[data-on] { z-index: 4; }
