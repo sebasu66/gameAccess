@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { LayoutTemplate } from "lucide-react";
 import { GaButton } from "../../components/ga/Buttons";
+import { GaChoice } from "../../components/ga/Choice";
 import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
@@ -12,6 +13,7 @@ import JukeboxBackdrop from "./JukeboxBackdrop";
 import JukeboxCutout from "./JukeboxCutout";
 import JukeboxDials, { SIZES } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
+import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
 import { dialOffsets, wrap } from "./jukeboxMath";
 import { useGenreFocus } from "./useGenreFocus";
 import "./collection-jukebox.css";
@@ -24,7 +26,8 @@ import "./collection-jukebox.css";
  * esquina de abajo, que crece cuando no se está eligiendo género y deja asomar a su personaje.
  */
 const OTHER = "other";
-const backgrounds = import.meta.glob<string>("../../assets/rocola/fondo-*.webp", { eager: true, query: "?url", import: "default" });
+const EFFECT_NAME = { fade: "colJukeEffectFade", cubes: "colJukeEffectCubes", paint: "colJukeEffectPaint", wipe: "colJukeEffectWipe" } as const;
+const backgrounds = import.meta.glob<string>("../../assets/rocola/esquina-*.webp", { eager: true, query: "?url", import: "default" });
 /** Los géneros que comparten arte con otro. */
 const SAME_ART: Record<string, string> = {
   turn_based_strategy: "strategy", real_time_strategy: "strategy", tactical: "strategy", card_and_board: "strategy",
@@ -32,13 +35,14 @@ const SAME_ART: Record<string, string> = {
   sci_fi: "simulation", sandbox: "simulation", fantasy: "rpg", massively_multiplayer: "rpg", open_world: "adventure",
   platformer: "adventure", metroidvania: "adventure", point_and_click: "puzzle", visual_novel: "puzzle",
 };
-const sceneOf = (art: string) => backgrounds[`../../assets/rocola/fondo-${art}.webp`];
+const sceneOf = (art: string) => backgrounds[`../../assets/rocola/esquina-${art}.webp`];
 /** Qué arte le toca a un género: el suyo, el que comparte con otro, o el genérico. */
 const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return sceneOf(art) ? art : "other"; };
 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
   const cards = useGameCards();
+  const [effect, chooseEffect] = useJukeboxEffect();
 
   // Un grupo por género, los más grandes primero; lo que no tiene género va junto al final.
   const groups = useMemo(() => {
@@ -101,8 +105,8 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const art = artOf(group.id);
   const scene = sceneOf(art);
 
-  return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={focus} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[focus].hub } as CSSProperties}>
-    <JukeboxBackdrop game={game} pictureOf={pictureOf} />
+  return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={focus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[focus].hub } as CSSProperties}>
+    <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
     <div className="ga-juke-shade" />
     <JukeboxDials focus={focus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
@@ -112,6 +116,10 @@ export default function CollectionJukebox({ collection, games }: { collection: C
     <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>
 
     <JukeboxSheet key={game.id} game={game} genre={nameOf(group.id)} />
+    {/* Sus flechas son de la lista, no de los diales. */}
+    <div className="ga-juke-effect" onKeyDown={event => event.stopPropagation()}>
+      <GaChoice label={t("colJukeEffect")} value={effect} onChange={chooseEffect} options={EFFECTS.map(value => ({ value, label: t(EFFECT_NAME[value]) }))} />
+    </div>
     <CollectionGear collection={collection} part="games" className="ga-col-gear-corner" />
   </div>;
 }

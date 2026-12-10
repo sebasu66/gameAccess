@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { History, Info, Play, Star, Tag, Users, Volume2, VolumeX } from "lucide-react";
+import { History, Info, Play, SlidersHorizontal, Star, Tag, Users, Volume2, VolumeX } from "lucide-react";
 import { loadDetails } from "../../api";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
 import { uiDemo } from "../../devDemo/uiDemo";
 import { useI18n } from "../../i18n";
 import { gameMatchesLibraryFeature } from "../../libraryCapabilities";
 import { useLibraryEntry } from "../../libraryScan";
+import { manageGame } from "../../manageGame";
 import { ago } from "../../relativeTime";
 import { loadPlaytime } from "../../steamPlaytime";
 import { selectSteamTrailer, steamTrailerSource } from "../../steamTrailer";
@@ -111,15 +112,16 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
       </button>)}
     </div>
 
+    <ul className="ga-juke-facts">
+      {facts.map(({ Icon, name, value }) => <li key={name} title={name}><Icon aria-label={name} /><b>{value}</b></li>)}
+    </ul>
+
     <div className="ga-juke-foot">
-      <ul className="ga-juke-facts">
-        {facts.map(({ Icon, name, value }) => <li key={name}><Icon aria-hidden="true" /><span><small>{name}</small><b>{value}</b></span></li>)}
-      </ul>
       {owned ? null : <p className="ga-juke-note">{t("colNotOwned")}</p>}
       <div className="ga-actions">
         {owned ? <>
-          <GaButton size="tall" icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
-          <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Play size={22} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+          <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Play size={26} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+          <GaButton className="ga-juke-manage" icon={<SlidersHorizontal size={16} aria-hidden="true" />} onClick={() => entry ? manageGame(game.app_id, game.id) : services.details(game)}>{t(entry ? "flipManage" : "infoMenu")}</GaButton>
         </> : <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Info size={22} aria-hidden="true" />} onClick={() => services.details(game)}>{t("colArchSheet")}</GaButton>}
       </div>
     </div>

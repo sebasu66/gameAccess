@@ -925,7 +925,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-icon { fill: var(--ga-juke-ink); }
 .ga-juke-icon image { opacity: .75; }
 .ga-juke-slot[data-on] .ga-juke-icon image { opacity: 1; }
-.ga-juke[data-focus="genres"] .ga-juke-games { opacity: .55; }
+.ga-juke-label { font: 700 2.5px/1 var(--ga-nav-display-family); text-transform: uppercase; letter-spacing: .04em; fill: var(--ga-juke-ink); }
 .ga-juke-blank { fill: color-mix(in srgb, var(--ga-juke-deep) 70%, #444); }
 .ga-juke-veil { fill: rgb(0 0 0 / .18); }
 .ga-juke-title { fill: #fff; font: 700 3px var(--ga-nav-display-family); text-transform: uppercase; paint-order: stroke; stroke: rgb(0 0 0 / .7); stroke-width: .6px; }
@@ -935,7 +935,6 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-slot[data-on] .ga-juke-edge { fill: none; stroke: var(--ga-juke-accent); stroke-width: .8; filter: drop-shadow(0 0 2px var(--ga-juke-accent)); }
 .ga-juke-arc { fill: var(--ga-juke-ink); font: 600 2.2px var(--ga-nav-display-family); letter-spacing: .5em; text-transform: uppercase; }
 .ga-juke-pop img { filter: drop-shadow(0 8px 14px #000); }
-.ga-juke-pop::before { backdrop-filter: blur(5px) brightness(.75); mask-image: radial-gradient(100% 100% at 0% 100%, #000 62%, transparent 98%); }
 .ga-juke-hub { background: var(--ga-juke-deep); border: solid var(--ga-juke-accent); border-width: 3px 3px 0 0; box-shadow: 0 0 34px color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); }
 .ga-juke-genre-tag { font: 700 calc(var(--ga-juke-u) * 4)/1 var(--ga-nav-display-family); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 0 6px #000, 0 2px 12px #000; }
 /* El juego elegido se funde con el fondo: nada de recuadros, solo bordes que se desvanecen. */
@@ -946,9 +945,28 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-sound { background: color-mix(in srgb, var(--ga-juke-deep) 70%, transparent); }
 .ga-juke-shot { border: 1px solid color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); border-radius: 10px; background: #000; box-shadow: 0 14px 30px rgb(0 0 0 / .7); }
 .ga-juke-shot:hover, .ga-juke-shot[aria-pressed="true"] { border-color: var(--ga-juke-accent); box-shadow: 0 18px 38px rgb(0 0 0 / .8), 0 0 24px color-mix(in srgb, var(--ga-juke-accent) 70%, transparent); }
-.ga-juke-facts { text-shadow: 0 0 6px #000, 0 2px 8px #000; }
+.ga-juke-molding { fill: none; stroke: color-mix(in srgb, var(--ga-juke-accent) 24%, var(--ga-juke-deep)); }
+.ga-juke-molding-line { fill: none; stroke: var(--ga-juke-accent); }
+.ga-juke-molding-seg { fill: none; stroke: var(--ga-juke-accent); stroke-dasharray: 17 3 2 1.2 2 9 27 2 5 14; filter: drop-shadow(0 0 .8px var(--ga-juke-accent)); }
+.ga-juke-foot::before { background: var(--ga-juke-accent); }
+.ga-juke-foot::after { background: repeating-linear-gradient(115deg, transparent 0 14px, rgb(255 255 255 / .025) 14px 16px), linear-gradient(color-mix(in srgb, var(--ga-juke-accent) 26%, var(--ga-juke-deep)), var(--ga-juke-deep) 72%); }
+.ga-juke-foot { filter: drop-shadow(0 -4px 10px rgb(0 0 0 / .55)); }
+.ga-juke-facts li { border: 1px solid color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--ga-juke-deep) 82%, transparent); box-shadow: 0 4px 12px rgb(0 0 0 / .45); }
 .ga-juke-facts svg { color: var(--ga-juke-accent); }
-.ga-juke-facts small { font-size: max(10px, calc(var(--ga-juke-u) * 1.3)); opacity: .7; }
-.ga-juke-facts b { font-weight: 600; font-size: max(12px, calc(var(--ga-juke-u) * 1.6)); }
-.ga-juke .ga-juke-foot button.ga-juke-play { background: linear-gradient(180deg, var(--ga-juke-accent), color-mix(in srgb, var(--ga-juke-accent) 60%, #000)) !important; border-color: color-mix(in srgb, var(--ga-juke-accent) 60%, #fff) !important; color: #fff !important; box-shadow: 0 0 22px color-mix(in srgb, var(--ga-juke-accent) 65%, transparent); }
+.ga-juke-facts b { font-weight: 600; font-size: max(12px, calc(var(--ga-juke-u) * 1.55)); white-space: nowrap; }
+/* Jugar, grande y verde en cualquier género; lo demás, chico y apagado. */
+.ga-juke .ga-juke-foot button.ga-juke-play { background: linear-gradient(180deg, #46c95b, #1c8434) !important; border-color: #8cec9c !important; color: #fff !important; font-size: max(17px, calc(var(--ga-juke-u) * 2.8)); box-shadow: 0 0 22px rgb(70 201 91 / .55); }
+.ga-juke .ga-juke-foot button.ga-juke-manage { opacity: .68; font-size: max(12px, calc(var(--ga-juke-u) * 1.5)); }
+.ga-juke .ga-juke-foot button.ga-juke-manage:hover, .ga-juke .ga-juke-foot button.ga-juke-manage:focus-visible { opacity: 1; }
+.ga-juke-effect { padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ga-juke-deep) 78%, transparent); opacity: .75; }
+.ga-juke-effect:hover, .ga-juke-effect:focus-within { opacity: 1; }
+/* Cómo entra la imagen grande del juego: lo elige el jugador. */
+@keyframes ga-juke-paint { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+@keyframes ga-juke-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ga-juke-appear { from { opacity: 0; } }
+@keyframes ga-juke-cube { 0% { opacity: 0; transform: scale(.15) rotate(-35deg); filter: brightness(2.4); } 60% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 1; transform: scale(1.02); filter: none; } }
+.ga-juke-cubes > span { animation: ga-juke-cube .45s ease-out both; }
+.ga-juke[data-effect="fade"] .ga-juke-back[data-ready] { animation: ga-juke-appear .9s both; }
+.ga-juke[data-effect="paint"] .ga-juke-back[data-ready] { mask-image: linear-gradient(105deg, #000 36%, #0008 48%, transparent 60%); mask-size: 300% 100%; animation: ga-juke-paint 1.2s ease-out both; }
+.ga-juke[data-effect="wipe"] .ga-juke-back[data-ready] { animation: ga-juke-wipe .75s cubic-bezier(.3, .7, .2, 1) both; }
 .ga-juke-note { font-size: 13px; text-shadow: 0 0 6px #000; }
