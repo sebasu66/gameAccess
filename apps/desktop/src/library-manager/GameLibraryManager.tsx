@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
-import { AlertTriangle, AppWindow, Archive, ShieldAlert, ShieldCheck, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter as Funnel, FolderInput, Link2, Loader2, Pencil, RefreshCw, Trash2, Wand2, X } from "lucide-react";
+import { AlertTriangle, AppWindow, Archive, ShieldAlert, ShieldCheck, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter as Funnel, FolderInput, Link2, Loader2, Pencil, RefreshCw, Trash2, Users, Wand2, X } from "lucide-react";
 // The row actions use Phosphor's filled icons (lucide only draws lines); the weight comes from the IconContext below.
 import { ArrowClockwise, ArrowCounterClockwise, ArrowSquareIn, DotsThree, DownloadSimple, EyeSlash, GearSix, IdentificationCard, FolderOpen as PhFolderOpen, IconContext, LinkBreak, MagicWand, Play as PhPlay, Scroll, Trash } from "@phosphor-icons/react";
 import { translate, useI18n, type TranslationKey } from "../i18n";
@@ -389,8 +389,10 @@ function SortHeader({ id, label, title, sort, setSort, t, filtered, onFilter }: 
   );
 }
 
-export default function GameLibraryManager({ onClose, catalog = [], onInstall, onPlay, focusAppId, embedded = false, query = "", scrollRef, startImport = false, onImportStarted }: {
+export default function GameLibraryManager({ onClose, catalog = [], onInstall, onPlay, focusAppId, embedded = false, query = "", scrollRef, startImport = false, onImportStarted, onAccounts }: {
   onClose: () => void;
+  /** Abre las cuentas de Steam: va en el botonero, con las demás acciones. */
+  onAccounts?: () => void;
   /** Opened from the empty library's "Import": the import starts at once (after the parent's key, as its button). */
   startImport?: boolean; onImportStarted?: () => void; catalog?: CatalogGame[]; onInstall?: (game: CatalogGame) => void; onPlay?: (game: CatalogGame) => void | Promise<void>;
   /** Highlights this game's row and scrolls to it ("Manage" on the back of a library card). */
@@ -686,6 +688,7 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
             {verifying
               ? <GaButton icon={<X size={16} />} onClick={() => { stopVerify.current = true; }} title={c.verifyNote}>{c.verifyRunning(verifying.done, verifying.total, verifying.name)} · {c.verifyCancel}</GaButton>
               : <GaButton icon={<ShieldCheck size={16} />} disabled={busy} title={c.verifyNote} onClick={() => void verifyGames(games)}>{c.verifyAll} ({games.filter(canVerify).length})</GaButton>}
+            {onAccounts ? <GaButton icon={<Users size={16} aria-hidden="true" />} onClick={onAccounts}>{t("navAccounts")}</GaButton> : null}
           </div>
           <ActivityBoard scanning={scanning} working={busy} />
           </div>

@@ -16,7 +16,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { dur, gsap, motionOk, useGSAP } from "./motion/gsap";
 import { queueTransition, transitionsBusy } from "./motion/transitions";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react";
-import { Users, ArrowUpDown, ArrowUpToLine, FolderInput, LayoutGrid, Loader2, Pencil, Play, Search, Archive, Star, X, HardDrive } from "lucide-react";
+import { ArrowUpDown, ArrowUpToLine, FolderInput, LayoutGrid, Loader2, Pencil, Play, Search, Archive, Star, X, HardDrive } from "lucide-react";
 
 import { downloadManager } from "./downloadManager";
 import { gameStateManager } from "./GameStateManager";
@@ -678,7 +678,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
         <div className="ga-scroll-frame">
           <div ref={managerViewRef} className="ga-manager-view">
             <header className="ga-desk-head"><div><span className="ga-desk-eyebrow">{t("deskLibraryEyebrow")}</span><h2>{t(managerTab === "space" ? "navSpace" : "libraryManagerButton")}</h2></div></header>
-            {managerTab === "space" ? <ManagerSpace /> : <><div className="ga-actions"><GaButton icon={<Users size={16} aria-hidden="true" />} onClick={() => setAccountsOpen(true)}>{t("navAccounts")}</GaButton></div><GameLibraryManager embedded startImport={importOnOpen} onImportStarted={() => setImportOnOpen(false)} focusAppId={managerFocus} query={searchQuery} scrollRef={managerScrollRef} onClose={() => toggleManager(false)} catalog={props.allGames} onInstall={props.onInstall} onPlay={props.onPlay} />
+            {managerTab === "space" ? <ManagerSpace /> : <><GameLibraryManager embedded onAccounts={() => setAccountsOpen(true)} startImport={importOnOpen} onImportStarted={() => setImportOnOpen(false)} focusAppId={managerFocus} query={searchQuery} scrollRef={managerScrollRef} onClose={() => toggleManager(false)} catalog={props.allGames} onInstall={props.onInstall} onPlay={props.onPlay} />
               {accountsOpen ? <GaArticle title={t("navAccounts")} onClose={() => setAccountsOpen(false)}><AccountLibraries /></GaArticle> : null}</>}
           </div>
           {typeof window !== "undefined" && managerTab !== "space" ? <CircularScrollbar key="manager" targetRef={managerScrollRef} label={t("uiDesplazarJuegos")} /> : null}

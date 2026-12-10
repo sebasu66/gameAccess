@@ -37,8 +37,8 @@
 .lm-legend li span { color: #c9ced2; }
 .lm-legend li strong { font-weight: 700; }
 /* The actions as equal cells: four in a row when they fit, two by two when not; never one left alone and short. */
-.lm-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ga-space-1); min-width: 0; }
-.lm-actions > button { width: 100%; min-width: 0; }
+.lm-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ga-space-1); min-width: 0; }
+.lm-actions > button { width: 100%; min-width: 0; padding-inline: var(--ga-space-1); }
 /* At rest the board says nothing new (the Activity panel is beside it): it shows only while something runs. */
 .lm-activity:not(.is-busy) { display: none; }
 .lm-filters .lm-scan { margin-left: auto; padding: 0; }
@@ -341,7 +341,7 @@
 /* The top of the Manager in a narrow content column (Escena's centre keeps --ga-nav-content-min): it rearranges
    instead of overlapping: the actions, then the activity under them, in one column. */
 .lm-content { container: lm-content / inline-size; }
-@container lm-content (max-width: 860px) { .lm-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container lm-content (max-width: 860px) { .lm-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container lm-content (max-width: 640px) {
   .lm-top { grid-template-columns: minmax(0, 1fr); }
   .lm-activity { justify-self: start; }
