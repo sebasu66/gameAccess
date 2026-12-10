@@ -22,7 +22,8 @@ import "./collection-jukebox.css";
  * elegido; el género se ve en el color de todo, en su nombre y el arte del círculo de la esquina de abajo,, que crece cuando no se está eligiendo género.
  */
 const OTHER = "other";
-const backgrounds = import.meta.glob<string>("../../assets/rocola/fondo-*.webp", { eager: true, query: "?url", import: "default" });
+/** El personaje de cada género, recortado sin fondo. El de puzles es una silueta mínima en un paisaje: va la escena. */
+const pictures = import.meta.glob<string>("../../assets/rocola/{recorte-*,fondo-puzzle}.webp", { eager: true, query: "?url", import: "default" });
 /** Los géneros que comparten arte con otro. */
 const SAME_ART: Record<string, string> = {
   turn_based_strategy: "strategy", real_time_strategy: "strategy", tactical: "strategy", card_and_board: "strategy",
@@ -30,7 +31,11 @@ const SAME_ART: Record<string, string> = {
   sci_fi: "simulation", sandbox: "simulation", fantasy: "rpg", massively_multiplayer: "rpg", open_world: "adventure",
   platformer: "adventure", metroidvania: "adventure", point_and_click: "puzzle", visual_novel: "puzzle",
 };
-const artOf = (genre: string) => backgrounds[`../../assets/rocola/fondo-${SAME_ART[genre] ?? genre}.webp`] ?? backgrounds["../../assets/rocola/fondo-other.webp"];
+const artOf = (genre: string) => {
+  const art = SAME_ART[genre] ?? genre;
+  if (art === "puzzle") return { src: pictures["../../assets/rocola/fondo-puzzle.webp"], cut: false };
+  return { src: pictures[`../../assets/rocola/recorte-${art}.webp`] ?? pictures["../../assets/rocola/recorte-other.webp"], cut: true };
+};
 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
@@ -102,7 +107,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
     <JukeboxDials focus={focus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
 
-    <div className="ga-juke-hub" aria-hidden="true">{art ? <img key={art} src={art} alt="" draggable={false} /> : null}</div>
+    <div className="ga-juke-hub" aria-hidden="true">{art.src ? <img key={art.src} src={art.src} alt="" data-cut={art.cut || undefined} draggable={false} /> : null}</div>
     <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>
 
     <JukeboxSheet key={game.id} game={game} genre={nameOf(group.id)} />

@@ -18,6 +18,10 @@
 /* El círculo de la esquina, con el arte del género: crece cuando no se está eligiendo género. */
 .ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-hub img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 20%; animation: ga-juke-fade .35s both; }
+/* El personaje recortado se apoya en la base y llena el cuarto de círculo; lo que sobra a los lados queda afuera. */
+.ga-juke-hub img[data-cut] { position: absolute; left: 42%; bottom: 0; width: auto; max-width: none; height: 94%; translate: -50% 0; }
+/* En carreras la persona está en el borde derecho de la imagen: se corre y achica para que la curva no le corte la cabeza. */
+.ga-juke[data-genre="racing"] .ga-juke-hub img[data-cut] { left: 28%; height: 80%; }
 /* Lo que cambia de tamaño con el foco: gajos, anillos y símbolos. */
 .ga-juke-morph { transition: d .35s cubic-bezier(.2, .9, .25, 1), r .35s cubic-bezier(.2, .9, .25, 1), stroke-width .35s, transform .35s cubic-bezier(.2, .9, .25, 1), fill .3s; }
 .ga-juke-games { transition: opacity .3s; }
