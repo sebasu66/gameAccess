@@ -127,7 +127,8 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
   return <>
     <div className="ga-juke-about">
       {/* La descripción va en la esquina y el logo a su lado: ahí no queda apretado (Seba, 2026-12-10). */}
-      {text ? <p className="ga-juke-text">{text}</p> : null}
+      {/* Siempre está, aunque el texto todavía no haya llegado: así el logo aparece ya en su lugar. */}
+      <p className="ga-juke-text" data-empty={!text || undefined}>{text}</p>
       <h3 className="ga-juke-logo"><RaceLogo appId={game.app_id} name={game.name} /></h3>
     </div>
 
@@ -144,10 +145,11 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
     </div> : null}
 
     <div className="ga-juke-collage">
-      {shots.map((url, index) => <button key={url} type="button" className="ga-juke-shot" aria-pressed={chosen === url} aria-label={t("colJukeShot", { n: index + 1 })}
+      {/* Cada miniatura tiene su lugar desde que se sabe cuántas son: las que llegan no corren a las otras. */}
+      {media.shots.map((url, index) => shots.includes(url) ? <button key={url} type="button" className="ga-juke-shot" aria-pressed={chosen === url} aria-label={t("colJukeShot", { n: index + 1 })}
         onClick={() => { stop(); setChosen(was => was === url ? null : url); }}>
         <img src={url} alt="" draggable={false} />
-      </button>)}
+      </button> : <span key={url} className="ga-juke-shot-gap" aria-hidden="true" />)}
     </div>
 
     {/* Las etiquetas, una arriba de otra, acompañando la curva del dial de juegos. */}

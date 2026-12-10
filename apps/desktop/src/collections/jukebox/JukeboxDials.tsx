@@ -5,6 +5,7 @@ import { useI18n } from "../../i18n";
 import { isPortraitArtwork } from "../../libraryArtwork";
 import { genreIcon } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
+import { JukeboxMeter, JukeboxScore, MOLDING } from "./JukeboxMeter";
 import { dialOffsets, sector, wrap } from "./jukeboxMath";
 
 /**
@@ -27,22 +28,10 @@ const GENRE = { step: 15, reach: 3, first: -2 };
 const LABEL = SIZES.genres.genre.to - 5;
 /** El cuarto que se ve muestra unos tres lugares a cada lado del elegido; los demás esperan fuera de la pantalla. */
 export const GAME = { step: 18, reach: 6 };
-/** La moldura pegada al borde del dial, con el medidor adentro, que sigue abajo como el panel de «Jugar». El elegido pasa por encima. */
-const MOLDING = { from: 75, to: 79 };
 /** Dónde queda el elegido: arriba y un poco a la derecha, apuntando a la ficha. */
 const POINTER = 55;
 /** Lo mínimo entre dos pasos de la rueda: corto, para que girar se sienta inmediato. */
 const WHEEL_PAUSE = 60;
-/** El medidor del puntaje: aberturas chicas en el medio de la moldura, que se encienden desde abajo. */
-const METER = { from: MOLDING.from + 1.25, to: MOLDING.to - 1.45, cells: 40, gap: .55 };
-/** Dónde va el número: abajo, sobre las primeras celdas (que casi siempre están llenas), y derecho para leerlo. */
-const SCORE = { x: 76.6, y: -7.4, width: 11.5, height: 5.4 };
-const onCircle = (radius: number, degrees: number) => `${(radius * Math.cos(degrees * Math.PI / 180)).toFixed(3)} ${(-radius * Math.sin(degrees * Math.PI / 180)).toFixed(3)}`;
-const cellShape = (index: number) => {
-  const step = 90 / METER.cells, from = index * step + METER.gap, to = (index + 1) * step - METER.gap;
-  return `M ${onCircle(METER.from, from)} L ${onCircle(METER.to, from)} A ${METER.to} ${METER.to} 0 0 0 ${onCircle(METER.to, to)} L ${onCircle(METER.from, to)} A ${METER.from} ${METER.from} 0 0 1 ${onCircle(METER.from, from)} Z`;
-};
-const levelOf = (score: number) => score >= 80 ? "high" : score >= 50 ? "mid" : "low";
 const steam = (appId: number, file: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
 const turnTo = (offset: number, step: number) => ({ "--ga-juke-angle": `${POINTER - offset * step}deg` }) as CSSProperties;
 
@@ -109,15 +98,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
         {/* Tramos más gruesos y desparejos: le dan el aire de pieza armada. */}
         <circle className="ga-juke-molding-seg" r={MOLDING.to + .35} strokeWidth={.9} />
       </g>
-      {/* El puntaje del elegido: celdas encendidas según cuánto tiene, rojas, naranjas o verdes, y el número. */}
-      <g className="ga-juke-meter" data-level={score ? levelOf(score) : undefined} aria-hidden="true" style={{ "--ga-juke-cell-fill": `url("#${id}-cell")` } as CSSProperties}>
-        {/* Adentro del medidor, para que tome el color del puntaje. */}
-        <radialGradient id={`${id}-cell`} {...around} r={METER.to}>
-          {[METER.from / METER.to, (METER.from + (METER.to - METER.from) * .68) / METER.to, 1].map((at, index) => <stop key={index} offset={at} className={`ga-juke-gem-${index}`} />)}
-        </radialGradient>
-        {score ? <path className="ga-juke-bloom" d={`M ${onCircle((METER.from + METER.to) / 2, 0)} A ${(METER.from + METER.to) / 2} ${(METER.from + METER.to) / 2} 0 0 0 ${onCircle((METER.from + METER.to) / 2, Math.round(score / 100 * METER.cells) * 90 / METER.cells)}`} /> : null}
-        {Array.from({ length: METER.cells }, (_, index) => <path key={index} className="ga-juke-cell" data-lit={index < Math.round((score ?? 0) / 100 * METER.cells) || undefined} d={cellShape(index)} style={{ transitionDelay: `${index * 18}ms` }} />)}
-      </g>
+      <JukeboxMeter score={score} />
       <g key={current.id} className="ga-juke-spin">
         {dialOffsets(games.length, GAME.reach, true).map(offset => {
           const game = games[wrap(gameTurn + offset, games.length)];
@@ -131,10 +112,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
           </g>;
         })}
       </g>
-      {score ? <g className="ga-juke-score" data-level={levelOf(score)} role="img" aria-label={`${t("colJukeFactScore")}: ${score}%`} transform={`translate(${SCORE.x} ${SCORE.y})`}>
-        <rect className="ga-juke-score-plate" x={-SCORE.width / 2} y={-SCORE.height / 2} width={SCORE.width} height={SCORE.height} rx={SCORE.height / 2} />
-        <text textAnchor="middle" dominantBaseline="central">★ {score}%</text>
-      </g> : null}
+      <JukeboxScore score={score} label={t("colJukeFactScore")} />
     </g>
 
     <g role="listbox" aria-label={t("colJukeGenres")} onWheel={wheel(onGenre)} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>

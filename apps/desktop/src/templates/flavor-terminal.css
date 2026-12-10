@@ -953,12 +953,13 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-gem-1 { stop-color: color-mix(in srgb, var(--ga-juke-level) 55%, #fff); }
 .ga-juke-gem-2 { stop-color: var(--ga-juke-level); }
 /* Las luces del puntaje: aberturas chicas hundidas en el marco, por las que se ve la luz. Sin borde; el resplandor es suave. */
-.ga-juke-cell { fill: rgb(0 0 0 / .55); stroke: rgb(255 255 255 / .07); stroke-width: .08; transition: fill .3s; }
-.ga-juke-cell[data-lit] { fill: var(--ga-juke-cell-fill); stroke: none; filter: drop-shadow(0 0 .45px var(--ga-juke-level)) drop-shadow(0 0 1.3px color-mix(in srgb, var(--ga-juke-level) 55%, transparent)); }
+.ga-juke-cell { fill: rgb(0 0 0 / .55); stroke: rgb(255 255 255 / .07); stroke-width: .08; }
+.ga-juke-light { fill: var(--ga-juke-cell-fill); }
+.ga-juke-lights { filter: drop-shadow(0 0 .4px var(--ga-juke-level)) drop-shadow(0 0 1.2px color-mix(in srgb, var(--ga-juke-level) 55%, transparent)); }
 /* El líquido de adentro: la luz que se escapa por todo el tramo lleno. */
 .ga-juke-bloom { fill: none; stroke: var(--ga-juke-level); stroke-width: 2.2; opacity: .24; filter: blur(.55px); }
 .ga-juke-score-plate { fill: color-mix(in srgb, var(--ga-juke-deep) 88%, var(--ga-juke-level)); stroke: color-mix(in srgb, var(--ga-juke-level) 70%, #fff); stroke-width: .22; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--ga-juke-level) 65%, transparent)); }
-.ga-juke-score text { fill: color-mix(in srgb, var(--ga-juke-level) 35%, #fff); font: 700 3.4px var(--ga-nav-display-family); letter-spacing: .08em; }
+.ga-juke-score text { fill: color-mix(in srgb, var(--ga-juke-level) 35%, #fff); font: 700 2.35px var(--ga-nav-display-family); }
 .ga-juke-pop img { filter: drop-shadow(0 8px 14px #000); }
 .ga-juke-hub { background: var(--ga-juke-deep); border: solid color-mix(in srgb, var(--ga-juke-accent) 55%, #fff); border-width: 1px 1px 0 0; box-shadow: 0 0 6px var(--ga-juke-accent), 0 0 30px color-mix(in srgb, var(--ga-juke-accent) 38%, transparent), inset 0 0 26px color-mix(in srgb, var(--ga-juke-accent) 34%, transparent); }
 /* El fondo vivo de cada personaje: su luz de base y los dos colores de sus partículas. */
