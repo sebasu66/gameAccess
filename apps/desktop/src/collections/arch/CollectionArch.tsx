@@ -67,7 +67,9 @@ export default function CollectionArch({ collection, games }: { collection: Coll
   </div>;
 
   // La imagen del elegido, con su punto de interés al centro de la visión y sin huecos a los costados.
-  const artWidth = 30 * u, drawn = 21.2 * .86 * u * HERO_RATIO;
+  // `cqh` es una centésima del alto del plano (la escena más su margen del parallax): las medidas de la hoja.
+  const cqh = size.height * 1.06 / 100;
+  const artWidth = 44 * cqh, drawn = 36 * cqh * HERO_RATIO;
   const shift = current ? Math.min(0, Math.max(artWidth - drawn, artWidth / 2 - current.focus * drawn)) : 0;
   const hero = current?.game.app_id ? steamHero(current.game.app_id) : undefined;
   const owned = current ? services.owned(current.game) : true;

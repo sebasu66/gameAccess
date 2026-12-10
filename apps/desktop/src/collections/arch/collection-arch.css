@@ -26,14 +26,18 @@
 .ga-arch-embers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ga-arch-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 
-/* La visión: el juego elegido, en el cielo que se ve a través del arco, sin tocar las columnas. */
-.ga-arch-vision { position: absolute; left: 50%; translate: -50% 0; top: 7%; width: calc(var(--ga-arch-u) * 40); height: calc(var(--ga-arch-u) * 21.2); }
-.ga-arch-art { position: absolute; inset: 0 calc(var(--ga-arch-u) * 5) 14% calc(var(--ga-arch-u) * 5); background-size: auto 100%; background-repeat: no-repeat; }
-.ga-arch-card { position: absolute; left: calc(var(--ga-arch-u) * 1.1); right: 0; bottom: calc(var(--ga-arch-u) * -3.6); display: grid; justify-items: center; gap: calc(var(--ga-arch-u) * .5); text-align: center; }
+/*
+ * La visión: el juego elegido, en el cielo que se ve a través del arco. Como el arco, se mide con el alto de la escena:
+ * su hueco empieza a 14cqh, mide unos 40cqh de ancho y su centro está apenas a la derecha del medio.
+ */
+.ga-arch-plane[data-depth="vision"], .ga-arch-plane[data-depth="card"] { container-type: size; }
+.ga-arch-vision { position: absolute; left: calc(50% + .9cqh); translate: -50% 0; top: 11cqh; width: 44cqh; height: 44cqh; }
+.ga-arch-art { position: absolute; inset: 0 0 auto; height: 36cqh; background-size: auto 100%; background-repeat: no-repeat; }
+.ga-arch-card { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: calc(var(--ga-arch-u) * .5); text-align: center; }
 .ga-arch-card .ga-actions { pointer-events: auto; justify-content: center; }
 .ga-arch-logo { margin: 0; }
-.ga-arch-logo img { position: static !important; height: calc(var(--ga-arch-u) * 5); max-width: calc(var(--ga-arch-u) * 19); object-fit: contain; }
-.ga-arch-text { max-width: calc(var(--ga-arch-u) * 21.5); text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.ga-arch-logo img { position: static !important; height: calc(var(--ga-arch-u) * 5); max-width: min(calc(var(--ga-arch-u) * 19), 34cqh); object-fit: contain; }
+.ga-arch-text { max-width: min(calc(var(--ga-arch-u) * 21.5), 35cqh); text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 
 .ga-arch-title { position: absolute; left: 50%; translate: -50% 0; top: 4%; margin: 0; white-space: nowrap; }
 .ga-arch-title-logo { position: static !important; width: calc(var(--ga-arch-u) * 13); }
