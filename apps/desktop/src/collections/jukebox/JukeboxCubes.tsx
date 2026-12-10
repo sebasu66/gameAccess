@@ -11,12 +11,12 @@ const TILES = Array.from({ length: COLS * ROWS }, (_, index) => {
 });
 
 /** La imagen del juego armándose en cubitos, en una ola circular que nace detrás del dial. */
-export default function JukeboxCubes({ source, onDone }: { source: string; onDone: () => void }) {
+export default function JukeboxCubes({ source, style, onDone }: { source: string; style?: CSSProperties; onDone: () => void }) {
   useEffect(() => {
     const timer = setTimeout(onDone, WAVE + CUBE);
     return () => clearTimeout(timer);
   }, [source]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="ga-juke-cubes" aria-hidden="true">
+  return <div className="ga-juke-cubes" style={style} aria-hidden="true">
     {TILES.map(({ index, col, row, delay }) => <span key={index} style={{ left: `${col / COLS * 100}%`, top: `${row / ROWS * 100}%`, width: `${100 / COLS}%`, height: `${100 / ROWS}%`, animationDelay: `${delay}ms` }}>
       <img src={source} alt="" draggable={false} style={{ "--col": col, "--row": row } as CSSProperties} />
     </span>)}

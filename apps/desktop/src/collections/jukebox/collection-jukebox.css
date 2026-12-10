@@ -8,6 +8,9 @@
 .ga-juke-back, .ga-juke-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ga-juke-back { object-fit: cover; object-position: 50% 20%; }
 .ga-juke-back:not([data-old]):not([data-ready]) { opacity: 0; }
+.ga-juke-probe { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+/* Cuando la imagen se corre a la izquierda, su borde derecho se funde con el fondo. */
+.ga-juke-edge { position: absolute; top: 0; bottom: 0; width: calc(var(--ga-juke-u) * 18); transform: translateX(-100%); pointer-events: none; }
 /* La ola de cubitos: ocupa lo mismo que el fondo, y cada ventanita muestra su pedazo. */
 .ga-juke-cubes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ga-juke-cubes > span { position: absolute; overflow: hidden; }
@@ -47,34 +50,34 @@
 .ga-juke-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: left center; }
 .ga-juke-text { width: calc(var(--ga-juke-u) * 38); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* La columna de la derecha: el video, grande, en la esquina, y debajo las capturas, más chicas y sin taparse. */
-.ga-juke-video { position: absolute; z-index: 3; top: 0; right: 0; width: min(calc(var(--ga-juke-u) * 96), 52%); height: calc(var(--ga-juke-u) * 54); animation: ga-juke-slide .5s both; }
+/* El video, grande, en la esquina de abajo a la derecha. Las capturas, una arriba de la otra contra el borde derecho,
+   sin caja propia: el arte del juego queda despejado. */
+.ga-juke-video { position: absolute; z-index: 3; right: 0; bottom: 0; width: min(calc(var(--ga-juke-u) * 70), 40%); aspect-ratio: 16 / 9; animation: ga-juke-slide .5s both; }
 .ga-juke-video > video, .ga-juke-video > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: ga-juke-fade .5s both; }
-.ga-juke-sound { position: absolute; right: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 7); z-index: 1; }
-.ga-juke-collage { position: absolute; z-index: 3; right: calc(var(--ga-juke-u) * 2); top: calc(var(--ga-juke-u) * 56); width: calc(var(--ga-juke-u) * 40); height: calc(var(--ga-juke-u) * 42); pointer-events: none; }
-.ga-juke-shot { position: absolute; padding: 0; overflow: hidden; cursor: pointer; pointer-events: auto; transition: transform .25s, filter .25s; animation: ga-juke-slide .5s both; }
+.ga-juke-sound { position: absolute; right: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 2); z-index: 1; }
+.ga-juke-collage { position: absolute; z-index: 3; right: calc(var(--ga-juke-u) * 1.5); top: calc(var(--ga-juke-u) * 2); width: calc(var(--ga-juke-u) * 22); display: flex; flex-direction: column; gap: calc(var(--ga-juke-u) * 1.2); pointer-events: none; }
+.ga-juke-shot { flex: none; width: 100%; height: calc(var(--ga-juke-u) * 12.4); padding: 0; overflow: hidden; cursor: pointer; pointer-events: auto; transform-origin: right center; transition: transform .25s, filter .25s; animation: ga-juke-slide .5s both; }
 .ga-juke-shot img { width: 100%; height: 100%; object-fit: cover; }
-.ga-juke-shot:nth-child(1) { left: 0; top: 0; width: 55%; height: 46%; transform: rotate(-1.2deg); }
-.ga-juke-shot:nth-child(2) { right: 0; top: 4%; width: 40%; height: 40%; transform: rotate(1deg); animation-delay: .08s; }
-.ga-juke-shot:nth-child(3) { left: 4%; top: 52%; width: 40%; height: 42%; transform: rotate(.8deg); animation-delay: .16s; }
-.ga-juke-shot:nth-child(4) { right: 0; top: 50%; width: 51%; height: 47%; transform: rotate(-.8deg); animation-delay: .24s; }
-.ga-juke-shot:hover, .ga-juke-shot:focus-visible { transform: rotate(0deg) scale(1.12); z-index: 4; }
+.ga-juke-shot:nth-child(2) { animation-delay: .08s; }
+.ga-juke-shot:nth-child(3) { animation-delay: .16s; }
+.ga-juke-shot:nth-child(4) { animation-delay: .24s; }
+.ga-juke-shot:hover, .ga-juke-shot:focus-visible { transform: scale(1.35); z-index: 4; }
 
-/* Abajo al centro, el panel que sale de la moldura del dial: solo los botones. Su punta izquierda queda por debajo del
-   dial, así las dos piezas se ven como una sola. */
-.ga-juke-foot { position: absolute; z-index: 1; left: calc(var(--ga-juke-u) * 66); right: calc(var(--ga-juke-u) * 44); bottom: 0; height: calc(var(--ga-juke-u) * 13); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * .6); padding: calc(var(--ga-juke-u) * 1.6) calc(var(--ga-juke-u) * 4) 0 calc(var(--ga-juke-u) * 15); }
-/* La silueta: un escalón bajo junto al dial, una rampa y la punta de la derecha cortada en diagonal. */
-.ga-juke-foot::before, .ga-juke-foot::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 calc(var(--ga-juke-u) * 3.2), calc(var(--ga-juke-u) * 18) calc(var(--ga-juke-u) * 3.2), calc(var(--ga-juke-u) * 21.2) 0, calc(100% - var(--ga-juke-u) * 12) 0, calc(100% - var(--ga-juke-u) * 10) calc(var(--ga-juke-u) * 1.6), calc(100% - var(--ga-juke-u) * 5) calc(var(--ga-juke-u) * 1.6), 100% calc(var(--ga-juke-u) * 5.5), 100% 100%, 0 100%); }
+/* Abajo, saliendo de la moldura del dial, una pieza del tamaño de los botones y nada más. Su punta izquierda queda
+   por debajo del dial, así las dos se ven como una sola. */
+.ga-juke-foot { position: absolute; z-index: 1; left: calc(var(--ga-juke-u) * 73); bottom: 0; width: max-content; display: flex; flex-direction: column; align-items: center; gap: calc(var(--ga-juke-u) * .6); padding: calc(var(--ga-juke-u) * 1.2) calc(var(--ga-juke-u) * 2.2) calc(var(--ga-juke-u) * .8) calc(var(--ga-juke-u) * 8); }
+/* La silueta: un escalón junto al dial y la punta de la derecha cortada en diagonal. */
+.ga-juke-foot::before, .ga-juke-foot::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 calc(var(--ga-juke-u) * 1.2), calc(var(--ga-juke-u) * 9) calc(var(--ga-juke-u) * 1.2), calc(var(--ga-juke-u) * 10.2) 0, calc(100% - var(--ga-juke-u) * 3) 0, 100% calc(var(--ga-juke-u) * 3), 100% 100%, 0 100%); }
 .ga-juke-foot::after { top: 3px; }
 .ga-juke-note { margin: 0; }
-.ga-juke-foot .ga-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * 1.5); width: 100%; }
-.ga-juke-play { flex: 0 1 calc(var(--ga-juke-u) * 34); justify-content: center; }
+.ga-juke-foot .ga-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * 1); width: 100%; }
+.ga-juke-play { flex: none; min-width: calc(var(--ga-juke-u) * 15); justify-content: center; }
 .ga-juke-manage { flex: none; }
 /* Los datos del juego flotan como etiquetas sobre el panel. */
-.ga-juke-facts { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 80); right: calc(var(--ga-juke-u) * 44); bottom: calc(var(--ga-juke-u) * 14.5); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--ga-juke-u) * 1); margin: 0; padding: 0; list-style: none; pointer-events: none; animation: ga-juke-rise .4s both; }
+.ga-juke-facts { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 77); right: 32%; bottom: calc(var(--ga-juke-u) * 9.5); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: calc(var(--ga-juke-u) * 1); margin: 0; padding: 0; list-style: none; pointer-events: none; animation: ga-juke-rise .4s both; }
 .ga-juke-facts li { display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * .6) calc(var(--ga-juke-u) * 1.3); }
 .ga-juke-facts svg { flex: none; width: calc(var(--ga-juke-u) * 2); height: calc(var(--ga-juke-u) * 2); }
-.ga-juke-effect { position: absolute; z-index: 5; top: calc(var(--ga-juke-u) * 1.5); right: calc(var(--ga-juke-u) * 9); }
+.ga-juke-effect { position: absolute; z-index: 5; top: calc(var(--ga-juke-u) * 1.5); right: calc(var(--ga-juke-u) * 27); }
 .ga-juke .ga-col-gear-corner { z-index: 5; }
 
 @keyframes ga-juke-fade { from { opacity: 0; } }

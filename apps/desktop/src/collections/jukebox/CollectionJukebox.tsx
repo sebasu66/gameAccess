@@ -5,6 +5,8 @@ import { GaChoice } from "../../components/ga/Choice";
 import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
+import { useHiveSound } from "../../library-hive/hive";
+import { hiveKey, setHiveSoundOn } from "../../library-hive/hiveSound";
 import { genreLabel, primaryGenre } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
@@ -43,6 +45,9 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const { t } = useI18n();
   const cards = useGameCards();
   const [effect, chooseEffect] = useJukeboxEffect();
+  // Cada paso de un dial suena como una tecla de la colmena, y se apaga con el mismo ajuste.
+  const sound = useHiveSound();
+  useEffect(() => { setHiveSoundOn(sound); }, [sound]);
 
   // Un grupo por género, los más grandes primero; lo que no tiene género va junto al final.
   const groups = useMemo(() => {
@@ -64,9 +69,15 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const { focus, use, hover, leave, release } = useGenreFocus();
   const spinGames = (by: number) => {
     release();
-    if (group && by) setTurns(was => ({ ...was, [group.id]: (was[group.id] ?? 0) + by }));
+    if (!group || !by) return;
+    hiveKey(turn + by, 0);
+    setTurns(was => ({ ...was, [group.id]: (was[group.id] ?? 0) + by }));
   };
-  const spinGenres = (by: number) => { use(); setGenreTurn(was => was + by); };
+  const spinGenres = (by: number) => {
+    use();
+    if (by) hiveKey(0, genreTurn + by);
+    setGenreTurn(was => was + by);
+  };
   const keys = (event: KeyboardEvent) => {
     const moves: Record<string, () => void> = { ArrowRight: () => spinGames(1), ArrowLeft: () => spinGames(-1), ArrowDown: () => spinGenres(1), ArrowUp: () => spinGenres(-1) };
     const move = moves[event.key];

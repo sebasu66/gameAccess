@@ -120,9 +120,9 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
       {owned ? null : <p className="ga-juke-note">{t("colNotOwned")}</p>}
       <div className="ga-actions">
         {owned ? <>
-          <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Play size={26} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+          <GaButton variant="primary" className="ga-juke-play" icon={<Play size={20} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
           <GaButton className="ga-juke-manage" icon={<SlidersHorizontal size={16} aria-hidden="true" />} onClick={() => entry ? manageGame(game.app_id, game.id) : services.details(game)}>{t(entry ? "flipManage" : "infoMenu")}</GaButton>
-        </> : <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Info size={22} aria-hidden="true" />} onClick={() => services.details(game)}>{t("colArchSheet")}</GaButton>}
+        </> : <GaButton variant="primary" className="ga-juke-play" icon={<Info size={20} aria-hidden="true" />} onClick={() => services.details(game)}>{t("colArchSheet")}</GaButton>}
       </div>
     </div>
   </>;
