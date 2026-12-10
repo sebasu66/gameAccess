@@ -17,3 +17,6 @@ export function sector(from: number, to: number, half: number): string {
   const at = (radius: number, degrees: number) => `${(radius * Math.cos(degrees * Math.PI / 180)).toFixed(3)} ${(radius * Math.sin(degrees * Math.PI / 180)).toFixed(3)}`;
   return `M ${at(from, -half)} L ${at(to, -half)} A ${to} ${to} 0 0 1 ${at(to, half)} L ${at(from, half)} A ${from} ${from} 0 0 0 ${at(from, -half)} Z`;
 }
+
+/** Cuánto hay que quedarse quieto en un juego para que empiece a cargar lo pesado (su fondo, las capturas, el video). */
+export const SETTLE_MS = 2000;

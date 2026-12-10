@@ -6,7 +6,7 @@
 .library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-juke) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-juke { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
 .ga-juke-back, .ga-juke-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ga-juke-back { object-fit: cover; object-position: 40% 30%; animation: ga-juke-fade .35s both; }
+.ga-juke-back { object-fit: cover; object-position: 50% 20%; animation: ga-juke-fade .6s both; }
 /* Los diales: un cuadrado en la esquina de abajo a la izquierda, con el centro en esa esquina. */
 .ga-juke-dials { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 83); height: calc(var(--ga-juke-u) * 83); overflow: visible; pointer-events: none; }
 .ga-juke-track, .ga-juke-slot { pointer-events: auto; }
@@ -15,14 +15,19 @@
 .ga-juke-upright { transform-origin: 0 0; transform: rotate(var(--ga-juke-angle)); transition: transform .22s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-spin { transform-origin: 0 0; animation: ga-juke-spin-in .3s cubic-bezier(.2, .9, .25, 1) both; }
 
-/* El centro: el símbolo y el nombre del género elegido. */
-.ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 31); height: calc(var(--ga-juke-u) * 31); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 0 0 calc(var(--ga-juke-u) * 3) calc(var(--ga-juke-u) * 4); border-radius: 0 100% 0 0; pointer-events: none; }
-.ga-juke-hub img { width: calc(var(--ga-juke-u) * 11); height: calc(var(--ga-juke-u) * 11); margin-bottom: calc(var(--ga-juke-u) * 1.5); animation: ga-juke-fade .5s both; }
-.ga-juke-hub b { max-width: calc(var(--ga-juke-u) * 25); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* El círculo de la esquina, con el arte del género: crece cuando no se está eligiendo género. */
+.ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
+.ga-juke-hub img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 20%; animation: ga-juke-fade .35s both; }
+/* Lo que cambia de tamaño con el foco: gajos, anillos y símbolos. */
+.ga-juke-morph { transition: d .35s cubic-bezier(.2, .9, .25, 1), r .35s cubic-bezier(.2, .9, .25, 1), stroke-width .35s, transform .35s cubic-bezier(.2, .9, .25, 1), fill .3s; }
+.ga-juke-games { transition: opacity .3s; }
 
-/* El juego elegido, sin recuadros: su imagen grande arriba a la izquierda, detrás de todo, con el logo encima. */
-.ga-juke-art { position: absolute; top: 0; left: 0; width: 66%; height: 66%; object-fit: cover; object-position: 60% 20%; pointer-events: none; animation: ga-juke-fade .8s both; }
-.ga-juke-about { position: absolute; z-index: 1; top: calc(var(--ga-juke-u) * 2); left: calc(var(--ga-juke-u) * 4); width: calc(var(--ga-juke-u) * 52); display: flex; flex-direction: column; gap: calc(var(--ga-juke-u) * 1.2); pointer-events: none; animation: ga-juke-rise .5s both; }
+/* El nombre del género, arriba a la izquierda. */
+.ga-juke-genre-tag { position: absolute; z-index: 1; top: calc(var(--ga-juke-u) * 3); left: calc(var(--ga-juke-u) * 3); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 1.2); pointer-events: none; }
+.ga-juke-genre-tag img { width: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 5); }
+
+/* El logo y la descripción del juego elegido, arriba y a la derecha del nombre del género. */
+.ga-juke-about { position: absolute; z-index: 1; top: calc(var(--ga-juke-u) * 3); left: calc(var(--ga-juke-u) * 36); width: calc(var(--ga-juke-u) * 52); display: flex; flex-direction: column; gap: calc(var(--ga-juke-u) * 1.2); pointer-events: none; animation: ga-juke-rise .5s both; }
 .ga-juke-logo { display: flex; align-items: flex-end; height: calc(var(--ga-juke-u) * 12); margin: 0; }
 .ga-juke-logo img { max-width: 75%; max-height: 100%; object-fit: contain; }
 .ga-juke-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

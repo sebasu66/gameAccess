@@ -13,11 +13,12 @@ import type { CatalogGame } from "../../types";
 import { useSteamTrailer } from "../../useSteamTrailer";
 import { RaceLogo, useGameText } from "../CollectionRace";
 import { useCollectionPage } from "../collectionPageServices";
+import { SETTLE_MS } from "./jukeboxMath";
 
 /** Cuántas capturas entran en el collage. */
 const COLLAGE = 4;
-/** Cuánto hay que quedarse quieto en un juego para que empiece a cargar lo pesado, y cada cuánto llega lo siguiente. */
-const SETTLE_MS = 2000, NEXT_MS = 350;
+/** Cada cuánto llega lo siguiente, una vez que empezó a cargar. */
+const NEXT_MS = 350;
 const MODES = [["single_player", "modeSingle"], ["local_coop", "modeCoopLocal"], ["online_coop", "modeCoopOnline"]] as const;
 const hero = (game: CatalogGame) => game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/library_hero.jpg` : game.header_image ?? undefined;
 
@@ -58,8 +59,7 @@ function useMedia(game: CatalogGame, wanted: boolean): Media {
 }
 
 /**
- * Lo que se ve del juego elegido, integrado con el fondo y sin recuadros (Seba, 2026-12-10): su imagen grande y su logo
- * arriba a la izquierda, el video arriba a la derecha, debajo un collage de capturas y abajo a la derecha los botones.
+ * Lo que se ve del juego elegido sobre su imagen de fondo, sin recuadros (Seba, 2026-12-10): su logo arriba, el video arriba a la derecha, debajo un collage de capturas y abajo a la derecha los botones.
  */
 export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre: string }) {
   const { t, localeTag } = useI18n();
@@ -91,7 +91,6 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
   ].filter(fact => fact !== null);
 
   return <>
-    {settled && hero(game) ? <img className="ga-juke-art" src={hero(game)} alt="" draggable={false} onError={event => { event.currentTarget.hidden = true; }} /> : null}
     <div className="ga-juke-about">
       <h3 className="ga-juke-logo"><RaceLogo appId={game.app_id} name={game.name} /></h3>
       {text ? <p className="ga-juke-text">{text}</p> : null}

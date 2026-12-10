@@ -8,16 +8,19 @@ import { genreIcon, genreLabel, primaryGenre } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
 import { gameKey, openCollectionStudio, type Collection } from "../collections";
-import JukeboxDials from "./JukeboxDials";
+import JukeboxBackdrop from "./JukeboxBackdrop";
+import JukeboxDials, { SIZES } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
 import { dialOffsets, wrap } from "./jukeboxMath";
+import { useGenreFocus } from "./useGenreFocus";
 import "./collection-jukebox.css";
 
 /**
  * La distribución **«rocola»** de una colección (maquetas de Seba, 2026-12-10): dos diales con el centro en la esquina
  * de abajo a la izquierda, de los que se ve un cuarto. El de adentro elige el género; el de afuera recorre los juegos de
- * ese género y el elegido se eleva sobre los demás. En la esquina opuesta, su ficha. Al cambiar de género cambian el
- * arte del fondo y el color de todo; la estructura es siempre la misma.
+ * ese género y el elegido se eleva sobre los demás. En la esquina opuesta, su ficha. El fondo grande es del juego
+ * elegido; el género se ve en el color de todo, en su nombre arriba a la izquierda y en el arte del círculo de la
+ * esquina, que crece cuando no se está eligiendo género.
  */
 const OTHER = "other";
 const backgrounds = import.meta.glob<string>("../../assets/rocola/fondo-*.webp", { eager: true, query: "?url", import: "default" });
@@ -28,7 +31,7 @@ const SAME_ART: Record<string, string> = {
   sci_fi: "simulation", sandbox: "simulation", fantasy: "rpg", massively_multiplayer: "rpg", open_world: "adventure",
   platformer: "adventure", metroidvania: "adventure", point_and_click: "puzzle", visual_novel: "puzzle",
 };
-const backgroundOf = (genre: string) => backgrounds[`../../assets/rocola/fondo-${SAME_ART[genre] ?? genre}.webp`] ?? backgrounds["../../assets/rocola/fondo-other.webp"];
+const artOf = (genre: string) => backgrounds[`../../assets/rocola/fondo-${SAME_ART[genre] ?? genre}.webp`] ?? backgrounds["../../assets/rocola/fondo-other.webp"];
 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
@@ -51,13 +54,18 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const turn = group ? turns[group.id] ?? 0 : 0;
   const game = group?.games[wrap(turn, group.games.length)];
   const nameOf = (id: string) => id === OTHER ? t("colJukeOther") : genreLabel(id);
-  const spinGames = (by: number) => { if (group && by) setTurns(was => ({ ...was, [group.id]: (was[group.id] ?? 0) + by })); };
-  const spinGenres = (by: number) => setGenreTurn(was => was + by);
+  const { focus, use, hover, leave, release } = useGenreFocus();
+  const spinGames = (by: number) => {
+    release();
+    if (group && by) setTurns(was => ({ ...was, [group.id]: (was[group.id] ?? 0) + by }));
+  };
+  const spinGenres = (by: number) => { use(); setGenreTurn(was => was + by); };
   const keys = (event: KeyboardEvent) => {
     const moves: Record<string, () => void> = { ArrowRight: () => spinGames(1), ArrowLeft: () => spinGames(-1), ArrowDown: () => spinGenres(1), ArrowUp: () => spinGenres(-1) };
     const move = moves[event.key];
     if (!move) return;
     event.preventDefault();
+    event.stopPropagation();
     move();
   };
 
@@ -73,31 +81,35 @@ export default function CollectionJukebox({ collection, games }: { collection: C
     return () => observer.disconnect();
   }, [games.length === 0]);
   const u = Math.min(size.height, size.width * 9 / 16) / 100;
+  // Al entrar, las flechas ya mueven los diales sin tener que tocar nada.
+  useEffect(() => { stage.current?.focus({ preventScroll: true }); }, [games.length === 0]);
 
   // Las imágenes que puso el jugador (las de esta colección o las de la ficha) de los juegos que están a la vista.
   const ownOf = (item: CatalogGame) => collection.covers?.[String(gameKey(item))] ?? cards[gameCardKey(item)]?.cover;
   const pictures = useOwnPictures(group ? dialOffsets(group.games.length, 3).map(offset => ownOf(group.games[wrap(turn + offset, group.games.length)])) : []);
+
+  const pictureOf = (item: CatalogGame) => { const source = ownOf(item); return source ? pictures.get(source) || undefined : undefined; };
 
   if (!games.length || !group || !game) return <div className="ga-race-empty ga-stack">
     <p>{t("colRaceEmpty")}</p>
     <div className="ga-actions"><GaButton variant="primary" icon={<LayoutTemplate size={18} aria-hidden="true" />} onClick={() => openCollectionStudio(collection.id, "games")}>{t("colGearGames")}</GaButton></div>
   </div>;
 
-  const background = backgroundOf(group.id);
+  const art = artOf(group.id);
   const icon = genreIcon(group.id);
 
-  return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px` } as CSSProperties}>
-    {background ? <img key={background} className="ga-juke-back" src={background} alt="" draggable={false} /> : null}
+  return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={focus} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[focus].hub } as CSSProperties}>
+    <JukeboxBackdrop game={game} pictureOf={pictureOf} />
     <div className="ga-juke-shade" />
-    <JukeboxDials genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
-      games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={item => { const source = ownOf(item); return source ? pictures.get(source) || undefined : undefined; }} />
-
-    <div className="ga-juke-hub" aria-hidden="true">
-      {icon ? <img key={icon} src={icon} alt="" draggable={false} /> : null}
-      <small>{t("colJukeFactGenre")}</small>
+    <div className="ga-juke-genre-tag">
+      {icon ? <img src={icon} alt="" draggable={false} /> : null}
       <b>{nameOf(group.id)}</b>
       <span>{t("colJukeCount", { n: group.games.length })}</span>
     </div>
+    <JukeboxDials focus={focus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
+      games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
+
+    <div className="ga-juke-hub" aria-hidden="true">{art ? <img key={art} src={art} alt="" draggable={false} /> : null}</div>
 
     <JukeboxSheet key={game.id} game={game} genre={nameOf(group.id)} />
     <CollectionGear collection={collection} part="games" className="ga-col-gear-corner" />
