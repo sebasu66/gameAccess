@@ -1,3 +1,4 @@
+import { ago } from "./relativeTime";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
@@ -100,17 +101,6 @@ function Bars({ bars, top, empty }: { bars: GenreBar[]; top: number; empty: stri
   return bars.length ? <ul className="ga-taste-bars">
     {bars.map(bar => <li key={bar.id} style={{ "--ga-taste-bar": (bar.count / top).toFixed(3) } as CSSProperties}><span>{bar.label}</span><i aria-hidden="true" /><b>{bar.share}%</b></li>)}
   </ul> : <p className="ga-hint">{empty}</p>;
-}
-
-/** "3 days ago" in the player's language, from a "2026-10-16 18:02:00" date. */
-function ago(iso: string | undefined, locale: string): string | null {
-  const when = iso ? Date.parse(iso.replace(" ", "T")) : NaN;
-  if (!Number.isFinite(when)) return null;
-  const days = Math.round((when - Date.now()) / 86400000);
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  if (Math.abs(days) >= 365) return format.format(Math.round(days / 365), "year");
-  if (Math.abs(days) >= 30) return format.format(Math.round(days / 30), "month");
-  return format.format(days, "day");
 }
 
 /**

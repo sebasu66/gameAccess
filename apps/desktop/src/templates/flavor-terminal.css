@@ -867,6 +867,8 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
   border-block: 2px solid #a77d33; clip-path: polygon(0 0, 100% 0, calc(100% - var(--ga-arch-u) * 1) 50%, 100% 100%, 0 100%); filter: brightness(.95); transition: filter .25s; }
 .ga-arch-figure[data-flag="left"] .ga-arch-key { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, calc(var(--ga-arch-u) * 1) 50%); }
 .ga-arch-figure[data-on] .ga-arch-key { filter: brightness(1.35) saturate(1.1); }
+.ga-arch-facts { font-size: max(12px, calc(var(--ga-arch-u) * .85)); line-height: 1.35; color: #f6ead0; text-shadow: 0 1px 3px #000, 0 0 8px #000; background: rgb(10 7 4 / .38); border-radius: var(--ga-radius-m); backdrop-filter: blur(5px); }
+.ga-arch-facts > span::first-letter { text-transform: uppercase; }
 .ga-arch-figure[data-missing] .ga-arch-key { filter: brightness(.75) saturate(.6); }
 .ga-arch-figure[data-missing][data-on] .ga-arch-key { filter: brightness(1.2) saturate(.9); }
 .ga-arch-key[data-color="1"] { --ga-arch-color: #8a6a1f; }

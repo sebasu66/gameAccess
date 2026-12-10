@@ -136,7 +136,7 @@ export const en: Record<keyof typeof es, string> = {
   adornBlendSoft: "Soft light", adornBlendLighten: "Lighten", adornBlendDodge: "Color dodge", adornColor: "Color",
   adornX: "Horizontal", adornY: "Vertical", adornSize: "Scale", adornDepth: "Depth", adornOpacity: "Opacity",
   adornBlur: "Blur", adornTint: "Colorize", adornTime: "Motion duration", adornFocus: "Autofocus", adornFocusDepth: "Focused plane",
-  colLayoutArco: "Miniatures", colLayoutArcoHint: "Each game is a tabletop figure under an arch; the chosen one shows its art.", colWidgetFigures: "Figures", colArchInvite: "Come close to a figure", colMissing: "Also show games you don't have", colMissingHint: "Search by name to add catalog games. They show in the collection, and open their page instead of Play.", colNotOwned: "Not in your library", colArchSheet: "Game page",
+  colLayoutArco: "Miniatures", colLayoutArcoHint: "Each game is a tabletop figure under an arch; the chosen one shows its art.", colWidgetFigures: "Figures", colArchInvite: "Come close to a figure", colMissing: "Also show games you don't have", colMissingHint: "Search by name to add catalog games. They show in the collection, and open their page instead of Play.", colNotOwned: "Not in your library", colArchSheet: "Game page", colArchInstalled: "Installed",
   colLayoutDomo: "Dome", colEditGenre: "Bring a whole genre", colEditGenreNone: "None: only the chosen ones",
   domeLabel: "Wall of {{n}} games: drag, scroll or use the arrow keys; Enter picks the centred one.", domeOpen: "Play {{name}}",
   settingsFolders: "Folders",

@@ -8,6 +8,7 @@ import { RaceLogo, useGameText } from "../CollectionRace";
 import { useCollectionPage } from "../collectionPageServices";
 import { openCollectionStudio, type Collection } from "../collections";
 import ArchEmbers from "./ArchEmbers";
+import ArchFacts from "./ArchFacts";
 import { ARCH_PAGE, archPieces } from "./archGames";
 import { archSpots, BOARD } from "./archLayout";
 import arch from "../../assets/arco/arco-ventanas.webp";
@@ -95,7 +96,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
         {pieces.map((piece, place) => {
           const spot = spots[place], on = place === index;
           const choose = () => setChosen(piece.game.id);
-          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-flag={piece.flag}data-missing={services.owned(piece.game) ? undefined : true}
+          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-flag={piece.flag} data-missing={services.owned(piece.game) ? undefined : true}
             aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
             onPointerEnter={choose} onFocus={choose} onClick={choose}>
             {/* Su sombra en el piso: la luz viene de la cámara, así que cae hacia atrás y se abre hacia afuera. */}
@@ -105,6 +106,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
               <span className="ga-arch-key" data-color={piece.color}><span className="ga-arch-name">{piece.short}</span></span>
             </span>
             <img src={piece.figure} alt="" draggable={false} />
+            {on ? <ArchFacts game={piece.game} /> : null}
           </button>;
         })}
       </div>
