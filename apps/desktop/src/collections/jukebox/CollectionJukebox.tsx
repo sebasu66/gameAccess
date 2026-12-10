@@ -16,7 +16,7 @@ import JukeboxAmbience from "./JukeboxAmbience";
 import JukeboxArtEditor from "./JukeboxArtEditor";
 import JukeboxBackdrop from "./JukeboxBackdrop";
 import JukeboxCutout from "./JukeboxCutout";
-import JukeboxDials, { SIZES } from "./JukeboxDials";
+import JukeboxDials, { GAME, SIZES } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
 import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
 import { heroOf } from "./jukeboxHeroes";
@@ -110,7 +110,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
 
   // Las imágenes que puso el jugador (las de esta colección o las de la ficha) de los juegos que están a la vista.
   const ownOf = (item: CatalogGame) => collection.covers?.[String(gameKey(item))] ?? cards[gameCardKey(item)]?.cover;
-  const pictures = useOwnPictures(group ? dialOffsets(group.games.length, 3).map(offset => ownOf(group.games[wrap(turn + offset, group.games.length)])) : []);
+  const pictures = useOwnPictures(group ? dialOffsets(group.games.length, GAME.reach, true).map(offset => ownOf(group.games[wrap(turn + offset, group.games.length)])) : []);
 
   const pictureOf = (item: CatalogGame) => { const source = ownOf(item); return source ? pictures.get(source) || undefined : undefined; };
 

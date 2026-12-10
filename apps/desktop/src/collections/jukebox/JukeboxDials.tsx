@@ -22,7 +22,10 @@ export type DialFocus = keyof typeof SIZES;
 const GENRE = { step: 15, reach: 3, first: -2 };
 /** Por dónde corre el nombre de un género: un arco cerca del borde de afuera del gajo. */
 const LABEL = SIZES.genres.genre.to - 5;
-const GAME = { step: 18, reach: 3 };
+/** El cuarto que se ve muestra unos tres lugares a cada lado del elegido; los demás esperan fuera de la pantalla. */
+export const GAME = { step: 18, reach: 6 };
+/** Dónde va el puntaje sobre la moldura: justo debajo del elegido (grados desde la horizontal) y cuánto ocupa a cada lado. */
+const SCORE = { at: 36, half: 7.5, radius: 77.4 };
 /** La moldura pegada al borde del dial, con las rayitas adentro, que sigue abajo como el panel de «Jugar». El elegido pasa por encima. */
 const MOLDING = { from: 75, to: 79 };
 /** La caja de la imagen de un gajo cubre los dos tamaños: al cambiar solo se mueve el recorte. */
@@ -32,6 +35,8 @@ const POINTER = 55;
 /** Lo mínimo entre dos pasos de la rueda: corto, para que girar se sienta inmediato. */
 const WHEEL_PAUSE = 60;
 
+const onCircle = (radius: number, degrees: number) => `${(radius * Math.cos(degrees * Math.PI / 180)).toFixed(3)} ${(-radius * Math.sin(degrees * Math.PI / 180)).toFixed(3)}`;
+const scoreArc = `M ${onCircle(SCORE.radius, SCORE.at + SCORE.half)} A ${SCORE.radius} ${SCORE.radius} 0 0 1 ${onCircle(SCORE.radius, SCORE.at - SCORE.half)}`;
 const steam = (appId: number, file: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
 const turnTo = (offset: number, step: number) => ({ "--ga-juke-angle": `${POINTER - offset * step}deg` }) as CSSProperties;
 
@@ -64,7 +69,8 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
   // La forma va como estilo (`d: path()`), que es lo que permite que el cambio de tamaño se anime.
   const shape = (path: string) => ({ d: `path("${path}")` }) as CSSProperties;
   const ring = ({ from, to }: { from: number; to: number }) => ({ r: `${(from + to) / 2}px`, strokeWidth: to - from }) as CSSProperties;
-  const arc = MOLDING.from + 1.7;
+  const chosen = games[wrap(gameTurn, games.length)];
+  const score = chosen?.steam_review_score ? Math.round(chosen.steam_review_score) : null;
   const labelEnd = (degrees: number) => `${(LABEL * Math.cos(degrees * Math.PI / 180)).toFixed(3)} ${(LABEL * Math.sin(degrees * Math.PI / 180)).toFixed(3)}`;
   /** Lo que mide el arco de un gajo: un nombre más largo se aprieta para entrar. */
   const room = LABEL * genreHalf * 2 * Math.PI / 180 - 1.2;
@@ -73,7 +79,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
     <defs>
       <clipPath id={`${id}-game`}><path className="ga-juke-morph" d={gameShape} style={shape(gameShape)} /></clipPath>
       <clipPath id={`${id}-lifted`}><path className="ga-juke-morph" d={liftedShape} style={shape(liftedShape)} /></clipPath>
-      <path id={`${id}-arc`} d={`M 0 ${-arc} A ${arc} ${arc} 0 0 1 ${arc} 0`} />
+      <path id={`${id}-score`} d={scoreArc} />
       <path id={`${id}-label`} d={`M ${labelEnd(-genreHalf)} A ${LABEL} ${LABEL} 0 0 1 ${labelEnd(genreHalf)}`} />
     </defs>
 
@@ -87,7 +93,7 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
         <circle className="ga-juke-molding-seg" r={MOLDING.to + .35} strokeWidth={.9} />
       </g>
       <g key={current.id} className="ga-juke-spin">
-        {dialOffsets(games.length, GAME.reach).map(offset => {
+        {dialOffsets(games.length, GAME.reach, true).map(offset => {
           const game = games[wrap(gameTurn + offset, games.length)];
           const on = offset === 0;
           return <g key={gameTurn + offset} className="ga-juke-slot" style={turnTo(offset, GAME.step)}
@@ -99,7 +105,11 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
           </g>;
         })}
       </g>
-      <text className="ga-juke-arc"><textPath href={`#${id}-arc`} startOffset="54%">{t("colJukeGames", { genre: current.name })}</textPath></text>
+      {/* El puntaje del elegido, una pieza más de la moldura. */}
+      {score ? <g className="ga-juke-score" role="img" aria-label={`${t("colJukeFactScore")}: ${score}%`}>
+        <path className="ga-juke-score-plate" d={scoreArc} />
+        <text dominantBaseline="central"><textPath href={`#${id}-score`} startOffset="50%" textAnchor="middle">★ {score}%</textPath></text>
+      </g> : null}
     </g>
 
     <g role="listbox" aria-label={t("colJukeGenres")} onWheel={wheel(onGenre)} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>
@@ -124,9 +134,10 @@ export default function JukeboxDials({ focus, genres, genreTurn, onGenre, onGenr
   </svg>;
 }
 
-/** El arte de un gajo: la imagen apaisada —la del jugador, si puso una, o la de Steam—, sin logo, y el logo encima. */
+/** El arte de un gajo: la carta vertical —la del jugador, si puso una, o la de Steam—. Si no hay, la imagen apaisada con el logo encima. */
 function SliceArt({ game, own, half }: { game: CatalogGame; own?: string; half: number }) {
-  const sources = [own, game.app_id ? steam(game.app_id, "library_hero.jpg") : undefined, game.capsule_image ?? undefined, game.header_image ?? undefined].filter((source): source is string => Boolean(source));
+  const wide = game.app_id ? steam(game.app_id, "library_hero.jpg") : undefined;
+  const sources = [own, game.app_id ? steam(game.app_id, "library_600x900.jpg") : undefined, game.capsule_image ?? undefined, wide, game.header_image ?? undefined].filter((source): source is string => Boolean(source));
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [noLogo, setNoLogo] = useState(false);
   const source = sources.find(item => !failed.includes(item));
@@ -138,9 +149,12 @@ function SliceArt({ game, own, half }: { game: CatalogGame; own?: string; half: 
   return <g transform={`translate(${(ART.to + inner) / 2} 0) rotate(90)`}>
     <rect className="ga-juke-blank" x={-width / 2} y={-height / 2} width={width} height={height} />
     {source ? <image href={source} x={-width / 2} y={-height / 2} width={width} height={height} preserveAspectRatio="xMidYMid slice" onError={() => setFailed(was => [...was, source])} /> : null}
-    <rect className="ga-juke-veil" x={-width / 2} y={-height / 2} width={width} height={height * .55} />
-    {game.app_id && !noLogo
-      ? <image href={steam(game.app_id, "logo.png")} x={-width * .36} y={-height / 2 + 5} width={width * .72} height={height * .32} preserveAspectRatio="xMidYMid meet" onError={() => setNoLogo(true)} />
-      : <text className="ga-juke-title" y={-height / 2 + 9} textAnchor="middle" textLength={game.name.length > 14 ? width * .74 : undefined} lengthAdjust="spacingAndGlyphs">{game.name}</text>}
+    {/* Las cartas ya traen su título; solo la apaisada de Steam y el gajo vacío lo necesitan. */}
+    {source && source !== wide ? null : <>
+      <rect className="ga-juke-veil" x={-width / 2} y={-height / 2} width={width} height={height * .55} />
+      {source && game.app_id && !noLogo
+        ? <image href={steam(game.app_id, "logo.png")} x={-width * .36} y={-height / 2 + 5} width={width * .72} height={height * .32} preserveAspectRatio="xMidYMid meet" onError={() => setNoLogo(true)} />
+        : <text className="ga-juke-title" y={-height / 2 + 9} textAnchor="middle" textLength={game.name.length > 14 ? width * .74 : undefined} lengthAdjust="spacingAndGlyphs">{game.name}</text>}
+    </>}
   </g>;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { History, Info, Play, SlidersHorizontal, Star, Tag, Users, Volume2, VolumeX } from "lucide-react";
+import { History, Info, Play, SlidersHorizontal, Tag, Users, Volume2, VolumeX } from "lucide-react";
 import { loadDetails } from "../../api";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
 import { uiDemo } from "../../devDemo/uiDemo";
@@ -96,7 +96,6 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
     { Icon: Tag, name: t("colJukeFactGenre"), value: genre },
     modes ? { Icon: Users, name: t("colJukeFactPlayers"), value: modes } : null,
     since ? { Icon: History, name: t("colJukeFactLast"), value: since } : null,
-    game.steam_review_score ? { Icon: Star, name: t("colJukeFactScore"), value: `${Math.round(game.steam_review_score)}%` } : null,
   ].filter(fact => fact !== null);
 
   return <>

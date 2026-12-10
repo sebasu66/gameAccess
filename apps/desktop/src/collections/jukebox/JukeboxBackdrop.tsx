@@ -59,6 +59,6 @@ export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: Cat
     <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} src={source} alt="" draggable={false} style={framing(source)}
       onLoad={event => void arrived(event.currentTarget)} onError={() => setFailed(was => [...was, source])} />
     {waving ? <JukeboxCubes key={`wave ${take}`} source={source} style={framing(source)} onDone={() => setWaved(take)} /> : null}
-    {shownFrame && shownFrame.left + shownFrame.width < stage.width - 1 ? <span className="ga-juke-edge" aria-hidden="true" style={{ left: shownFrame.left + shownFrame.width }} /> : null}
+    {shownFrame && shownFrame.left + shownFrame.width < stage.width - 1 ? <span className="ga-juke-back-fade" aria-hidden="true" style={{ left: shownFrame.left + shownFrame.width }} /> : null}
   </>;
 }
