@@ -864,3 +864,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-arch-figure[data-on] img { filter: brightness(1.08) drop-shadow(0 0 5px rgb(255 190 90 / .5)); }
 .ga-arch-figure[data-on]::before { background: radial-gradient(closest-side, rgb(255 180 70 / .45), rgb(255 150 40 / .16) 60%, transparent); }
 .ga-arch-figure:focus-visible { outline: none; }
+
+/* El botón de un panel de propiedades que hace lo principal, y el que no tiene vuelta. */
+.ga-prop-button[data-tone="primary"] { border-color: var(--ga-orange); background: var(--ga-orange); color: var(--ga-bg); }
+.ga-prop-button[data-tone="danger"] { border-color: var(--ga-danger); color: var(--ga-danger); }

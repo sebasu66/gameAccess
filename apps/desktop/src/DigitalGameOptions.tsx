@@ -9,7 +9,7 @@ import { getGameCard, setGameCard, type GameCard } from "./gameCard";
 import GameImagesOverlay from "./GameImagesOverlay";
 import { deckGenres, genreLabel, primaryGenre } from "./libraryGenres";
 import { Languages, Play, Wand2 } from "lucide-react";
-import GaAccordion, { type GaAccordionItem } from "./components/ga/Accordion";
+import { GaPropButton, GaPropButtons, GaPropGroup, GaPropRow, GaPropSelect, GaPropToggle } from "./components/ga/Props";
 import { usePlus } from "./kidMode";
 import type { CatalogGame } from "./types";
 const copy = {
@@ -40,9 +40,8 @@ const copy = {
  * Steam, a download not finished, one in the deep-freeze archive). `openOnCard` opens it on the card (the library
  * manager's "Game card").
  */
-export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=false,cardOnly=false,openOnCard=false,layout="dialog",after}:{game:CatalogGame;onClose?:()=>void;disabled?:boolean;cardOnly?:boolean;openOnCard?:boolean;
- /** `panel`: the groups as sections that open one at a time, inside the Manager's detail (§4.49, §4.50). */ layout?:"dialog"|"panel";
- /** `panel` only: more sections after the game's own, in the same accordion. */ after?:GaAccordionItem[]}) {
+export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=false,cardOnly=false,openOnCard=false,layout="dialog"}:{game:CatalogGame;onClose?:()=>void;disabled?:boolean;cardOnly?:boolean;openOnCard?:boolean;
+ /** `panel`: the groups as groups of a properties panel, inside the Manager's detail (§4.49). */ layout?:"dialog"|"panel"}) {
  const {locale}=useI18n(); const c=copy[locale];
  const plus=usePlus();
  const ref=useDialogFocus(onClose);
@@ -177,14 +176,41 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
   :linked?[{id:"launch",label:c.tabLaunch,icon:<Play aria-hidden="true"/>,content:commandStack},cardTab]
   :[{id:"language",label:c.tabLanguage,icon:<Languages aria-hidden="true"/>,content:languageFields},{id:"launch",label:c.tabLaunch,icon:<Play aria-hidden="true"/>,content:launchStack},cardTab];
  const title=cardOnly?c.cardTitle:linked||folderLink?c.linkedTitle:c.title;
- // In a panel the groups are sections that open one at a time (§4.50), with whatever the screen adds after them (the
- // game's log, in the Manager's detail); the first one opens, and there is always exactly one open.
- if(layout==="panel") return <div className="lm-props">
-  {loading?<p className="ga-status" role="status">{c.loading}</p>:null}
-  <GaAccordion items={[...tabs,...(after??[])]} label={title} />
-  {message?<p className="ga-status is-ok" role="status">{message}</p>:null}{error?<p className="ga-settings-error" role="alert">{error}</p>:null}
-  <div className="ga-actions ga-actions-end"><GaButton variant="primary" disabled={locked} onClick={()=>void save()}>{c.save}</GaButton></div>
- </div>;
+ // In a panel the same groups are drawn as a properties editor (Seba, 2026-12-09): one row per property and small
+ // buttons, with the card closed until it is asked for.
+ if(layout==="panel"){
+  const launchRows=<>
+   <GaPropSelect label={c.exe} value={options.executable} onChange={executable=>setOptions({...options,executable})}
+    options={[{value:"",label:c.automatic},...[...new Set([options.executable,...executables])].filter(Boolean).map(executable=>({value:executable,label:executable}))]} />
+   <GaPropRow label={c.args}><input type="text" value={options.arguments} disabled={locked} onChange={event=>setOptions({...options,arguments:event.target.value})} placeholder="-windowed"/></GaPropRow>
+   <div title={c.adminHint}><GaPropToggle label={c.admin} checked={admin} onChange={on=>{if(!locked)setAdmin(on);}}/></div>
+  </>;
+  const panels:Record<string,JSX.Element|null>={
+   language:<>
+    <p className="ga-hint">{c.langLead}</p>
+    <GaPropButtons>
+     <GaPropButton tone="primary" disabled={locked} title={c.langSetTip} onClick={()=>void setSpanish()}>{c.langSet}</GaPropButton>
+     <GaPropButton disabled={locked} title={c.langRevertTip} onClick={()=>void revertLanguage()}>{c.langRevert}</GaPropButton>
+    </GaPropButtons>
+   </>,
+   launch:linked?commandStack:folderLink?<>{launchRows}<p className="ga-hint">{c.linkedHint}</p></>
+    :<>{launchRows}<div title={c.decompressHint}><GaPropToggle label={c.decompress} checked={decompress} onChange={on=>{if(!locked)setDecompress(on);}}/></div></>,
+   card:<>
+    <GaPropRow label={c.cardName}><input type="text" value={card.name??""} disabled={locked} placeholder={game.name} onChange={event=>setCard({...card,name:event.target.value})}/></GaPropRow>
+    <GaPropRow label={c.cardCover}><GaPropButton disabled={locked} title={c.cardCoverHint} onClick={()=>setPictures(true)}>{c.cardCoverPick}</GaPropButton></GaPropRow>
+    <div title={c.cardGenreHint}><GaPropSelect label={c.cardGenre} value={card.genre??""} onChange={genre=>setCard({...card,genre:genre||undefined})}
+     options={[{value:"",label:`${c.cardGenreAuto} (${automaticGenre?genreLabel(automaticGenre):c.cardGenreNone})`},...deckGenres().map(id=>({value:id as string,label:genreLabel(id)}))]} /></div>
+    <div title={c.cardVisibleHint}><GaPropToggle label={c.cardVisible} checked={!card.hidden} onChange={on=>setCard({...card,hidden:!on})}/></div>
+    {pictures?<GameImagesOverlay game={game} onClose={()=>setPictures(false)} onChange={saved=>setCard(current=>({...current,cover:saved.cover,hex:saved.hex,header:saved.header,banner:saved.banner,frame:saved.frame}))}/>:null}
+   </>,
+  };
+  return <div className="lm-props" role="group" aria-label={title}>
+   {loading?<p className="ga-status" role="status">{c.loading}</p>:null}
+   <div className="lm-prop-groups">{tabs.map(tab=><GaPropGroup key={tab.id} title={tab.label} defaultOpen={tab.id!=="card"} locked={"locked" in tab&&tab.locked===true} lockReason={"lockReason" in tab?String(tab.lockReason):undefined}>{panels[tab.id]}</GaPropGroup>)}</div>
+   {message?<p className="ga-status is-ok" role="status">{message}</p>:null}{error?<p className="ga-settings-error" role="alert">{error}</p>:null}
+   <GaPropButtons><GaPropButton tone="primary" disabled={locked} onClick={()=>void save()}>{c.save}</GaPropButton></GaPropButtons>
+  </div>;
+ }
  return <div className="ga-settings-backdrop" onPointerDown={event=>event.stopPropagation()} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose();}}>
   <section ref={ref} className="ga-settings-panel ga-game-config" role="dialog" aria-modal="true" aria-labelledby="game-config-title">
    <header><div><span className="eyebrow">{game.name}</span><h2 id="game-config-title">{title}</h2></div><GaClose label={c.close} onClick={onClose} disabled={busy} data-dialog-initial /></header>

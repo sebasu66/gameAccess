@@ -30,8 +30,14 @@
 .lm-detail-head { display: grid; gap: var(--ga-space-1); }
 .lm-detail-name { --ga-heading-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
 .lm-detail-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); margin: 0; }
-/* Las propiedades: el acordeon (§4.50) y, debajo, la accion de guardar alineada a la derecha. */
-.lm-props { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ga-space-2); }
+/* Las propiedades, como en el editor visual (Props.tsx): grupos plegables y, debajo, guardar. */
+.lm-props { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ga-space-1); }
+.lm-prop-groups { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* Los nombres de esta columna son frases: se les da más lugar que en la ventana flotante. */
+.lm-detail-pane .ga-prop-row { --ga-prop-label-w: var(--ga-lm-prop-label-w); }
+/* Un interruptor lleva su nombre entero y la casilla al final. */
+.lm-detail-pane .ga-prop-row:has(> .ga-prop-control > .ga-prop-check) { grid-template-columns: minmax(0, 1fr) auto; }
+.lm-detail-pane .ga-prop-row:has(> .ga-prop-control > .ga-prop-check) > .ga-prop-name { white-space: normal; }
 .lm-props .lm-history { max-width: none; }
 /* Filas alternadas: un gris apenas más claro en una de cada dos, para seguir la línea con la vista. Cede ante la fila
    que el cursor toca, la marcada y la que el detalle muestra. */
@@ -45,8 +51,7 @@
 .lm-group-toggle > svg { transition: transform .15s ease; }
 .lm-group-toggle[aria-expanded="false"] > svg { transform: rotate(-90deg); }
 .lm-group-toggle:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-orange); outline-offset: var(--ga-switch-focus-offset); }
-/* Las acciones del juego: su alineación la decide la plantilla general (§4.25). Acá solo se declara que esta columna
-   es un contenedor, para que la regla de "columna angosta" la alcance. */
+/* Las acciones de la columna de Espacio (ManagerSpace.tsx). */
 .lm-detail-acts { gap: var(--ga-space-1); }
 
 /* La tapa del juego, recortada, se muestra entera sola: hace un paneo lento de arriba abajo y vuelve (§4.49). Con el

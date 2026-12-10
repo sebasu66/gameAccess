@@ -33,6 +33,10 @@
 .ga-prop-check { width: var(--ga-prop-chevron); height: var(--ga-prop-chevron); margin: 0; accent-color: var(--ga-orange); }
 .ga-prop-button { display: inline-flex; min-width: 0; white-space: nowrap; align-items: center; gap: var(--ga-space-1); height: var(--ga-prop-h); padding: 0 var(--ga-space-2); color: var(--ga-text-ink); font: var(--ga-label-font); border: 1px solid var(--ga-line); border-radius: var(--ga-radius-s); background: var(--ga-surface); cursor: pointer; }
 .ga-prop-button:is(:hover, :focus-visible) { border-color: var(--ga-orange-line); }
+.ga-prop-button:disabled { opacity: var(--ga-prop-off); cursor: default; }
+.ga-prop-button > svg { flex: none; width: 1.2em; height: 1.2em; }
+.ga-prop-button > span { min-width: 0; overflow: clip; text-overflow: ellipsis; }
+.ga-prop-buttons { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
 
 .ga-prop-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-prop-thumb-w), 1fr)); gap: var(--ga-space-1); max-height: var(--ga-prop-thumbs-h); overflow: auto; }
 .ga-prop-thumb { aspect-ratio: 1; padding: 0; overflow: hidden; border: 1px solid var(--ga-line); border-radius: var(--ga-radius-s); background: var(--ga-surface); cursor: pointer; }

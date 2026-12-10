@@ -405,7 +405,7 @@
   --ga-plus-lock-size: var(--ga-nav-lock-size); --ga-plus-lock-tip-gap: var(--ga-nav-lock-tip-gap); --ga-plus-lock-tip-rise: var(--ga-nav-lock-tip-rise);
   --ga-plus-lock-tip-pad: var(--ga-nav-lock-tip-pad); --ga-plus-lock-tip-radius: var(--ga-nav-lock-tip-radius); --ga-plus-lock-tip-w: 240px;
   /* Manager › Games as a list with a detail (§4.49): the detail column, and the game's card art in it. */
-  --ga-lm-detail-w: clamp(320px, 25%, 440px); --ga-lm-detail-gap: 24px; --ga-lm-cover-max-h: 320px; --ga-lm-group-toggle: 22px;
+  --ga-lm-detail-w: clamp(320px, 25%, 440px); --ga-lm-prop-label-w: 48%; --ga-lm-detail-gap: 24px; --ga-lm-cover-max-h: 320px; --ga-lm-group-toggle: 22px;
   /* The two columns are as tall as the window and scroll inside themselves, never the whole page. */
   --ga-lm-pane-h: calc(100vh - var(--window-chrome-height, 34px) - var(--ga-space-4));
   /* The cover, cropped, shows itself whole: it pans slowly up and down, and a sheen crosses it when the cursor is on it. */

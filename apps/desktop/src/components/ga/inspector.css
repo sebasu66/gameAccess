@@ -4,16 +4,21 @@
  * distribución: las medidas son de `templates/base.css` (--ga-insp-*) y los colores y la letra, del sabor.
  * Adentro se reasignan las variables de texto, línea y campo, así que todas las piezas de Props.tsx y Tree.tsx quedan claras.
  */
-/* Both classes: float-panel.css may load after this file, and its card look must not win. */
-.ga-inspector, .ga-float.ga-inspector {
+/* `.ga-prop-sheet` is the same look for a column of properties that is part of a screen, not a floating window. */
+.ga-inspector, .ga-float.ga-inspector, .ga-prop-sheet {
   --ga-text-ink: var(--ga-insp-ink); --ga-label-ink: var(--ga-insp-muted); --ga-muted: var(--ga-insp-muted);
   --ga-line: var(--ga-insp-line); --ga-surface: var(--ga-insp-field); --ga-orange-tint: var(--ga-insp-select);
   --ga-label-font: var(--ga-insp-font); --ga-prop-head-bg: var(--ga-insp-head); --ga-prop-head-ink: var(--ga-insp-ink); --ga-prop-head-font: var(--ga-insp-head-font);
   --ga-btn-h: var(--ga-insp-btn-h); --ga-btn-pad: var(--ga-space-2); --ga-btn-font: var(--ga-insp-title-font);
+  color: var(--ga-insp-ink); font: var(--ga-insp-font);
+}
+aside.ga-prop-sheet { background: var(--ga-insp-bg); }
+/* Both classes: float-panel.css may load after this file, and its card look must not win. */
+.ga-inspector, .ga-float.ga-inspector {
   width: calc(var(--ga-insp-w) + 2 * var(--ga-insp-frame)); max-height: var(--ga-insp-max-h); gap: 0; padding: 0; overflow: visible;
   /* The shadow follows the cut shape because it is cast by this box, which does not cut anything. */
   border: 0; border-radius: 0; background: none; backdrop-filter: none; box-shadow: none; filter: var(--ga-insp-lift);
-  color: var(--ga-insp-ink); font: var(--ga-insp-font); animation: none;
+  animation: none;
 }
 /* Corners cut at the top left and bottom right, like the buttons. The edge is the frame showing around the sheet, so it never takes room from the content. */
 .ga-insp-frame, .ga-insp-sheet { display: flex; flex-direction: column; min-height: 0; }
@@ -33,7 +38,7 @@
 /* The buttons share one row; they only wrap when their words do not fit. */
 .ga-inspector .ga-float-foot button { flex: 1 1 0; min-width: max-content; }
 .ga-inspector .ga-float-foot button[aria-label] { flex: none; min-width: 0; }
-.ga-inspector .ga-hint { color: var(--ga-insp-muted); font: var(--ga-insp-font); }
+:is(.ga-inspector, .ga-prop-sheet) .ga-hint { margin: 0; color: var(--ga-insp-muted); font: var(--ga-insp-font); }
 
 /* Tree on top, tools under it, properties below; the tree and the properties scroll on their own. */
 .ga-insp-tree { flex: none; max-height: var(--ga-insp-tree-h); overflow: auto; border-bottom: 1px solid var(--ga-insp-line); }
