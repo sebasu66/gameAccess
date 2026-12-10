@@ -18,10 +18,15 @@
 /* El círculo de la esquina, con el arte del género: crece cuando no se está eligiendo género. */
 .ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-hub img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 20%; animation: ga-juke-fade .35s both; }
-/* El personaje recortado, sobre la misma caja que el círculo pero sin recorte: al soltar el género crece y se asoma. */
-.ga-juke-pop { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
-.ga-juke-pop img { position: absolute; width: auto; max-width: none; transform-origin: 50% 100%; opacity: 0; scale: 1; transition: opacity .25s, scale .45s cubic-bezier(.2, .9, .25, 1); }
-.ga-juke[data-focus="games"] .ga-juke-pop img { opacity: 1; scale: 1.18; transition-delay: .12s; }
+/* El personaje recortado, sobre la misma caja que la escena (sin el borde del círculo) pero sin recorte. */
+.ga-juke-pop { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1), scale .45s cubic-bezier(.2, .9, .25, 1); }
+.ga-juke-pop img { position: absolute; width: auto; max-width: none; opacity: 0; transition: opacity .25s; }
+.ga-juke[data-focus="games"] .ga-juke-pop img { opacity: 1; }
+/* Al soltar el género, la escena y el personaje crecen lo mismo y desde el mismo punto: así calzan siempre y el
+   personaje solo se asoma por donde el círculo le recorta la escena. */
+.ga-juke-hub img, .ga-juke-pop { transform-origin: 0 100%; }
+.ga-juke-hub img { transition: scale .45s cubic-bezier(.2, .9, .25, 1); }
+.ga-juke[data-focus="games"] .ga-juke-hub img, .ga-juke[data-focus="games"] .ga-juke-pop { scale: 1.18; }
 /* Lo que queda detrás del personaje se difumina mientras está asomado. */
 .ga-juke-pop::before { content: ""; position: absolute; left: 0; bottom: 0; width: 138%; height: 138%; opacity: 0; transition: opacity .35s; }
 .ga-juke[data-focus="games"] .ga-juke-pop::before { opacity: 1; transition-delay: .12s; }
