@@ -43,8 +43,10 @@ export function archPieces(games: readonly CatalogGame[]): ArchPiece[] {
   });
   const longest = new Set([...found].sort((a, b) => b.short.length - a.short.length).slice(0, Math.ceil(found.length / 2)));
   const rear = found.filter(piece => longest.has(piece)), fore = found.filter(piece => !longest.has(piece));
+  // Los dos grupos se paran igual: adelante, atrás, adelante…
+  const half = Math.ceil(found.length / 2);
   return found.map((_, index) => {
     const { known, ...piece } = (index % 2 ? fore : rear)[Math.floor(index / 2)];
-    return { ...piece, near: index % 2 === 1, mirror: index > (found.length - 1) / 2 && !known?.left };
+    return { ...piece, near: (index % half) % 2 === 0, mirror: index > (found.length - 1) / 2 && !known?.left };
   });
 }
