@@ -45,18 +45,24 @@ export default function JukeboxBackdrop({ game, pictureOf, effect }: { game: Cat
   const take = `${source} ${effect}`;
   const waving = ready && !leaving && effect === "cubes" && waved !== take;
   const framing = source ? frame(pictures.get(source), stage.width, stage.height) : undefined;
-  // El círculo nace en el centro del dial: la esquina de abajo a la izquierda de la rocola, que queda fuera de la
-  // ventana de la imagen, a su izquierda y debajo (collection-jukebox.css dice cuánto).
-  const circle = { "--ga-juke-cx": `calc(var(--ga-juke-left) * -1 - ${framing?.left ?? 0}px)`, "--ga-juke-reach": `${Math.ceil(Math.hypot(stage.width, stage.height) * 1.3)}px` } as CSSProperties;
+  // El círculo tiene su centro en el del dial (la esquina de abajo a la izquierda de la rocola, fuera de la ventana de
+  // la imagen) y nace ya del tamaño del dial: si empezara de cero, la mitad del recorrido pasaría tapada por él. Llega
+  // justo hasta la esquina opuesta, para que no sobre recorrido fuera de la pantalla.
+  const reach = Math.ceil(Math.hypot(stage.width * 1.1, stage.height * 1.23));
+  const circle = { "--ga-juke-cx": `calc(var(--ga-juke-left) * -1 - ${framing?.left ?? 0}px)`, "--ga-juke-reach": `${reach}px` } as CSSProperties;
   const arrived = async (image: HTMLImageElement, from: string) => {
     await describe(image, from);
     setLoaded(from);
   };
-  return <div className="ga-juke-window ga-juke-scene">
+  return <>
+  <div className="ga-juke-window ga-juke-scene">
     <span ref={probe} className="ga-juke-probe" aria-hidden="true" />
     <span className="ga-juke-wait" aria-hidden="true" />
     {source ? <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ ...framing, ...circle }}
       onLoad={event => void arrived(event.currentTarget, source)} onError={() => setFailed(was => [...was, source])} /> : null}
     {source && waving ? <JukeboxCubes key={`wave ${take}`} source={source} style={framing} onDone={() => setWaved(take)} /> : null}
-  </div>;
+  </div>
+  {/* El filo de luz que va abriendo la imagen: fuera de la ventana, así se lo ve salir desde abajo de todo. */}
+  {effect === "circle" && ready && !leaving ? <span key={`ring ${take}`} className="ga-juke-ring" aria-hidden="true" style={{ "--ga-juke-reach": `${reach}px` } as CSSProperties} /> : null}
+  </>;
 }

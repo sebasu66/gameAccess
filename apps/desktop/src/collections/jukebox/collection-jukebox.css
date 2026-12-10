@@ -15,6 +15,8 @@
 /* Lo que se ve mientras llega la imagen de un juego. */
 .ga-juke-wait { position: absolute; inset: 0; pointer-events: none; }
 .ga-juke-probe { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+/* El filo del círculo: un aro con centro en la esquina del dial, que crece a la par de la imagen que descubre. */
+.ga-juke-ring { position: absolute; z-index: 1; left: calc(var(--ga-juke-reach) * -1); bottom: calc(var(--ga-juke-reach) * -1); width: calc(var(--ga-juke-reach) * 2); height: calc(var(--ga-juke-reach) * 2); pointer-events: none; }
 /* La ola de cubitos: ocupa lo mismo que el fondo, y cada ventanita muestra su pedazo. */
 .ga-juke-cubes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ga-juke-cubes > span { position: absolute; overflow: hidden; }
@@ -52,11 +54,12 @@
 .ga-juke[data-focus="genres"] .ga-juke-genre-tag { opacity: 0; }
 
 /* Arriba a la izquierda, una sola pieza: el logo del juego, grande, y a su derecha la descripción. */
-.ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 3); left: calc(var(--ga-juke-u) * 5); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 18); pointer-events: none; animation: ga-juke-rise .5s both; }
-.ga-juke-logo { flex: none; display: flex; align-items: center; max-width: calc(var(--ga-juke-u) * 46); height: 100%; margin: 0; }
-.ga-juke-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 2.2); left: calc(var(--ga-juke-u) * 5); display: flex; align-items: flex-start; gap: calc(var(--ga-juke-u) * 5); pointer-events: none; animation: ga-juke-rise .5s both; }
+.ga-juke-logo { flex: none; display: flex; align-items: flex-start; max-width: calc(var(--ga-juke-u) * 46); height: calc(var(--ga-juke-u) * 16); margin: 0; }
+.ga-juke-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: left top; }
 .ga-juke-text[data-empty] { visibility: hidden; }
-.ga-juke-text { flex: none; width: calc(var(--ga-juke-u) * 38); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* El texto crece hacia abajo hasta donde empieza el dial; si es más largo, se desplaza. */
+.ga-juke-text { flex: none; width: calc(var(--ga-juke-u) * 38); max-height: calc(var(--ga-juke-u) * 13); margin: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
 
 /* El video va en la ventana de la imagen, detrás de la interfaz, entero y a la derecha del dial, para que no lo tape;
    la captura elegida llena la ventana, como el fondo. */

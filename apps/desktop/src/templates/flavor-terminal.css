@@ -981,7 +981,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 /* El juego elegido se funde con el fondo: nada de recuadros, solo bordes que se desvanecen. */
 .ga-juke-logo { font: 700 calc(var(--ga-juke-u) * 7)/1 var(--ga-nav-display-family); text-transform: uppercase; }
 .ga-juke-logo img { filter: drop-shadow(0 4px 8px #000) drop-shadow(0 0 22px rgb(0 0 0 / .8)); }
-.ga-juke-text { font-size: max(13px, calc(var(--ga-juke-u) * 1.85)); line-height: 1.45; border-left: 3px solid var(--ga-juke-accent); padding: 4px 0 4px 24px; text-shadow: 0 0 6px #000, 0 2px 10px #000; }
+.ga-juke-text { font-size: max(13px, calc(var(--ga-juke-u) * 1.85)); line-height: 1.45; border-left: 3px solid var(--ga-juke-accent); padding: 2px 10px 2px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ga-juke-accent) 70%, transparent) transparent; text-shadow: 0 0 6px #000, 0 2px 10px #000; }
 /* La imagen (y el video) se apagan hacia la izquierda, hacia abajo y apenas hacia arriba, hasta dejar ver el fondo: sin cortes. */
 .ga-juke-scene, .ga-juke-screen > img { mask-image: linear-gradient(90deg, transparent, #000 calc(var(--ga-juke-u) * 22)), linear-gradient(0deg, transparent, #000 calc(var(--ga-juke-u) * 16)), linear-gradient(transparent, #000 calc(var(--ga-juke-u) * 4)); mask-composite: intersect; }
 /* Con el video en marcha, el resto de la ventana se apaga. */
@@ -1003,7 +1003,9 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 /* Cómo entra la imagen grande del juego: lo elige el jugador. */
 @keyframes ga-juke-paint { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
 @keyframes ga-juke-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes ga-juke-circle { from { clip-path: circle(0 at var(--ga-juke-cx) calc(100% + var(--ga-juke-bottom))); } to { clip-path: circle(var(--ga-juke-reach) at var(--ga-juke-cx) calc(100% + var(--ga-juke-bottom))); } }
+@keyframes ga-juke-circle { from { clip-path: circle(calc(var(--ga-juke-u) * 66) at var(--ga-juke-cx) calc(100% + var(--ga-juke-bottom))); } to { clip-path: circle(var(--ga-juke-reach) at var(--ga-juke-cx) calc(100% + var(--ga-juke-bottom))); } }
+@keyframes ga-juke-ring { from { scale: var(--ga-juke-from); opacity: 1; } 80% { opacity: 1; } to { scale: 1; opacity: 0; } }
+.ga-juke-ring { --ga-juke-from: calc(tan(atan2(var(--ga-juke-u) * 66, var(--ga-juke-reach)))); border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ga-juke-accent) 30%, #fff); box-shadow: 0 0 18px 4px var(--ga-juke-accent), 0 0 60px 14px color-mix(in srgb, var(--ga-juke-accent) 55%, transparent), inset 0 0 28px 6px color-mix(in srgb, var(--ga-juke-accent) 70%, transparent); animation: ga-juke-ring 1.15s cubic-bezier(.42, .08, .5, 1) both; }
 @keyframes ga-juke-leave { from { opacity: 1; filter: none; } to { opacity: 0; filter: blur(18px) brightness(.45) saturate(.4); } }
 @keyframes ga-juke-breathe { from { opacity: .55; } to { opacity: 1; } }
 /* La espera: ondas del color del género que salen del centro del dial. */
@@ -1011,7 +1013,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 @keyframes ga-juke-appear { from { opacity: 0; } }
 @keyframes ga-juke-cube { 0% { opacity: 0; transform: scale(.15) rotate(-35deg); filter: brightness(2.4); } 60% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 1; transform: scale(1.02); filter: none; } }
 .ga-juke-cubes > span { animation: ga-juke-cube .45s ease-out both; }
-.ga-juke[data-effect="circle"] .ga-juke-back[data-ready] { animation: ga-juke-circle .85s cubic-bezier(.5, 0, .35, 1) both; }
+.ga-juke[data-effect="circle"] .ga-juke-back[data-ready] { animation: ga-juke-circle 1.15s cubic-bezier(.42, .08, .5, 1) both; }
 .ga-juke[data-effect="fade"] .ga-juke-back[data-ready] { animation: ga-juke-appear .9s both; }
 .ga-juke[data-effect="paint"] .ga-juke-back[data-ready] { mask-image: linear-gradient(105deg, #000 36%, #0008 48%, transparent 60%); mask-size: 300% 100%; animation: ga-juke-paint 1.2s ease-out both; }
 .ga-juke[data-effect="wipe"] .ga-juke-back[data-ready] { animation: ga-juke-wipe .75s cubic-bezier(.3, .7, .2, 1) both; }
