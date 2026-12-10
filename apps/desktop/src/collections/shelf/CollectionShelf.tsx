@@ -23,6 +23,9 @@ const SHELF_PAGE = 11;
 /** Alturas y gruesos algo distintos, como en un estante de verdad. */
 const WIDTHS = [3.3, 2.9, 3.6, 3.1, 2.8, 3.4];
 const HEIGHTS = [24, 22.4, 25, 23.2, 21.8, 24.4, 22.8];
+/** Ancho sobre alto de una tapa, y lo que mide el hueco entre los dos sujetalibros (en `--ga-shelf-u`). */
+const COVER_RATIO = .667;
+const SHELF_ROOM = 48;
 
 /**
  * La distribución **«librería arcana»** de una colección (maqueta `examples/colecciones-libreria/libreria.html`, Seba,
@@ -40,6 +43,18 @@ export default function CollectionShelf({ collection, games }: { collection: Col
   const books = games.slice(shownPage * SHELF_PAGE, (shownPage + 1) * SHELF_PAGE);
   // Sin elegir ninguno, queda abierto el segundo, así se ve de qué se trata.
   const open = books.find(game => game.id === chosen) ?? books[Math.min(1, books.length - 1)];
+  /** El que se acaba de cerrar: hace el camino de vuelta hasta su lugar. */
+  const [closing, setClosing] = useState<number | null>(null);
+  const choose = (id: number) => {
+    if (id === open?.id) return;
+    setClosing(open?.id ?? null);
+    setChosen(id);
+  };
+  const turnTo = (next: number) => { setPage(next); setChosen(null); setClosing(null); };
+  // Los lomos se afinan lo justo para que, con un tomo abierto, la fila entre en el estante: así no se deforman.
+  const openWidth = open ? HEIGHTS[books.indexOf(open) % HEIGHTS.length] * COVER_RATIO : 0;
+  const spines = books.reduce((sum, game, place) => sum + (game === open ? 0 : WIDTHS[place % WIDTHS.length]), 0);
+  const fit = Math.min(1, (SHELF_ROOM - openWidth - books.length * .12) / (spines || 1));
 
   const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -77,21 +92,22 @@ export default function CollectionShelf({ collection, games }: { collection: Col
           <div className="ga-shelf-books">
             {books.map((game, place) => {
               const on = game.id === open?.id, owned = services.owned(game);
-              // Cerrado se ve su lomo pintado, si lo tiene; abierto, siempre la tapa del juego.
-              const art = on ? undefined : spineArt(game.app_id);
-              const style = { "--ga-shelf-w": WIDTHS[place % WIDTHS.length], "--ga-shelf-h": HEIGHTS[place % HEIGHTS.length] } as CSSProperties;
-              return <div key={game.id} className="ga-shelf-book" data-open={on || undefined} data-art={art ? true : undefined} data-missing={owned ? undefined : true} style={style}>
-                <button type="button" className="ga-shelf-spine" aria-label={game.name} aria-expanded={on} title={game.name} onClick={() => setChosen(game.id)}>
-                  <span className="ga-shelf-skin">{art ? <img src={art} alt="" draggable={false} /> : <SteamCover game={game} />}</span>
-                  {on ? null : <>
+              const art = spineArt(game.app_id), leaving = !on && game.id === closing;
+              const style = { "--ga-shelf-w": WIDTHS[place % WIDTHS.length] * fit, "--ga-shelf-h": HEIGHTS[place % HEIGHTS.length] } as CSSProperties;
+              return <div key={game.id} className="ga-shelf-book" data-open={on || undefined} data-closing={leaving || undefined} data-art={art ? true : undefined} data-missing={owned ? undefined : true} style={style}>
+                {/* El tomo es una caja de dos caras: el lomo al frente y la tapa a su derecha, hacia el fondo. */}
+                <div className="ga-shelf-volume" onAnimationEnd={leaving ? () => setClosing(null) : undefined}>
+                  <button type="button" className="ga-shelf-spine" aria-label={game.name} aria-expanded={on} title={game.name} onClick={() => choose(game.id)}>
+                    <span className="ga-shelf-skin">{art ? <img src={art} alt="" draggable={false} /> : <SteamCover game={game} />}</span>
                     {/* El lomo pintado trae sus propios dorados. */}
                     {art ? null : <>
                       <span className="ga-shelf-band" data-edge="top" aria-hidden="true" />
                       <span className="ga-shelf-band" data-edge="bottom" aria-hidden="true" />
                     </>}
                     <span className="ga-shelf-name"><RaceLogo appId={game.app_id} name={game.name} /></span>
-                  </>}
-                </button>
+                  </button>
+                  {on || leaving ? <div className="ga-shelf-front" aria-hidden="true"><SteamCover game={game} /></div> : null}
+                </div>
                 {on ? <div className="ga-shelf-actions ga-actions">
                   {owned ? <>
                     <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
@@ -114,8 +130,8 @@ export default function CollectionShelf({ collection, games }: { collection: Col
     <CollectionGear collection={collection} part="games" className="ga-col-gear-corner" />
     {pages > 1 ? <div className="ga-shelf-pages">
       <span className="ga-hint">{t("colRaceCount", { from: shownPage * SHELF_PAGE + 1, to: shownPage * SHELF_PAGE + books.length, total: games.length })}</span>
-      <GaIconButton icon={<ChevronLeft size={18} />} label={t("colRacePrev")} disabled={shownPage === 0} onClick={() => { setPage(shownPage - 1); setChosen(null); }} />
-      <GaIconButton icon={<ChevronRight size={18} />} label={t("colRaceNext")} disabled={shownPage === pages - 1} onClick={() => { setPage(shownPage + 1); setChosen(null); }} />
+      <GaIconButton icon={<ChevronLeft size={18} />} label={t("colRacePrev")} disabled={shownPage === 0} onClick={() => turnTo(shownPage - 1)} />
+      <GaIconButton icon={<ChevronRight size={18} />} label={t("colRaceNext")} disabled={shownPage === pages - 1} onClick={() => turnTo(shownPage + 1)} />
     </div> : null}
   </div>;
 }

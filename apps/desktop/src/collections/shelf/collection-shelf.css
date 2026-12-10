@@ -19,9 +19,31 @@
 .ga-shelf-inside { position: absolute; left: 13.2%; right: 12.9%; top: 26.5%; bottom: 16.8%; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; }
 /* La fila ocupa solo lo que miden sus tomos: así los sujetalibros quedan apoyados contra ellos, sean cuantos sean. */
 .ga-shelf-books { flex: 0 1 auto; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--ga-shelf-u) * .12); }
-.ga-shelf-book { position: relative; flex: 0 1 auto; width: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); height: calc(var(--ga-shelf-u) * var(--ga-shelf-h)); transition: width .55s cubic-bezier(.2, .85, .25, 1), translate .25s; }
-.ga-shelf-book[data-open] { flex: none; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .667); }
-.ga-shelf-spine { position: absolute; inset: 0; border: 0; padding: 0; overflow: hidden; cursor: pointer; }
+/* Cada tomo tiene su propio punto de fuga: cerrado se ve de frente, igual que antes. Los vecinos le hacen lugar
+   recién cuando ya salió del estante, y se juntan de nuevo cuando el que se cierra terminó de girar. */
+.ga-shelf-book { --ga-shelf-bw: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); --ga-shelf-bc: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .667);
+  position: relative; flex: none; width: var(--ga-shelf-bw); height: calc(var(--ga-shelf-u) * var(--ga-shelf-h)); perspective: calc(var(--ga-shelf-u) * 90); transition: width .5s cubic-bezier(.45, 0, .25, 1) .15s, translate .25s; }
+.ga-shelf-book[data-open] { z-index: 2; width: var(--ga-shelf-bc); transition: width .6s cubic-bezier(.45, 0, .25, 1) .3s, translate .25s; }
+.ga-shelf-book[data-closing] { z-index: 1; }
+/* El eje de la caja está en el centro del tomo, a media tapa de profundidad: así el lomo cerrado queda en su sitio. */
+.ga-shelf-volume { position: absolute; inset-block: 0; left: 50%; width: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--ga-shelf-bc) / -2)) rotateY(0deg); }
+.ga-shelf-book[data-open] .ga-shelf-volume { animation: ga-shelf-out 1.05s both; }
+.ga-shelf-book[data-closing] .ga-shelf-volume { animation: ga-shelf-in .75s both; }
+.ga-shelf-spine, .ga-shelf-front { position: absolute; top: 0; height: 100%; overflow: hidden; backface-visibility: hidden; }
+.ga-shelf-spine { left: calc(var(--ga-shelf-bw) / -2); width: var(--ga-shelf-bw); transform: translateZ(calc(var(--ga-shelf-bc) / 2)); border: 0; padding: 0; cursor: pointer; pointer-events: auto; }
+.ga-shelf-front { left: calc(var(--ga-shelf-bc) / -2); width: var(--ga-shelf-bc); transform: translateX(calc(var(--ga-shelf-bw) / 2)) rotateY(90deg); }
+.ga-shelf-front :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover !important; }
+/* Primero sale derecho hacia afuera; ya afuera, gira y queda con la tapa al frente. */
+@keyframes ga-shelf-out {
+  0% { transform: translateZ(calc(var(--ga-shelf-bc) / -2)) rotateY(0deg); animation-timing-function: cubic-bezier(.35, 0, .3, 1); }
+  38% { transform: translateZ(calc(var(--ga-shelf-bc) / -2 + var(--ga-shelf-u) * 11)) rotateY(0deg); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { transform: translateZ(calc(var(--ga-shelf-bw) / -2 + var(--ga-shelf-u) * 3)) rotateY(-90deg); }
+}
+@keyframes ga-shelf-in {
+  0% { transform: translateZ(calc(var(--ga-shelf-bw) / -2 + var(--ga-shelf-u) * 3)) rotateY(-90deg); animation-timing-function: cubic-bezier(.5, 0, .4, 1); }
+  60% { transform: translateZ(calc(var(--ga-shelf-bc) / -2 + var(--ga-shelf-u) * 9)) rotateY(0deg); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  100% { transform: translateZ(calc(var(--ga-shelf-bc) / -2)) rotateY(0deg); }
+}
 .ga-shelf-skin { position: absolute; inset: 0; }
 /* La tapa llena el lomo, recortada. La portada común pide verse entera con un estilo en línea: de ahí el !important. */
 .ga-shelf-skin :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover !important; }
@@ -32,7 +54,14 @@
 .ga-shelf-name { position: absolute; top: 50%; left: 50%; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .68); height: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); translate: -50% -50%; rotate: -90deg; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
 .ga-shelf-name img { width: 92%; height: 80%; min-height: 0; object-fit: contain; }
 .ga-shelf-name span { white-space: nowrap; }
-.ga-shelf-actions { position: absolute; z-index: 1; inset-inline: var(--ga-space-1); inset-block-end: var(--ga-space-1); justify-content: center; }
+/* Los botones aparecen cuando la tapa ya está de frente. */
+.ga-shelf-actions { position: absolute; z-index: 1; inset-inline: var(--ga-space-1); inset-block-end: var(--ga-space-1); justify-content: center; animation: ga-shelf-appear .25s .9s both; }
+@keyframes ga-shelf-appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+/* Sin movimiento: el cambio es inmediato (la animación termina igual, y avisa que terminó). */
+@media (prefers-reduced-motion: reduce) {
+  .ga-shelf-book, .ga-shelf-book[data-open] { transition: none; }
+  .ga-shelf-book .ga-shelf-volume, .ga-shelf-actions { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}
 
 .ga-shelf-bookend { position: relative; flex: none; width: calc(var(--ga-shelf-u) * 9.2); height: calc(var(--ga-shelf-u) * 21); display: flex; align-items: flex-end; }
 .ga-shelf-bookend[data-side="left"] { justify-content: flex-end; }

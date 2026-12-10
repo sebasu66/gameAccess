@@ -810,11 +810,11 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-spine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .72), rgb(255 255 255 / .1) 28%, transparent 55%, rgb(0 0 0 / .68)); }
 .ga-shelf-band { border-block: 2px solid #d6ab5c; background: linear-gradient(90deg, #4a3417, #b98d45 40%, #3b2810); }
 .ga-shelf-spine:hover .ga-shelf-skin, .ga-shelf-spine:focus-visible .ga-shelf-skin { filter: brightness(.7); }
-.ga-shelf-book[data-open] .ga-shelf-spine { box-shadow: 0 0 0 2px #d6ab5c, 0 0 30px rgb(255 170 60 / .6), 0 10px 20px #000; }
-.ga-shelf-book[data-open] .ga-shelf-spine::after { display: none; }
-.ga-shelf-book[data-open] .ga-shelf-skin { filter: none; }
+/* La tapa: canto dorado, brillo y la sombra de un tomo fuera del estante; el lado de la bisagra, en penumbra. */
+.ga-shelf-front { background: #1b1210; border-radius: 2px calc(var(--ga-shelf-u) * .35) calc(var(--ga-shelf-u) * .35) 2px; box-shadow: 0 0 0 2px #d6ab5c, 0 0 30px rgb(255 170 60 / .6), 0 10px 20px #000; }
+.ga-shelf-front::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .6), rgb(255 255 255 / .16) 5%, rgb(0 0 0 / .18) 9%, transparent 16%); }
 .ga-shelf-book[data-missing] .ga-shelf-skin { filter: brightness(.35) saturate(.3); }
-.ga-shelf-book[data-missing][data-open] .ga-shelf-skin { filter: brightness(.8) saturate(.55); }
+.ga-shelf-book[data-missing] .ga-shelf-front { filter: brightness(.8) saturate(.55); }
 /* El lomo pintado ya está pensado para verse: se oscurece apenas, lo justo para que se lea el logo encima. */
 .ga-shelf-book[data-art] .ga-shelf-skin { filter: brightness(.8); }
 .ga-shelf-book[data-art] .ga-shelf-spine:is(:hover, :focus-visible) .ga-shelf-skin { filter: brightness(1.1); }
