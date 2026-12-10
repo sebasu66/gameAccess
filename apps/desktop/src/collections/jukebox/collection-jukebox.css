@@ -29,7 +29,7 @@
 .ga-juke-ambience { position: absolute; inset: 0; width: 100%; height: 100%; animation: ga-juke-fade .35s both; }
 /* El personaje recortado, sobre la misma caja que la escena (sin el borde del círculo) pero sin recorte. */
 .ga-juke-pop { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) - 3px); pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1), scale .45s cubic-bezier(.2, .9, .25, 1); }
-.ga-juke-pop img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.ga-juke-pop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 0 100%; transform-origin: 0 100%; opacity: 0; transition: opacity .25s; }
 .ga-juke[data-focus="games"] .ga-juke-pop img { opacity: 1; }
 /* Al soltar el género, la escena y el personaje crecen lo mismo y desde el mismo punto: así calzan siempre y el
    personaje solo se asoma por donde el círculo le recorta la escena. */
@@ -64,20 +64,20 @@
 .ga-juke-shot:nth-child(4) { animation-delay: .24s; }
 .ga-juke-shot:hover, .ga-juke-shot:focus-visible { transform: scale(1.35); z-index: 4; }
 
-/* Abajo, saliendo de la moldura del dial, una pieza del tamaño de los botones y nada más. Su punta izquierda queda
-   por debajo del dial, así las dos se ven como una sola. */
-.ga-juke-foot { position: absolute; z-index: 1; left: calc(var(--ga-juke-u) * 73); bottom: 0; width: max-content; display: flex; flex-direction: column; align-items: center; gap: calc(var(--ga-juke-u) * .6); padding: calc(var(--ga-juke-u) * 1.2) calc(var(--ga-juke-u) * 2.2) calc(var(--ga-juke-u) * .8) calc(var(--ga-juke-u) * 8); }
-/* La silueta: un escalón junto al dial y la punta de la derecha cortada en diagonal. */
-.ga-juke-foot::before, .ga-juke-foot::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 calc(var(--ga-juke-u) * 1.2), calc(var(--ga-juke-u) * 9) calc(var(--ga-juke-u) * 1.2), calc(var(--ga-juke-u) * 10.2) 0, calc(100% - var(--ga-juke-u) * 3) 0, 100% calc(var(--ga-juke-u) * 3), 100% 100%, 0 100%); }
-.ga-juke-foot::after { top: 3px; }
+/* Junto al dial: el botón redondo de jugar y, al lado, el de administrar. */
+.ga-juke-foot { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 85); bottom: calc(var(--ga-juke-u) * 3); display: flex; align-items: center; gap: calc(var(--ga-juke-u) * 2); }
+.ga-juke-go { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * .3); width: calc(var(--ga-juke-u) * 14); height: calc(var(--ga-juke-u) * 14); padding: 0; cursor: pointer; transition: scale .2s; }
+.ga-juke-go:hover, .ga-juke-go:focus-visible { scale: 1.08; }
+.ga-juke-go svg { width: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 5); }
 .ga-juke-note { margin: 0; }
-.ga-juke-foot .ga-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * 1); width: 100%; }
-.ga-juke-play { flex: none; min-width: calc(var(--ga-juke-u) * 15); justify-content: center; }
 .ga-juke-manage { flex: none; }
-/* Los datos del juego flotan como etiquetas sobre el panel. */
-.ga-juke-facts { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 77); right: 32%; bottom: calc(var(--ga-juke-u) * 9.5); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: calc(var(--ga-juke-u) * 1); margin: 0; padding: 0; list-style: none; pointer-events: none; animation: ga-juke-rise .4s both; }
-.ga-juke-facts li { display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * .6) calc(var(--ga-juke-u) * 1.3); }
+/* Cada etiqueta calcula su lugar sobre el círculo (JukeboxSheet.tsx). */
+.ga-juke-facts { position: absolute; z-index: 4; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; animation: ga-juke-rise .4s both; }
+.ga-juke-facts li { position: absolute; left: calc(var(--ga-juke-u) * var(--ga-juke-x)); bottom: calc(var(--ga-juke-u) * var(--ga-juke-y)); display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * .6) calc(var(--ga-juke-u) * 1.3); }
 .ga-juke-facts svg { flex: none; width: calc(var(--ga-juke-u) * 2); height: calc(var(--ga-juke-u) * 2); }
+/* Editar la imagen del género: su botón sobre la esquina y, mientras se edita, una zona para arrastrarla. */
+.ga-juke .ga-juke-art-button { position: absolute; z-index: 6; left: calc(var(--ga-juke-u) * 1.5); bottom: calc(var(--ga-juke-u) * 7); }
+.ga-juke-art-drag { position: absolute; z-index: 5; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); cursor: move; touch-action: none; }
 .ga-juke-effect { position: absolute; z-index: 5; top: calc(var(--ga-juke-u) * 1.5); right: calc(var(--ga-juke-u) * 27); }
 .ga-juke .ga-col-gear-corner { z-index: 5; }
 

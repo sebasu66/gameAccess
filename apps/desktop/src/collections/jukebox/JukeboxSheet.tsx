@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { History, Info, Play, SlidersHorizontal, Star, Tag, Users, Volume2, VolumeX } from "lucide-react";
 import { loadDetails } from "../../api";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
@@ -25,6 +25,14 @@ const hero = (game: CatalogGame) => game.app_id ? `https://shared.akamai.steamst
 
 interface Media { video?: string; poster?: string; shots: readonly string[] }
 const NO_MEDIA: Media = { shots: [] };
+
+/** El radio por el que pasan las etiquetas, un poco afuera del dial (en unidades de la rocola, desde su centro). */
+const CURVE = 84;
+/** Dónde va la etiqueta número `step`, contando desde abajo. */
+function onCurve(step: number): CSSProperties {
+  const y = 20 + step * 6.2;
+  return { "--ga-juke-x": Math.sqrt(CURVE * CURVE - y * y), "--ga-juke-y": y } as CSSProperties;
+}
 
 /**
  * Por dónde va la carga del elegido: 0 mientras se gira (no se pide nada), 1 al quedarse quieto (imagen grande, texto y
@@ -60,7 +68,7 @@ function useMedia(game: CatalogGame, wanted: boolean): Media {
 }
 
 /**
- * Lo que se ve del juego elegido sobre su imagen de fondo, sin recuadros (Seba, 2026-12-10): su logo arriba, el video arriba a la derecha, debajo un collage de capturas y abajo a la derecha los botones.
+ * Lo que se ve del juego elegido sobre su imagen de fondo, sin recuadros (Seba, 2026-12-10): su logo arriba, el video arriba a la derecha, debajo un collage de capturas y abajo, junto al dial, las etiquetas y el botón de jugar.
  */
 export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre: string }) {
   const { t, localeTag } = useI18n();
@@ -112,18 +120,18 @@ export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre
       </button>)}
     </div>
 
+    {/* Las etiquetas, una arriba de otra, acompañando la curva del dial de juegos. */}
     <ul className="ga-juke-facts">
-      {facts.map(({ Icon, name, value }) => <li key={name} title={name}><Icon aria-label={name} /><b>{value}</b></li>)}
+      {facts.map(({ Icon, name, value }, index) => <li key={name} title={name} style={onCurve(facts.length - 1 - index)}><Icon aria-label={name} /><b>{value}</b></li>)}
     </ul>
 
     <div className="ga-juke-foot">
-      {owned ? null : <p className="ga-juke-note">{t("colNotOwned")}</p>}
-      <div className="ga-actions">
-        {owned ? <>
-          <GaButton variant="primary" className="ga-juke-play" icon={<Play size={20} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
-          <GaButton className="ga-juke-manage" icon={<SlidersHorizontal size={16} aria-hidden="true" />} onClick={() => entry ? manageGame(game.app_id, game.id) : services.details(game)}>{t(entry ? "flipManage" : "infoMenu")}</GaButton>
-        </> : <GaButton variant="primary" className="ga-juke-play" icon={<Info size={20} aria-hidden="true" />} onClick={() => services.details(game)}>{t("colArchSheet")}</GaButton>}
-      </div>
+      <button type="button" className="ga-juke-go" onClick={() => owned ? void services.play(game) : services.details(game)}>
+        {owned ? <Play aria-hidden="true" fill="currentColor" /> : <Info aria-hidden="true" />}
+        <span>{t(owned ? "flipPlay" : "colArchSheet")}</span>
+      </button>
+      {owned ? <GaButton className="ga-juke-manage" icon={<SlidersHorizontal size={16} aria-hidden="true" />} onClick={() => entry ? manageGame(game.app_id, game.id) : services.details(game)}>{t(entry ? "flipManage" : "infoMenu")}</GaButton>
+        : <p className="ga-juke-note">{t("colNotOwned")}</p>}
     </div>
   </>;
 }

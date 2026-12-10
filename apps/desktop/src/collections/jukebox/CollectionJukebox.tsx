@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { LayoutTemplate } from "lucide-react";
-import { GaButton } from "../../components/ga/Buttons";
+import { ImagePlus, LayoutTemplate } from "lucide-react";
+import { GaButton, GaIconButton } from "../../components/ga/Buttons";
 import { GaChoice } from "../../components/ga/Choice";
+import { useSlantArt } from "../../components/ga/slantArt";
 import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
@@ -12,6 +13,7 @@ import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
 import { gameKey, openCollectionStudio, type Collection } from "../collections";
 import JukeboxAmbience from "./JukeboxAmbience";
+import JukeboxArtEditor from "./JukeboxArtEditor";
 import JukeboxBackdrop from "./JukeboxBackdrop";
 import JukeboxCutout from "./JukeboxCutout";
 import JukeboxDials, { SIZES } from "./JukeboxDials";
@@ -47,6 +49,8 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const { t } = useI18n();
   const cards = useGameCards();
   const [effect, chooseEffect] = useJukeboxEffect();
+  const arts = useSlantArt();
+  const [editingArt, setEditingArt] = useState(false);
   // Cada paso de un dial suena como una tecla de la colmena, y se apaga con el mismo ajuste.
   const sound = useHiveSound();
   useEffect(() => { setHiveSoundOn(sound); }, [sound]);
@@ -116,20 +120,28 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   </div>;
 
   const art = artOf(group.id);
-  const hero = heroOf(art);
+  // La imagen que el jugador le puso a este género, y cómo la acomodó, mandan sobre la de la aplicación.
+  const artKey = `juke:${group.id}`;
+  const edit = arts[artKey];
+  const hero = edit?.src ?? heroOf(art);
+  const fit = edit ? { transform: `translate(${edit.dx}%, ${edit.dy}%) scale(${edit.zoom})` } : undefined;
+  // Mientras se edita, la esquina queda grande para verla.
+  const shownFocus = editingArt ? "games" : focus;
   const scene = hero ?? sceneOf(art);
 
-  return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={focus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[focus].hub } as CSSProperties}>
+  return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[shownFocus].hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
     <div className="ga-juke-shade" />
-    <JukeboxDials focus={focus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
+    <JukeboxDials focus={shownFocus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
 
     <div className="ga-juke-hub" data-art={hero ? art : undefined} aria-hidden="true">
       {hero ? <JukeboxAmbience key={art} art={art} /> : null}
-      {scene ? <img key={scene} src={scene} alt="" draggable={false} /> : null}
+      {scene ? <img key={scene} src={scene} alt="" draggable={false} style={fit} /> : null}
     </div>
-    <JukeboxCutout art={art} />
+    <JukeboxCutout art={art} own={edit?.src} fit={fit} />
+    <GaIconButton className="ga-juke-art-button" icon={<ImagePlus size={16} aria-hidden="true" />} label={t("colJukeArtEdit")} pressed={editingArt} onClick={() => setEditingArt(was => !was)} />
+    {editingArt ? <JukeboxArtEditor artKey={artKey} genre={nameOf(group.id)} edit={edit} onClose={() => setEditingArt(false)} /> : null}
     <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>
 
     <JukeboxSheet key={game.id} game={game} genre={nameOf(group.id)} />
