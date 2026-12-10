@@ -860,11 +860,11 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-bookend::after { border-radius: 3px; background: linear-gradient(#8a6c44, #31251a 45%, #140f0a); box-shadow: 0 6px 10px rgb(0 0 0 / .8); }
 .ga-arch-lantern { filter: drop-shadow(0 0 30px rgb(255 160 60 / .55)); }
 .ga-arch-floor { background: radial-gradient(34% 75% at 50% 55%, rgb(255 190 120 / .35), transparent 72%), linear-gradient(rgb(12 9 10 / 0), rgb(12 9 10 / .15) 60%, rgb(8 6 7 / .65)), url("../assets/arco/piso.webp") center / cover; }
-/* Cada nombre, en un banderín de tela del color de su juego: pliegues, ribete dorado, cola en dos puntas y su vara. */
-.ga-arch-banner { filter: drop-shadow(0 6px 8px rgb(0 0 0 / .75)); }
-.ga-arch-banner::before { border-radius: 999px; background: linear-gradient(#f1d18a, #a77d33 55%, #4a3417); }
-.ga-arch-key { background: linear-gradient(90deg, rgb(0 0 0 / .4), rgb(255 255 255 / .14) 30%, rgb(0 0 0 / .08) 62%, rgb(0 0 0 / .45)), var(--ga-arch-color);
-  border-inline: 2px solid #a77d33; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ga-arch-u) * 1.4), 0 100%); filter: brightness(.95); transition: filter .25s; }
+/* Cada nombre, en una bandera del color de su juego: mástil dorado con su remate, tela con pliegues y cola en dos puntas. */
+.ga-arch-banner { background: linear-gradient(90deg, #4a3417, #f1d18a 45%, #7d5a22); filter: drop-shadow(0 4px 6px rgb(0 0 0 / .75)); }
+.ga-arch-banner::before { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c4, #a77d33 55%, #4a3417); }
+.ga-arch-key { background: linear-gradient(90deg, rgb(0 0 0 / .4), rgb(255 255 255 / .16) 22%, rgb(0 0 0 / .2) 48%, rgb(255 255 255 / .12) 72%, rgb(0 0 0 / .3)), var(--ga-arch-color);
+  border-block: 2px solid #a77d33; clip-path: polygon(0 0, 100% 0, calc(100% - var(--ga-arch-u) * 1) 50%, 100% 100%, 0 100%); filter: brightness(.95); transition: filter .25s; }
 .ga-arch-figure[data-on] .ga-arch-key { filter: brightness(1.35) saturate(1.1); }
 .ga-arch-figure[data-missing] .ga-arch-key { filter: brightness(.75) saturate(.6); }
 .ga-arch-figure[data-missing][data-on] .ga-arch-key { filter: brightness(1.2) saturate(.9); }
@@ -879,7 +879,7 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-arch-key[data-color="9"] { --ga-arch-color: #8c2f18; }
 .ga-arch-key[data-color="10"] { --ga-arch-color: #4f5f28; }
 .ga-arch-key[data-color="11"] { --ga-arch-color: #5a2a7c; }
-.ga-arch-name { font: 400 calc(var(--ga-arch-u) * 1.35)/1.2 var(--ga-nav-display-family); letter-spacing: .03em; text-transform: uppercase; color: #f6ead0; text-shadow: 0 1px 3px #000; }
+.ga-arch-name { font: 400 calc(var(--ga-arch-u) * 1.2)/1.2 var(--ga-nav-display-family); letter-spacing: .03em; text-transform: uppercase; color: #f6ead0; text-shadow: 0 1px 3px #000; }
 .ga-arch-figure { transition: left .35s cubic-bezier(.2, .8, .25, 1), height .35s cubic-bezier(.2, .8, .25, 1), bottom .35s; }
 .ga-arch-figure::before { border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .95), rgb(0 0 0 / .6) 55%, transparent); }
 .ga-arch-figure img { filter: brightness(.86) drop-shadow(0 4px 6px rgb(0 0 0 / .6)); transition: filter .25s; }

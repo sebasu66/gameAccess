@@ -19,7 +19,7 @@ import "./collection-arch.css";
 
 /**
  * La distribución **«miniaturas»** de una colección (maqueta `examples/colecciones-libreria`, Seba, 2026-12-08): cada
- * juego es una figura de mesa parada en primer plano, con su nombre en un banderín detrás; acercarse a una la agranda y
+ * juego es una figura de mesa parada en primer plano, con su nombre en una bandera detrás; acercarse a una la agranda y
  * su imagen aparece en el cielo del arco, con su logo, su descripción y Jugar (o su ficha, si no lo tenés).
  */
 const steamHero = (appId: number) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`;
@@ -98,7 +98,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
           return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-missing={services.owned(piece.game) ? undefined : true}
             aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
             onPointerEnter={choose} onFocus={choose} onClick={choose}>
-            {/* El banderín con su nombre, parado detrás de la figura y asomando a su derecha. */}
+            {/* El mástil detrás de la figura, con la bandera de su nombre. */}
             <span className="ga-arch-banner" aria-hidden="true">
               <span className="ga-arch-key" data-color={piece.color}><span className="ga-arch-name">{piece.short}</span></span>
             </span>

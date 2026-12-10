@@ -1,6 +1,6 @@
 /**
  * La geometría de la vista de miniaturas: las figuras paradas en primer plano, alejadas del arco, en dos filas
- * intercaladas, cada una con su banderín detrás. Todo se mide en `u`, una centésima del ancho de una escena 16:9 que
+ * intercaladas, cada una con su bandera detrás. Todo se mide en `u`, una centésima del ancho de una escena 16:9 que
  * entra en la página.
  */
 export interface ArchSpot {
