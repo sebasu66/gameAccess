@@ -905,6 +905,8 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 
 /* ── La rocola: dos diales en gajos; cada género trae su color y su arte de fondo ── */
 .ga-juke { --ga-juke-accent: #ff9a3c; --ga-juke-deep: #100c0a; --ga-juke-ink: #f6f1ea; background: var(--ga-juke-deep); color: var(--ga-juke-ink); outline: none; }
+.ga-juke[data-genre="moba"] { --ga-juke-accent: #ff4d5e; --ga-juke-deep: #14070d; }
+.ga-juke[data-genre="sci_fi"] { --ga-juke-accent: #3d8bff; --ga-juke-deep: #060b18; }
 .ga-juke[data-genre="shooter"] { --ga-juke-accent: #ff3b42; --ga-juke-deep: #12090b; }
 .ga-juke[data-genre="racing"] { --ga-juke-accent: #ff7a1a; --ga-juke-deep: #0a0c14; }
 .ga-juke[data-genre="rpg"] { --ga-juke-accent: #b46cff; --ga-juke-deep: #120b1f; }
@@ -936,6 +938,12 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke-arc { fill: var(--ga-juke-ink); font: 600 2.2px var(--ga-nav-display-family); letter-spacing: .5em; text-transform: uppercase; }
 .ga-juke-pop img { filter: drop-shadow(0 8px 14px #000); }
 .ga-juke-hub { background: var(--ga-juke-deep); border: solid var(--ga-juke-accent); border-width: 3px 3px 0 0; box-shadow: 0 0 34px color-mix(in srgb, var(--ga-juke-accent) 55%, transparent); }
+/* El fondo vivo de cada personaje: su luz de base y los dos colores de sus partículas. */
+.ga-juke-hub[data-art="sports"] { --ga-juke-fx-a: #4fc3ff; --ga-juke-fx-b: #ff9a2b; background: radial-gradient(circle at 36% 42%, #2f7fc4, #12345c 46%, #06101f 92%); }
+.ga-juke-hub[data-art="racing"] { --ga-juke-fx-a: #ff8a1f; --ga-juke-fx-b: #ffe0b0; background: radial-gradient(circle at 36% 42%, #b4561a, #3a1c16 48%, #0a0b12 92%); }
+.ga-juke-hub[data-art="shooter"] { --ga-juke-fx-a: #ff8b2b; --ga-juke-fx-b: #ffd166; background: radial-gradient(circle at 36% 38%, #a8521f, #3c2238 50%, #0d0912 94%); }
+.ga-juke-hub[data-art="moba"] { --ga-juke-fx-a: #ff3b55; --ga-juke-fx-b: #ffc46b; background: radial-gradient(circle at 36% 42%, #9c2442, #35102c 48%, #0d0611 92%); }
+.ga-juke-hub[data-art="sci_fi"] { --ga-juke-fx-a: #3d8bff; --ga-juke-fx-b: #c8e6ff; background: radial-gradient(circle at 36% 42%, #1d4ea8, #0d1c46 48%, #03050e 92%); }
 .ga-juke-genre-tag { font: 700 calc(var(--ga-juke-u) * 4)/1 var(--ga-nav-display-family); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 0 6px #000, 0 2px 12px #000; }
 /* El juego elegido se funde con el fondo: nada de recuadros, solo bordes que se desvanecen. */
 .ga-juke-logo { font: 700 calc(var(--ga-juke-u) * 7)/1 var(--ga-nav-display-family); text-transform: uppercase; }

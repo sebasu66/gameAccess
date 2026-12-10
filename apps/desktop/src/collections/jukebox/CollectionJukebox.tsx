@@ -11,11 +11,13 @@ import { genreLabel, primaryGenre } from "../../libraryGenres";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
 import { gameKey, openCollectionStudio, type Collection } from "../collections";
+import JukeboxAmbience from "./JukeboxAmbience";
 import JukeboxBackdrop from "./JukeboxBackdrop";
 import JukeboxCutout from "./JukeboxCutout";
 import JukeboxDials, { SIZES } from "./JukeboxDials";
 import JukeboxSheet from "./JukeboxSheet";
 import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
+import { heroOf } from "./jukeboxHeroes";
 import { dialOffsets, wrap } from "./jukeboxMath";
 import { useGenreFocus } from "./useGenreFocus";
 import "./collection-jukebox.css";
@@ -34,12 +36,12 @@ const backgrounds = import.meta.glob<string>("../../assets/rocola/esquina-*.webp
 const SAME_ART: Record<string, string> = {
   turn_based_strategy: "strategy", real_time_strategy: "strategy", tactical: "strategy", card_and_board: "strategy",
   hack_and_slash: "action", fighting: "action", roguelike: "action", survival: "horror", mystery: "horror",
-  sci_fi: "simulation", sandbox: "simulation", fantasy: "rpg", massively_multiplayer: "rpg", open_world: "adventure",
+  sandbox: "simulation", fantasy: "rpg", massively_multiplayer: "rpg", open_world: "adventure",
   platformer: "adventure", metroidvania: "adventure", point_and_click: "puzzle", visual_novel: "puzzle",
 };
 const sceneOf = (art: string) => backgrounds[`../../assets/rocola/esquina-${art}.webp`];
 /** Qué arte le toca a un género: el suyo, el que comparte con otro, o el genérico. */
-const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return sceneOf(art) ? art : "other"; };
+const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return heroOf(art) || sceneOf(art) ? art : "other"; };
 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
   const { t } = useI18n();
@@ -114,7 +116,8 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   </div>;
 
   const art = artOf(group.id);
-  const scene = sceneOf(art);
+  const hero = heroOf(art);
+  const scene = hero ?? sceneOf(art);
 
   return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={focus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[focus].hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
@@ -122,7 +125,10 @@ export default function CollectionJukebox({ collection, games }: { collection: C
     <JukeboxDials focus={focus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
 
-    <div className="ga-juke-hub" aria-hidden="true">{scene ? <img key={scene} src={scene} alt="" draggable={false} /> : null}</div>
+    <div className="ga-juke-hub" data-art={hero ? art : undefined} aria-hidden="true">
+      {hero ? <JukeboxAmbience key={art} art={art} /> : null}
+      {scene ? <img key={scene} src={scene} alt="" draggable={false} /> : null}
+    </div>
     <JukeboxCutout art={art} />
     <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>
 
