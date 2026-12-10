@@ -56,18 +56,18 @@
 .ga-arch-smoke::after { transform: scaleX(-1); opacity: .45; animation-duration: 140s; }
 @keyframes ga-arch-drift { to { background-position-x: calc(var(--ga-arch-u) * 74); } }
 
-/* El tablero: dónde va cada figura lo pone el código (archLayout.ts). Corrido a la izquierda, para dejarle lugar a la pila. */
-.ga-arch-board { position: absolute; left: calc(50% - var(--ga-arch-u) * 3); translate: -50% 0; bottom: calc(var(--ga-arch-u) * 3); }
-/* La pila de nombres: quieta, abajo a la derecha. El elegido sobresale hacia las figuras. */
-.ga-arch-list { position: absolute; z-index: 5; right: calc(var(--ga-arch-u) * 1.5); bottom: calc(var(--ga-arch-u) * 3); display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--ga-arch-u) * .35); }
-.ga-arch-key { display: flex; align-items: center; width: calc(var(--ga-arch-u) * 15); height: calc(var(--ga-arch-u) * 2.7); padding-inline: calc(var(--ga-arch-u) * 1); cursor: pointer; transition: width .25s cubic-bezier(.2, .8, .25, 1); }
-.ga-arch-key[data-on] { width: calc(var(--ga-arch-u) * 17.5); }
-.ga-arch-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* El tablero: dónde va cada figura lo pone el código (archLayout.ts). */
+.ga-arch-board { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--ga-arch-u) * 2); }
+/* El banderín: corrido a la derecha y más alto que la figura, para que ella no le tape el nombre. */
+.ga-arch-banner { position: absolute; left: calc(100% - var(--ga-arch-u) * .9); bottom: 12%; width: calc(var(--ga-arch-u) * 2.8); height: 102%; }
+.ga-arch-banner::before { content: ""; position: absolute; inset-inline: calc(var(--ga-arch-u) * -.35); top: 0; height: calc(var(--ga-arch-u) * .45); }
+.ga-arch-key { position: absolute; inset: calc(var(--ga-arch-u) * .3) 0 0; display: flex; justify-content: center; align-items: flex-start; padding-block: calc(var(--ga-arch-u) * .9) calc(var(--ga-arch-u) * 1.8); }
+.ga-arch-name { max-height: 100%; overflow: hidden; writing-mode: vertical-rl; rotate: 180deg; white-space: nowrap; text-align: end; }
 .ga-arch-figure { position: absolute; translate: -50% 0; z-index: 2; pointer-events: auto; border: 0; background: none; padding: 0; cursor: pointer; display: flex; justify-content: center; }
 .ga-arch-figure[data-near] { z-index: 3; }
 .ga-arch-figure[data-on] { z-index: 4; }
 .ga-arch-figure::before { content: ""; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 13%; }
-.ga-arch-figure img { position: relative !important; height: 100%; }
+.ga-arch-figure img { position: relative !important; z-index: 1; height: 100%; }
 .ga-arch-figure[data-mirror] img { scale: -1 1; }
 .ga-arch > .ga-col-gear-corner { z-index: 5; }
 .ga-arch-pages { position: absolute; z-index: 5; inset-block-start: var(--ga-space-2); inset-inline-end: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }

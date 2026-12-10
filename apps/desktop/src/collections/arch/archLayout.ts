@@ -1,7 +1,7 @@
 /**
  * La geometría de la vista de miniaturas: las figuras paradas en primer plano, alejadas del arco, en dos filas
- * intercaladas; los nombres van aparte, en una pila al costado. Todo se mide en `u`, una centésima del ancho de una
- * escena 16:9 que entra en la página.
+ * intercaladas, cada una con su banderín detrás. Todo se mide en `u`, una centésima del ancho de una escena 16:9 que
+ * entra en la página.
  */
 export interface ArchSpot {
   /** Dónde se para la figura (su centro y sus pies) y su alto. */
@@ -9,7 +9,7 @@ export interface ArchSpot {
 }
 
 /** Ancho y alto del tablero, en `u`. */
-export const BOARD = { width: 68, height: 28 };
+export const BOARD = { width: 82, height: 28 };
 /** Lugares mínimos: con pocos juegos las figuras no se desparraman por toda la escena. */
 const LANES = 6;
 /** Cuánto crece la elegida. */

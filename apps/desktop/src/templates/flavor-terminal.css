@@ -860,12 +860,14 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-bookend::after { border-radius: 3px; background: linear-gradient(#8a6c44, #31251a 45%, #140f0a); box-shadow: 0 6px 10px rgb(0 0 0 / .8); }
 .ga-arch-lantern { filter: drop-shadow(0 0 30px rgb(255 160 60 / .55)); }
 .ga-arch-floor { background: radial-gradient(34% 75% at 50% 55%, rgb(255 190 120 / .35), transparent 72%), linear-gradient(rgb(12 9 10 / 0), rgb(12 9 10 / .15) 60%, rgb(8 6 7 / .65)), url("../assets/arco/piso.webp") center / cover; }
-/* Cada nombre, una placa del color de su juego, cortada en diagonal hacia las figuras. */
-.ga-arch-key { background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / 0) 35%, rgb(0 0 0 / .4)), var(--ga-arch-color);
-  clip-path: polygon(calc(var(--ga-arch-u) * .9) 0, 100% 0, 100% 100%, 0 100%); filter: brightness(.82) saturate(.9); }
-.ga-arch-key[data-on] { filter: brightness(1.25) saturate(1.1); }
-.ga-arch-key[data-missing] { filter: brightness(.68) saturate(.55); }
-.ga-arch-key[data-missing][data-on] { filter: brightness(1.12) saturate(.9); }
+/* Cada nombre, en un banderín de tela del color de su juego: pliegues, ribete dorado, cola en dos puntas y su vara. */
+.ga-arch-banner { filter: drop-shadow(0 6px 8px rgb(0 0 0 / .75)); }
+.ga-arch-banner::before { border-radius: 999px; background: linear-gradient(#f1d18a, #a77d33 55%, #4a3417); }
+.ga-arch-key { background: linear-gradient(90deg, rgb(0 0 0 / .4), rgb(255 255 255 / .14) 30%, rgb(0 0 0 / .08) 62%, rgb(0 0 0 / .45)), var(--ga-arch-color);
+  border-inline: 2px solid #a77d33; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--ga-arch-u) * 1.4), 0 100%); filter: brightness(.95); transition: filter .25s; }
+.ga-arch-figure[data-on] .ga-arch-key { filter: brightness(1.35) saturate(1.1); }
+.ga-arch-figure[data-missing] .ga-arch-key { filter: brightness(.75) saturate(.6); }
+.ga-arch-figure[data-missing][data-on] .ga-arch-key { filter: brightness(1.2) saturate(.9); }
 .ga-arch-key[data-color="1"] { --ga-arch-color: #8a6a1f; }
 .ga-arch-key[data-color="2"] { --ga-arch-color: #7a1f2b; }
 .ga-arch-key[data-color="3"] { --ga-arch-color: #46586b; }
