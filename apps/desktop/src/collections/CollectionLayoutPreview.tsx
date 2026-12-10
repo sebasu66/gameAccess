@@ -6,7 +6,7 @@ import { PART_LABEL } from "./CollectionGear";
 import "./collection-layout-preview.css";
 
 const WIDGET_LABEL: Record<LayoutWidget["id"], TranslationKey> = {
-  banner: "colGearBanner", grid: "colWidgetGrid", stripes: "colGearStripes", wall: "colWidgetWall", side: "colGearPanel", figures: "colWidgetFigures",
+  banner: "colGearBanner", grid: "colWidgetGrid", stripes: "colGearStripes", wall: "colWidgetWall", side: "colGearPanel", figures: "colWidgetFigures", dials: "colWidgetDials",
 };
 /** Lo que se puede editar de cada pieza de una parte, dibujado como las cotas de un plano. */
 const PROPS: Record<LayoutWidget["id"], readonly TranslationKey[]> = {
@@ -16,8 +16,9 @@ const PROPS: Record<LayoutWidget["id"], readonly TranslationKey[]> = {
   wall: ["colPropCover"],
   side: ["colPropImage", "colPropName"],
   figures: ["colPropImage", "colPropName"],
+  dials: ["colPropImage"],
 };
-const PIECES: Record<LayoutWidget["id"], number> = { banner: 3, grid: 10, stripes: 6, wall: 14, side: 1, figures: 7 };
+const PIECES: Record<LayoutWidget["id"], number> = { banner: 3, grid: 10, stripes: 6, wall: 14, side: 1, figures: 7, dials: 5 };
 
 /**
  * Los layouts dibujados **como un plano** (Seba, 2026-12-05): cada parte (widget) de la página ocupa su lugar con un

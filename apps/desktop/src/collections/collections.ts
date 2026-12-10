@@ -31,19 +31,23 @@ export const gameKey = (game: CatalogGame): number => game.app_id ?? game.id;
  * barras diagonales, fila horizontal, mazos y estante. **Todavía se dibujan todas como el mosaico**: traerlas de
  * esas maquetas es el trabajo que sigue.
  */
-export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "portada", "domo", "arco", "fila", "mazos", "estante"] as const;
+export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "portada", "domo", "arco", "fila", "mazos", "estante", "rocola"] as const;
 export type CollectionLayout = (typeof COLLECTION_LAYOUTS)[number];
 /**
- * Las que se ofrecen al crear una colección: las que de verdad se dibujan. Fila y mazos siguen en el modelo
- * (lo guardado no se pierde) pero no se ofrecen hasta que existan (Seba, 2026-12-05).
+ * Las que se ofrecen al crear una colección: las que de verdad se dibujan y sirven para cualquier juego. Fila y mazos
+ * siguen en el modelo (lo guardado no se pierde) pero no se ofrecen hasta que existan (Seba, 2026-12-05). Miniaturas
+ * (`arco`) y la librería arcana (`estante`) son plantillas hechas a medida: vienen incluidas y solo se les cambian
+ * los juegos, no se crean nuevas (Seba, 2026-12-10).
  */
-export const OFFERED_LAYOUTS: readonly CollectionLayout[] = ["mosaico", "carreras", "portada", "domo", "arco", "estante"];
+export const OFFERED_LAYOUTS: readonly CollectionLayout[] = ["mosaico", "carreras", "portada", "domo", "rocola"];
 /** Un layout con una pieza grande por juego no admite más de siete; los de grilla, muchos más. Nunca menos de tres. */
 export const LAYOUT_RULES: Record<CollectionLayout, { min: number; max: number }> = {
   mosaico: { min: 3, max: 100 }, domo: { min: 3, max: 40 }, mazos: { min: 3, max: 60 }, fila: { min: 3, max: 40 }, estante: { min: 3, max: 40 },
   carreras: { min: 3, max: 8 }, portada: { min: 3, max: 8 },
   // Once figuras por página; con más, se pasa de página.
   arco: { min: 3, max: 33 },
+  // Sin juegos elegidos muestra toda la biblioteca, repartida por género.
+  rocola: { min: 0, max: 500 },
 };
 /** Si el layout muestra un juego por pieza grande (barras, portada): ahí se elige cuál va en cada franja. */
 export const isStripeLayout = (layout: CollectionLayout) => layout === "carreras" || layout === "portada";
@@ -56,7 +60,7 @@ export const layoutAllowsPanel = (layout: CollectionLayout) => layout === "mosai
  * Las partes (widgets) de cada layout (Seba, 2026-12-05): cada una ocupa un lugar de la página y tiene sus ajustes
  * (`parts`: lo que abre su engranaje). Al crear una colección se dibujan como marcos de color, sin juegos todavía.
  */
-export interface LayoutWidget { id: "banner" | "grid" | "stripes" | "wall" | "side" | "figures"; parts: readonly CollectionPart[]; optional?: boolean }
+export interface LayoutWidget { id: "banner" | "grid" | "stripes" | "wall" | "side" | "figures" | "dials"; parts: readonly CollectionPart[]; optional?: boolean }
 export const LAYOUT_WIDGETS: Record<CollectionLayout, readonly LayoutWidget[]> = {
   mosaico: [{ id: "grid", parts: ["grid", "games"] }, { id: "side", parts: ["panel"], optional: true }],
   carreras: [{ id: "banner", parts: ["banner"] }, { id: "stripes", parts: ["stripes", "games"] }],
@@ -64,6 +68,7 @@ export const LAYOUT_WIDGETS: Record<CollectionLayout, readonly LayoutWidget[]> =
   domo: [{ id: "wall", parts: ["grid", "games"] }],
   arco: [{ id: "figures", parts: ["games"] }],
   fila: [{ id: "grid", parts: ["games"] }], mazos: [{ id: "grid", parts: ["games"] }], estante: [{ id: "figures", parts: ["games"] }],
+  rocola: [{ id: "dials", parts: ["games"] }],
 };
 const isLayout = (value: unknown): value is CollectionLayout => (COLLECTION_LAYOUTS as readonly unknown[]).includes(value);
 

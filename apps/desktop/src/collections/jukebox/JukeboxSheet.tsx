@@ -1,0 +1,128 @@
+import { useEffect, useRef, useState } from "react";
+import { History, Info, Play, Star, Tag, Users, Volume2, VolumeX } from "lucide-react";
+import { loadDetails } from "../../api";
+import { GaButton, GaIconButton } from "../../components/ga/Buttons";
+import { uiDemo } from "../../devDemo/uiDemo";
+import { useI18n } from "../../i18n";
+import { gameMatchesLibraryFeature } from "../../libraryCapabilities";
+import { useLibraryEntry } from "../../libraryScan";
+import { ago } from "../../relativeTime";
+import { loadPlaytime } from "../../steamPlaytime";
+import { selectSteamTrailer, steamTrailerSource } from "../../steamTrailer";
+import type { CatalogGame } from "../../types";
+import { useSteamTrailer } from "../../useSteamTrailer";
+import { RaceLogo, useGameText } from "../CollectionRace";
+import { useCollectionPage } from "../collectionPageServices";
+
+/** Cuántas capturas entran en el collage. */
+const COLLAGE = 4;
+/** Cuánto hay que quedarse quieto en un juego para que empiece a cargar lo pesado, y cada cuánto llega lo siguiente. */
+const SETTLE_MS = 2000, NEXT_MS = 350;
+const MODES = [["single_player", "modeSingle"], ["local_coop", "modeCoopLocal"], ["online_coop", "modeCoopOnline"]] as const;
+const hero = (game: CatalogGame) => game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/library_hero.jpg` : game.header_image ?? undefined;
+
+interface Media { video?: string; poster?: string; shots: readonly string[] }
+const NO_MEDIA: Media = { shots: [] };
+
+/**
+ * Por dónde va la carga del elegido: 0 mientras se gira (no se pide nada), 1 al quedarse quieto (imagen grande, texto y
+ * la primera captura), y de ahí una captura más por paso; cuando están todas, el video. Cambiar de juego vuelve a 0.
+ */
+function useStep(): number {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step > COLLAGE) return;
+    const timer = setTimeout(() => setStep(step + 1), step ? NEXT_MS : SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [step]);
+  return step;
+}
+
+/** El video y las capturas de la tienda de Steam del elegido; en la maqueta del navegador, capturas de muestra. */
+function useMedia(game: CatalogGame, wanted: boolean): Media {
+  const [media, setMedia] = useState<Media>(NO_MEDIA);
+  useEffect(() => {
+    let alive = true;
+    // En la maqueta no hay datos de la tienda: se usan otras imágenes del mismo juego para ver la composición.
+    const demo = () => { if (alive && uiDemo()) setMedia({ shots: ["library_hero.jpg", "capsule_616x353.jpg", "header.jpg", "page_bg_generated_v6b.jpg"].map(file => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/${file}`) }); };
+    if (!wanted) return;
+    void loadDetails(game.id, game).then(details => {
+      const shots = (details.steam?.screenshots ?? []).map(shot => shot.full ?? shot.thumbnail).filter((url): url is string => Boolean(url));
+      const movie = selectSteamTrailer(details.steam?.movies);
+      if (!shots.length && !movie && uiDemo()) demo();
+      else if (alive) setMedia({ video: steamTrailerSource(movie), poster: movie?.thumbnail ?? undefined, shots: shots.slice(0, COLLAGE) });
+    }).catch(demo);
+    return () => { alive = false; };
+  }, [game.id, wanted]);
+  return media;
+}
+
+/**
+ * Lo que se ve del juego elegido, integrado con el fondo y sin recuadros (Seba, 2026-12-10): su imagen grande y su logo
+ * arriba a la izquierda, el video arriba a la derecha, debajo un collage de capturas y abajo a la derecha los botones.
+ */
+export default function JukeboxSheet({ game, genre }: { game: CatalogGame; genre: string }) {
+  const { t, localeTag } = useI18n();
+  const services = useCollectionPage();
+  const owned = services.owned(game);
+  const step = useStep();
+  const settled = step > 0;
+  const text = useGameText(settled ? game : null);
+  const media = useMedia(game, settled);
+
+  /** La captura que se puso en grande, tocándola; sin esto, el video. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [broken, setBroken] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const video = useRef<HTMLVideoElement>(null);
+  const playing = step > COLLAGE && Boolean(media.video) && !broken && !chosen;
+  useSteamTrailer(video, media.video, playing, game.app_id, () => setBroken(true));
+  const still = settled ? chosen ?? media.poster ?? media.shots[0] ?? hero(game) : undefined;
+
+  const entry = useLibraryEntry(game.app_id ?? undefined);
+  const steamLast = game.app_id ? loadPlaytime()[game.app_id]?.last_played : 0;
+  const since = ago(entry?.last_played || (steamLast ? new Date(steamLast * 1000).toISOString() : undefined), localeTag);
+  const modes = MODES.filter(([feature]) => gameMatchesLibraryFeature(game, feature)).map(([, label]) => t(label)).join(" · ");
+  const facts = [
+    { Icon: Tag, name: t("colJukeFactGenre"), value: genre },
+    modes ? { Icon: Users, name: t("colJukeFactPlayers"), value: modes } : null,
+    since ? { Icon: History, name: t("colJukeFactLast"), value: since } : null,
+    game.steam_review_score ? { Icon: Star, name: t("colJukeFactScore"), value: `${Math.round(game.steam_review_score)}%` } : null,
+  ].filter(fact => fact !== null);
+
+  return <>
+    {settled && hero(game) ? <img className="ga-juke-art" src={hero(game)} alt="" draggable={false} onError={event => { event.currentTarget.hidden = true; }} /> : null}
+    <div className="ga-juke-about">
+      <h3 className="ga-juke-logo"><RaceLogo appId={game.app_id} name={game.name} /></h3>
+      {text ? <p className="ga-juke-text">{text}</p> : null}
+    </div>
+
+    <div className="ga-juke-video">
+      {playing
+        ? <video ref={video} poster={media.poster} autoPlay muted={muted} loop playsInline tabIndex={-1} />
+        : still ? <img key={still} src={still} alt="" draggable={false} /> : null}
+      {playing ? <GaIconButton className="ga-juke-sound" icon={muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+        label={t(muted ? "colJukeSoundOn" : "colJukeSoundOff")} onClick={() => setMuted(was => !was)} /> : null}
+    </div>
+
+    <div className="ga-juke-collage">
+      {media.shots.slice(0, step).map((url, index) => <button key={url} type="button" className="ga-juke-shot" aria-pressed={chosen === url} aria-label={t("colJukeShot", { n: index + 1 })}
+        onClick={() => setChosen(was => was === url ? null : url)}>
+        <img src={url} alt="" draggable={false} />
+      </button>)}
+    </div>
+
+    <div className="ga-juke-foot">
+      <ul className="ga-juke-facts">
+        {facts.map(({ Icon, name, value }) => <li key={name}><Icon aria-hidden="true" /><span><small>{name}</small><b>{value}</b></span></li>)}
+      </ul>
+      {owned ? null : <p className="ga-juke-note">{t("colNotOwned")}</p>}
+      <div className="ga-actions">
+        {owned ? <>
+          <GaButton size="tall" icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
+          <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Play size={22} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+        </> : <GaButton variant="primary" size="tall" className="ga-juke-play" icon={<Info size={22} aria-hidden="true" />} onClick={() => services.details(game)}>{t("colArchSheet")}</GaButton>}
+      </div>
+    </div>
+  </>;
+}

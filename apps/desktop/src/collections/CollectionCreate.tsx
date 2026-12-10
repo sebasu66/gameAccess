@@ -14,10 +14,10 @@ import {
 import "./collection-create.css";
 
 const LABEL: Record<CollectionLayout, TranslationKey> = {
-  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", portada: "colLayoutPortada", domo: "colLayoutDomo", arco: "colLayoutArco", fila: "colLayoutFila", mazos: "colLayoutMazos", estante: "colLayoutEstante",
+  mosaico: "colLayoutMosaico", carreras: "colLayoutCarreras", portada: "colLayoutPortada", domo: "colLayoutDomo", arco: "colLayoutArco", fila: "colLayoutFila", mazos: "colLayoutMazos", estante: "colLayoutEstante", rocola: "colLayoutRocola",
 };
 const HINT: Record<CollectionLayout, TranslationKey> = {
-  mosaico: "colLayoutMosaicoHint", carreras: "colLayoutCarrerasHint", portada: "colLayoutPortadaHint", domo: "colLayoutDomoHint", arco: "colLayoutArcoHint", fila: "colLayoutMosaicoHint", mazos: "colLayoutMosaicoHint", estante: "colLayoutEstanteHint",
+  mosaico: "colLayoutMosaicoHint", carreras: "colLayoutCarrerasHint", portada: "colLayoutPortadaHint", domo: "colLayoutDomoHint", arco: "colLayoutArcoHint", fila: "colLayoutMosaicoHint", mazos: "colLayoutMosaicoHint", estante: "colLayoutEstanteHint", rocola: "colLayoutRocolaHint",
 };
 
 /**
@@ -93,7 +93,7 @@ export default function CollectionCreate({ games, onCreated }: { games: readonly
         </ul>
         <div className="ga-col-create-foot">
         <p className="ga-col-create-about" aria-live="polite">
-          {layout && rules ? <><b>{t(LABEL[layout])}.</b> {t(HINT[layout])} <span className="ga-hint">{t("colCreateRange", { min: rules.min, max: rules.max })} · {t("colCreateLayoutFixed")}</span></> : t("colCreatePickLayout")}
+          {layout && rules ? <><b>{t(LABEL[layout])}.</b> {t(HINT[layout])} <span className="ga-hint">{rules.min ? t("colCreateRange", { min: rules.min, max: rules.max }) : t("colJukeAll")} · {t("colCreateLayoutFixed")}</span></> : t("colCreatePickLayout")}
         </p>
         <GaButton variant="primary" icon={<ArrowRight size={16} aria-hidden="true" />} disabled={!games.length || !layout} onClick={start}>{t("colCreateNext")}</GaButton>
         </div>
@@ -104,7 +104,7 @@ export default function CollectionCreate({ games, onCreated }: { games: readonly
         </header>
         <p className="ga-col-create-about">{t("colCreateStep2Hint")}</p>
         {layout && layoutAllowsPanel(layout) ? <GaSwitch label={t("colCreatePanel")} checked={draft.panel === true} onChange={on => setCollectionPanel(draft.id, on)} /> : null}
-        {rules ? <p className="ga-hint">{t("colPickLimit", { n: usable, min: rules.min, max: rules.max })}</p> : null}
+        {rules ? <p className="ga-hint">{rules.min ? t("colPickLimit", { n: usable, min: rules.min, max: rules.max }) : t("colJukeAll")}</p> : null}
         <div className="ga-actions">
           <GaButton icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={back}>{t("colCreateBack")}</GaButton>
           <GaButton variant="primary" icon={<Check size={16} aria-hidden="true" />} disabled={!rules || usable < rules.min} onClick={make}>{t("colCreateMake")}</GaButton>
