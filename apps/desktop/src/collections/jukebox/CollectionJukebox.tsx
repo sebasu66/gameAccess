@@ -132,6 +132,10 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   return <div ref={stage} className="ga-juke" data-genre={SAME_ART[group.id] ?? group.id} data-focus={shownFocus} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": SIZES[shownFocus].hub } as CSSProperties}>
     <JukeboxBackdrop game={game} pictureOf={pictureOf} effect={effect} />
     <div className="ga-juke-shade" />
+    {/* La imagen del género otra vez, enorme y borrosa, detrás del dial de juegos: es su fondo donde no hay cartas. */}
+    <div className="ga-juke-halo" data-art={hero ? art : undefined} aria-hidden="true">
+      {hero ? <img key={hero} src={hero} alt="" draggable={false} /> : null}
+    </div>
     <JukeboxDials focus={shownFocus} onGenreHover={hover} onGenreLeave={leave} genres={groups.map(item => ({ id: item.id, name: nameOf(item.id) }))} genreTurn={genreTurn} onGenre={spinGenres}
       games={group.games} gameTurn={turn} onGame={spinGames} pictureOf={pictureOf} />
 

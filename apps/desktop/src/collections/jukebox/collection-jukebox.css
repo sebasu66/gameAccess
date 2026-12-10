@@ -22,6 +22,8 @@
 .ga-juke-cubes > span { position: absolute; overflow: hidden; }
 .ga-juke-cubes img { position: absolute; left: calc(var(--col) * -100%); top: calc(var(--row) * -100%); width: 2000%; height: 1200%; max-width: none; object-fit: cover; object-position: 50% 20%; }
 /* Los diales: un cuadrado en la esquina de abajo a la izquierda, con el centro en esa esquina. */
+.ga-juke-halo { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 79); height: calc(var(--ga-juke-u) * 79); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; }
+.ga-juke-halo img { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; scale: 1.12; transform-origin: 0 100%; animation: ga-juke-fade .5s both; }
 .ga-juke-dials { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 83); height: calc(var(--ga-juke-u) * 83); overflow: visible; pointer-events: none; }
 .ga-juke-track, .ga-juke-slot { pointer-events: auto; }
 /* Cada gajo gira alrededor de la esquina; lo que va derecho adentro se endereza con el giro contrario. */
