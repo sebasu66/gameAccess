@@ -15,6 +15,7 @@ import cabinet from "../../assets/estante/mueble.webp";
 import hero from "../../assets/estante/sujeta-heroe.webp";
 import foe from "../../assets/estante/sujeta-monstruo.webp";
 import candles from "../../assets/estante/velas.webp";
+import { spineArt } from "./spineArt";
 import "./collection-shelf.css";
 
 /** Los tomos que entran en el estante; con más juegos, se pasa de página. */
@@ -76,13 +77,18 @@ export default function CollectionShelf({ collection, games }: { collection: Col
           <div className="ga-shelf-books">
             {books.map((game, place) => {
               const on = game.id === open?.id, owned = services.owned(game);
+              // Cerrado se ve su lomo pintado, si lo tiene; abierto, siempre la tapa del juego.
+              const art = on ? undefined : spineArt(game.app_id);
               const style = { "--ga-shelf-w": WIDTHS[place % WIDTHS.length], "--ga-shelf-h": HEIGHTS[place % HEIGHTS.length] } as CSSProperties;
-              return <div key={game.id} className="ga-shelf-book" data-open={on || undefined} data-missing={owned ? undefined : true} style={style}>
+              return <div key={game.id} className="ga-shelf-book" data-open={on || undefined} data-art={art ? true : undefined} data-missing={owned ? undefined : true} style={style}>
                 <button type="button" className="ga-shelf-spine" aria-label={game.name} aria-expanded={on} title={game.name} onClick={() => setChosen(game.id)}>
-                  <span className="ga-shelf-skin"><SteamCover game={game} /></span>
+                  <span className="ga-shelf-skin">{art ? <img src={art} alt="" draggable={false} /> : <SteamCover game={game} />}</span>
                   {on ? null : <>
-                    <span className="ga-shelf-band" data-edge="top" aria-hidden="true" />
-                    <span className="ga-shelf-band" data-edge="bottom" aria-hidden="true" />
+                    {/* El lomo pintado trae sus propios dorados. */}
+                    {art ? null : <>
+                      <span className="ga-shelf-band" data-edge="top" aria-hidden="true" />
+                      <span className="ga-shelf-band" data-edge="bottom" aria-hidden="true" />
+                    </>}
                     <span className="ga-shelf-name"><RaceLogo appId={game.app_id} name={game.name} /></span>
                   </>}
                 </button>

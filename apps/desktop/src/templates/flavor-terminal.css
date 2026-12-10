@@ -815,6 +815,11 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-shelf-book[data-open] .ga-shelf-skin { filter: none; }
 .ga-shelf-book[data-missing] .ga-shelf-skin { filter: brightness(.35) saturate(.3); }
 .ga-shelf-book[data-missing][data-open] .ga-shelf-skin { filter: brightness(.8) saturate(.55); }
+/* El lomo pintado ya está pensado para verse: se oscurece apenas, lo justo para que se lea el logo encima. */
+.ga-shelf-book[data-art] .ga-shelf-skin { filter: brightness(.8); }
+.ga-shelf-book[data-art] .ga-shelf-spine:is(:hover, :focus-visible) .ga-shelf-skin { filter: brightness(1.1); }
+.ga-shelf-book[data-art][data-missing] .ga-shelf-skin { filter: brightness(.6) saturate(.6); }
+.ga-shelf-book[data-art] .ga-shelf-name { background: radial-gradient(closest-side, rgb(0 0 0 / .8), rgb(0 0 0 / .55) 60%, transparent); }
 .ga-shelf-name { z-index: 1; font: 400 calc(var(--ga-shelf-u) * 1.2)/1 var(--ga-nav-display-family); text-transform: uppercase; }
 .ga-shelf-name img { filter: drop-shadow(0 2px 4px #000) drop-shadow(0 0 6px #000); }
 .ga-shelf-bookend img { filter: brightness(1.08) drop-shadow(0 0 8px rgb(0 0 0 / .8)); }
