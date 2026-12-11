@@ -417,6 +417,7 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - No entran los chicos con la imagen del juego de fondo, la tarjeta de propiedades ni las pantallas completas.
 - La máscara es un degradado radial (`--ga-smoke-mask`) en vez de un PNG: mismo resultado, sin archivo, y cada sabor la puede cambiar. Vidrio y oscuro: `--ga-smoke-glass`, `--ga-smoke-bg`. Recorrido mínimo: `--ga-smoke-travel`.
 - `GaSmoke`: Esc o un clic en el humo cierra; el foco va a lo marcado con `data-autofocus` y vuelve a donde estaba.
+- **Todo diálogo sobre el humo es modal (2026-12-10).** `components/ga/modalGuard.ts`, movido por `smokeStage`: mientras haya uno, lo de atrás queda `inert` (sin clic, foco ni Tab), el foco vuelve al diálogo al regresar a la ventana, y una tecla apretada con el foco afuera no llega a la página (Esc va al diálogo). Siguen andando los botones de la ventana, los avisos y el teclado del mando. Un overlay nuevo no hace nada: alcanza con que su caja esté en `SMOKE_SURFACES`.
 - **Un solo estándar para mostrar algo con humo (2026-12-02).** `GaSmoke` (declarativo) o `showSmoke({ label, content })` (desde código) en `components/ga/GaSmoke.tsx`; las familias que ya existen siguen entrando por `SMOKE_SURFACES`. Garantías, todas en `smokeStage.ts`:
   - **Capas por pila, no por z-index propio:** el diálogo n-ésimo abierto recibe `--ga-smoke-layer + 2n` (en el ancestro `fixed` más externo) y el humo va justo entre el de arriba y el de abajo; el contenido siempre queda sobre el humo y el más nuevo siempre arriba, venga de la familia que venga. Las familias solo declaran `z-index: var(--ga-smoke-layer)` (sin números sueltos); los avisos (`--ga-toast-layer`) quedan por encima de todos.
   - **Apila:** el nuevo empuja al viejo (se desplaza y se atenúa, queda `inert`) y vuelve cuando el nuevo se cierra.
@@ -725,8 +726,10 @@ Novedades es un registro de cambios que crece: de la versión instalada hacia at
 
 - **Dónde:** no hay un panel de bienvenida aparte (la portada ya da la bienvenida). La primera franja es «Integración»
   (`integration/IntegrationCard.tsx`); «Ayuda» pasó a la última, junto con soporte.
-- **Pasos**, todos saltables: cuentas de Steam (`AccountLibraries`), juegos en la PC (`ImportWizard`, abierto encima), cómo
-  moverte y listo.
+- **Pasos**, todos saltables: cuentas de Steam, juegos en la PC, cómo moverte y listo.
+- **Es una guía, no hace nada ahí dentro** (2026-12-10): cada paso dice si está **Cumplido** o **Pendiente** y tiene un
+  botón que lleva a donde se hace (Administrar › Inventario › Cuentas; Inventario con «Importar juegos» abierto). No se
+  copian pantallas de otra sección.
 - **Aviso:** mientras no se haya sincronizado Steam y buscado juegos alguna vez (`gameaccess:setup:v1`), la franja **late**
   suave (`beat` de `GaSlantIndex`), sin carteles sobre el diseño. Quien ya tenía cuentas sincronizadas o juegos instalados
   no lo ve.

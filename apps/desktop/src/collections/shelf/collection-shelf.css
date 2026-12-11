@@ -2,8 +2,6 @@
  * La librería arcana (CollectionShelf.tsx): solo distribución. `--ga-shelf-u` es una centésima del ancho de la escena
  * y todo se mide con ella; colores, letras, filtros y luces están en `templates/flavor-terminal.css`.
  */
-.library-room:has(.ga-shelf) { padding-bottom: 0 !important; }
-.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-shelf) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-shelf { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
 /* Cada plano se corre según su profundidad; mueble, libros y sujetalibros comparten uno para no patinar. */
 .ga-shelf-plane { --ga-shelf-d: 10; position: absolute; inset: -3% -4%; pointer-events: none; transition: translate .5s ease-out;

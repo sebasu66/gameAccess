@@ -30,6 +30,10 @@ class AccessKeyRedeemRequest(BaseModel):
     installation_id: str = Field(min_length=36, max_length=36)
 
 
+class TrialRequest(BaseModel):
+    installation_id: str = Field(min_length=36, max_length=36)
+
+
 class AccountCreateRequest(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     name: str = Field(min_length=1, max_length=80)

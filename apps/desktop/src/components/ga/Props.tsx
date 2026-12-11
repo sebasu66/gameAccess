@@ -53,6 +53,14 @@ export function GaLayerList({ rows, onPick, onToggle, showLabel, hideLabel }: {
 }
 
 /** The strip of icon buttons under a list. */
+/** A list the player orders: the first item is the one that counts most. Each row has its own small buttons. */
+export function GaRankList({ items }: { items: readonly { id: string; label: string; note?: string; actions: readonly { icon: ReactNode; label: string; disabled?: boolean; run: () => void }[] }[] }) {
+  return <ol className="ga-rank-list">{items.map((item, at) => <li key={item.id} className="ga-rank-item">
+    <span className="ga-rank-place" aria-hidden="true">{at + 1}</span>
+    <span className="ga-rank-name">{item.label}{item.note ? <small>{item.note}</small> : null}</span>
+    {item.actions.map(action => <button key={action.label} type="button" className="ga-prop-tool" aria-label={action.label} title={action.label} disabled={action.disabled} onClick={action.run}>{action.icon}</button>)}
+  </li>)}</ol>;
+}
 export function GaPropTools({ children }: { children: ReactNode }) { return <div className="ga-prop-tools">{children}</div>; }
 export function GaPropTool({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
   return <button type="button" className="ga-prop-tool" aria-label={label} title={label} onClick={onClick}>{icon}</button>;

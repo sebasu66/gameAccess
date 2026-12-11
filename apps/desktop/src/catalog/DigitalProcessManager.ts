@@ -60,7 +60,7 @@ export interface ProcessExecutionResult {
   summary?: LibrarySummary;
   space?: LibrarySpace;
   /** in_use_folder: the folder Windows would not rename or move because programs hold it (library-batch). */
-  results?: Array<{ app_id: number; ok: boolean; error?: string; in_use_folder?: string }>;
+  results?: Array<{ app_id: number; ok: boolean; error?: string; in_use_folder?: string; /** The installation files still on disk (libraryRepair "unpack_sources"). */ files?: string[] }>;
   file?: string;
   needs_repair?: boolean;
   errors?: Array<{file: string; error: string}>;
@@ -92,7 +92,7 @@ export interface ImportItem { app_id: number; name: string; path: string; mode: 
 export interface LibraryUsage { by_day: Record<string, number>; by_month: Record<string, number> }
 export interface LibraryPlanAction { code: string; label: string; bytes?: number }
 export interface LibraryPlan { app_id: number; name: string; actions: LibraryPlanAction[]; freed_bytes?: number; delete_sources?: boolean; error?: string }
-export interface LibraryIssue { code: string; message: string; bytes?: number }
+export interface LibraryIssue { code: string; message: string; bytes?: number; /** `duplicate_folder`: the folders the player picks from. */ folders?: string[] }
 export interface LibraryTransfer { app_id: number; name: string; folder: string; active: boolean; size_bytes: number | null }
 export interface LibraryGame { app_id: number | null; /** Whether it was tried to run here, and how it went. */ run_check?: RunCheck | null; issues: LibraryIssue[]; /** A folder identified by its emulator/fix file that lacks its AppID in the name. */ misnamed?: boolean; standard: boolean; reclaimable_bytes: number; transfer_bytes: number | null; transfer_active: boolean; partial?: boolean; unfinished?: boolean; transfer_kind?: "pieces" | "other" | ""; /** Where a stopped download goes on (the Download Manager's retry). */ resume_step?: "download" | "extract" | ""; /** In ERROR with its download stopped and nothing left in the temporary root: processed as it is by Retry. */ stalled?: boolean; name: string; state: string; folder: string; installed: boolean; needs_repair: boolean; error: string; warning: string; size_bytes: number | null; plays?: number; last_played?: string; /** When the game came into the library (its log's first line). */ added_at?: string; linked?: boolean; link_kind?: "steam" | "folder"; /** The Steam account that owns a Steam game (state "steam_owned": owned, not installed). */ steam_owner?: SteamOwner; /** The account library a store's game is in (apps/launcher/account_registry.py); none: Game Access's own library. */ library?: AccountLibrary; queued?: boolean; source_title?: string; source_provider?: string; /** The link the download used (magnet or address). */ source_link?: string; label?: string; frozen?: FreezeLevel; frozen_bytes?: number | null; original_bytes?: number | null; /** A move into the library cut short (the app or the PC went off): its half-made copy waits to go on. */ move_pending?: { percent: number; target: string; bytes: number } }
 export interface SteamOwner { id64: string; account: string; persona: string; remembered: boolean }
@@ -143,8 +143,9 @@ export class DigitalProcessManager {
 
   status(game: CatalogGame): Promise<ProcessExecutionResult> { return this.execute("status", game); }
 
-  /** The game's folder; `download`: the temporary download folder while the download is there (the game's otherwise). */
-  openFolder(game: CatalogGame, which?: "download" | "exe"): Promise<ProcessExecutionResult> { return this.execute("open-folder", game, undefined, undefined, which); }
+  /** The game's folder; `download`: the temporary download folder while the download is there (the game's otherwise);
+   *  a path: that one of the folders of a game that has two. */
+  openFolder(game: CatalogGame, which?: string): Promise<ProcessExecutionResult> { return this.execute("open-folder", game, undefined, undefined, which); }
 
   settings() { return this.execute("settings", {id:0,name:""} as CatalogGame); }
   async saveSettings(values: DigitalStorageSettings) { return this.execute("save-settings", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify(values)); }
@@ -174,6 +175,12 @@ export class DigitalProcessManager {
       + failed.map(item => `; AppID ${item.app_id}: ${item.error ?? "?"}`).join(""), { area: "LIBRARY", level: failed.length ? "WARN" : "INFO" });
     return result;
   }
+  /** A game with two folders: this one stays, the others are deleted. */
+  /** A step of repairing a game: what is left to unpack it from, unpacking it again, or how its test went. */
+  libraryRepair(action: "unpack_sources" | "unpack_again" | "mark_test", appId: number, name: string, extra: { passed?: boolean; error?: string } = {}) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action, app_ids: [appId], name, ...extra })).then(localizeResult); }
+  libraryDeleteFolder(appId: number, folder: string) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action: "delete_folder", app_ids: [appId], folder })).then(localizeResult); }
+  /** The player says which file opens a game: remembered for Play, and its folder is marked ready. */
+  librarySetExecutable(appId: number, name: string, executable: string) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action: "set_executable", app_ids: [appId], name, executable })).then(localizeResult); }
   importDrives() { return this.execute("import-drives", {id:0,name:""} as CatalogGame); }
   /** Manager › Space: the fixed disks and the library's folder on each (drives.py); with `drive`, one turned on or off. */
   libraryDrives(change?: { drive: string; on: boolean; role?: DriveRole } | { profile: true; only_missing: boolean }) { return this.execute("library-drives", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify(change ?? {})).then(localizeResult) as Promise<{ drives?: LibraryDrive[] }>; }

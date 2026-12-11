@@ -1,18 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Copy, Folder, Image as ImageIcon, LayoutGrid, PanelLeft, PanelRight, PanelTop, Trash2 } from "lucide-react";
+import { Copy, Image as ImageIcon, LayoutGrid, PanelLeft, PanelRight, PanelTop, Trash2 } from "lucide-react";
 import { editAdorn, newLayer, useAdornEditing, type AdornKind, type AdornLayer } from "../../adorn/adorn";
 import { KIND, LayerGroups, layerIcon, layerName } from "../../adorn/AdornLayers";
 import AddChildMenu from "./AddChildMenu";
+import CollectionInspectorShell from "./CollectionInspectorShell";
 import DesignFile from "./DesignFile";
 import { usePicturePicker } from "../../adorn/PictureField";
-import AppDialog from "../../AppDialog";
-import { GaButton } from "../../components/ga/Buttons";
-import GaInspector from "../../components/ga/Inspector";
-import { GaPropColor, GaPropGroup, GaPropRow, GaPropSelect, GaPropSlider, GaPropTool, GaPropToggle } from "../../components/ga/Props";
+import { GaPropColor, GaPropGroup, GaPropSelect, GaPropSlider, GaPropTool, GaPropToggle } from "../../components/ga/Props";
 import type { GaTreeNode } from "../../components/ga/Tree";
 import { useI18n, type TranslationKey } from "../../i18n";
-import { selectNavigationSection } from "../../navigation/navigationSelection";
-import { withPageTransition } from "../../navigation/pageTransition";
 import type { CatalogGame } from "../../types";
 import CollectionPicker from "../CollectionGamePicker";
 import { PART_LABEL } from "../CollectionGear";
@@ -25,8 +21,8 @@ import CollectionCovers from "./CollectionCovers";
 import { FADE_EDGES, FRAME_SIZE, type Frame } from "../parts/frame";
 import { partSpot } from "../mosaic/partSpot";
 import {
-  COLLECTION_ART_MAX, DEFAULT_GRID, GRID_ORDERS, GRID_SIZES, LAYOUT_RULES, deleteCollection, gameKey, mosaicOf, openCollectionEditor, openCollectionStudio,
-  renameCollection, setCollectionGames, setCollectionGrid, setCollectionHome, setCollectionMosaic, setMosaicFrame, useCollections, type Collection, type MosaicPart,
+  COLLECTION_ART_MAX, DEFAULT_GRID, GRID_ORDERS, GRID_SIZES, LAYOUT_RULES, gameKey, mosaicOf,
+  setCollectionGames, setCollectionGrid, setCollectionMosaic, setMosaicFrame, useCollections, type Collection, type MosaicPart,
 } from "../collections";
 
 type FramePart = Exclude<MosaicPart, "grid">;
@@ -57,7 +53,6 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
   const editing = useAdornEditing();
   const [error, setError] = useState("");
   const tooBig = () => setError(t("colEditArtTooBig", { max: Math.round(COLLECTION_ART_MAX / 1000) }));
-  const [asking, setAsking] = useState(false);
   const [spot] = useState(() => partSpot(nodePart(node) ?? "grid", 340));
   const part = nodePart(node);
 
@@ -113,17 +108,14 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
   const changeLayer = (extra: Partial<AdornLayer>) => frame && part && part !== "grid" && layerId
     && saveFrame(part, { ...frame, adorn: { ...frame.adorn, layers: frame.adorn.layers.map(item => item.id === layerId ? { ...item, ...extra } : item) } });
 
-  const tree: GaTreeNode[] = [{
-    id: "root", label: collection.name, icon: <Folder size={14} aria-hidden="true" />,
-    children: [
-      ...FRAMES.map(which => ({
-        id: which, label: t(FRAME_LABEL[which]), icon: FRAME_ICON[which], visible: mosaic[which].on, accepts: true,
-        actions: <AddChildMenu compact target={t(FRAME_LABEL[which])} onPick={kind => addChild(which, kind)} />,
-        children: mosaic[which].adorn.layers.slice().sort((a, b) => b.depth - a.depth).map(item => ({ id: `${which}/${item.id}`, label: layerName(item, t), icon: layerIcon(item.kind), visible: !item.hidden, movable: true })),
-      })),
-      { id: "grid", label: t("colWidgetGrid"), icon: <LayoutGrid size={14} aria-hidden="true" /> },
-    ],
-  }];
+  const parts: GaTreeNode[] = [
+    ...FRAMES.map(which => ({
+      id: which, label: t(FRAME_LABEL[which]), icon: FRAME_ICON[which], visible: mosaic[which].on, accepts: true,
+      actions: <AddChildMenu compact target={t(FRAME_LABEL[which])} onPick={kind => addChild(which, kind)} />,
+      children: mosaic[which].adorn.layers.slice().sort((a, b) => b.depth - a.depth).map(item => ({ id: `${which}/${item.id}`, label: layerName(item, t), icon: layerIcon(item.kind), visible: !item.hidden, movable: true })),
+    })),
+    { id: "grid", label: t("colWidgetGrid"), icon: <LayoutGrid size={14} aria-hidden="true" /> },
+  ];
   const toggle = (target: string, visible: boolean) => {
     const [head, leaf] = target.split("/");
     if (!FRAMES.includes(head as FramePart)) return;
@@ -140,12 +132,14 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
   const saveMosaic = (next: typeof mosaic) => { if (!setCollectionMosaic(id, next)) tooBig(); };
   const kindLabel = layer ? t(KIND[layer.kind]) : "";
 
-  // Back to Play › Grid, chosen in the menu too: the page that was open no longer exists.
-  const remove = () => { withPageTransition(() => { selectNavigationSection("play", "all"); deleteCollection(id); }); openCollectionEditor(null); openCollectionStudio(null); onClose(); };
-
   return <>
-    <GaInspector id="col-inspector" place={spot} lead={wizard?.lead} foot={wizard?.foot} onClose={onClose}
-      nodes={tree} selected={node} onSelect={onNode} onToggle={toggle} onMove={moveChild} treeLabel={t("colInspectorTree")} note={kindLabel || undefined}
+    <CollectionInspectorShell collection={collection} games={games} parts={parts} wizard={wizard} place={spot} onClose={onClose}
+      selected={node} onSelect={onNode} onToggle={toggle} onMove={moveChild} note={kindLabel || undefined}
+      rootExtra={<div className="ga-insp-section">
+        <DesignFile id={id} />
+        <CollectionCovers collection={collection} games={games} />
+        <IntroEditor mosaic={mosaic} onChange={saveMosaic} />
+      </div>}
       tools={<div className="ga-insp-tools" role="toolbar" aria-label={t("colInspectorChildren")}>
         <span className="ga-insp-children">{part && part !== "grid" ? t("colInspectorChildrenOf", { part: t(FRAME_LABEL[part]) }) : t("colInspectorChildrenNone")}</span>
         {part && part !== "grid" ? <AddChildMenu target={t(FRAME_LABEL[part])} onPick={kind => addChild(part, kind)} /> : null}
@@ -156,19 +150,6 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
       </div>}>
       {gridPicture.input}
       {error ? <p className="ga-status is-error ga-insp-error" role="alert">{error}</p> : null}
-
-      {node === "root" ? <div className="ga-insp-section">
-        <GaPropRow label={t("colWizNameLabel")}>
-          <input type="text" value={collection.name} maxLength={60} onChange={event => { if (event.target.value.trim()) renameCollection(id, event.target.value); }} />
-        </GaPropRow>
-        <GaPropToggle label={t("colHome")} checked={collection.home === true} onChange={on => setCollectionHome(id, on)} />
-        <p className="ga-hint">{t("colHomeHint")}</p>
-        {hidden.length ? <p className="ga-status is-warn">{t("colGamesHidden", { n: hidden.length })}</p> : null}
-        <DesignFile id={id} />
-        <CollectionCovers collection={collection} games={games} />
-        {mosaic ? <IntroEditor mosaic={mosaic} onChange={saveMosaic} /> : null}
-        {!wizard ? <GaButton variant="danger" icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => setAsking(true)}>{t("colWizDelete")}</GaButton> : null}
-      </div> : null}
 
       {frame && part && part !== "grid" && !layer ? <>
         <GaPropGroup title={t("colFrameGroup")}>
@@ -215,9 +196,7 @@ export default function CollectionInspector({ id, games, node, onNode, wizard, o
           <CollectionPicker collectionId={id} games={games} selected={picked} onChange={next => setCollectionGames(id, [...next, ...hidden])} min={rules.min} max={rules.max} />
         </GaPropGroup>
       </> : null}
-    </GaInspector>
-    {asking ? <AppDialog tone="warning" title={t("colWizDelete")} message={t("colWizDeleteAsk", { name: collection.name })}
-      confirmLabel={t("colWizDelete")} cancelLabel={t("noticeCancel")} onConfirm={remove} onClose={() => setAsking(false)} /> : null}
+    </CollectionInspectorShell>
   </>;
 }
 export type { TranslationKey };

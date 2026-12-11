@@ -80,7 +80,7 @@ export default function CollectionShelf({ collection, games }: { collection: Col
     <div className="ga-actions"><GaButton variant="primary" icon={<LayoutTemplate size={18} aria-hidden="true" />} onClick={() => openCollectionStudio(collection.id, "games")}>{t("colGearGames")}</GaButton></div>
   </div>;
 
-  return <div ref={stage} className="ga-shelf" onPointerMove={follow} style={{ "--ga-shelf-u": `${u}px` } as CSSProperties}>
+  return <div ref={stage} className="ga-shelf ga-full-view" onPointerMove={follow} style={{ "--ga-shelf-u": `${u}px` } as CSSProperties}>
     <div className="ga-shelf-plane" data-depth="wall"><img className="ga-shelf-wall" src={wall} alt="" draggable={false} /></div>
     <div className="ga-shelf-plane" data-depth="wall"><div className="ga-shelf-glow" /></div>
     <ArchEmbers />

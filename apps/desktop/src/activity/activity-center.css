@@ -9,20 +9,24 @@
   top: var(--ga-nav-top); bottom: var(--ga-nav-bottom); width: var(--ga-center-w);
   display: flex; flex-direction: column; gap: var(--ga-space-2);
 }
+/* La pila ocupa lo que necesita y el panelito queda pegado debajo de la última; lo vacío de la columna deja pasar
+   el clic a lo que hay atrás. */
+.ga-center { pointer-events: none; }
+.ga-center > * { pointer-events: auto; }
 /* El contenido se desplaza; la barra de la casa se monta adentro de este mismo lugar. */
-.ga-center-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding-right: var(--ga-center-scroll-pad); scrollbar-width: none; }
+.ga-center-scroll { position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-right: var(--ga-center-scroll-pad); scrollbar-width: none; }
 .ga-center-scroll::-webkit-scrollbar { display: none; }
 .ga-center-list { display: flex; flex-direction: column; gap: var(--ga-note-gap-out); margin: 0; padding: 0; list-style: none; }
+.ga-center-list > li { position: relative; }
 .ga-center-empty { color: var(--ga-muted); }
 
-/* Borrar lo terminado: está, pero en voz baja (Seba, 2026-11-28). */
-.ga-center-clear {
-  align-self: flex-start; height: var(--ga-hive-chip-h); padding: 0 var(--ga-hive-chip-pad); cursor: pointer;
-  border: 0; border-radius: var(--ga-hive-chip-radius); background: transparent;
-  color: var(--ga-muted); font: var(--ga-label-font);
-  transition: color var(--ga-hive-time), background var(--ga-hive-time);
+/* La base de la pila: marcar como leído y borrar el historial, en el mismo vidrio que las tarjetas. */
+.ga-center-foot {
+  flex: none; display: flex; justify-content: flex-end; gap: var(--ga-space-2); margin-right: var(--ga-center-scroll-pad);
+  padding: var(--ga-note-pad); border-radius: var(--ga-card-radius);
+  background: var(--ga-note-bg); backdrop-filter: var(--ga-note-glass); -webkit-backdrop-filter: var(--ga-note-glass);
+  box-shadow: var(--ga-note-shadow);
 }
-.ga-center-clear:hover, .ga-center-clear:focus-visible { color: var(--ga-white); background: var(--ga-nav-status-hover); outline: none; }
 
 /* Acá el aviso se lee entero: el centro es donde se va a buscar lo que la pila no alcanzó a contar (Seba, 2026-11-28). */
 .ga-center { --ga-note-lines: 99; }

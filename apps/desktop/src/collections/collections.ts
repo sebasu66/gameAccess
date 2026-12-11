@@ -100,6 +100,8 @@ export interface Collection {
   race?: RaceTemplate;
   /** Portadas propias de esta colección, por `gameKey`: una dirección, un archivo o una imagen (`gallery:`, `asset:`). Solo valen dentro de ella. */
   covers?: Record<string, string>;
+  /** Cómo quedó cada miniatura (vista «miniaturas»), por `gameKey`; lo que no está, sale solo. */
+  figures?: Record<string, FigureSetup>;
   /** Las partes del mosaico (banner, columnas y grilla); sin esto, la grilla sola. */
   mosaic?: MosaicSettings;
   /** Las opciones de la grilla (mosaico y domo). */
@@ -108,6 +110,10 @@ export interface Collection {
   adorn?: Partial<Record<AdornSlot, Adorn>>;
 }
 export type AdornSlot = "banner" | "side";
+/** Los ajustes de una miniatura: oculta, corrida a un costado, en qué fila, cuánto más grande o chica y con qué figura. */
+export interface FigureSetup { hidden?: boolean; shift?: number; row?: "front" | "back"; size?: number; art?: string }
+/** Hasta dónde se puede mover y agrandar: dentro de esto las figuras no tapan el frente del arco ni se salen. */
+export const FIGURE_LIMITS = { shift: 12, minSize: .8, maxSize: 1.15 };
 
 /**
  * El mosaico es flexible (Seba, 2026-12-05): un banner arriba, una columna a la izquierda y otra a la derecha, todos
@@ -206,6 +212,7 @@ function read(): readonly Collection[] {
         art: typeof item.art === "string" ? item.art : undefined,
         race: readRaceTemplate(item.race),
         covers: readCovers(item.covers),
+        figures: readFigures(item.figures),
         grid: item.grid ? readGrid(item.grid) : undefined,
         mosaic: readMosaic(item.mosaic),
         adorn: { banner: readAdorn(item.adorn?.banner), side: readAdorn(item.adorn?.side) },
@@ -222,6 +229,18 @@ function gridView(raw: any): { view?: GridView; slider?: SliderSettings } {
 function readCovers(raw: unknown): Record<string, string> | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const found = Object.entries(raw as Record<string, unknown>).filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string" && value.trim() && value.length <= 600_000).map(([key, value]) => [key, (value as string).trim()] as const);
+  return found.length ? Object.fromEntries(found) : undefined;
+}
+function readFigures(raw: unknown): Record<string, FigureSetup> | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const within = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : undefined;
+  const found = Object.entries(raw as Record<string, any>).filter(([key, value]) => /^\d+$/.test(key) && value && typeof value === "object").map(([key, value]) => [key, {
+    hidden: value.hidden === true ? true : undefined,
+    shift: within(value.shift, -12, 12),
+    row: value.row === "front" || value.row === "back" ? value.row : undefined,
+    size: within(value.size, .8, 1.15),
+    art: typeof value.art === "string" && value.art ? value.art : undefined,
+  } as FigureSetup] as const);
   return found.length ? Object.fromEntries(found) : undefined;
 }
 export const useCollections = () => useSyncExternalStore(subscribe, getCollections, getCollections);
@@ -278,6 +297,16 @@ export function setCollectionCover(id: string, game: number, cover: string | und
   collections = collections.map(item => item.id === id ? { ...item, covers: Object.keys(covers).length ? covers : undefined } : item);
   changed();
   return true;
+}
+
+/** Cambia una miniatura; con `undefined` vuelve a salir sola. Devuelve si la imagen entra. */
+export function setCollectionFigure(id: string, game: number, change: FigureSetup | undefined): boolean {
+  const target = collections.find(item => item.id === id);
+  if (!target || (change?.art?.startsWith("data:") && change.art.length > COLLECTION_ART_MAX)) return false;
+  const { [String(game)]: old, ...rest } = target.figures ?? {};
+  const figures = change ? { ...rest, [String(game)]: { ...old, ...change } } : rest;
+  collections = collections.map(item => item.id === id ? { ...item, figures: Object.keys(figures).length ? figures : undefined } : item);
+  return changed();
 }
 
 /** Marca o desmarca la colección como página de inicio; una sola a la vez. */

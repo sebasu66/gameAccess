@@ -20,7 +20,7 @@ const icons: Record<string, ReactNode> = {
  * window (GaWizard) instead of a tab. Review exactly what will happen, then it runs, then what was done.
  * `run` does the work and gives back the games it moved.
  */
-export function MoveWizard({ plans, c, run, onClose }: { plans: LibraryPlan[]; c: LibraryCopy; run: () => Promise<number[]>; onClose: () => void }) {
+export function MoveWizard({ plans, c, run, errorOf, onHelp, onClose }: { plans: LibraryPlan[]; c: LibraryCopy; run: () => Promise<number[]>; /** Why a game was not fixed. */ errorOf?: (appId: number) => string | undefined; /** Opens the steps for a game that was not fixed, when it has them. */ onHelp?: (appId: number) => (() => void) | undefined; onClose: () => void }) {
   const { t } = useI18n();
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [moved, setMoved] = useState<number[]>([]);
@@ -38,7 +38,10 @@ export function MoveWizard({ plans, c, run, onClose }: { plans: LibraryPlan[]; c
   if (step === 2) return <GaWizard className="ga-manager-scope" process={t("moveWzProcess")} steps={steps} step={2} title={t("moveWzDoneTitle")}
     lead={failed ? t("moveWzDoneSome", { ok: moved.length, failed }) : t("moveWzDoneAll", { ok: moved.length })} onClose={onClose}
     actions={<GaButton variant="primary" data-dialog-initial onClick={onClose}>{t("close")}</GaButton>}>
-    <ul className="ga-wizard-results">{plans.map(plan => <li key={plan.app_id} className={moved.includes(plan.app_id) ? "is-ok" : "is-failed"}>{plan.name}</li>)}</ul>
+    <ul className="ga-wizard-results">{plans.map(plan => { const ok = moved.includes(plan.app_id); const why = ok ? undefined : errorOf?.(plan.app_id);
+      const help = ok ? undefined : onHelp?.(plan.app_id);
+      return <li key={plan.app_id} className={ok ? "is-ok" : "is-failed"}>{why ? `${plan.name}: ${why}` : plan.name}
+        {help ? <GaButton onClick={help}>{t("lmHelpHow")}</GaButton> : null}</li>; })}</ul>
   </GaWizard>;
   return (
     <GaWizard className="ga-manager-scope" process={t("moveWzProcess")} steps={steps} step={0} title={c.planTitle} lead={c.planIntro} onClose={onClose} noClose

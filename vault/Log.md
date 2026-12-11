@@ -1062,3 +1062,50 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
 - 2026-12-10 — Claude (pedido de Seba): Rocola: los diales ilustrados ya no se estiran (crecen parejo y el círculo recorta lo que sobra) y la esquina mide lo mismo al elegir género. Visto en la vista previa; controles en verde.
 - 2026-12-10 — Claude (pedido de Seba): Rocola: 12 diales ilustrados más (los que llenan el cuadrado van en dial-es/full), cada uno con su color de anillo; el botón de cambiar imagen sube para no taparlos. Visto en la vista previa; controles en verde.
 - 2026-12-10 — Claude (pedido de Seba): Rocola: 35 diales ilustrados con paisaje de género en la esquina opuesta; la imagen de la esquina no cambia de tamaño; la rueda vale en zonas más anchas; con el lápiz se mueve, agranda o cambia (archivo o SteamGridDB) el fondo de cada juego; el efecto pasó a los ajustes de la colección. Versión 0.18.0. Controles en verde (1007 pruebas; un error suelto de gsap al cerrar newDownloads.test).
+- 2026-12-10 — Claude (pedido de Seba): ventana «Editor visual» más ancha y ensanchable, con la barra de desplazar del sistema; lo común de toda colección (nombre, abrir al iniciar, borrar) pasó a una sola base (CollectionInspectorShell). Miniaturas: hasta 6 a la vista en el orden de la colección, frente del arco libre, la ficha más abajo y cada figura se oculta, se mueve, cambia de fila, tamaño e imagen. Visto en la vista previa; controles en verde (1007 pruebas) y la aplicación compila. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): la Rocola pasa a llamarse «Doble dial» (el identificador interno sigue siendo `rocola`) y ahora viene ya creada: no aparecía porque no estaba entre las colecciones incluidas; quien ya tenía las otras recibe solo esta. Visto en la vista previa; controles en verde (1007 pruebas). Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): la búsqueda de juegos vale solo para la lista donde se escribe; al pasar a la tienda, la grilla, los mazos, la colmena o una colección se borra. Probado en la vista previa. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): los filtros también son de cada lista y cada una recupera los suyos al volver (duran mientras la aplicación está abierta). Probado en la vista previa; 1007 pruebas en verde. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): Inventario: los juegos anotados sin archivos salen de «Todos» a un filtro «Sin carpeta», con casillas y «Quitar de la biblioteca», sin rotularse DD; al elegir uno el detalle muestra ese (antes saltaba al primero). El filtro de columna se aplica con Listo o Enter. La imagen del detalle entra entera y los botones van parejos. Probado en la vista previa. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): el campo «Mazo» de la ficha del juego pasa a ser «Género», y el elegido reemplaza al de la tienda en toda la biblioteca (mazos, doble dial, colmena, filtros, colecciones por género). Probado en la vista previa. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): desinstalar borra todas las carpetas del juego aunque esté con error; «Abrir carpeta» avisa si no puede; un juego con dos carpetas deja elegir con cuál quedarse; «Corregir todo» ya no se cae por una carpeta sin AppID y dice por qué falló cada uno. Géneros del juego: lista ordenada. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): causa de las dos carpetas de Warhammer Survivors: el instalador falló pero otro proceso suyo siguió escribiendo después del renombrado; ahora se lo espera. Propuesta de manejo de fallas en docs/FALLAS_DE_LA_BIBLIOTECA.md. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): «Necesita tu ayuda»: filtro en el Inventario y asistente por pasos (archivos, carpeta, instalación, ejecutable, probar). El aviso de error lleva al problema. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): wizard de ayuda: Abrir/Borrar por carpeta, «Eliminar todo» y «Descargar de nuevo» abajo, «Importar juegos» para carpeta perdida (el importador ya no rechaza un vínculo cuya carpeta no existe). Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): la reparación no hace nada sola: tras borrar la carpeta que sobra solo busca el ejecutable; si no aparece, se elige a mano o «Descomprimir de cero» (si quedan los archivos). Una prueba que falla deja el juego en «Necesita tu ayuda». Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): los diálogos sobre el humo son modales (`modalGuard.ts`): tras volver con Alt+Tab, un Enter ya no activa botones de atrás. Sin commit.
+- 2026-12-10 — Claude (pedido de Seba): al arrancar, el asistente de integración y la pregunta del antivirus esperan a que terminen la actualización y la preparación inicial (`startupSettled.ts`). Humo más oscuro a los costados y sin aro de foco. Sin commit.
+
+## 2026-12-10 — Avisos e Integración
+
+- Avisos: lo que falló va en su propia tarjeta (el color es el del texto que se lee); los grupos se despliegan y cada aviso lleva a su lugar; la columna termina en un panel con «Marcar como leído» y «Borrar historial», se cierra sola (20 s sin el puntero cerca, o al ir a otro lado) y al borrar se quema con el mismo efecto del «no me gusta» (`motion/burnAway.ts`).
+- Integración pasó a ser una guía: cada paso dice Cumplido o Pendiente y lleva a donde se hace; ya no repite Cuentas ni el importador.
+- Probado en la vista previa (no en la app instalada); tsc, i18n, css y vitest 1007/1007.
+
+## 2026-12-10 — Doble dial: botonera y video
+
+- Solo se pliega el aro de géneros (el de juegos no cambia de tamaño); al plegarse aparecen anterior y siguiente junto a Jugar (ahora con joystick).
+- Controles de video abajo a la derecha: play, volumen, repetir y presentación continua (cuenta 5 s y pasa al siguiente). Sin repetir, el video vuelve a empezar a los 15 s.
+- El video ocupa toda la ventana de la imagen de fondo. Contador de instalados bajo el género, solo texto. Tres puntos junto al logo.
+- Pendiente: medialunas, Jugar a la misma distancia del dial que las pastillas, joystick y teclado.
+
+## 2026-12-10 — Doble dial: «Jugar» contra el dial, joystick y teclado
+
+- Al esconderse los géneros se achica el dial entero (juegos incluidos, sin agrandar la imagen de la esquina).
+- Sin botones anterior/siguiente: eso lo hace el dial. Presentación y repetir vuelven a los controles del video.
+- Franja de abajo con un filo del color del género; «Jugar» es un recuadro de ella entre dos líneas, en verde semitransparente. Los datos del juego pasan a renglones dentro de la franja.
+- Joystick (`useJukeboxPad.ts`): LB/RB género, LT/RT juego, A jugar, X video. Teclado: flechas, Enter y espacio.
+- Sin probar con un mando real.
+
+## 2026-12-10 — Doble dial: ayudas del mando y ultrawide
+
+- Franja sin borde (resplandor desde abajo); la esquina se achica con el dial y su filo es fino y del color del género.
+- Logo centrado arriba y limitado por el alto; la descripción crece a lo ancho. Las pastillas siguen la curva del dial.
+- Con un mando conectado se ven las ayudas de botones; la cruceta arriba/abajo cambia el volumen del video.
+- Desde proporción 2,3 (21:9) el dial no se achica y las miniaturas van en una columna a la derecha.
+
+## 2026-12-10 — Doble dial más compacto
+
+- Dial 15 % más chico y con tope (1 % del alto no pasa de 12,3 px): se achicaron sobre todo el centro y los géneros; las cartas casi no. Entran cuatro enteras y asoma un filo de las de las puntas.
+- Las ayudas del mando van sobre lo que manejan y se ven solo un rato después de tocarlo.
+- Puntaje: burbuja en forma de gota integrada en la barra (franja plateada oscura que la envuelve); sale afuera solo sobre la carta elegida. La barra va de 40 a 100.

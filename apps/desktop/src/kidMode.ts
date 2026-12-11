@@ -1,10 +1,11 @@
+import { hasPlusFeatures } from "./trial";
 import { useSyncExternalStore } from "react";
 import { narrate } from "./narrationLog";
 import { invoke } from "@tauri-apps/api/core";
 import { hasTauriRuntime } from "./native";
 import type { LibraryGame } from "./catalog/DigitalProcessManager";
 import type { AppShortcut } from "./appShortcuts";
-import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "./activation";
+import { ACTIVATION_CHANGED_EVENT } from "./activation";
 import { setPlusGraceDays, setPlusLapsed } from "./accessRole";
 import { featuredGames } from "./bentoLayout";
 import { getAppLocale, type AppLocale } from "./i18n";
@@ -167,7 +168,7 @@ export function toggleKidShortcut(shortcut: AppShortcut) {
 /** Kid mode is part of PLUS (vault/Proyecto.md): without it the screen explains that and nothing is applied. */
 const subscribeTier = (listener: () => void) => { window.addEventListener(ACTIVATION_CHANGED_EVENT, listener); return () => window.removeEventListener(ACTIVATION_CHANGED_EVENT, listener); };
 export function usePlus(): boolean {
-  return useSyncExternalStore(subscribeTier, () => getActivationTier() === "plus", () => false);
+  return useSyncExternalStore(subscribeTier, hasPlusFeatures, () => false);
 }
 
 /** Steam's landscape picture of a game (460 × 215), which every Steam game has at this address. */
@@ -215,7 +216,7 @@ export class KidApplyError extends Error { constructor(readonly code: string) { 
 
 /** Sends the draft to Windows: creates or updates the child's account and writes the family file. */
 export async function applyKidDraft(): Promise<void> {
-  if (getActivationTier() !== "plus" && hasTauriRuntime()) throw new KidApplyError("needs_plus");
+  if (!hasPlusFeatures() && hasTauriRuntime()) throw new KidApplyError("needs_plus");
   if (!validKidName(draft.name)) throw new KidApplyError("bad_name");
   if (!hasTauriRuntime()) { applied = { ...draft }; draft = applied; emit(); return; }
   const kid = { ...draft, language: getAppLocale(), games: await withPictures(await withEntries(draft.games)) };

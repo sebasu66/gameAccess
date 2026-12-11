@@ -57,6 +57,14 @@ export default function CentralDialogView() {
   const openingSettled = useOpeningSettled();
   useEffect(() => centralDialog.subscribe(setState), []);
   useEffect(() => setPage(0), [state.announcements]);
+  // Escape leaves the announcements, as every dialog (a running task cannot be left halfway).
+  const reading = !state.task && state.announcements.length > 0;
+  useEffect(() => {
+    if (!reading) return;
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.repeat) centralDialog.closeAnnouncements(); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [reading]);
   useEffect(() => {
     if (!state.task || !state.taskVisible) return;
     const timer = setInterval(() => tick(value => value + 1), 1000); // keeps the time left current

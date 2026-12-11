@@ -84,7 +84,7 @@ async function navigate(page: string, { tab, appId, collectionId }: { tab?: stri
   await pause(SETTLE_MS);
 }
 
-const FILTERS: ManagerFilter[] = ["all", "outside", "errors", "partial", "frozen"];
+const FILTERS: ManagerFilter[] = ["all", "help", "outside", "errors", "partial", "frozen"];
 const SORT_KEYS: ManagerSortKey[] = ["name", "status", "path", "size", "kind", "plays", "idle"];
 const oneOf = <T extends string>(args: Record<string, unknown>, key: string, values: readonly T[]): T | undefined => {
   const value = str(args, key);

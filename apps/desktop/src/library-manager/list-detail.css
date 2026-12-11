@@ -19,14 +19,15 @@
 .lm-detail-art { margin: calc(var(--ga-space-2) * -1) calc(var(--ga-space-2) * -1) 0; overflow: hidden;
   /* El lugar se guarda con el relleno de arriba en porcentaje, que se mide contra el ancho: la fila de la
      grilla lo cuenta siempre, cosa que con `aspect-ratio` no pasaba y la fila quedaba en cero. */
-  height: 0; padding-top: var(--ga-lm-wide-pad);
+  /* La caja es más ancha que el contenido (los márgenes negativos): el alto se calcula con ese ancho entero. */
+  height: 0; padding-top: calc((100% + 2 * var(--ga-space-2)) * var(--ga-lm-wide-h));
   border-radius: calc(var(--ga-radius-l) - var(--ga-nav-line-w)) calc(var(--ga-radius-l) - var(--ga-nav-line-w)) 0 0; background: var(--ga-surface-2); }
 /* La caja lleva la proporción y lo de adentro la llena, colocado: así el alto sale de la proporción y no de lo
    que haya adentro. Con la proporción en el hijo, la fila de la grilla se medía en cero y la imagen se salía por
    abajo, encima del nombre; con el hijo en el flujo normal, pasaba lo mismo al revés. */
 .lm-detail-art > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 /* `!important` porque SteamCover fija `object-fit` en el atributo style: acá la portada recorta para llenar el ancho. */
-.lm-detail-art img { display: block; width: 100%; height: 100%; object-fit: cover !important; object-position: center top; }
+.lm-detail-art img { display: block; width: 100%; height: 100%; object-fit: contain !important; object-position: center center; }
 .lm-detail-head { display: grid; gap: var(--ga-space-1); }
 .lm-detail-name { --ga-heading-size: 26px; line-height: 1.05; overflow-wrap: anywhere; }
 .lm-detail-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); margin: 0; }
@@ -54,15 +55,12 @@
 /* Las acciones de la columna de Espacio (ManagerSpace.tsx). */
 .lm-detail-acts { gap: var(--ga-space-1); }
 
-/* La tapa del juego, recortada, se muestra entera sola: hace un paneo lento de arriba abajo y vuelve (§4.49). Con el
-   cursor encima el paneo se detiene, la imagen se acerca apenas y una luz la cruza una vez. Todo por código, sin
-   recortes ni imágenes extra; con la pestaña oculta el navegador ya no anima. */
-@keyframes lm-cover-pan { from { object-position: center 0%; } to { object-position: center 100%; } }
+/* La imagen del juego entra **entera**, quieta y centrada (Seba, 2026-12-10): antes la que no era apaisada se paseaba
+   recortada. Con el cursor encima se acerca apenas y una luz la cruza una vez. */
 @keyframes lm-cover-sheen { from { transform: translateX(-120%) skewX(-12deg); } to { transform: translateX(220%) skewX(-12deg); } }
 .lm-detail-art { position: relative; isolation: isolate; }
-.lm-detail-art img { animation: lm-cover-pan var(--ga-lm-cover-pan-time) ease-in-out infinite alternate;
-  transition: transform var(--ga-lm-cover-lift-time) ease; transform-origin: center; }
-.lm-detail-art:hover img { animation-play-state: paused; transform: scale(var(--ga-lm-cover-lift)); }
+.lm-detail-art img { transition: transform var(--ga-lm-cover-lift-time) ease; transform-origin: center; }
+.lm-detail-art:hover img { transform: scale(var(--ga-lm-cover-lift)); }
 /* La luz: una banda inclinada que cruza una vez al pasar el cursor. */
 .lm-detail-art::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--ga-lm-cover-sheen-w); background: var(--ga-lm-cover-sheen);
   transform: translateX(-120%) skewX(-12deg); pointer-events: none; }
@@ -75,8 +73,14 @@
 .lm-status-link { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .lm-status-link:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-orange); outline-offset: var(--ga-switch-focus-offset); }
 
-/* La imagen apaisada (GameDetail.DetailArt): entra entera, así que no se pasea como la carta vertical. */
-.lm-detail-art img.lm-detail-wide { object-fit: cover !important; object-position: center center; animation: none; }
+/* Los botones del detalle ocupan el ancho de la columna, parejos (Seba, 2026-12-10): las acciones del juego en dos
+   columnas, con la principal y la que queda sola a todo el ancho; los de las propiedades, uno por renglón. */
+.lm-detail-pane .ga-prop-buttons { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lm-detail-pane .ga-prop-button { justify-content: center; }
+.lm-detail-pane .lm-detail-actions .ga-prop-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lm-detail-actions .ga-prop-button[data-tone="primary"] { grid-column: 1 / -1; }
+/* Las secundarias de a dos: si son impares, la última no queda con un hueco al lado. */
+.lm-detail-actions .ga-prop-button:last-child:nth-child(odd of :not([data-tone="primary"])) { grid-column: 1 / -1; }
 
 /* Lo que le falta al juego: el aviso y su texto separados, y el texto alineado bajo sí mismo y no bajo el icono. */
 .lm-needs ul { display: grid; gap: var(--ga-space-1); margin: var(--ga-space-1) 0 0; padding: 0; list-style: none; }

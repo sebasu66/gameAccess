@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { useRestricted } from "../accessRole";
 import { setAppScreen, useAppScreen } from "../appScreen";
 import { useBigPicture } from "../bigPicture";
-import { useOpeningSettled } from "../centralDialog/openingSettled";
+import { useStartupSettled } from "../centralDialog/startupSettled";
 import GaPointer, { gaPointerReach } from "../components/ga/Pointer";
 import GaYesNo from "../components/ga/YesNo";
 import GaBalloon from "../components/ga/Balloon";
@@ -113,7 +113,7 @@ export default function SetupCompanion() {
   const step = useSetupStep();
   const buddy = useBuddy();
   const aiWorking = useMcpWork();
-  const opened = useOpeningSettled();
+  const opened = useStartupSettled();
   const restricted = useRestricted();
   const bigPicture = useBigPicture();
   const root = useRef<HTMLElement>(null);

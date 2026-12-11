@@ -101,7 +101,31 @@ button.ga-close.is-small.ga-note-close { margin-right: calc(-1 * var(--ga-space-
 .ga-note-art { display: block; aspect-ratio: var(--ga-note-art-ratio); border-radius: var(--ga-radius-m); overflow: hidden; background: var(--ga-field-bg); }
 .ga-note-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.ga-note-actions { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
+/* Los avisos anteriores del mismo tipo: el botón que los despliega y la lista. */
+button.ga-note-more {
+  position: relative; z-index: 2; justify-self: start; display: inline-flex; align-items: center; gap: var(--ga-space-1);
+  padding: var(--ga-note-air) 0; border: 0; background: transparent; cursor: pointer;
+  color: var(--ga-accent); font: var(--ga-label-font);
+}
+button.ga-note-more svg { transition: transform var(--ga-hive-time); }
+button.ga-note-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+button.ga-note-more:focus-visible { outline: var(--ga-nav-line-w) solid var(--ga-accent); }
+.ga-note-earlier { position: relative; z-index: 2; display: grid; margin: 0; padding: 0; list-style: none; max-height: var(--ga-note-log-h); overflow-y: auto; }
+.ga-note-earlier li { border-top: var(--ga-nav-line-w) solid var(--ga-line); }
+.ga-note-earlier li > * {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--ga-space-2);
+  width: 100%; box-sizing: border-box; padding: var(--ga-space-1) 0; border: 0; background: transparent; text-align: start;
+  color: var(--ga-text-ink); font: 400 var(--ga-note-text)/1.45 var(--ga-text-family); overflow-wrap: anywhere;
+}
+.ga-note-earlier button { cursor: pointer; }
+.ga-note-earlier button:hover, .ga-note-earlier button:focus-visible { color: var(--ga-accent); outline: none; }
+.ga-note-earlier time { color: var(--ga-muted); font-size: var(--ga-note-time); }
+
+/* La tarjeta entera es el botón que lleva a su lugar. El aspa y los botones propios van por encima. */
+button.ga-note-open { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+button.ga-note-open:hover, button.ga-note-open:focus-visible { box-shadow: inset 0 0 0 var(--ga-nav-line-w) var(--ga-accent); outline: none; }
+button.ga-close.is-small.ga-note-close { position: relative; z-index: 2; }
+.ga-note-actions { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
 .ga-note-action {
   height: var(--ga-hive-chip-h); padding: 0 var(--ga-hive-chip-pad); cursor: pointer;
   border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-hive-chip-radius);

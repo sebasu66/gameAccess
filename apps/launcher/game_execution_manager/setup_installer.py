@@ -8,6 +8,7 @@ from game_download_manager.ui_text import ui
 from .executables import has_game_executable
 import subprocess
 import sys
+import time
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -22,6 +23,8 @@ LOG_FILE = "setup-install-log.txt"
 INNO_CODES = range(1, 9)
 # A target deeper than this leaves little room for the game's own folders under Windows' 260-character limit.
 LONG_TARGET = 80
+# How long a failed installer's other processes are waited for.
+LINGER_SECONDS = 15 * 60
 
 
 def find_setup(folder, pattern=DEFAULT_PATTERN):
@@ -93,6 +96,30 @@ def run_installer(command, as_admin, timeout=TIMEOUT_SECONDS):
         raise
 
 
+def installer_running(target: Path) -> bool:
+    """Whether some process is still installing into `target`: its command line carries that /DIR."""
+    needle = f"/DIR={target}".replace("'", "''")
+    script = ("@(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and "
+              f"$_.CommandLine.Contains('{needle}') }}).Count")
+    try:
+        found = subprocess.run(["powershell.exe", "-NoProfile", "-Command", script], capture_output=True, text=True,
+                               timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return int(found.stdout.strip() or 0) > 0
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+def wait_for_installer(target: Path, logger, running=installer_running, timeout=LINGER_SECONDS, pause=3.0) -> None:
+    """An installer can fail while a process it started goes on writing (Warhammer Survivors, 2026-11-11): renaming the
+    game's folder then leaves two of them, one made again by that process. So the others are waited for."""
+    if sys.platform != "win32":
+        return
+    deadline = time.monotonic() + timeout
+    while running(target) and time.monotonic() < deadline:
+        logger.info("Setup: the installer failed but one of its processes is still writing; waiting for it")
+        time.sleep(pause)
+
+
 def remove_installer_files(setup):
     """Delete the setup exe and its sibling data files (setup_x.exe, setup_x-1.bin, ...)."""
     stem = setup.stem
@@ -115,6 +142,7 @@ def install_if_needed(folder, profile, logger, progress=lambda text: None, runne
     log = folder / LOG_FILE
     code = runner(build_command(setup, target, profile, log), bool(profile.get("runAsAdmin")))
     if code != 0:
+        wait_for_installer(target, logger)
         message = failure_message(setup, code, target, log)
         journal.note(folder, "instalador", f"falló con código {code}; {message}")
         raise RuntimeError(message)

@@ -86,7 +86,7 @@ export default function ActivityToasts() {
         if (!notice) return null;
         return <Slot key={item.id} id={item.id} going={!item.visible} aria={item.ariaProps}>
           {/* La imagen ancha solo en la primera: cuatro con imagen se comen media pantalla. */}
-          <ActivityCard notice={notice} withImage={index === 0} time={ago(notice.at)} onClose={() => toast.dismiss(item.id)} />
+          <ActivityCard notice={notice} withImage={index === 0} time={ago(notice.at)} onClose={() => toast.dismiss(item.id)} onOpened={() => toast.dismiss(item.id)} />
         </Slot>;
       })}
     </ol>

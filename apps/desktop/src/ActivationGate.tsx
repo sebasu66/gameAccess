@@ -11,6 +11,7 @@ import { activationRetryDelay, waitForActivationConnection } from "./activationC
 import { devAutoLoginKey } from "./devAutoLogin";
 import { ACTIVATION_WARNING_MS, nextActivationTimerDelay } from "./activationLifetime";
 import { PREMIUM_ACTIVATED_EVENT } from "./premiumContent";
+import { refreshTrial, trialDaysLeft } from "./trial";
 
 /**
  * Opens the app for everyone: nobody needs a key to get in (free mode).
@@ -187,10 +188,16 @@ export default function ActivationGate({ children }: { children: ReactNode }) {
   // PLUS on or off, as far as the server said. An unreachable server ("unavailable") gets a grace period; no activation at all says nothing.
   useEffect(() => {
     if (!verificationReady) return;
-    if (status?.active) reportPlus(status.access_tier === "plus");
-    else if (ended && (ended.reason === "expired" || ended.reason === "revoked")) reportPlus(false);
+    if (status?.active) reportPlus(status.access_tier === "plus" || trialDaysLeft() > 0);
+    else if (ended && (ended.reason === "expired" || ended.reason === "revoked")) reportPlus(trialDaysLeft() > 0);
     else if (ended?.reason === "unavailable") reportPlusUnreachable();
   }, [verificationReady, status, ended]);
+
+  // La prueba gratis de PLUS: se pregunta cuando ya se sabe que no hay PLUS pago (trial.ts).
+  useEffect(() => {
+    if (!verificationReady || status?.access_tier === "plus") return;
+    void refreshTrial().then(known => { if (known) reportPlus(trialDaysLeft() > 0); });
+  }, [verificationReady, status?.access_tier]);
 
   /**
    * Development convenience: sign in with the key in the local `.env`.

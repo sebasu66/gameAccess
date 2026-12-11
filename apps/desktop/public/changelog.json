@@ -3,6 +3,50 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.20.0", "date": "2026-12-11",
+      "summary": {
+        "es": "El doble dial, renovado: más compacto, con el puntaje metido en su borde y manejo completo con joystick.",
+        "en": "The double dial, reworked: more compact, with the score set into its rim and full gamepad control."
+      },
+      "changes": [
+        { "kind": "improved", "es": "**Dial más compacto**: ocupa menos pantalla y se ven cuatro juegos enteros; al alejar el puntero se achica todo junto.", "en": "**Smaller dial**: it takes less of the screen and shows four whole games; it shrinks as one when the pointer moves away." },
+        { "kind": "new", "es": "**Puntaje en el borde**: una burbuja al final de la barra, que ahora va de 40 a 100 para comparar mejor.", "en": "**Score in the rim**: a bubble at the end of the bar, which now runs from 40 to 100 so games compare better." },
+        { "kind": "new", "es": "**Joystick**: cambiá de género y de juego, jugá y manejá el video; las ayudas aparecen sobre cada cosa al tocar el mando.", "en": "**Gamepad**: change genre and game, play and control the video; the hints appear on each thing when you touch the pad." },
+        { "kind": "new", "es": "**Pantallas ultrawide**: la imagen crece y las miniaturas pasan a una columna a la derecha.", "en": "**Ultrawide screens**: the picture grows and the thumbnails move to a column on the right." },
+        { "kind": "improved", "es": "**Botón Jugar** nuevo, logo del juego más grande y video a todo el ancho de la imagen.", "en": "New **Play** button, a bigger game logo and video as wide as the picture." }
+      ]
+    },
+    {
+      "version": "0.19.0", "date": "2026-12-10",
+      "summary": {
+        "es": "Un juego roto ahora se puede arreglar: Game Access te dice qué le pasa y te guía.",
+        "en": "A broken game can now be fixed: Game Access says what is wrong and guides you."
+      },
+      "changes": [
+        { "kind": "new", "es": "**Necesita tu ayuda**: un juego roto te dice qué le pasa y te guía paso a paso: carpeta, instalación, ejecutable y prueba.", "en": "**Needs your help**: a broken game says what is wrong and walks you through it: folder, install, program and test." },
+        { "kind": "new", "es": "**Descomprimir de cero**: si todavía están los archivos de instalación, podés reinstalar sin volver a descargar.", "en": "**Unpack from scratch**: if the installation files are still there, you can reinstall without downloading again." },
+        { "kind": "new", "es": "**Géneros de cada juego**: podés elegir varios y ordenarlos; el primero decide su mazo.", "en": "**Each game's genres**: pick several and put them in order; the first one decides its deck." },
+        { "kind": "new", "es": "**Buscar y filtrar** dentro de cada lista de tu colección.", "en": "**Search and filter** inside each list of your collection." },
+        { "kind": "improved", "es": "**Editor de vistas**: el panel se puede agrandar y las vistas usan todo el alto.", "en": "**View editor**: the panel can be resized and views use the full height." },
+        { "kind": "fixed", "es": "**Desinstalar** borra el juego aunque esté con error o tenga dos carpetas.", "en": "**Uninstall** deletes the game even if it has an error or two folders." },
+        { "kind": "fixed", "es": "**Abrir carpeta** y **Corregir todo** ahora te dicen por qué no pudieron.", "en": "**Open folder** and **Fix all** now tell you why they could not." },
+        { "kind": "fixed", "es": "**Instalador que falla**: ya no deja una segunda carpeta del juego.", "en": "**Failed installer**: it no longer leaves a second folder for the game." },
+        { "kind": "fixed", "es": "**Inventario**: filtros de columna, imagen y botones del detalle, y los juegos sin carpeta van aparte.", "en": "**Inventory**: column filters, the detail's picture and buttons, and games with no folder are listed apart." }
+      ]
+    },
+    {
+      "version": "0.18.0", "date": "2026-12-10",
+      "summary": {
+        "es": "El Doble dial estrena diales ilustrados por género y te deja acomodar el fondo de cada juego.",
+        "en": "The Double dial gets illustrated dials for each genre and lets you adjust each game's background."
+      },
+      "changes": [
+        { "kind": "new", "es": "**Doble dial**: cada género tiene su dial ilustrado, su color y su paisaje.", "en": "**Double dial**: each genre has its own illustrated dial, colour and scenery." },
+        { "kind": "new", "es": "**Fondo del juego**: con el lápiz podés moverlo, agrandarlo o cambiarlo por uno de SteamGridDB.", "en": "**Game background**: with the pencil you can move it, zoom it or swap it for one from SteamGridDB." },
+        { "kind": "improved", "es": "**Rueda del mouse**: las zonas para cambiar de género y de juego son más amplias.", "en": "**Mouse wheel**: the areas that change genre and game are larger." }
+      ]
+    },
+    {
       "version": "0.17.0", "date": "2026-12-09",
       "summary": {
         "es": "Las imágenes para armar colecciones ahora son tuyas: están en una carpeta donde podés cambiarlas y sumar las que quieras.",

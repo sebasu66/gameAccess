@@ -2,8 +2,6 @@
  * La vista de miniaturas (CollectionArch.tsx): solo distribución. `--ga-arch-u` es una centésima del ancho de la escena
  * y todo se mide con ella; colores, letras, filtros y luces están en `templates/flavor-terminal.css`.
  */
-.library-room:has(.ga-arch) { padding-bottom: 0 !important; }
-.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-arch) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-arch { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
 /* Cada plano se corre según su profundidad; los que comparten suelo comparten la misma para no patinar. */
 .ga-arch-plane { --ga-arch-d: 12; position: absolute; inset: -3% -4%; pointer-events: none; transition: translate .5s ease-out;
@@ -33,7 +31,8 @@
 .ga-arch-plane[data-depth="vision"], .ga-arch-plane[data-depth="card"] { container-type: size; }
 .ga-arch-vision { position: absolute; left: calc(50% + .9cqh); translate: -50% 0; top: 11cqh; width: 44cqh; height: 44cqh; }
 .ga-arch-art { position: absolute; inset: 0 0 auto; height: 36cqh; background-size: auto 100%; background-repeat: no-repeat; }
-.ga-arch-card { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: calc(var(--ga-arch-u) * .5); text-align: center; }
+/* La ficha va abajo de la imagen, saliendo del hueco del arco, para no tapar lo que se ve en el centro. */
+.ga-arch-card { position: absolute; left: 0; right: 0; bottom: -12cqh; display: grid; justify-items: center; gap: calc(var(--ga-arch-u) * .5); text-align: center; }
 .ga-arch-card .ga-actions { pointer-events: auto; justify-content: center; }
 .ga-arch-logo { margin: 0; }
 .ga-arch-logo img { position: static !important; height: calc(var(--ga-arch-u) * 5); max-width: min(calc(var(--ga-arch-u) * 19), 34cqh); object-fit: contain; }
@@ -82,6 +81,8 @@
 .ga-arch-figure[data-near][data-on] { z-index: 4; }
 .ga-arch-figure::before { content: ""; position: absolute; left: -4%; right: -4%; bottom: -3%; height: 13%; }
 .ga-arch-figure img { position: relative !important; z-index: 1; height: 100%; }
+/* Una imagen propia no es tan angosta como una figura: se la achica para que no tape a las vecinas. */
+.ga-arch-figure[data-own] img { max-width: calc(var(--ga-arch-u) * 11); object-fit: contain; object-position: 50% 100%; }
 .ga-arch-figure[data-mirror] img { scale: -1 1; }
 /* La sombra: la misma silueta, acostada desde la base hacia el fondo y volcada hacia el lado de afuera. */
 .ga-arch-shadow { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; transform-origin: 50% 93%; transform: skewX(44deg) scaleY(.66); }

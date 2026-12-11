@@ -86,7 +86,7 @@ export default function CollectionRace({ collection, games, preview }: Collectio
   const banner = !adorned && current?.app_id ? steamHero(current.app_id) : undefined;
   const off = (value: boolean | undefined) => (value === false ? "off" : undefined);
 
-  return <div className="ga-race" data-slant={setup.slant} data-height={setup.height} data-reflect={off(setup.reflect)} data-parallax={off(setup.parallax)}>
+  return <div className="ga-race ga-full-view" data-slant={setup.slant} data-height={setup.height} data-reflect={off(setup.reflect)} data-parallax={off(setup.parallax)}>
     <header className="ga-race-banner">
       {adorned ? <AdornStage adorn={adorn!} ratio={ADORN_RATIO.banner} selected={preview?.layer} onSelect={preview?.onLayer} onMove={preview?.onMove} /> : null}
       {banner ? <img key={banner} className="ga-race-picture" src={banner} alt="" draggable={false} /> : null}

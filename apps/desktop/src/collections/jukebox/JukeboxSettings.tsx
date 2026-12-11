@@ -1,4 +1,4 @@
-import { GaChoice } from "../../components/ga/Choice";
+import { GaPropSelect } from "../../components/ga/Props";
 import { useI18n } from "../../i18n";
 import { EFFECTS, useJukeboxEffect } from "./jukeboxEffects";
 
@@ -8,5 +8,5 @@ const EFFECT_NAME = { circle: "colJukeEffectCircle", fade: "colJukeEffectFade", 
 export default function JukeboxSettings() {
   const { t } = useI18n();
   const [effect, choose] = useJukeboxEffect();
-  return <GaChoice label={t("colJukeEffect")} value={effect} onChange={choose} options={EFFECTS.map(value => ({ value, label: t(EFFECT_NAME[value]) }))} />;
+  return <GaPropSelect label={t("colJukeEffect")} value={effect} onChange={choose} options={EFFECTS.map(value => ({ value, label: t(EFFECT_NAME[value]) }))} />;
 }

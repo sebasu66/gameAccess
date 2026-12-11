@@ -69,6 +69,7 @@ import LibraryGridEditor from "./LibraryGridEditor";
 import DiscoverRate from "./DiscoverRate";
 import { GaEditToggle } from "./components/ga/EditToggle";
 import { catalogGrid, type LibraryGridPrefs } from "./libraryGridPrefs";
+import "./collections/full-view.css";
 
 /** Small play mark in the card footer: the game is installed and ready to launch. */
 function InstalledMark() {
@@ -608,8 +609,9 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   }, [props.libraryGames]);
   // El buscador de una colección va plegado: una lupa, y el campo si la tocás.
   const [searchOpen, setSearchOpen] = useState(false);
-  useEffect(() => { if (!pageCollection) setSearchOpen(false); }, [pageCollection]);
-  const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
+  useEffect(() => setSearchOpen(false), [pageCollection]);
+  // La clave por lista descarta también lo que se estaba escribiendo y todavía no se había aplicado.
+  const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch key={`${view}:${pageCollection ?? navigationSelection.play}`} live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
   const toolbar = (
       <>
       

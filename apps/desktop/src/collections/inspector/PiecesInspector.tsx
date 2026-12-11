@@ -1,21 +1,17 @@
 import { useEffect, useState } from "react";
-import { Folder, Gamepad2, LayoutGrid, PanelTop, RotateCcw, Trash2 } from "lucide-react";
+import { Gamepad2, LayoutGrid, PanelTop, RotateCcw, Trash2 } from "lucide-react";
 import { editAdorn, newLayer, type Adorn, type AdornKind, type AdornLayer } from "../../adorn/adorn";
 import { LayerGroups, layerIcon, layerName } from "../../adorn/AdornLayers";
-import AppDialog from "../../AppDialog";
 import { GaButton } from "../../components/ga/Buttons";
-import GaInspector from "../../components/ga/Inspector";
 import { GaPropGroup, GaPropRow, GaPropSelect, GaPropSlider, GaPropTool, GaPropToggle } from "../../components/ga/Props";
 import type { GaTreeNode } from "../../components/ga/Tree";
 import { useI18n } from "../../i18n";
-import { selectNavigationSection } from "../../navigation/navigationSelection";
-import { withPageTransition } from "../../navigation/pageTransition";
 import type { CatalogGame } from "../../types";
 import CollectionPicker from "../CollectionGamePicker";
 import { useGameText } from "../CollectionRace";
 import {
-  COLLECTION_ART_MAX, LAYOUT_RULES, deleteCollection, gameKey, gamesOfCollection, isStripeLayout, openCollectionEditor, openCollectionStudio, renameCollection,
-  setCollectionAdorn, setCollectionGames, setCollectionHome, setCollectionRace, useCollections, type Collection,
+  COLLECTION_ART_MAX, LAYOUT_RULES, gameKey, gamesOfCollection, isStripeLayout, openCollectionStudio,
+  setCollectionAdorn, setCollectionFigure, setCollectionGames, setCollectionRace, useCollections, type Collection,
 } from "../collections";
 import { partSpot } from "../mosaic/partSpot";
 import { assignStripe, RACE_BARS, RACE_DEFAULT_BARS, RACE_TONES, raceLook, raceStripes, type RaceBars, type RaceSlot, type RaceTemplate } from "../raceTemplate";
@@ -23,6 +19,8 @@ import PictureChoices from "../studio/PictureChoices";
 import ViewTab from "../studio/ViewTab";
 import { DEFAULT_TEMPLATE } from "../templates";
 import AddChildMenu from "./AddChildMenu";
+import FigureFields from "./FigureFields";
+import CollectionInspectorShell from "./CollectionInspectorShell";
 import "../collection-editor.css";
 import "../studio/collection-studio.css";
 
@@ -42,7 +40,6 @@ export default function PiecesInspector({ collection: first, part, games }: { co
   const id = first.id;
   const collection = useCollections().find(item => item.id === id);
   const [node, setNode] = useState(PIECES_NODE[part] ?? "root");
-  const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const [spot] = useState(() => partSpot("grid", 340));
   useEffect(() => () => editAdorn(null), []);
@@ -125,48 +122,42 @@ export default function PiecesInspector({ collection: first, part, games }: { co
   };
 
   const gamesLabel = t(stripes ? "studioTabStripes" : collection.layout === "arco" ? "colWidgetFigures" : "colPropGames");
-  const tree: GaTreeNode[] = [{
-    id: "root", label: collection.name, icon: <Folder size={14} aria-hidden="true" />,
-    children: [
-      {
-        id: "games", label: gamesLabel, icon: <LayoutGrid size={14} aria-hidden="true" />, accepts: true,
-        children: places.map((each, index) => ({ id: `game/${index}`, label: `${index + 1} · ${nameOf(each)}`, icon: <Gamepad2 size={14} aria-hidden="true" />, movable: true })),
-      },
-      ...(banner ? [{
-        id: "banner", label: t("colGearBanner"), icon: <PanelTop size={14} aria-hidden="true" />,
-        actions: <AddChildMenu compact target={t("colGearBanner")} onPick={addLayer} />,
-        children: adorn.layers.slice().sort((a, b) => b.depth - a.depth).map(item => ({ id: `banner/${item.id}`, label: layerName(item, t), icon: layerIcon(item.kind), visible: !item.hidden })),
-      }] : []),
-    ],
-  }];
-  const toggle = (target: string, visible: boolean) => saveLayers(adorn.layers.map(item => `banner/${item.id}` === target ? { ...item, hidden: !visible } : item));
+  const figures = collection.layout === "arco";
+  const parts: GaTreeNode[] = [
+    {
+      id: "games", label: gamesLabel, icon: <LayoutGrid size={14} aria-hidden="true" />, accepts: true,
+      children: places.map((each, index) => ({ id: `game/${index}`, label: `${index + 1} · ${nameOf(each)}`, icon: <Gamepad2 size={14} aria-hidden="true" />, movable: true,
+        // En las miniaturas el ojo del árbol muestra u oculta la figura.
+        ...(figures && each !== null ? { visible: !collection.figures?.[String(each)]?.hidden } : {}) })),
+    },
+    ...(banner ? [{
+      id: "banner", label: t("colGearBanner"), icon: <PanelTop size={14} aria-hidden="true" />,
+      actions: <AddChildMenu compact target={t("colGearBanner")} onPick={addLayer} />,
+      children: adorn.layers.slice().sort((a, b) => b.depth - a.depth).map(item => ({ id: `banner/${item.id}`, label: layerName(item, t), icon: layerIcon(item.kind), visible: !item.hidden })),
+    }] : []),
+  ];
+  const toggle = (target: string, visible: boolean) => {
+    if (target.startsWith("game/")) {
+      const each = places[Number(target.slice(5))];
+      if (each !== null && each !== undefined) setCollectionFigure(id, each, { hidden: !visible });
+      return;
+    }
+    saveLayers(adorn.layers.map(item => `banner/${item.id}` === target ? { ...item, hidden: !visible } : item));
+  };
 
   const slot = key === null ? undefined : race.games?.[key];
   const look = key === null ? undefined : raceLook(race, key, place);
   const saveSlot = (change: RaceSlot) => { if (key !== null) saveRace({ ...race, games: { ...race.games, [key]: { ...slot, ...change } } }); };
-  // Back to Play › Grid, chosen in the menu too: the page that was open no longer exists.
-  const remove = () => { withPageTransition(() => { selectNavigationSection("play", "all"); deleteCollection(id); }); openCollectionEditor(null); openCollectionStudio(null); };
-
-  return <div onKeyDown={event => event.stopPropagation()}>
-    <GaInspector id="col-inspector" place={spot} onClose={() => openCollectionStudio(null)} nodes={tree} selected={node} onSelect={setNode}
-      onToggle={toggle} onMove={move} treeLabel={t("colInspectorTree")}
+  return <>
+    <CollectionInspectorShell collection={collection} games={games} parts={parts} place={spot} onClose={() => openCollectionStudio(null)}
+      selected={node} onSelect={setNode} onToggle={toggle} onMove={move}
+      rootExtra={stripes ? <div className="ga-insp-section ga-stack"><ViewTab race={race} onChange={saveRace} /></div> : null}
       tools={<div className="ga-insp-tools" role="toolbar" aria-label={t("colInspectorChildren")}>
         {node === "banner" || layer ? <AddChildMenu target={t("colGearBanner")} onPick={addLayer} /> : null}
         {layer ? <GaPropTool icon={<Trash2 size={14} aria-hidden="true" />} label={t("adornRemove")} onClick={() => { saveLayers(adorn.layers.filter(item => item.id !== layer.id)); setNode("banner"); }} /> : null}
         {place >= 0 && key !== null ? <GaPropTool icon={<Trash2 size={14} aria-hidden="true" />} label={t("colPieceRemove")} onClick={removePiece} /> : null}
       </div>}>
       {error ? <p className="ga-status is-error ga-insp-error" role="alert">{error}</p> : null}
-
-      {node === "root" ? <div className="ga-insp-section ga-stack">
-        {stripes
-          ? <ViewTab design={{ name: collection.name, race }} onChange={next => { if (next.name?.trim()) renameCollection(id, next.name); if (next.race) saveRace(next.race); }} />
-          : <GaPropRow label={t("colWizNameLabel")}>
-            <input type="text" value={collection.name} maxLength={60} onChange={event => { if (event.target.value.trim()) renameCollection(id, event.target.value); }} />
-          </GaPropRow>}
-        <GaPropToggle label={t("colHome")} checked={collection.home === true} onChange={on => setCollectionHome(id, on)} />
-        <p className="ga-hint">{t("colHomeHint")}</p>
-        <GaButton variant="danger" icon={<Trash2 size={14} aria-hidden="true" />} onClick={() => setAsking(true)}>{t("colWizDelete")}</GaButton>
-      </div> : null}
 
       {node === "banner" ? <>
         <GaPropGroup title={t("colGearBanner")}>
@@ -203,6 +194,7 @@ export default function PiecesInspector({ collection: first, part, games }: { co
       </> : null}
 
       {place >= 0 && place < places.length ? <>
+        {figures && key !== null ? <FigureFields key={`figure-${key}`} collection={collection} game={key} onTooBig={tooBig} /> : null}
         <GaPropGroup key={`game-${place}`} title={t("colPieceGame")}>
           <CollectionPicker single collectionId={id} games={games} selected={key === null ? [] : [key]} onChange={next => { if (next[0] !== undefined) assign(next[0]); }} min={1} max={1} />
         </GaPropGroup>
@@ -229,8 +221,6 @@ export default function PiecesInspector({ collection: first, part, games }: { co
           </div>
         </GaPropGroup> : null}
       </> : null}
-    </GaInspector>
-    {asking ? <AppDialog tone="warning" title={t("colWizDelete")} message={t("colWizDeleteAsk", { name: collection.name })}
-      confirmLabel={t("colWizDelete")} cancelLabel={t("noticeCancel")} onConfirm={remove} onClose={() => setAsking(false)} /> : null}
-  </div>;
+    </CollectionInspectorShell>
+  </>;
 }

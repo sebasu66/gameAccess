@@ -3,6 +3,7 @@
  * punto de interés de su imagen apaisada de Steam (0 = izquierda, 1 = derecha); `color`, el de su franja en el sabor.
  */
 import type { CatalogGame } from "../../types";
+import { gameKey, type FigureSetup } from "../collections";
 
 const files = import.meta.glob("../../assets/arco/mini-*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const figure = (name: string) => files[`../../assets/arco/mini-${name}.webp`];
@@ -22,33 +23,47 @@ const KNOWN: Record<number, Known> = {
   1184370: { mini: "pathfinder", short: "Pathfinder", focus: .68, color: 11 },
 };
 const GENERIC = 4;
-export const ARCH_PAGE = 11;
+/** Las figuras que se ven a la vez: con más no entran (Seba, 2026-12-10). */
+export const ARCH_PAGE = 6;
+/** Los colores de bandera que tiene el sabor. */
+const COLORS = 11;
+/** Una figura de las que vienen con la aplicación se guarda como `mini:nombre`. */
+const BUNDLED = "mini:";
+export const ARCH_FIGURES = Object.entries(files).map(([path, url]) => {
+  const name = path.slice(path.indexOf("mini-") + 5, -5);
+  return { id: `${BUNDLED}${name}`, name, url };
+});
 
-export interface ArchPiece { game: CatalogGame; figure: string; short: string; focus: number; color: number; mirror: boolean; near: boolean; flag: "left" | "right" }
+export interface ArchPiece {
+  game: CatalogGame; figure: string; short: string; focus: number; color: number; mirror: boolean; near: boolean; flag: "left" | "right";
+  /** Lo que le cambió el jugador: cuánto se corre, su tamaño y una imagen propia (que reemplaza a `figure`). */
+  shift: number; size: number; own?: string;
+}
 
 /**
- * Las figuras de una página, en su orden de izquierda a derecha: los nombres largos van atrás (donde la franja es más
- * larga) y los cortos adelante, intercalados; todas miran hacia el centro.
+ * Las figuras de una página, de izquierda a derecha en el orden de la colección (así el jugador las acomoda), adelante
+ * y atrás intercaladas; todas miran hacia el centro.
  */
-export function archPieces(games: readonly CatalogGame[]): ArchPiece[] {
-  const found = games.map((game, index) => {
+export function archPieces(games: readonly CatalogGame[], setups: Record<string, FigureSetup> = {}): ArchPiece[] {
+  const half = Math.ceil(games.length / 2);
+  return games.map((game, index) => {
+    const setup = setups[String(gameKey(game))] ?? {};
     const known = KNOWN[game.app_id ?? 0];
+    const usual = known?.mini ?? `generica-${(index % GENERIC) + 1}`;
+    const chosen = setup.art?.startsWith(BUNDLED) ? setup.art.slice(BUNDLED.length) : undefined;
+    const mini = chosen && figure(chosen) ? chosen : usual;
+    const looksLeft = Object.values(KNOWN).some(each => each.mini === mini && each.left);
+    const own = setup.art && !setup.art.startsWith(BUNDLED) ? setup.art : undefined;
+    const right = index >= half;
     return {
-      game, known,
-      figure: figure(known?.mini ?? `generica-${(index % GENERIC) + 1}`),
+      game, figure: figure(mini), own,
       short: known?.short ?? (game.name.split(/:| [-–—] /)[0].trim() || game.name),
       focus: known?.focus ?? .5,
-      color: known?.color ?? (index % ARCH_PAGE) + 1,
+      color: known?.color ?? (index % COLORS) + 1,
+      shift: setup.shift ?? 0, size: setup.size ?? 1,
+      near: setup.row ? setup.row === "front" : (index % half) % 2 === 0,
+      // Todas miran al centro (se espeja la que mira para el otro lado) y su bandera sale hacia afuera, a su espalda.
+      mirror: !own && right !== looksLeft, flag: right ? "right" as const : "left" as const,
     };
-  });
-  const longest = new Set([...found].sort((a, b) => b.short.length - a.short.length).slice(0, Math.ceil(found.length / 2)));
-  const rear = found.filter(piece => longest.has(piece)), fore = found.filter(piece => !longest.has(piece));
-  // Los dos grupos se paran igual: adelante, atrás, adelante…
-  const half = Math.ceil(found.length / 2);
-  return found.map((_, index) => {
-    const { known, ...piece } = (index % 2 ? fore : rear)[Math.floor(index / 2)];
-    const right = index >= half;
-    // Todas miran al centro (se espeja la que mira para el otro lado) y su bandera sale hacia afuera, a su espalda.
-    return { ...piece, near: (index % half) % 2 === 0, mirror: right !== Boolean(known?.left), flag: right ? "right" as const : "left" as const };
   });
 }

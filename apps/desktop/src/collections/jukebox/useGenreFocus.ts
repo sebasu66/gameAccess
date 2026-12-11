@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { DialFocus } from "./JukeboxDials";
 
 /** Cuánto sigue «eligiendo género» después de girarlo, con el puntero quieto encima, y al sacarlo. */
-const AFTER_SPIN = 1000, RESTING = 2000, AFTER_LEAVE = 200;
+const AFTER_SPIN = 1500, RESTING = 6000, AFTER_LEAVE = 700;
 
 /**
  * Cuál de los dos diales se está usando. El de géneros toma el foco al girarlo o al pasarle el puntero, y lo suelta al

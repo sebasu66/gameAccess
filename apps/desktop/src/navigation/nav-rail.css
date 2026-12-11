@@ -151,7 +151,7 @@ html.ga-navigation-shell .ga-scene-plan { right: calc(var(--ga-nav-content-right
   border-bottom: var(--ga-nav-line-w) solid var(--ga-rail-group, var(--ga-rail-tip-line));
   transform: translateY(-50%) rotate(45deg);
 }
-.ga-rail-item:hover > .ga-rail-tip, .ga-rail-item:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+.ga-rail-item:hover > .ga-rail-tip, .ga-rail-item:focus-visible > .ga-rail-tip, .ga-col-gear:hover > .ga-rail-tip, .ga-col-gear:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
 html[data-ga-rail="wide"] .ga-rail-tip { display: none; }
 
 /* El triangulito de la esquina: dice que ese lugar se despliega. Girado, que está desplegado. */

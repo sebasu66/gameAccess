@@ -15,7 +15,7 @@
 aside.ga-prop-sheet { background: var(--ga-insp-bg); }
 /* Both classes: float-panel.css may load after this file, and its card look must not win. */
 .ga-inspector, .ga-float.ga-inspector {
-  width: calc(var(--ga-insp-w) + 2 * var(--ga-insp-frame)); max-height: var(--ga-insp-max-h); gap: 0; padding: 0; overflow: visible;
+  width: calc(var(--ga-insp-w) + 2 * var(--ga-insp-frame)); max-width: calc(100vw - 2 * var(--ga-space-2)); max-height: var(--ga-insp-max-h); gap: 0; padding: 0; overflow: visible;
   /* The shadow follows the cut shape because it is cast by this box, which does not cut anything. */
   border: 0; border-radius: 0; background: none; backdrop-filter: none; box-shadow: none; filter: var(--ga-insp-lift);
   animation: none;
@@ -58,3 +58,11 @@ aside.ga-prop-sheet { background: var(--ga-insp-bg); }
 .ga-insp-menu-item { display: flex; align-items: center; gap: var(--ga-space-2); height: var(--ga-prop-h); padding: 0 var(--ga-space-2); border-radius: var(--ga-radius-s); outline: 0; color: var(--ga-insp-ink); font: var(--ga-insp-font); cursor: pointer; }
 .ga-insp-menu-item[data-highlighted] { background: var(--ga-insp-select); }
 .ga-insp-error { margin: 0; padding: var(--ga-space-1) var(--ga-space-2); }
+
+/* El borde derecho se arrastra para ensancharla; doble clic vuelve al ancho de siempre. */
+.ga-float-resize { position: absolute; top: 0; bottom: var(--ga-insp-cut); right: calc(var(--ga-space-2) / -2); width: var(--ga-space-2); cursor: ew-resize; touch-action: none; }
+.ga-float-resize:is(:hover, :focus-visible, :active) { background: var(--ga-insp-select); outline: none; }
+/* Los nombres largos pasan a otra línea en vez de cortarse. */
+.ga-inspector .ga-prop-name { white-space: normal; }
+/* La barra de desplazar es la del sistema, no la de la aplicación (Seba, 2026-12-10): es una ventana de herramienta. */
+.ga-inspector, .ga-inspector * { scrollbar-width: auto; scrollbar-color: var(--ga-insp-muted) var(--ga-insp-bg); }

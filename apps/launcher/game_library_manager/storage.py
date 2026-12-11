@@ -1,8 +1,10 @@
 """Digital-only folders. No Steam manifests, leases, staging or installers."""
 from __future__ import annotations
 import json
+import os
 import re
 import shutil
+import stat
 import time
 import unicodedata
 from pathlib import Path
@@ -21,6 +23,44 @@ ERROR_FILE = "error.txt"
 import game_journal as journal
 from game_journal import JOURNAL_FILE
 BACKUP_MARKER = ".digital-backup.json"
+
+def _is_link(path) -> bool:
+    """A symlink or a Windows junction."""
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or getattr(info, "st_reparse_tag", 0) == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1)
+
+
+def _remove_link(path) -> None:
+    try:
+        os.rmdir(path)          # a junction or a link to a folder
+    except OSError:
+        os.unlink(path)
+
+
+def _writable_and_retry(function, path, _error) -> None:
+    os.chmod(path, stat.S_IWRITE)      # games ship read-only files, which Windows will not delete
+    function(path)
+
+
+def delete_tree(target: Path) -> None:
+    """Deletes a game folder. A link (inside it, or the folder itself) is removed without touching what it points to."""
+    if _is_link(target):
+        _remove_link(target)
+        return
+    if not target.exists():
+        return
+    for current, folders, files in os.walk(target):
+        for name in [*folders, *files]:
+            path = os.path.join(current, name)
+            if _is_link(path):
+                _remove_link(path)
+                if name in folders:
+                    folders.remove(name)      # never walked into
+    shutil.rmtree(target, onerror=_writable_and_retry)
+
 
 def split_folder_name(folder_name: str) -> tuple[int | None, str, str | None]:
     """(app_id, title, status) from a folder name; the app id is the numeric
@@ -95,6 +135,25 @@ class DigitalGameStorage:
                 return checked
         legacy = next((root / self.legacy_folder_name(name) for root in self.roots if (root / self.legacy_folder_name(name)).is_dir()), self.root / self.legacy_folder_name(name))
         return self.checked(legacy if legacy.is_dir() else self.install_root(app_id=app_id) / f"{int(app_id)}-{self.folder_name(name)}")
+
+    def app_folders(self, app_id: int) -> list[Path]:
+        """Every folder of the games roots with this AppID (one, unless something left two)."""
+        return [p for root in self.roots if root.is_dir() for p in root.glob(f"{int(app_id)}-*") if p.is_dir()]
+
+    def delete_folder(self, app_id: int, folder: str) -> None:
+        """The player picked one of the game's folders to delete (it had more than one). Never its last one: that is
+        uninstalling. With one left, that one becomes the game's folder."""
+        folders = self.app_folders(app_id)
+        target = next((item for item in folders if str(item) == folder), None)
+        if target is None:
+            raise ValueError("Esa carpeta ya no está: actualizá la biblioteca.")
+        if len(folders) < 2:
+            raise ValueError("Es la única carpeta del juego: para borrarla, desinstalalo.")
+        delete_tree(target)
+        left = [item for item in folders if item != target]
+        if len(left) == 1:
+            self.registry.mkdir(parents=True, exist_ok=True)
+            self._write_record(app_id, self.checked(left[0]), split_folder_name(left[0].name)[1])
 
     def library_roots(self) -> list[Path]:
         """Where games of the library may live: the games folder and its folders on other disks."""
@@ -556,27 +615,25 @@ class DigitalGameStorage:
         return statuses
 
     def uninstall(self, app_id: int, name: str) -> Path:
-        folder = self.folder(app_id, name)
+        """The player confirmed it: the game goes whatever state it is in (Seba, 2026-12-10). Every folder with its
+        AppID is deleted, also when there are two and nothing says which one is the good one, and its temporary
+        downloads and records with them."""
         if self.linked.get(app_id):
+            folder = self.folder(app_id, name)
             self.linked.unlink(app_id)   # only the link goes; the game's files are not ours to delete
             return folder
+        pattern = f"{int(app_id)}-*"
+        found = self.app_folders(app_id)
+        # With none by AppID: the folder on record or by title, which `folder` refuses outside the games folders.
+        folders = found or [self.folder(app_id, name)]
         temporary_root = Path(self.preferences.load()["temporary_root"]).resolve()
-        temporary_folders = list(temporary_root.glob(f"{int(app_id)}-*")) if temporary_root.is_dir() else []
-        targets = [folder, *temporary_folders]
-        for target in targets:
-            allowed = temporary_root if target in temporary_folders else next(root for root in self.roots if target.is_relative_to(root))
-            if target.resolve() == allowed or not target.resolve().is_relative_to(allowed):
-                raise ValueError("La carpeta está fuera del directorio permitido.")
-            for item in [target, *target.rglob("*")] if target.exists() else [target]:
-                if item.is_symlink() or (hasattr(item, "is_junction") and item.is_junction()):
-                    raise ValueError("La carpeta contiene enlaces; no se pudo eliminar de forma segura.")
-        for target in targets:
-            if target.exists():
-                shutil.rmtree(target)
+        temporary_folders = list(temporary_root.glob(pattern)) if temporary_root.is_dir() else []
+        for target in [*folders, *temporary_folders]:
+            delete_tree(target)
         (self.registry / f"{int(app_id)}.json").unlink(missing_ok=True)
         # Avoid rediscovering an obsolete completed transfer after deletion.
         (self.data / ".cache" / "digital_downloads" / f"{int(app_id)}.json").unlink(missing_ok=True)
-        return folder
+        return folders[0]
 
     def present(self, app_id: int, name: str) -> dict:
         """What the game already has on disk: its games folder and its temporary download, each only when it holds a

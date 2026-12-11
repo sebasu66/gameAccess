@@ -464,7 +464,7 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
 
   // El panal se mira en ángulo, como una mesa: la perspectiva va en el escenario y la inclinación en el tablero,
   // así la cámara (el viewBox) sigue siendo un paneo plano y las dos cosas no se pelean (Seba, 2026-11-22).
-  return <div className="ga-hive" data-light={light} data-editing={editing || undefined}>
+  return <div className="ga-hive ga-full-view" data-light={light} data-editing={editing || undefined}>
     <div className="ga-hive-stage">
     <svg ref={svg} className="ga-hive-board" role="group" aria-label={t("hiveAria")} onClickCapture={event => { if (dragged.current) { event.stopPropagation(); event.preventDefault(); } }}>
       <defs>

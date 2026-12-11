@@ -5,11 +5,8 @@ import { centralDialog, type TaskView } from "../centralDialog/centralDialog";
 import { activeDownloadService } from "../downloads/activeService";
 import { cancelFreezeJob, freezeTitle, useFreezeConsole } from "../freezeJobs";
 import { useI18n, type TranslationKey } from "../i18n";
-import { setAppScreen } from "../appScreen";
 import { openLibraryManager } from "../libraryManagerNav";
 import { openSection } from "../gameArea";
-import { openNews } from "../newDownloads";
-import { openReleaseNotes } from "../releaseNotes";
 import { confirmNotice } from "../notice/notice";
 import { noticeGame } from "../notice/noticeGame";
 import { GameThumb } from "../GameArt";
@@ -18,6 +15,7 @@ import { formatDownloadBytes, sourceDownloadSize } from "../downloadSize";
 import type { CatalogGame } from "../types";
 import { activityCategory, activityGroups, activitySeverity, clearActivity, markActivitySeen, useActivity, type ActivityCategory, type ActivityEntry, type ActivityGroup, type ActivitySeverity } from "./activity";
 import { gsap, useGSAP } from "../motion/gsap";
+import { entryDestination } from "./destination";
 import "./activity.css";
 
 type Running = {
@@ -99,18 +97,6 @@ function useWhen() {
   const { t, locale } = useI18n();
   const hour = (at: number) => new Date(at).toLocaleTimeString(locale === "es" ? "es-AR" : "en-US", { hour: "2-digit", minute: "2-digit" });
   return { hour, when: (at: number) => `${dayLabel(at, t, locale)} ${hour(at)}` };
-}
-
-/** Where an entry's detail is: its news item or the version's notes on Home, Downloads, or the Library Manager. */
-function entryDestination(entry: ActivityEntry): (() => void) | null {
-  const category = activityCategory(entry);
-  if (entry.news) return () => openNews(entry.news!);
-  if (category === "app") return openReleaseNotes;
-  if (category === "catalog" || category === "news") return () => setAppScreen("home");
-  // A download is followed in the Catalog's Downloads (gameArea.ts); the rest of a game's story in the Library Manager.
-  if (category === "downloads") return () => openSection("downloads");
-  if (entry.appId || category === "library" || entry.state === "failed") return () => openLibraryManager(entry.appId);
-  return null;
 }
 
 /** One entry of a group: its kind's icon (with the game's cover when it has one), when, title, text, and the way to its

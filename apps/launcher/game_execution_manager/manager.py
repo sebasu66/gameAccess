@@ -47,6 +47,13 @@ class GameExecutionManager:
         if not folder.is_dir() or not any(self.storage.has_content(folder)):
             return {"state": "empty", "ready": False, "warning": "La carpeta del juego está vacía.", "needs": ["download"], "executable": ""}
         profile = load_profile(self.storage.launcher, app_id)
+        # The file the player said opens it (.gameaccess_exe) counts, also one the search would not take for a game.
+        try:
+            marked = (folder / ".gameaccess_exe").read_text(encoding="utf-8").strip()
+        except OSError:
+            marked = ""
+        if marked and (folder / marked).is_file() and (folder / marked).resolve().is_relative_to(folder.resolve()):
+            return {"state": "ready", "ready": True, "warning": "", "needs": [], "executable": marked}
         if has_game_executable(folder) or (folder / "play.bat").is_file():
             try:
                 exe = find_candidates(folder, name, patterns=profile.get("executablePatterns", []))[0][0]

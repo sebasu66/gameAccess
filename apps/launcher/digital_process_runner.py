@@ -500,6 +500,44 @@ class DigitalProcessRunner:
                     return {**result, **library.relocate_finish()}
                 if action == "library-batch":
                     request = json.loads(command)
+                    if request["action"] == "delete_folder":
+                        of = int(request["app_ids"][0])
+                        try:
+                            self.storage.delete_folder(of, str(request["folder"]))
+                            outcome = {"app_id": of, "ok": True}
+                        except (OSError, ValueError) as error:
+                            outcome = {"app_id": of, "ok": False, "error": str(error)}
+                        return {**result, "ok": True, "results": [outcome]}
+                    if request["action"] in ("unpack_sources", "unpack_again", "mark_test"):
+                        of, title = int(request["app_ids"][0]), str(request["name"])
+                        try:
+                            if request["action"] == "unpack_sources":
+                                outcome = {"app_id": of, "ok": True, "files": [item.name for item in library.importer.unpack_sources(of, title)]}
+                            elif request["action"] == "unpack_again":
+                                # This game's extractor: the batch's own is for no game in particular (its passwords).
+                                library.importer.manager.extractor = extractor_for(self.storage.launcher, of)
+                                outcome = {"app_id": of, **library.importer.unpack_again(of, title)}
+                            else:
+                                # The game is ready only once it opens; one that does not stays asking for help.
+                                if request.get("passed"):
+                                    self.storage.set_status(of, title, "ready")
+                                    (self.storage.folder(of, title) / "error.txt").unlink(missing_ok=True)
+                                else:
+                                    self.storage.write_error(of, title, str(request.get("error") or "El juego no abre."))
+                                outcome = {"app_id": of, "ok": True}
+                        except (OSError, ValueError, RuntimeError) as error:
+                            outcome = {"app_id": of, "ok": False, "error": str(error)}
+                        return {**result, "ok": True, "results": [outcome]}
+                    if request["action"] == "set_executable":
+                        chosen = int(request["app_ids"][0])
+                        try:
+                            from game_download_manager.queue_service import accept_executable
+                            accept_executable(chosen, str(request["name"]), str(request["executable"]))
+                            self.storage.clear_resume(chosen)
+                            outcome = {"app_id": chosen, "ok": True}
+                        except (OSError, ValueError, RuntimeError) as error:
+                            outcome = {"app_id": chosen, "ok": False, "error": str(error)}
+                        return {**result, "ok": True, "results": [outcome]}
                     return {**result, "ok": True, "results": library.batch(request["action"], request["app_ids"])}
                 if action == "import-drives":
                     return {**result, "ok": True, "drives": library.import_drives()}
@@ -547,6 +585,22 @@ class DigitalProcessRunner:
                                      lambda game_folder, game_name: gem.find_candidates(game_folder, game_name, "", [], logger),
                                      SteamAccountManager(self.storage.launcher) if linked_record["kind"] == "steam" else None, command)
                 return {**result, "ok": True, "folder": linked_record["path"], **outcome}
+            if action == "uninstall":
+                # Before looking for "the" folder: a game with two of them must still be removable.
+                logger.info("AppID %s: uninstall starting; removes every folder of the game, without installation or executable checks", app_id)
+                removed = self.storage.uninstall(app_id, name)
+                freezer.forget(app_id)
+                logger.info("AppID %s: uninstall finished; folders and local registry/download records removed", app_id)
+                return {**result, "ok": True, "folder": str(removed), "exit_code": 0}
+            if action == "open-folder" and command and command not in ("download", "exe"):
+                # One folder by its path, for a game that has two: only a folder of this game.
+                # (A folder of no known game has no AppID: any folder directly in a games folder.)
+                folders = self.storage.app_folders(app_id) if app_id else [p for root in self.storage.roots if root.is_dir() for p in root.iterdir() if p.is_dir()]
+                chosen = next((path for path in folders if str(path) == command), None)
+                if chosen is None:
+                    raise ValueError("Esa carpeta ya no existe.")
+                os.startfile(str(chosen))
+                return {**result, "ok": True, "folder": str(chosen)}
             folder = self.storage.folder(app_id, name)
             result["folder"] = str(folder)
             diagnostics.debug("Resolved app folder=%s", folder)
@@ -567,12 +621,6 @@ class DigitalProcessRunner:
                 backup = None if auto_installed else DigitalArchiveBackup.info(folder, name)
                 return {**result, "ok": True, **self.storage.status(app_id, name),
                         "backup_requires_password": bool(not auto_installed and backup and backup["needs_password"])}
-            if action == "uninstall":
-                logger.info("AppID %s: uninstall starting; validated folder=%s; removes partial files without installation or executable checks", app_id, folder)
-                self.storage.uninstall(app_id, name)
-                freezer.forget(app_id)
-                logger.info("AppID %s: uninstall finished; folder and local registry/download records removed", app_id)
-                return {**result, "ok": True, "exit_code": 0}
             if action == "launch-diagnose":
                 steam_game = bool(linked_record and linked_record.get("kind") == "steam")
                 checked = Path(linked_record["path"]) if linked_record else folder

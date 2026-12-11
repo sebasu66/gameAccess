@@ -1,0 +1,8 @@
+/* A card burning away from the bottom up (a moving mask) while the flecks rise from it (burnAway.ts). */
+.is-ashing {
+  -webkit-mask-image: linear-gradient(to bottom, var(--ga-shade) calc(100% - var(--ga-ash, 0%)), transparent calc(128% - var(--ga-ash, 0%)));
+  mask-image: linear-gradient(to bottom, var(--ga-shade) calc(100% - var(--ga-ash, 0%)), transparent calc(128% - var(--ga-ash, 0%)));
+  pointer-events: none;
+}
+.ga-burn-ash { position: absolute; z-index: 7; pointer-events: none; }
+.ga-burn-ash i { position: absolute; border-radius: 50% 40% 55% 45%; background: var(--ga-rate-ash); opacity: 0; }

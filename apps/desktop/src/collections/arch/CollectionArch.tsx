@@ -1,12 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Info, LayoutTemplate, Play } from "lucide-react";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
+import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
 import type { CatalogGame } from "../../types";
 import CollectionGear from "../CollectionGear";
 import { RaceLogo, useGameText } from "../CollectionRace";
 import { useCollectionPage } from "../collectionPageServices";
-import { openCollectionStudio, type Collection } from "../collections";
+import { gameKey, openCollectionStudio, type Collection } from "../collections";
 import ArchEmbers from "./ArchEmbers";
 import ArchFacts from "./ArchFacts";
 import { ARCH_PAGE, archPieces } from "./archGames";
@@ -33,9 +34,15 @@ export default function CollectionArch({ collection, games }: { collection: Coll
   const services = useCollectionPage();
   const [page, setPage] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
-  const pages = Math.max(1, Math.ceil(games.length / ARCH_PAGE));
+  // En el orden de la colección, que es el que el jugador acomoda en el árbol; las ocultas no ocupan lugar.
+  const visible = useMemo(() => {
+    const rank = (game: CatalogGame) => { const at = collection.games.indexOf(gameKey(game)); return at < 0 ? collection.games.length : at; };
+    return games.filter(game => !collection.figures?.[String(gameKey(game))]?.hidden).sort((a, b) => rank(a) - rank(b));
+  }, [games, collection.games, collection.figures]);
+  const pages = Math.max(1, Math.ceil(visible.length / ARCH_PAGE));
   const shownPage = Math.min(page, pages - 1);
-  const pieces = useMemo(() => archPieces(games.slice(shownPage * ARCH_PAGE, (shownPage + 1) * ARCH_PAGE)), [games, shownPage]);
+  const pieces = useMemo(() => archPieces(visible.slice(shownPage * ARCH_PAGE, (shownPage + 1) * ARCH_PAGE), collection.figures), [visible, shownPage, collection.figures]);
+  const pictures = useOwnPictures(pieces.map(piece => piece.own));
   const index = pieces.findIndex(piece => piece.game.id === chosen);
   const current = index >= 0 ? pieces[index] : null;
   const text = useGameText(current?.game);
@@ -52,7 +59,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
     return () => observer.disconnect();
   }, [games.length === 0]);
   const u = Math.min(size.width, size.height * 16 / 9) / 100;
-  const spots = archSpots(pieces.map(piece => piece.near), index, u || 1);
+  const spots = archSpots(pieces, index, u || 1);
 
   // El parallax: la hoja corre cada plano según su profundidad.
   const follow = (event: PointerEvent<HTMLDivElement>) => {
@@ -74,7 +81,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
   const hero = current?.game.app_id ? steamHero(current.game.app_id) : undefined;
   const owned = current ? services.owned(current.game) : true;
 
-  return <div ref={stage} className="ga-arch" onPointerMove={follow} style={{ "--ga-arch-u": `${u}px` } as CSSProperties}>
+  return <div ref={stage} className="ga-arch ga-full-view" onPointerMove={follow} style={{ "--ga-arch-u": `${u}px` } as CSSProperties}>
     <div className="ga-arch-plane" data-depth="sky"><img className="ga-arch-sky" src={sky} alt="" draggable={false} /></div>
     <div className="ga-arch-plane" data-depth="mountains"><img className="ga-arch-mountains" src={mountains} alt="" draggable={false} /></div>
     <div className="ga-arch-plane" data-depth="haze"><div className="ga-arch-haze" /></div>
@@ -96,17 +103,19 @@ export default function CollectionArch({ collection, games }: { collection: Coll
         {pieces.map((piece, place) => {
           const spot = spots[place], on = place === index;
           const choose = () => setChosen(piece.game.id);
-          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-flag={piece.flag} data-missing={services.owned(piece.game) ? undefined : true}
+          const own = piece.own ? pictures.get(piece.own) || undefined : undefined;
+          const figure = own ?? piece.figure;
+          return <button key={piece.game.id} type="button" className="ga-arch-figure" data-near={piece.near || undefined} data-on={on || undefined} data-mirror={piece.mirror || undefined} data-flag={piece.flag} data-own={own ? true : undefined} data-missing={services.owned(piece.game) ? undefined : true}
             aria-label={piece.game.name} aria-pressed={on} style={{ left: spot.left, bottom: spot.bottom, height: spot.figure }}
             onPointerEnter={choose} onFocus={choose} onClick={choose}>
             {/* Su sombra en el piso: la luz viene de la cámara, así que cae hacia atrás y se abre hacia afuera. */}
-            <span className="ga-arch-shadow" aria-hidden="true"><img src={piece.figure} alt="" draggable={false} /></span>
+            <span className="ga-arch-shadow" aria-hidden="true"><img src={figure} alt="" draggable={false} /></span>
             {on ? <ArchFacts game={piece.game} /> : null}
             {/* El mástil detrás de la figura, con la bandera de su nombre. */}
             <span className="ga-arch-banner" aria-hidden="true">
               <span className="ga-arch-key" data-color={piece.color}><span className="ga-arch-name">{piece.short}</span></span>
             </span>
-            <img src={piece.figure} alt="" draggable={false} />
+            <img src={figure} alt="" draggable={false} />
           </button>;
         })}
       </div>
@@ -130,7 +139,7 @@ export default function CollectionArch({ collection, games }: { collection: Coll
     <div className="ga-arch-vignette" />
     <CollectionGear collection={collection} part="games" className="ga-col-gear-corner" />
     {pages > 1 ? <div className="ga-arch-pages">
-      <span className="ga-hint">{t("colRaceCount", { from: shownPage * ARCH_PAGE + 1, to: shownPage * ARCH_PAGE + pieces.length, total: games.length })}</span>
+      <span className="ga-hint">{t("colRaceCount", { from: shownPage * ARCH_PAGE + 1, to: shownPage * ARCH_PAGE + pieces.length, total: visible.length })}</span>
       <GaIconButton icon={<ChevronLeft size={18} />} label={t("colRacePrev")} disabled={shownPage === 0} onClick={() => { setPage(shownPage - 1); setChosen(null); }} />
       <GaIconButton icon={<ChevronRight size={18} />} label={t("colRaceNext")} disabled={shownPage === pages - 1} onClick={() => { setPage(shownPage + 1); setChosen(null); }} />
     </div> : null}

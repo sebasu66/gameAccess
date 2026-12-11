@@ -4,6 +4,7 @@
  * presents the game. Edited in the game's options (DigitalGameOptions › Card) and by the app's MCP tools
  * (mcp/libraryTools.ts). Keyed by Steam app id (the catalog id for a game without one), saved on this PC.
  */
+import { deckGenres, genreConceptId, genreStoredName, rankedGenres } from "./libraryGenres";
 import { useSyncExternalStore } from "react";
 import type { CatalogGame } from "./types";
 
@@ -37,8 +38,10 @@ export interface GameCard {
   banner?: string;
   /** El encuadre de las imágenes puestas por el jugador; solo las que no van centradas. */
   frame?: Partial<Record<ArtSlot, ArtFrame>>;
-  /** Genre concept id (genreConcepts.json) that decides the game's deck instead of the automatic one. */
+  /** The player's main genre (concept id, genreConcepts.json): it decides the game's deck instead of the automatic one. */
   genre?: string;
+  /** The player's other genres for the game, the one that applies most first. Only with `genre`. */
+  moreGenres?: string[];
   /** Not shown in Library › Play; the library manager still lists it so it can be shown again. */
   hidden?: boolean;
 }
@@ -50,7 +53,9 @@ type Cards = Readonly<Record<string, GameCard>>;
 function clean(value: unknown): GameCard {
   const raw = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const text = (field: unknown) => typeof field === "string" && field.trim() ? field.trim() : undefined;
-  const card: GameCard = { name: text(raw.name), cover: text(raw.cover), hex: text(raw.hex), header: text(raw.header), banner: text(raw.banner), genre: text(raw.genre), hidden: raw.hidden === true || undefined };
+  const genre = text(raw.genre);
+  const more = genre && Array.isArray(raw.moreGenres) ? [...new Set(raw.moreGenres.map(text).filter((id): id is string => Boolean(id) && id !== genre))] : [];
+  const card: GameCard = { name: text(raw.name), cover: text(raw.cover), hex: text(raw.hex), header: text(raw.header), banner: text(raw.banner), genre, moreGenres: more.length ? more : undefined, hidden: raw.hidden === true || undefined };
   // El encuadre es de una imagen puesta: sin ella no queda nada que encuadrar.
   const frames = raw.frame && typeof raw.frame === "object" ? raw.frame as Record<string, unknown> : {};
   const framed = ART_SLOTS.filter(slot => card[slot] && (ART_FRAMES as readonly unknown[]).includes(frames[slot]));
@@ -101,10 +106,34 @@ export function withArt(card: GameCard, slot: ArtSlot, source: string | undefine
 /** Every card, re-rendering when one changes. */
 export const useGameCards = () => useSyncExternalStore(subscribe, () => cards, () => cards);
 
-/** The game as the library shows it: with the card's name. The cover and genre are read where they are drawn. */
+/** The player's genres for a game, the main one first; empty when the store's are used. */
+export const cardGenres = (card: GameCard): string[] => card.genre ? [card.genre, ...card.moreGenres ?? []] : [];
+/** The card with these genres, in order; none goes back to the store's. */
+export const withCardGenres = (card: GameCard, genres: readonly string[]): GameCard =>
+  clean({ ...card, genre: genres[0], moreGenres: genres.slice(1) });
+
+type Shown = CatalogGame & { store_data?: Pick<CatalogGame, "genres" | "tag_sources"> };
+/** The genres the store gives a game, the one that applies most first, also for one already shown with the player's. */
+export const storeGenres = (game: Shown) => rankedGenres(game.store_data ?? game);
+
+/**
+ * The game as the library shows it: with the card's name and genres. The player's genres replace the store's for
+ * everything that groups or filters (decks, double dial, hive, filters, collections by genre); labels that are not a
+ * genre of the list (Indie, Early Access) stay. The cover is read where it is drawn.
+ */
 export function withGameCard<T extends CatalogGame>(game: T, all: Cards = cards): T {
-  const name = all[gameCardKey(game)]?.name;
-  return name && name !== game.name ? { ...game, name } : game;
+  const card = all[gameCardKey(game)];
+  if (!card?.name && !card?.genre) return game;
+  const next: T & Shown = { ...game, name: card.name ?? game.name };
+  if (card.genre) {
+    const store = (game as Shown).store_data ?? { genres: game.genres, tag_sources: game.tag_sources };
+    const own = cardGenres(card).map(genreStoredName);
+    const listed = new Set(deckGenres());
+    next.store_data = store;
+    next.genres = [...own, ...(store.genres ?? []).filter(raw => !listed.has(genreConceptId(raw) ?? ""))];
+    next.tag_sources = { ...store.tag_sources, "steam-store": [...own, ...store.tag_sources?.["steam-store"] ?? []] };
+  }
+  return next;
 }
 
 export const isHiddenGame = (game: Pick<CatalogGame, "app_id" | "id">, all: Cards = cards) => all[gameCardKey(game)]?.hidden === true;

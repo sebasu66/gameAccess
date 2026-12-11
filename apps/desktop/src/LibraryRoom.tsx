@@ -19,7 +19,7 @@ import { useAppScreen } from "./appScreen";
 import { AiSearchAnswer } from "./AiPicks";
 import { usePlayHistory } from "./recentGames";
 import { GAME_STORAGE_STATE_CHANGED_EVENT } from "./gameStorage";
-import { DEFAULT_LIBRARY_FILTERS, findLibraryLetter, filterLibraryGames, LIBRARY_SEARCH_EVENT } from "./librarySearch";
+import { DEFAULT_LIBRARY_FILTERS, INITIAL_CATALOG_FILTERS, findLibraryLetter, filterLibraryGames, LIBRARY_SEARCH_EVENT } from "./librarySearch";
 import { applyParentalPolicy } from "./parentalControl";
 import { useEffectiveParentalPolicy } from "./ParentalControlSection";
 import { useDesktopWindowMaximized } from "./useDesktopWindowMaximized";
@@ -297,6 +297,19 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
   const appScreen = useAppScreen();
   // Como en Steam: al irse de los juegos, la búsqueda no queda esperando.
   useEffect(() => { if (appScreen !== "games") { setSearchQuery(""); onSearchQueryChange(""); } }, [appScreen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // La búsqueda y los filtros son de cada lista (la tienda, la grilla, una colección…; Seba, 2026-12-10): al pasar a
+  // otra, la búsqueda se borra y cada una recupera los filtros que se le habían puesto.
+  const searchScope = libraryView === "catalog" ? "catalog" : `${libraryView}:${navigationSelection.play}:${navigationSelection.manage}`;
+  const searchedIn = useRef(searchScope);
+  const filtersByList = useRef(new Map<string, typeof searchFilters>());
+  useEffect(() => {
+    if (searchedIn.current === searchScope) return;
+    filtersByList.current.set(searchedIn.current, searchFilters);
+    searchedIn.current = searchScope;
+    onSearchFiltersChange(filtersByList.current.get(searchScope) ?? { ...INITIAL_CATALOG_FILTERS });
+    setSearchQuery("");
+    onSearchQueryChange("");
+  }, [searchScope]); // eslint-disable-line react-hooks/exhaustive-deps
   const aiAsking = aiMode && aiSearch.connected && appScreen === "games";
   const [aiResult, setAiResult] = useState<{ answer: AiAnswer | null; error: AiError | null; busy: boolean; idle: boolean } | null>(null);
   useEffect(() => {

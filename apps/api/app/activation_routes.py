@@ -4,13 +4,14 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from sqlmodel import Session, select
-from .api_schemas import AccessKeyRedeemRequest
+from .api_schemas import AccessKeyRedeemRequest, TrialRequest
 from .api_dependencies import get_session
 from .local_database import local_engine
 from .database import engine
 from .access_keys import AccessKey, canonical_installation_id, note_client, redeem_key, session_end_details, utc, valid_session
 from .access_overrides import CourtesySession, courtesy_access_tier, redeem_courtesy_key, valid_courtesy_session
 from .access_service import now_utc, _activation_for_request, _record_access_event
+from .trials import TRIAL_DAYS, claim_trial, seconds_left
 
 router = APIRouter()
 
@@ -88,6 +89,20 @@ def redeem_access_key(req: AccessKeyRedeemRequest, session: Session = Depends(ge
     return {"session_token": token, "installation_id": installation_id, "expires_at": expires_at,
             "cacheable": courtesy is None,
             "access_tier": courtesy_access_tier(row) if courtesy is not None else row.access_tier}
+
+
+@router.post("/activation/trial")
+def free_trial(req: TrialRequest, session: Session = Depends(get_session), response: Response = None,
+               request: Request = None) -> dict:
+    """Starts the installation's free PLUS trial, or says how much of it is left. It issues no token."""
+    if response is not None:
+        response.headers["Cache-Control"] = "no-store"
+    try:
+        row = claim_trial(session, req.installation_id, client_address(request) if request is not None else "")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    left = seconds_left(row)
+    return {"active": left > 0, "seconds_left": left, "expires_at": utc(row.expires_at), "days": TRIAL_DAYS}
 
 
 @router.get("/activation/status")

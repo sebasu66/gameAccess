@@ -223,6 +223,12 @@ function cardChanges(args: Record<string, unknown>, current: GameCard): GameCard
     else if (!deckGenres().includes(id)) throw new ToolError(`Unknown genre "${id}". Use game_card_get's genres list (an id, or "auto").`);
     else next.genre = id;
   }
+  if (args.more_genres !== undefined) {
+    const more = args.more_genres;
+    if (!Array.isArray(more) || more.some(id => !deckGenres().includes(id as string))) throw new ToolError(`"more_genres" is a list of genre ids from game_card_get's list.`);
+    if (!next.genre) throw new ToolError(`"more_genres" needs a main "genre".`);
+    next.moreGenres = more as string[];
+  }
   const hidden = bool(args, "hidden");
   if (hidden !== undefined) next.hidden = hidden || undefined;
   return next;
@@ -255,7 +261,8 @@ export const gameCardTools: McpTool[] = [
         header: { type: "string", description: "Horizontal picture (460x215), same kind of value; empty for Steam's." },
         banner: { type: "string", description: "Banner behind the game card (1920x620), same kind of value; empty for Steam's." },
         ...Object.fromEntries(ART_SLOTS.map(slot => [`${slot}_frame`, { type: "string", enum: ["center", ...ART_FRAMES], description: `How the ${slot} picture fills its place: center (fill, cropped), start (keep left/top), end (keep right/bottom), whole (not cropped).` }])),
-        genre: { type: "string", description: "Genre id from game_card_get's list, or \"auto\"." },
+        genre: { type: "string", description: "Main genre: an id from game_card_get's list, or \"auto\" for the store's genres." },
+        more_genres: { type: "array", items: { type: "string" }, description: "The game's other genres after the main one, the one that applies most first." },
         hidden: { type: "boolean", description: "true hides it in Library › Play (the library manager still lists it)." },
       },
       required: ["app_id"],

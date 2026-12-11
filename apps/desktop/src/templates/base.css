@@ -231,7 +231,7 @@
   /* A properties panel (components/ga/props.css). */
   --ga-prop-h: 28px; --ga-prop-label-w: 42%; --ga-prop-num-w: 52px; --ga-prop-swatch-w: 44px; --ga-prop-off: .45;
   /* The properties window (components/ga/inspector.css, tree.css). */
-  --ga-insp-w: 320px; --ga-insp-max-h: 82vh; --ga-insp-radius: 6px; --ga-insp-cut: 14px; --ga-insp-frame: 1px; --ga-insp-bar-h: 30px; --ga-insp-tree-h: 190px; --ga-insp-btn-h: 30px; --ga-mosaic-banner-size: 22; --ga-mosaic-left-size: 15; --ga-mosaic-right-size: 15; --ga-insp-menu-w: 150px; --ga-prop-thumb-w: 56px; --ga-prop-thumbs-h: 150px;
+  --ga-insp-w: 380px; --ga-insp-max-h: 82vh; --ga-insp-radius: 6px; --ga-insp-cut: 14px; --ga-insp-frame: 1px; --ga-insp-bar-h: 30px; --ga-insp-tree-h: 190px; --ga-insp-btn-h: 30px; --ga-mosaic-banner-size: 22; --ga-mosaic-left-size: 15; --ga-mosaic-right-size: 15; --ga-insp-menu-w: 150px; --ga-prop-thumb-w: 56px; --ga-prop-thumbs-h: 150px;
   --ga-tree-indent: 16px; --ga-prop-chevron-box: 18px; --ga-tree-selected-weight: 700; --ga-prop-chevron: 8px;
   --ga-col-edit-art-h: 150px; --ga-col-edit-face: 54px;
   /* Eligiendo los juegos de una colección en la grilla (library-bento.css). */
@@ -303,7 +303,7 @@
   /* A list of the files inside a download (Settings › Plugins): how tall it grows before it scrolls, and one row. */
   /* El detalle del Manager: cuánto alto toma la imagen apaisada y cuánto baja el triangulito de aviso. */
   /* La apaisada de Steam, que es la proporción del lugar que se le guarda a la imagen del juego. */
-  --ga-lm-wide-ratio: 1920 / 620; --ga-lm-wide-pad: calc(100% * 620 / 1920);
+  --ga-lm-wide-ratio: 1920 / 620; --ga-lm-wide-pad: calc(100% * 620 / 1920); --ga-lm-wide-h: calc(620 / 1920);
   --ga-lm-wide-max-h: 150px; --ga-lm-needs-rise: 2px; --ga-lm-needs-size-ink: .7;
   --ga-files-max-h: 320px; --ga-files-row-h: 32px;
   /* Games of a news item past its covers, as links: the least width of one column. */
@@ -359,7 +359,7 @@
   --ga-media-arrow-size: 48px; --ga-media-arrow-icon: 26px; --ga-media-arrow-inset: 12px;
   /* Library manager: the filter of a grid column (library-manager/ColumnFilter.tsx). */
   /* A one-time process over the whole window (components/ga/Wizard.tsx, §4.37): its layer, margin to the window, width, padding and step marks. */
-  --ga-wizard-layer: var(--ga-smoke-layer); --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-dock-w: 440px; --ga-lp-gap: 12px; --ga-lp-pad: 14px; --ga-lp-edge: 2px; --ga-lp-piece-w: 90px; --ga-lp-pieces-top: 44px; --ga-lp-skew: -12deg; --ga-lp-side-w: 22%; --ga-lp-banner-h: 22%; --ga-lp-cell: 32px; --ga-lp-fine-cell: 8px; --ga-lp-prop-gap: 6px; --ga-lp-prop-h: 22px; --ga-lp-image-h: 36px; --ga-lp-mini-cell: 8px; --ga-mosaic-banner-h: 22cqh; --ga-mosaic-col-w: 18cqw; --ga-mosaic-real-banner-h: 22vh; --ga-mosaic-real-col-w: 15vw; --ga-mosaic-ghost: .35; --ga-mosaic-off: .4; --ga-mosaic-title-size: 28px; --ga-mosaic-cards-top: 52px; --ga-lp-card-w: 96px; --ga-lp-mini-pad: 4px; --ga-lp-mini-gap: 3px; --ga-lp-mini-piece: 14px; --ga-dock-title-size: 36px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
+  --ga-wizard-layer: var(--ga-smoke-layer); --ga-wizard-margin: clamp(16px, 3vw, 40px); --ga-wizard-w: 1200px; --ga-midsheet-w: 760px; --ga-lp-gap: 12px; --ga-lp-pad: 14px; --ga-lp-edge: 2px; --ga-lp-piece-w: 90px; --ga-lp-pieces-top: 44px; --ga-lp-skew: -12deg; --ga-lp-side-w: 22%; --ga-lp-banner-h: 22%; --ga-lp-cell: 32px; --ga-lp-fine-cell: 8px; --ga-lp-prop-gap: 6px; --ga-lp-prop-h: 22px; --ga-lp-image-h: 36px; --ga-lp-mini-cell: 8px; --ga-mosaic-banner-h: 22cqh; --ga-mosaic-col-w: 18cqw; --ga-mosaic-real-banner-h: 22vh; --ga-mosaic-real-col-w: 15vw; --ga-mosaic-ghost: .35; --ga-mosaic-off: .4; --ga-mosaic-title-size: 28px; --ga-mosaic-cards-top: 52px; --ga-lp-card-w: 96px; --ga-lp-mini-pad: 4px; --ga-lp-mini-gap: 3px; --ga-lp-mini-piece: 14px; --ga-dock-title-size: 36px; --ga-midsheet-pad: 36px 40px 32px; --ga-midsheet-pill-h: 40px; --ga-wizard-pad: 40px 44px 36px; --ga-wizard-pad-short: 24px 32px 20px;
   --ga-wizard-step-gap: 12px; --ga-wizard-lead-size: 18px; --ga-wizard-bar: 4px; --ga-wizard-mark: 28px; --ga-wizard-check: 16px;
   /* The setup section of the Game Access page (integration/, §4.63) and the "start here" beat of a slant (§4.59). */
   --ga-setup-buddy-size: clamp(120px, 12.8vmin, 192px); --ga-balloon-w: 270px; --ga-balloon-mark: 12px; --ga-balloon-mark-w: 2px; --ga-answer-w: 56px; --ga-answer-h: 28px; --ga-balloon-tail: 22px; --ga-orb-room: .08; --ga-companion-nap: .5; --ga-companion-leave-nap: 20px; --ga-spot-radius: 14px; --ga-spot-layer: 399; --ga-pointer-line-w: 4px; --ga-pointer-beat: 1.4s; --ga-answer-cut: 8px; --ga-setup-companion-layer: 400; --ga-setup-place-min: 220px; --ga-setup-radius: 12px; --ga-slant-beat-time: 2.4s; --ga-slant-wrap-min: 9px; --ga-slant-wrap-keep: .72; --ga-showcase-w: 1200px; --ga-showcase-cell: 260px; --ga-showcase-stage-h: 72px; --ga-showcase-sketch-w: 200px; --ga-showcase-icon: 32px;

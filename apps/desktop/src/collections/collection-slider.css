@@ -2,8 +2,6 @@
  * The slider of games of a mosaic page (CollectionSlider.tsx): only layout and movement. Measures are `--ga-slider-*` in
  * `templates/base.css`; colour, border and type come from the flavor.
  */
-.library-room:has(.ga-slider) { padding-bottom: 0 !important; }
-.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-slider) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-slider { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; container-type: size; }
 .ga-slider-board { position: relative; z-index: 1; display: flex; flex: none; height: calc(var(--ga-slider-height) * 1cqh); margin-block: auto; gap: var(--ga-slider-gap); padding: var(--ga-slider-pad); }
 .ga-slider-back { position: absolute; inset: 0; pointer-events: none; }

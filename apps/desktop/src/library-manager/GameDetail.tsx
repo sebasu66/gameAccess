@@ -8,7 +8,7 @@
  *
  * It replaces the row that unfolded (§4.20b): the log lives here, so the grid is only a list.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { heroArt } from "../activity/activityFeed";
 import { AlertTriangle } from "lucide-react";
 import { EyeSlash } from "@phosphor-icons/react";
@@ -72,11 +72,12 @@ function DetailArt({ game, name }: { game: CatalogGameType; name: string }) {
   return <OwnArt game={game} slot="banner" className="lm-detail-wide" fallback={steam} />;
 }
 
-export default function GameDetail({ game, member, catalogGame, c, picked, actions }: {
+export default function GameDetail({ game, member, catalogGame, c, picked, actions, help }: {
   game?: LibraryGame; catalogGame?: CatalogGame; c: LibraryCopy;
   /** A game of the library with no folder yet: it has its art, its name and its two actions, and nothing to edit. */ member?: CatalogGame;
   /** How many rows are ticked: more than one, and the detail says so before showing the last one picked. */ picked: number;
   /** What this one game offers (GameLibraryManager.gameActions): the grid no longer draws them. */ actions: RowAction[];
+  /** The game needs the player: this takes the place of its usual buttons and warnings. */ help?: ReactNode;
 }) {
   const { t } = useI18n();
   const cards = useGameCards();
@@ -87,6 +88,7 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
     {member ? <>
       <div className="lm-detail-art"><DetailArt game={member} name={member.name} /></div>
       <header className="lm-detail-head"><h3 className="ga-heading lm-detail-name" title={member.name}>{member.name}</h3></header>
+      <p className="ga-hint">{t("lmNoFilesHint")}</p>
       <DetailActions actions={actions.filter(action => action.tone !== "danger")} />
       <DetailActions actions={actions.filter(action => action.tone === "danger")} className="lm-detail-risky" />
     </> : <p className="lm-empty">{t("lmDetailNone")}</p>}
@@ -101,8 +103,8 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
       <h3 className="ga-heading lm-detail-name" title={game.name}>{game.name}</h3>
       {hidden ? <p className="lm-detail-state"><span className="lm-status" title={c.hiddenInPlayTip}><EyeSlash />{c.hiddenInPlay}</span></p> : null}
     </header>
-    <DetailActions actions={actions.filter(action => action.tone !== "danger")} />
-    {game.issues.length && (!game.unfinished || game.stalled) ? <div className="lm-needs"><b>{c.whatNeeds}</b>
+    {help ?? <DetailActions actions={actions.filter(action => action.tone !== "danger")} />}
+    {!help && game.issues.length && (!game.unfinished || game.stalled) ? <div className="lm-needs"><b>{c.whatNeeds}</b>
       <ul>{game.issues.map(issue => <li key={issue.code}><AlertTriangle /><span>{issue.message}{issue.bytes ? <em>({formatBytes(issue.bytes)})</em> : null}</span></li>)}</ul></div> : null}
     <DigitalGameOptions key={id ?? game.name} game={asCatalog} layout="panel" cardOnly={!runnable(game)}
       />
@@ -119,7 +121,7 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
  */
 function DetailActions({ actions, className }: { actions: RowAction[]; className?: string }) {
   if (!actions.length) return null;
-  return <div className={className}><GaPropButtons>
+  return <div className={className ? `lm-detail-actions ${className}` : "lm-detail-actions"}><GaPropButtons>
     {actions.map(action => <GaPropButton key={action.label} tone={action.tone === "accent" ? "primary" : action.tone === "danger" ? "danger" : undefined}
       icon={action.icon} disabled={action.disabled} title={action.label} onClick={action.onClick}>{action.label.split(":")[0]}</GaPropButton>)}
   </GaPropButtons></div>;

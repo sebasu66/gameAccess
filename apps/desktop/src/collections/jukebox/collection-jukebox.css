@@ -2,8 +2,6 @@
  * La rocola (CollectionJukebox.tsx): solo distribución. `--ga-juke-u` es una centésima del alto de la escena y todo se
  * mide con ella; colores, letras, filtros y el aspecto de cada género están en `templates/flavor-terminal.css`.
  */
-.library-room:has(.ga-juke) { padding-bottom: 0 !important; }
-.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-juke) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-juke { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
 /* La ventana de la imagen del juego (y de su video): deja libre la izquierda, para el dial, y una franja abajo,
    para las miniaturas. Solo ella se achica; todo lo demás se mide sobre la rocola entera. */
@@ -24,10 +22,30 @@
 .ga-juke-cubes > span { position: absolute; overflow: hidden; }
 .ga-juke-cubes img { position: absolute; left: calc(var(--col) * -100%); top: calc(var(--row) * -100%); width: 2000%; height: 1200%; max-width: none; object-fit: cover; object-position: 50% 20%; }
 /* Los diales: un cuadrado en la esquina de abajo a la izquierda, con el centro en esa esquina. */
-.ga-juke-halo { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 79); height: calc(var(--ga-juke-u) * 79); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; }
+.ga-juke-halo { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * (67 - var(--ga-juke-pull))); height: calc(var(--ga-juke-u) * (67 - var(--ga-juke-pull))); overflow: hidden; border-radius: 0 100% 0 0; clip-path: circle(100% at 0 100%); pointer-events: none; transition: width .45s cubic-bezier(.2, .9, .25, 1), height .45s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-halo img { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; scale: 1.12; transform-origin: 0 100%; animation: ga-juke-fade .5s both; }
-.ga-juke-dials { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 83); height: calc(var(--ga-juke-u) * 83); overflow: visible; pointer-events: none; }
+.ga-juke-dials { position: absolute; z-index: 2; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * 71); height: calc(var(--ga-juke-u) * 71); overflow: visible; pointer-events: none; }
 .ga-juke-track, .ga-juke-slot { pointer-events: auto; }
+/* Achicado, el aro de géneros se esconde y el de juegos se arrima a la esquina. `pull` es cuánto lugar libera, y lo
+   que acompaña al dial (botones, etiquetas y su fondo) se corre eso mismo. */
+.ga-juke { --ga-juke-pull: 0; }
+.ga-juke[data-fold="folded"] { --ga-juke-pull: 17.4; }
+/* Hasta dónde llega el dial (su filo de luz): 67 abierto, y achicado el 74 % de eso. «Jugar» se para siempre a la
+   misma distancia de ahí. */
+.ga-juke { --ga-juke-edge: 67; }
+.ga-juke[data-fold="folded"] { --ga-juke-edge: 49.58; }
+.ga-juke-games, .ga-juke-genres { transform-origin: 0 0; transition: transform .45s cubic-bezier(.2, .9, .25, 1), opacity .3s, visibility .3s; }
+.ga-juke[data-fold="folded"] :is(.ga-juke-games, .ga-juke-genres) { transform: scale(.74); }
+.ga-juke[data-fold="folded"] .ga-juke-genres { opacity: 0; visibility: hidden; }
+/* La banderita: la zona del círculo de la esquina, que vuelve a abrir el dial. */
+.ga-juke-flag { position: absolute; z-index: 4; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); padding: 0; cursor: pointer; }
+.ga-juke-count { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 3.4); bottom: calc(var(--ga-juke-u) * .2); pointer-events: none; }
+.ga-juke-count { transition: bottom .35s; }
+.ga-juke[data-fold="open"] .ga-juke-count { bottom: calc(var(--ga-juke-u) * .4); }
+.ga-juke-count p { display: flex; align-items: baseline; gap: calc(var(--ga-juke-u) * .6); }
+.ga-juke-hint { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * var(--ga-juke-hub) * .56); bottom: calc(var(--ga-juke-u) * var(--ga-juke-hub) * .56); width: calc(var(--ga-juke-u) * 4.2); height: calc(var(--ga-juke-u) * 4.2); padding: calc(var(--ga-juke-u) * .7); pointer-events: none; transition: left .35s, bottom .35s, opacity .25s; }
+.ga-juke[data-fold="open"] .ga-juke-hint { opacity: 0; }
+.ga-juke-hint path { animation: ga-juke-roll 1.4s ease-in-out infinite; }
 /* Cada gajo gira alrededor de la esquina; lo que va derecho adentro se endereza con el giro contrario. */
 .ga-juke-slot { transform-origin: 0 0; transform: rotate(calc(var(--ga-juke-angle) * -1)); transition: transform .22s cubic-bezier(.2, .9, .25, 1); cursor: pointer; animation: ga-juke-fade .15s both; }
 .ga-juke-upright { transform-origin: 0 0; transform: rotate(var(--ga-juke-angle)); transition: transform .22s cubic-bezier(.2, .9, .25, 1); }
@@ -37,9 +55,15 @@
 .ga-juke-hub { position: absolute; z-index: 3; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub)); height: calc(var(--ga-juke-u) * var(--ga-juke-hub)); overflow: hidden; border-radius: 0 100% 0 0; pointer-events: none; transition: width .35s cubic-bezier(.2, .9, .25, 1), height .35s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-hub img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; animation: ga-juke-fade .35s both; }
 /* El dial ilustrado va un poco más chico, desde la esquina: así el borde del motivo queda dentro del círculo. */
-.ga-juke[data-dial-art] .ga-juke-hub img { position: absolute; left: 0; bottom: 0; width: 90%; height: 90%; }
+.ga-juke[data-dial-art] .ga-juke-hub img { position: absolute; left: 0; bottom: 6%; width: 90%; height: 90%; }
 /* El paisaje del género, en la esquina de arriba a la derecha: la pieza que le encaja enfrente al dial. */
-.ga-juke-corner { position: absolute; z-index: 2; top: 0; right: 0; width: calc(var(--ga-juke-u) * 68); height: calc(var(--ga-juke-u) * 62); overflow: hidden; pointer-events: none; animation: ga-juke-fade .5s both; }
+.ga-juke-corner { position: absolute; z-index: 2; top: 0; right: 0; width: calc(var(--ga-juke-u) * 68); height: calc(var(--ga-juke-u) * 62); overflow: hidden; pointer-events: none; transform-origin: 100% 0; transition: scale .45s cubic-bezier(.2, .9, .25, 1); animation: ga-juke-fade .5s both; }
+.ga-juke[data-video] .ga-juke-corner { scale: .55; }
+/* Con el dial achicado la esquina también se achica, y el paisaje se mete más en la punta para que se siga viendo su centro. */
+.ga-juke-corner { transition: width .45s cubic-bezier(.2, .9, .25, 1), height .45s cubic-bezier(.2, .9, .25, 1), scale .45s cubic-bezier(.2, .9, .25, 1); }
+.ga-juke-corner img { transition: top .45s, right .45s, width .45s; }
+.ga-juke[data-fold="folded"] .ga-juke-corner { width: calc(var(--ga-juke-u) * 54); height: calc(var(--ga-juke-u) * 49); }
+.ga-juke[data-fold="folded"] .ga-juke-corner img { top: -13%; right: -13%; width: 94%; }
 /* El recorte queda quieto y el paisaje se corre adentro, hacia la esquina, para que se vea lo que muestra. */
 .ga-juke-corner span { position: absolute; inset: 0; overflow: hidden; }
 .ga-juke-corner img { position: absolute; top: -16%; right: -6%; width: 94%; aspect-ratio: 1; height: auto; }
@@ -64,57 +88,107 @@
 .ga-juke[data-focus="genres"] .ga-juke-label { opacity: 1; }
 
 /* El nombre del género, grande, sobre su imagen: solo con el dial de géneros recogido; extendido, cada casilla ya lo dice. */
-.ga-juke-genre-tag { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 2); max-width: calc(var(--ga-juke-u) * 40); pointer-events: none; transition: opacity .25s; }
+.ga-juke-genre-tag { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 3.6 + 14px); max-width: calc(var(--ga-juke-u) * 28); pointer-events: none; transition: opacity .25s; }
 .ga-juke[data-focus="genres"] .ga-juke-genre-tag { opacity: 0; }
 
 /* Arriba a la izquierda, una sola pieza: el logo del juego, grande, y a su derecha la descripción. */
-.ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 2.2); left: calc(var(--ga-juke-u) * 5); display: flex; align-items: flex-start; gap: calc(var(--ga-juke-u) * 5); pointer-events: none; animation: ga-juke-rise .5s both; }
-.ga-juke-logo { flex: none; display: flex; align-items: flex-start; max-width: calc(var(--ga-juke-u) * 60); height: calc(var(--ga-juke-u) * 22); margin: 0; }
+.ga-juke-about { position: absolute; z-index: 4; top: calc(var(--ga-juke-u) * 5); right: calc(var(--ga-juke-u) * 36); left: calc(var(--ga-juke-u) * 5); display: flex; align-items: flex-start; gap: calc(var(--ga-juke-u) * 3); pointer-events: none; transform-origin: 0 0; transition: scale .45s; animation: ga-juke-rise .5s both; }
+.ga-juke[data-video] .ga-juke-about { scale: .62; }
+.ga-juke[data-video] .ga-juke-text { visibility: hidden; position: absolute; }
+/* El logo, al medio del lugar que queda arriba: lo limita el alto, así los anchos se ven grandes. */
+.ga-juke-title { display: flex; flex: 1 1 0; justify-content: center; align-items: flex-start; gap: calc(var(--ga-juke-u) * 1); min-width: 0; }
+.ga-juke-logo { display: flex; flex: 0 1 auto; justify-content: center; align-items: flex-start; min-width: 0; height: calc(var(--ga-juke-u) * 22); margin: 0; }
 .ga-juke-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: left top; }
 .ga-juke-text[data-empty] { visibility: hidden; }
 /* El texto crece hacia abajo hasta donde empieza el dial; si es más largo, se desplaza. */
-.ga-juke-text { flex: none; width: calc(var(--ga-juke-u) * 38); max-height: calc(var(--ga-juke-u) * 13); margin: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+.ga-juke-text { flex: none; width: calc(var(--ga-juke-u) * var(--ga-juke-text-wide, 42)); max-height: calc(var(--ga-juke-u) * 15); margin: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
 
-/* El video va en la ventana de la imagen, detrás de la interfaz, entero y a la derecha del dial, para que no lo tape;
-   la captura elegida llena la ventana, como el fondo. */
-.ga-juke-screen { z-index: 1; }
+/* El video y la captura elegida llenan la ventana, como el fondo, aunque la interfaz les tape una parte (Seba,
+   2026-12-10). */
+/* Un poco más ancha que la imagen: sobra por la izquierda, detrás del dial. */
+.ga-juke-screen { z-index: 1; left: 0; }
 .ga-juke-screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: ga-juke-fade .35s both; }
-.ga-juke-screen > video { position: absolute; top: 0; bottom: 0; left: calc(var(--ga-juke-u) * 80 - var(--ga-juke-left)); width: calc(100% + var(--ga-juke-left) - var(--ga-juke-u) * 80); height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s; }
+.ga-juke-screen > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
 .ga-juke-screen > video[data-on] { opacity: 1; }
 /* El play, en el centro de la ventana. */
 .ga-juke-play { position: absolute; z-index: 4; left: calc(50% + var(--ga-juke-u) * 40); top: calc(50% - var(--ga-juke-bottom) / 2); display: flex; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 16); height: calc(var(--ga-juke-u) * 16); padding: 0; translate: -50% -50%; cursor: pointer; transition: scale .2s; animation: ga-juke-fade .4s both; }
 .ga-juke-play:hover, .ga-juke-play:focus-visible { scale: 1.12; }
 .ga-juke-play svg { width: 100%; height: 100%; }
-.ga-juke-controls { position: absolute; z-index: 4; right: calc(var(--ga-juke-u) * 3); bottom: calc(var(--ga-juke-bottom) + var(--ga-juke-u) * 1.5); display: flex; gap: var(--ga-space-2); }
-/* Las miniaturas, en la franja de abajo, a la derecha de «Jugar». */
-.ga-juke-collage { position: absolute; z-index: 4; right: calc(var(--ga-juke-u) * 3); bottom: calc(var(--ga-juke-u) * 1.5); left: calc(var(--ga-juke-u) * 112); display: flex; justify-content: flex-end; gap: calc(var(--ga-juke-u) * 1.5); pointer-events: none; }
-.ga-juke-shot, .ga-juke-shot-gap { flex: 0 1 calc(var(--ga-juke-u) * 26); min-width: 0; height: calc(var(--ga-juke-u) * 15); }
-.ga-juke-shot { padding: 0; overflow: hidden; cursor: pointer; pointer-events: auto; transform-origin: center bottom; transition: transform .25s, filter .25s; animation: ga-juke-rise .4s both; }
-.ga-juke-shot img { width: 100%; height: 100%; object-fit: cover; }
+.ga-juke-controls { position: absolute; z-index: 4; right: 0; bottom: var(--ga-juke-bottom); display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * 6) calc(var(--ga-juke-u) * 5) calc(var(--ga-juke-u) * 1.5) calc(var(--ga-juke-u) * 8); }
+.ga-juke-volume { width: calc(var(--ga-juke-u) * 10); }
+/* La cuenta atrás de la presentación, arriba de los controles. */
+.ga-juke-next { position: absolute; z-index: 4; right: calc(var(--ga-juke-u) * 5); bottom: calc(var(--ga-juke-bottom) + var(--ga-juke-u) * 10); display: flex; align-items: center; gap: var(--ga-space-3); margin: 0; padding: var(--ga-space-2) var(--ga-space-4) var(--ga-space-2) var(--ga-space-2); }
+.ga-juke-next b { display: flex; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 6); height: calc(var(--ga-juke-u) * 6); animation: ga-juke-fade .4s both; }
+/* La franja de abajo, de lado a lado, por detrás del dial. */
+.ga-juke-band { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: var(--ga-juke-bottom); pointer-events: none; }
+/* En la franja, «Jugar» al lado del dial y las miniaturas contra el borde derecho, con aire en el medio. */
+.ga-juke-dock { position: absolute; z-index: 4; right: 0; bottom: 0; left: calc(var(--ga-juke-u) * (var(--ga-juke-edge) + 2)); display: flex; height: var(--ga-juke-bottom); pointer-events: none; transition: left .45s cubic-bezier(.2, .9, .25, 1); }
+/* «Jugar» arranca al lado del dial, donde su luz todavía se está encendiendo. */
+.ga-juke-go { position: relative; display: flex; flex: 0 0 calc(var(--ga-juke-u) * 38); flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * 1); height: 100%; margin-left: calc(var(--ga-juke-u) * 1); padding: 0 0 0 calc(var(--ga-juke-u) * 2); cursor: pointer; pointer-events: auto; }
+.ga-juke-go-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ga-juke-go-icon, .ga-juke-go span { position: relative; }
+/* El relleno, con las mismas puntas recortadas que el borde. */
+.ga-juke-go::before { --ga-juke-tip: calc(var(--ga-juke-u) * 1.4); content: ""; position: absolute; top: calc(var(--ga-juke-u) * 1.2); right: calc(var(--ga-juke-u) * 1.2); bottom: calc(var(--ga-juke-u) * 1.2); left: 0; clip-path: polygon(0 0, calc(100% - var(--ga-juke-tip)) 0, 100% var(--ga-juke-tip), 100% calc(100% - var(--ga-juke-tip)), calc(100% - var(--ga-juke-tip)) 100%, 0 100%); pointer-events: none; }
+.ga-juke-go-icon { width: calc(var(--ga-juke-u) * 6.5); height: calc(var(--ga-juke-u) * 6.5); }
+.ga-juke-trim { flex: 0 0 calc(var(--ga-juke-u) * 4); align-self: center; height: calc(var(--ga-juke-u) * 9); margin: 0 auto; }
+/* Los botones del mando, cada uno sobre lo que maneja. Escondidos hasta que se toca el mando. */
+.ga-juke-padkey { opacity: 0; pointer-events: none; transition: opacity .6s, left .45s, bottom .45s; }
+.ga-juke:has([data-pad-help]) .ga-juke-padkey { opacity: 1; }
+.ga-juke .ga-juke-padkey { min-width: calc(var(--ga-juke-u) * 4); height: calc(var(--ga-juke-u) * 4); padding: 0 calc(var(--ga-juke-u) * .7); }
+/* En las puntas de cada dial, donde toca el borde: arriba contra la izquierda, abajo contra el pie. Los números son el
+   radio del medio de cada aro. */
+.ga-juke { --ga-juke-genre-r: calc(var(--ga-juke-hub) + 6); --ga-juke-game-r: 51; }
+.ga-juke[data-fold="folded"] { --ga-juke-genre-r: calc(var(--ga-juke-hub) - 6); --ga-juke-game-r: 38; }
+.ga-juke-dialkey { position: absolute; z-index: 6; }
+.ga-juke-dialkey.is-lb { left: calc(var(--ga-juke-u) * 1); bottom: calc(var(--ga-juke-u) * var(--ga-juke-genre-r)); }
+.ga-juke-dialkey.is-rb { left: calc(var(--ga-juke-u) * var(--ga-juke-genre-r)); bottom: calc(var(--ga-juke-u) * 1); }
+.ga-juke-dialkey.is-lt { left: calc(var(--ga-juke-u) * 1); bottom: calc(var(--ga-juke-u) * var(--ga-juke-game-r)); }
+.ga-juke-dialkey.is-rt { left: calc(var(--ga-juke-u) * var(--ga-juke-game-r)); bottom: calc(var(--ga-juke-u) * 1); }
+/* A, por dentro del marco de «Jugar», en su esquina de arriba; X, en la esquina del play del video. */
+.ga-juke .ga-juke-go .ga-juke-padkey { position: absolute; top: calc(var(--ga-juke-u) * 2.4); right: calc(var(--ga-juke-u) * 2.8); }
+.ga-juke-play .ga-juke-padkey { position: absolute; right: 0; bottom: 0; }
+.ga-juke[data-fold="open"] .ga-juke-about { right: calc(var(--ga-juke-u) * 46); }
+.ga-juke-collage { display: flex; flex: 0 1 auto; justify-content: flex-end; align-items: center; gap: calc(var(--ga-juke-u) * 3); min-width: 0; padding: 0 calc(var(--ga-juke-u) * 4) 0 calc(var(--ga-juke-u) * 2); }
+/* Las miniaturas son siempre apaisadas: si falta lugar se achican enteras, no se angostan. */
+.ga-juke-shot, .ga-juke-shot-gap { flex: 0 1 calc(var(--ga-juke-u) * 24); width: calc(var(--ga-juke-u) * 24); min-width: 0; min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+/* Con el dial abierto hay menos lugar: primero se juntan. */
+.ga-juke[data-fold="open"] .ga-juke-collage { gap: calc(var(--ga-juke-u) * 1.4); padding-right: calc(var(--ga-juke-u) * 2.5); }
+.ga-juke-shot { position: relative; padding: 0; overflow: hidden; cursor: pointer; pointer-events: auto; transform-origin: center bottom; transition: transform .25s, filter .25s; animation: ga-juke-rise .4s both; }
+.ga-juke-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ga-juke-shot:hover, .ga-juke-shot:focus-visible { transform: scale(1.12); z-index: 4; }
 
-/* Junto al dial: el botón redondo de jugar y, al lado y apoyado en la misma base, el de administrar, de la mitad. */
-.ga-juke-foot { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 85); bottom: calc(var(--ga-juke-u) * 3); display: flex; align-items: flex-end; gap: calc(var(--ga-juke-u) * 2); }
-.ga-juke-go { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--ga-juke-u) * .3); width: calc(var(--ga-juke-u) * 14); height: calc(var(--ga-juke-u) * 14); padding: 0; cursor: pointer; transition: scale .2s; }
-.ga-juke-go:hover, .ga-juke-go:focus-visible { scale: 1.08; }
-.ga-juke-go svg { width: calc(var(--ga-juke-u) * 5); height: calc(var(--ga-juke-u) * 5); }
-.ga-juke-note { margin: 0; }
-.ga-juke-more { display: flex; flex: none; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 7); height: calc(var(--ga-juke-u) * 7); padding: 0; cursor: pointer; transition: scale .2s; }
+.ga-juke-note { position: absolute; z-index: 4; right: calc(var(--ga-juke-u) * 3); top: calc(var(--ga-juke-u) * 2); }
+/* Los tres puntos, a la derecha del lugar del logo y arriba: el lugar mide siempre igual, así no se mueven. */
+.ga-juke-more { display: flex; flex: none; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 6); height: calc(var(--ga-juke-u) * 6); padding: 0; cursor: pointer; pointer-events: auto; transition: scale .2s, opacity .2s; }
 .ga-juke-more:hover, .ga-juke-more:focus-visible { scale: 1.08; }
 .ga-juke-more svg { width: 60%; height: 60%; }
-/* Cada etiqueta calcula su lugar sobre el círculo (JukeboxSheet.tsx). */
+/* Cada etiqueta se para sobre un círculo algo más grande que el dial, así sigue su curva abierto y achicado, y le deja
+   lugar a la burbuja del puntaje, que estira el borde del dial. */
 .ga-juke-facts { position: absolute; z-index: 4; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; animation: ga-juke-rise .4s both; }
-.ga-juke-facts li { position: absolute; left: calc(var(--ga-juke-u) * var(--ga-juke-x)); bottom: calc(var(--ga-juke-u) * var(--ga-juke-y)); display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * .6) calc(var(--ga-juke-u) * 1.3); }
+.ga-juke-facts li { position: absolute; left: calc(var(--ga-juke-u) * sqrt(var(--ga-juke-edge) * var(--ga-juke-edge) * 1.17 - var(--ga-juke-y) * var(--ga-juke-y))); bottom: calc(var(--ga-juke-u) * var(--ga-juke-y)); display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * .6) calc(var(--ga-juke-u) * 1.3); transition: left .45s cubic-bezier(.2, .9, .25, 1); }
 .ga-juke-facts svg { flex: none; width: calc(var(--ga-juke-u) * 2); height: calc(var(--ga-juke-u) * 2); }
 /* Editar la imagen del género: su botón sobre la esquina y, mientras se edita, una zona para arrastrarla. */
-.ga-juke .ga-juke-art-button { position: absolute; z-index: 6; left: calc(var(--ga-juke-u) * 1.5); bottom: calc(var(--ga-juke-u) * 18); }
+.ga-juke-edit { position: absolute; z-index: 6; left: calc(var(--ga-juke-u) * 1.5); bottom: calc(var(--ga-juke-u) * 18); display: flex; gap: var(--ga-space-1); }
 /* Con un dial ilustrado sube, para no tapar el dibujo. */
-.ga-juke[data-dial-art] .ga-juke-art-button { bottom: calc(var(--ga-juke-u) * 30); }
-.ga-juke .ga-juke-art-button.ga-juke-back-button { left: calc(var(--ga-juke-u) * 8.5); }
+.ga-juke[data-dial-art] .ga-juke-edit { bottom: calc(var(--ga-juke-u) * 22); }
 .ga-juke-art-drag { position: absolute; z-index: 5; left: 0; bottom: 0; width: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); height: calc(var(--ga-juke-u) * var(--ga-juke-hub) * 1.18); cursor: move; touch-action: none; }
 .ga-juke .ga-col-gear-corner { z-index: 5; }
 
+/* Ultrawide: los extremos siguen en sus esquinas, la imagen y el video crecen hacia abajo y a lo ancho, y las
+   miniaturas van en una columna, más grandes, a la derecha. */
+.ga-juke[data-wide] { --ga-juke-bottom: calc(var(--ga-juke-u) * 4); --ga-juke-column: calc(var(--ga-juke-u) * 44); }
+.ga-juke[data-wide] :is(.ga-juke-window, .ga-juke-back-drag) { right: var(--ga-juke-column); }
+.ga-juke[data-wide] :is(.ga-juke-band, .ga-juke-dock) { height: calc(var(--ga-juke-u) * 18); }
+.ga-juke[data-wide] .ga-juke-go { height: calc(var(--ga-juke-u) * 18); }
+.ga-juke[data-wide] .ga-juke-controls { right: var(--ga-juke-column); }
+.ga-juke[data-wide] .ga-juke-next { right: calc(var(--ga-juke-column) + var(--ga-juke-u) * 5); }
+.ga-juke[data-wide] .ga-juke-corner { width: calc(var(--ga-juke-u) * 58); height: calc(var(--ga-juke-u) * 52); }
+.ga-juke[data-wide] .ga-juke-trim { display: none; }
+.ga-juke[data-wide] .ga-juke-collage { position: absolute; right: calc(var(--ga-juke-u) * 3); bottom: calc(var(--ga-juke-u) * 3); flex-direction: column; gap: calc(var(--ga-juke-u) * 2); margin: 0; padding: 0; }
+.ga-juke[data-wide] :is(.ga-juke-shot, .ga-juke-shot-gap) { flex: none; width: calc(var(--ga-juke-u) * 38); }
+
 @keyframes ga-juke-fade { from { opacity: 0; } }
+@keyframes ga-juke-roll { 50% { translate: 0 3px; } }
 @keyframes ga-juke-rise { from { opacity: 0; translate: 0 calc(var(--ga-juke-u) * 2); } }
 @keyframes ga-juke-spin-in { from { opacity: 0; rotate: -40deg; } }
 @media (prefers-reduced-motion: reduce) {

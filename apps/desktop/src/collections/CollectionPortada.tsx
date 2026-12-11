@@ -95,7 +95,7 @@ export default function CollectionPortada({ collection, games, preview }: {
     };
   });
 
-  return <div className="ga-portada">
+  return <div className="ga-portada ga-full-view">
     <GaSlantIndex items={items} paper={palette.highlight} open={preview ? null : open} onOpen={id => {
       if (preview) { const at = items.findIndex(item => item.id === id); if (at >= 0) preview.onStripe(at); return; }
       setOpen(id);

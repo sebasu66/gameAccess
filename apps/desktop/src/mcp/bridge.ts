@@ -2,6 +2,7 @@
  * The window's side of the MCP door (mcp_server.rs): each request the player's AI sends arrives here as the
  * "gameaccess:mcp-request" event, runs in the interface's own code and goes back with `mcp_reply`.
  */
+import { hasPlusFeatures } from "../trial";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { accountTools } from "./accountTools";
@@ -20,7 +21,6 @@ import { diskTools } from "./diskTools";
 import { navigationTools } from "./navigationTools";
 import { parentalTools } from "./parentalTools";
 import { startMcpOnline } from "./online";
-import { getActivationTier } from "../activation";
 import { callTool, listTools, registerTools, ToolError } from "./tools";
 import { askConnect } from "./confirm";
 
@@ -35,7 +35,7 @@ export async function answer(request: McpRequest, developer?: boolean): Promise<
   const dev = developer ?? (isTauri() ? await developerOn() : false);
   if (request.method === "tools/list") return { tools: listTools(dev) };
   // The AI control is part of PLUS (Seba, 2026-12-05): the list stays visible so the AI can tell the player why nothing runs.
-  if (isTauri() && getActivationTier() !== "plus") throw new ToolError("AI control is part of Game Access PLUS. Tell the player to activate PLUS in Game Access, then try again.", "needs_plus");
+  if (isTauri() && !hasPlusFeatures()) throw new ToolError("AI control is part of Game Access PLUS. Tell the player to activate PLUS in Game Access, then try again.", "needs_plus");
   return callTool(request.params?.name ?? "",request.params?.arguments ?? {}, dev);
 }
 

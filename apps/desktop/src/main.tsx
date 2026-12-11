@@ -30,6 +30,7 @@ import { seedDemoActivity } from "./devDemo/demoActivity";
 import { trackAppVersion } from "./releaseNotes";
 import { repairShortcutIcons } from "./shortcutIcons";
 import { startSteamGuide } from "./steamGuide";
+import { holdStartup } from "./centralDialog/startupSettled";
 import { startSmokeStage } from "./components/ga/smokeStage";
 import { startMcpBridge } from "./mcp/bridge";
 import { loadGallery } from "./collections/gallery";
@@ -126,7 +127,7 @@ function CatalogShell() {
   // The catalog database is in place before the library opens (the central dialog appears only if it has to be
   // installed); the news arrive afterwards, as a task of the Activity panel.
   const [prepared, setPrepared] = React.useState(false);
-  React.useEffect(() => { void runStartupPreparation().finally(() => setPrepared(true)); repairShortcutIcons(); trackAppVersion(); seedDemoActivity(); }, []);
+  React.useEffect(() => { const preparing = runStartupPreparation(); holdStartup(preparing); void preparing.finally(() => setPrepared(true)); repairShortcutIcons(); trackAppVersion(); seedDemoActivity(); }, []);
   useAnnouncements(prepared);
   // Home is where a new install opens, with the welcome (Settings › Appearance chooses another screen), once the
   // opening has ended: a change of mode under the logo animation would run behind it.

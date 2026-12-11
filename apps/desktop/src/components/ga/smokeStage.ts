@@ -5,6 +5,7 @@
  * The dialogs do not know: this watches the page for them, so each family (AppDialog, Radix, central dialog...) keeps
  * its own code. Stage: prototype.
  */
+import { holdModal, startModalGuard } from "./modalGuard";
 import "./smoke.css";
 
 /** The content of each dialog: what stops being a box and what is swapped. Small cards over a game's art are not here. */
@@ -138,6 +139,7 @@ function sync() {
     stackLayers(); // nobody is open: whatever it raised goes back down
     if (!leaving) leaving = window.setTimeout(() => { leaving = 0; stage?.classList.remove("is-on"); }, WAIT_FOR_NEXT_MS);
   }
+  holdModal(turn.top); // the one on top is modal: nothing behind it can be used
 }
 
 const later = () => { if (!frame) frame = requestAnimationFrame(sync); };
@@ -149,6 +151,7 @@ export function startSmokeStage(): void {
   stage.className = "ga-smoke-stage";
   stage.setAttribute("aria-hidden", "true");
   document.body.append(stage);
+  startModalGuard(SMOKE_SURFACES);
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("resize", later);
   // A dialog's own entrance ends: measure it where it really rests, so its ghost starts there.

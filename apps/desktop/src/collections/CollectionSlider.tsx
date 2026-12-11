@@ -56,7 +56,7 @@ export default function CollectionSlider({ collection, games }: { collection: Co
     for (const name of SLIDER_PARTS) if (look[name].show) zones[look[name].at].push(pieces[name]);
     return zones;
   };
-  return <div className="ga-slider" data-view={view} data-transition={look.transition} data-back={look.back.kind} data-texture={look.back.texture} data-parallax={look.parallax ? undefined : "off"} style={vars}>
+  return <div className="ga-slider ga-full-view" data-view={view} data-transition={look.transition} data-back={look.back.kind} data-texture={look.back.texture} data-parallax={look.parallax ? undefined : "off"} style={vars}>
     {look.back.kind !== "none" ? <div className="ga-slider-back" aria-hidden="true" /> : null}
     <div className="ga-slider-board">
       {shown.map((game, slot) => {

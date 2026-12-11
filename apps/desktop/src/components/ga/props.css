@@ -25,6 +25,15 @@
 .ga-prop-tool { display: inline-flex; align-items: center; justify-content: center; width: var(--ga-prop-h); height: var(--ga-prop-h); padding: 0; color: var(--ga-text-ink); border: 1px solid var(--ga-line); border-radius: var(--ga-radius-s); background: var(--ga-surface); cursor: pointer; }
 .ga-prop-tool:is(:hover, :focus-visible) { border-color: var(--ga-orange-line); }
 
+.ga-rank-list { display: grid; gap: var(--ga-space-1); margin: 0; padding: 0; list-style: none; }
+.ga-rank-item { display: flex; align-items: center; gap: var(--ga-space-1); }
+.ga-rank-place { flex: none; min-width: 2ch; color: var(--ga-orange-ink); font: var(--ga-label-font); }
+.ga-rank-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--ga-text-ink); font: var(--ga-label-font); }
+.ga-rank-name small { margin-inline-start: var(--ga-space-1); color: var(--ga-orange-ink); font: var(--ga-hint-font); }
+.ga-rank-item .ga-prop-tool { flex: none; }
+.ga-rank-item .ga-prop-tool > svg { width: 1.2em; height: 1.2em; }
+.ga-prop-tool:disabled { opacity: var(--ga-prop-off); cursor: default; }
+
 .ga-prop-group + .ga-prop-group { border-top: 1px solid var(--ga-line); }
 .ga-prop-group-head { display: flex; align-items: center; gap: var(--ga-space-1); width: 100%; min-height: var(--ga-prop-h); padding: 0 var(--ga-space-2); border: 0; background: var(--ga-prop-head-bg); color: var(--ga-prop-head-ink); font: var(--ga-prop-head-font); text-align: start; cursor: pointer; }
 .ga-prop-chevron { flex: none; width: var(--ga-prop-chevron); height: var(--ga-prop-chevron); border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .12s ease; }

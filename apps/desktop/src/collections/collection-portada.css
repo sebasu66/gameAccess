@@ -2,8 +2,6 @@
  * Portada de franjas (CollectionPortada.tsx): solo distribución. La pieza es components/ga/SlantIndex.tsx; sus medidas
  * y colores salen de `templates/base.css` y del sabor.
  */
-.library-room:has(.ga-portada) { padding-bottom: 0 !important; }
-.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-portada) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-portada { position: relative; height: 100%; min-width: 0; overflow: hidden; }
 .ga-portada .ga-slant-intro { pointer-events: auto; }
 .ga-portada .ga-hub-title { align-items: flex-start; }

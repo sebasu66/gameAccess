@@ -16,10 +16,10 @@ import { dialOffsets, sector, wrap } from "./jukeboxMath";
  * Se acomodan según cuál se está usando (Seba, 2026-12-10): eligiendo género, su anillo es ancho y el círculo de la
  * esquina, chico; si no, el anillo se angosta para darle lugar a la imagen de la esquina.
  */
-export const DIAL = 83;
+export const DIAL = 71;
 export const SIZES = {
-  genres: { hub: 31.5, genre: { from: 32, to: 52 }, game: { from: 53.5, to: 75, lift: 81 }, icon: { at: 39.5, scale: 1.05 } },
-  games: { hub: 38.5, genre: { from: 39, to: 49.5 }, game: { from: 50.5, to: 75, lift: 81 }, icon: { at: 44.25, scale: .78 } },
+  genres: { hub: 22, genre: { from: 22.5, to: 41 }, game: { from: 42, to: 63, lift: 69 }, icon: { at: 29.5, scale: .95 } },
+  games: { hub: 27, genre: { from: 27.5, to: 38.5 }, game: { from: 39.5, to: 63, lift: 69 }, icon: { at: 33, scale: .75 } },
 } as const;
 export type DialFocus = keyof typeof SIZES;
 /**
@@ -27,7 +27,7 @@ export type DialFocus = keyof typeof SIZES;
  * género, su anillo se ensancha solo hacia afuera y los símbolos se corren sin cambiar de tamaño.
  */
 const STEADY = {
-  genres: { hub: SIZES.games.hub, genre: { from: SIZES.games.genre.from, to: SIZES.genres.genre.to }, game: SIZES.genres.game, icon: { at: 42.8, scale: SIZES.games.icon.scale } },
+  genres: { hub: SIZES.games.hub, genre: { from: SIZES.games.genre.from, to: SIZES.genres.genre.to }, game: SIZES.genres.game, icon: { at: 31.8, scale: SIZES.games.icon.scale } },
   games: SIZES.games,
 };
 export const sizesOf = (focus: DialFocus, steady: boolean) => (steady ? STEADY : SIZES)[focus];
@@ -37,8 +37,8 @@ const POINTER = 55;
 const GENRE = { step: POINTER / 3.5, reach: 3, first: -2 };
 /** Por dónde corre el nombre de un género: un arco cerca del borde de afuera del gajo. */
 const LABEL = SIZES.genres.genre.to - 5;
-/** El cuarto que se ve muestra unos tres lugares a cada lado del elegido; los demás esperan fuera de la pantalla. */
-export const GAME = { step: 18, reach: 6 };
+/** En el cuarto que se ve entran cuatro cartas enteras y de las dos de las puntas asoma apenas un filo (Seba, 2026-12-10). */
+export const GAME = { step: 20.5, reach: 6 };
 /** Lo mínimo entre dos pasos de la rueda: corto, para que girar se sienta inmediato. */
 const WHEEL_PAUSE = 60;
 const steam = (appId: number, file: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
@@ -47,7 +47,7 @@ const turnTo = (offset: number, step: number) => ({ "--ga-juke-angle": `${POINTE
 export interface DialGenre { id: string; name: string }
 
 /** Hasta dónde llega la rueda para los juegos, medido desde la esquina: bastante más allá de las cartas. */
-const WHEEL_REACH = 96;
+const WHEEL_REACH = 84;
 let lastWheel = 0;
 /**
  * La rueda vale en dos zonas anchas, no solo encima de las franjas dibujadas: en el círculo de la esquina (la imagen y
@@ -97,10 +97,10 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
   return <svg className="ga-juke-dials" viewBox={`0 ${-DIAL} ${DIAL} ${DIAL}`} style={paints}>
     <defs>
       <radialGradient id={`${id}-glass`} {...around} r={DIAL}>
-        {[.39, .5, .63, .66].map((at, index) => <stop key={at} offset={at} className={`ga-juke-glass-${index}`} />)}
+        {[.38, .45, .55, .58].map((at, index) => <stop key={at} offset={at} className={`ga-juke-glass-${index}`} />)}
       </radialGradient>
       <radialGradient id={`${id}-on`} {...around} r={DIAL}>
-        {[.39, .45, .56, .63].map((at, index) => <stop key={at} offset={at} className={`ga-juke-on-${index}`} />)}
+        {[.38, .42, .51, .56].map((at, index) => <stop key={at} offset={at} className={`ga-juke-on-${index}`} />)}
       </radialGradient>
       <linearGradient id={`${id}-rim`} gradientUnits="userSpaceOnUse" x1={0} y1={-DIAL} x2={DIAL} y2={0}>
         {[0, .22, .42, .66, .84, 1].map((at, index) => <stop key={at} offset={at} className={`ga-juke-rim-${index}`} />)}
@@ -114,6 +114,7 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
       <circle className="ga-juke-track ga-juke-morph" data-dial="games" r={(size.game.from + size.game.to) / 2} style={ring(size.game)} />
       <g aria-hidden="true">
         <circle className="ga-juke-molding" r={(MOLDING.from + MOLDING.to) / 2} strokeWidth={MOLDING.to - MOLDING.from} />
+        <circle className="ga-juke-molding-in" r={MOLDING.from} />
         <circle className="ga-juke-neon" r={MOLDING.to} />
       </g>
       <JukeboxMeter score={score} />
@@ -130,10 +131,10 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
           </g>;
         })}
       </g>
-      <JukeboxScore score={score} label={t("colJukeFactScore")} />
+      <JukeboxScore score={score} label={t("colJukeFactScore")} chosen={{ at: POINTER, half: gameHalf, top: size.game.lift }} />
     </g>
 
-    <g role="listbox" aria-label={t("colJukeGenres")} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>
+    <g className="ga-juke-genres" role="listbox" aria-label={t("colJukeGenres")} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>
       <circle className="ga-juke-track ga-juke-morph" data-dial="genres" r={(size.genre.from + size.genre.to) / 2} style={ring(size.genre)} />
       <circle className="ga-juke-neon ga-juke-morph" aria-hidden="true" r={size.genre.to + .7} style={{ r: `${size.genre.to + .7}px` } as CSSProperties} />
       {dialOffsets(genres.length, GENRE.reach).filter(offset => offset >= GENRE.first).map(offset => {

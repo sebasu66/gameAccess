@@ -32,14 +32,16 @@ import { applyKidDraft, dropKidGames, kidGameCount, kidGamesAmong, loadKidFamily
 import { addShortcut, loadShortcuts, openShortcut, removeShortcut, useShortcuts, type AppShortcut } from "../appShortcuts";
 import { showFolderInUse } from "./folderInUse";
 import { noticeGame } from "../notice/noticeGame";
-import { isSteamOwned, steamOwnerLabel } from "../steamLibrary";
+import { isSteamOwned, steamMemberIds, steamOwnerLabel } from "../steamLibrary";
 import { activeDownloadService } from "../downloads/activeService";
 import { isDownloadHistory } from "../catalog/DigitalDownloadService";
 import ManualLinkDialog from "./ManualLinkDialog";
 import type { RowAction } from "./RowExpand";
 import GameDetail from "./GameDetail";
-import { hasError, isArriving, isUnfinished, managerListed, needsFix } from "./gameState";
+import { hasError, helpKind, isArriving, isUnfinished, managerListed, needsFix } from "./gameState";
+import HelpWizard, { HelpNotice, type HelpActions, type HelpOutcome } from "./HelpWizard";
 import { onManagerRequest, reportManagerShown, takeManagerRequest } from "./managerRequest";
+import { openGameFolder } from "../openGameFolder";
 import "./manager.css";
 import "./list-detail.css";
 
@@ -50,7 +52,7 @@ const FOLDED_KEY = "gameaccess:lm-folded:v1";
 const notifyLibraryChanged = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event("focus")); };
 
 type Selection = { [key: string]: boolean };
-type Filter = "all" | "outside" | "errors" | "partial" | "frozen";
+type Filter = "all" | "help" | "outside" | "errors" | "partial" | "frozen" | "nofolder";
 type Pending =
   | { kind: "uninstall"; ids: number[] }
   | { kind: "steam_uninstall"; game: LibraryGame }
@@ -72,6 +74,7 @@ function statusOf(game: LibraryGame, c: LibraryCopy, t: Translate): Status {
   const spin = <Loader2 className="animate-spin" />;
   if (game.frozen) return { rank: game.frozen === "deep" ? 8 : 7, label: game.frozen === "deep" ? c.deepFrozen : c.frozen, tone: "frost", icon: <Archive /> };
   if (isSteamOwned(game)) return { rank: 10, label: t("lmStatusSteamOwned"), tone: "muted" };
+  if (helpKind(game) === "duplicate") return { rank: 3, label: t("lmHelpTitle"), tone: "warn", icon: <AlertTriangle /> };
   if (game.move_pending) return { rank: 2, label: t("lmMovePending", { percent: String(Math.floor(game.move_pending.percent)) }), tone: "warn", icon: <AlertTriangle /> };
   if (game.linked) return { rank: 9, label: c.linked, tone: "muted" };
   if ((game.partial || game.unfinished || isUnfinished(game)) && !game.stalled) {
@@ -79,16 +82,18 @@ function statusOf(game: LibraryGame, c: LibraryCopy, t: Translate): Status {
     if (game.queued) return { rank: 1, label: c.queued, tone: "busy" };
     return { rank: 2, label: t("lmStatusPaused"), tone: "warn" };
   }
+  if (helpKind(game)) return { rank: 3, label: t("lmHelpTitle"), tone: "warn", icon: <AlertTriangle /> };
   if (hasError(game)) return { rank: 3, label: c.error, tone: "warn", icon: <AlertTriangle /> };
   if (!game.standard) return { rank: 4, label: c.outsideStd, tone: "warn", icon: <AlertTriangle /> };
   if (["installing", "downloading", "preparing"].includes(game.state)) return { rank: 5, label: c[game.state as "installing"], tone: "busy", icon: spin };
   return { rank: 6, label: t("lmStatusInstalled"), tone: "muted" };
 }
 
-/** Where the game comes from: a direct download (DD) through Game Access, Steam, or a folder of the user's linked as is. */
-type Kind = "dd" | "steam" | "folder";
+/** Where the game comes from: a direct download (DD) through Game Access, Steam, or a folder of the user's linked as is.
+ *  A game of the library with no files has no source to tell (`none`), unless one of the Steam accounts brought it. */
+type Kind = "dd" | "steam" | "folder" | "none";
 const kindOf = (game: LibraryGame): Kind => game.link_kind === "steam" ? "steam" : game.linked ? "folder" : "dd";
-const kindLabels: Record<Kind, [TranslationKey, TranslationKey | null]> = { dd: ["lmKindDirect", "lmKindDirectTitle"], steam: ["lmKindSteam", null], folder: ["lmKindFolder", "lmKindFolderTitle"] };
+const kindLabels: Record<Kind, [TranslationKey, TranslationKey | null]> = { dd: ["lmKindDirect", "lmKindDirectTitle"], steam: ["lmKindSteam", null], folder: ["lmKindFolder", "lmKindFolderTitle"], none: ["lmKindNone", "lmKindNoneTitle"] };
 
 /** Who it belongs to or who provided it, shown next to the source: the Steam account that owns it, or the download's provider. */
 function sourceOf(game: LibraryGame): string {
@@ -118,8 +123,9 @@ function IconAction({ label, onClick, disabled, tone, pressed, children }: { lab
 }
 
 
-/** One notice per Library Manager action, saying how many games it changed and how many failed. */
-function announceBatch(action: BatchAction, results: Array<{ app_id: number; ok: boolean; error?: string }>, games: LibraryGame[]): void {
+/** One notice per Library Manager action, saying how many games it changed and how many failed. With a failure it
+ *  stays, names the first one that failed with its reason and takes the player to it (`see`; Seba, 2026-12-10). */
+function announceBatch(action: BatchAction, results: Array<{ app_id: number; ok: boolean; error?: string }>, games: LibraryGame[], see: (appId: number) => void): void {
   if (!results.length) return;
   const ok = results.filter(row => row.ok).length;
   const failed = results.length - ok;
@@ -127,12 +133,16 @@ function announceBatch(action: BatchAction, results: Array<{ app_id: number; ok:
     const row = results[0];
     const name = games.find(game => game.app_id === row.app_id)?.name ?? `#${row.app_id}`;
     const done = action === "discard_transfer" ? "toastTransferDiscarded" : action === "linked_delete" ? "toastLinkedDeleted" : "toastLinkedMoved";
-    if (row.ok) notify(translate(done, { name }), { tone: "success" });
-    else notify(translate("toastActionFailed", { error: row.error || name }), { tone: "error" });
+    if (row.ok) notify(translate(done, { name }), { tone: "success", activity: { category: "library" } });
+    else notify(translate("toastActionFailed", { error: row.error || name }), { tone: "error", activity: { category: "library" } });
     return;
   }
   const summary = translate(action === "adopt" ? "toastLibraryFixed" : "toastLibraryUninstalled", { ok });
-  notify(failed ? translate("toastBatchFailures", { summary, failed }) : summary, { tone: !failed ? "success" : ok ? "warning" : "error" });
+  const first = results.find(row => !row.ok);
+  if (!first) { notify(summary, { tone: "success", activity: { category: "library" } }); return; }
+  const name = games.find(game => game.app_id === first.app_id)?.name ?? `#${first.app_id}`;
+  showNotice({ title: translate("toastBatchFailures", { summary, failed }), text: first.error ? `${name}: ${first.error}` : name, tone: "error", timer: false, activity: { category: "library" },
+    actions: [{ label: translate("close"), kind: "secondary", run: () => hideNotice() }, { label: translate("lmHelpSee"), kind: "primary", run: () => { hideNotice(); see(first.app_id); } }] });
 }
 
 type BatchAction = "adopt" | "uninstall" | "steam_uninstall" | "discard_transfer" | "linked_delete" | "linked_move";
@@ -277,7 +287,9 @@ function gameActions(game: LibraryGame, d: ActionDeps): RowAction[] {
   const { c, busy, catalogGame } = d;
   const unfinished = game.partial || isUnfinished(game);
   const failed = (failure: unknown) => notify(translate("toastActionFailed", { error: String(failure instanceof Error ? failure.message : failure) }), { tone: "error" });
-  const openDownloadFolder = act(c.openDownloadFolder, <PhFolderOpen />, () => void digitalProcessManager.openFolder(asGame(game), "download"), { disabled: libraryDemo() });
+  const openDownloadFolder = act(c.openDownloadFolder, <PhFolderOpen />, () => void openGameFolder(asGame(game), "download"), { disabled: libraryDemo() });
+  // Two folders for one game: nothing else works until one is picked (HelpPanel offers that); uninstalling both stays.
+  if (helpKind(game) === "duplicate" && id != null) return [act(c.uninstall, <Trash />, () => d.setPending({ kind: "uninstall", ids: [id] }), { tone: "danger", disabled: busy })];
   if (unfinished && !game.transfer_active) return [
     // A stopped download goes on from the step it reached, through the Download Manager (no plugin needed);
     // without one, the transfer starts again from the catalog.
@@ -297,7 +309,7 @@ function gameActions(game: LibraryGame, d: ActionDeps): RowAction[] {
     ...(retryable(game) && id != null ? [act(c.retryProcess, <ArrowClockwise />, () => d.retry(id), { tone: "accent", disabled: busy })]
       : needsFix(game) && id != null ? [act(c.fix, <MagicWand />, () => void d.askPlan([id]), { tone: "accent", disabled: busy })] : []),
     ...(canVerify(game) ? [act(c.verify, d.verifying === id ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />, () => d.verify(game), { disabled: busy || d.verifying != null })] : []),
-    act(c.openFolder, <PhFolderOpen />, () => void digitalProcessManager.openFolder(asGame(game)), { disabled: libraryDemo() || isSteamOwned(game) }),
+    act(c.openFolder, <PhFolderOpen />, () => void openGameFolder(asGame(game)), { disabled: libraryDemo() || isSteamOwned(game) }),
     ...(id != null ? [act(translate("renameMenu"), <Pencil size={16} />, () => d.rename(), { disabled: busy })] : []),
     // A game linked from a folder of the player's: moved into the games folder, or deleted from disk with its folder.
     ...(game.link_kind === "folder" && game.installed && id != null ? [
@@ -344,13 +356,13 @@ function ManagerRow({ row, game, c, largest, focusId, picked, onPick, verdict, v
 }
 
 /** A game of the library with no folder yet: its actions (install it, take it out) are in the detail too. */
-function AbsentRow({ row, game, c, picked, onPick }: { row: GridRow; game: CatalogGame; c: LibraryCopy; picked: number | null; onPick: (id: number) => void }) {
+function AbsentRow({ row, game, picked, onPick, selection, setSelection }: { row: GridRow; game: CatalogGame } & Pick<RowProps, "picked" | "onPick" | "selection" | "setSelection">) {
   const id = game.app_id ?? game.id;
   const chosen = picked != null && picked === id;
   return (
     <tr className={`lm-row is-openable${chosen ? " is-picked" : ""}`} aria-current={chosen ? "true" : undefined}
       onClick={event => { if (!onControl(event)) onPick(id); }}>
-      <td className="lm-cell-check" />
+      <td className="lm-cell-check"><input type="checkbox" className="lm-check" tabIndex={-1} aria-label={game.name} checked={Boolean(selection[row.key])} onChange={event => { const value = event.target.checked; setSelection(current => ({ ...current, [row.key]: value })); if (value) onPick(id); }} /></td>
       <td className="lm-cell-name"><div className="lm-name" title={game.name}>{game.name}</div></td>
       <td><StatusCell status={row.status} /></td>
       <td className="lm-cell-path">—</td>
@@ -459,7 +471,12 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   };
   // The Steam accounts' libraries come in whole from Manager › Accounts (AccountLibraries.tsx), never game by game.
   // A game opened from Activity shows its row open: the download's or the process's detail (Seba, 2026-11-03).
-  useEffect(() => { if (focusAppId != null) { setFilter("all"); setPicked(focusAppId); } }, [focusAppId]);
+  useEffect(() => {
+    if (focusAppId == null) return;
+    const noFiles = !games.some(game => game.app_id === focusAppId) && members.some(member => (member.app_id ?? member.id) === focusAppId);
+    setFilter(noFiles ? "nofolder" : "all");
+    setPicked(focusAppId);
+  }, [focusAppId]); // eslint-disable-line react-hooks/exhaustive-deps
   // Every word of the search in the name, without accents or case, as in the catalog; the game "Manage" opened stays.
   const terms = useMemo(() => normalizeSearchText(query.trim()).split(/\s+/).filter(Boolean), [query]);
   const matches = (name: string, appId?: number | null) => !terms.length || (focusAppId != null && appId === focusAppId) || terms.every(term => normalizeSearchText(name).includes(term));
@@ -474,7 +491,7 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   const inLibrary = useMemo(() => new Set(members.map(member => member.app_id ?? member.id)), [members]);
   const counts = useMemo(() => {
     const listed = managerListed(games, downloading, inLibrary);
-    return { all: listed.length, outside: listed.filter(needsFix).length, errors: listed.filter(hasError).length,
+    return { all: listed.length, help: listed.filter(game => helpKind(game)).length, outside: listed.filter(needsFix).length, errors: listed.filter(hasError).length,
       partial: listed.filter(isUnfinished).length, frozen: listed.filter(game => game.frozen).length };
   }, [games, downloading, inLibrary]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => games.filter(game => {
@@ -482,11 +499,16 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     // A game still downloading belongs to the Download Manager until it is installed.
     if (game.app_id != null && downloading.has(game.app_id)) return false;
     if (isArriving(game, inLibrary)) return false;
-    return filter === "all" || (filter === "outside" && needsFix(game)) || (filter === "errors" && hasError(game)) || (filter === "partial" && isUnfinished(game)) || (filter === "frozen" && Boolean(game.frozen));
+    return filter === "all" || (filter === "help" && helpKind(game) !== null) || (filter === "outside" && needsFix(game)) || (filter === "errors" && hasError(game)) || (filter === "partial" && isUnfinished(game)) || (filter === "frozen" && Boolean(game.frozen));
   }), [games, filter, terms, focusAppId, downloading, inLibrary]); // eslint-disable-line react-hooks/exhaustive-deps
   const largest = useMemo(() => Math.max(1, ...games.map(game => game.original_bytes ?? game.size_bytes ?? 0)), [games]);
   const selectedIds = useMemo(() => rows.filter(game => game.app_id != null && selection[String(game.app_id)]).map(game => game.app_id as number), [rows, selection]);
-  const fixable = useMemo(() => games.filter(needsFix).map(game => game.app_id as number), [games]);
+  // What "Fix all" can do by itself: the rest need the player, and their detail says what to do (HelpPanel).
+  const fixable = useMemo(() => games.filter(game => needsFix(game) && game.app_id != null && [null, "failed"].includes(helpKind(game))).map(game => game.app_id as number), [games]);
+  /** Why each game of the last batch failed, for the wizard's last step. */
+  const batchErrors = useRef<Record<number, string>>({});
+  /** The game whose steps to fix it are open (HelpWizard). */
+  const [helping, setHelping] = useState<LibraryGame | null>(null);
   const selectedFixable = selectedIds.filter(id => fixable.includes(id));
 
   const verifyGames = async (list: LibraryGame[]) => {
@@ -522,23 +544,32 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     try {
       const plans = libraryDemo() || uiDemo() ? demoPlans(ids) : (await digitalProcessManager.libraryPlan(ids)).plans ?? [];
       setMoving({ plans, ids });
-    } catch (failure) { setMessage(String(failure)); } finally { setBusy(false); }
+    } catch (failure) { setMessage(String(failure)); notify(translate("toastActionFailed", { error: String(failure instanceof Error ? failure.message : failure) }), { tone: "error" }); } finally { setBusy(false); }
   };
   const runBatch = async (action: BatchAction, ids: number[]): Promise<number[]> => {
     setBusy(true); setMessage(c.working);
     let worked: number[] = [];
+    batchErrors.current = {};
     try {
       const results: Array<{ app_id: number; ok: boolean; error?: string; in_use_folder?: string }> = libraryDemo() || uiDemo() ? ids.map(app_id => ({ app_id, ok: true })) : (await digitalProcessManager.libraryBatch(action, ids)).results ?? [];
       if (action === "adopt" && !libraryDemo()) results.forEach(row => { const found = games.find(game => game.app_id === row.app_id); if (row.ok && found) addReadyGameToLibrary(row.app_id, found.name, catalog); });
       worked = results.filter(row => row.ok).map(row => row.app_id);
+      for (const row of results) if (!row.ok && row.error) batchErrors.current[row.app_id] = row.error;
       setMessage(c.done(results.filter(row => row.ok).length, results.filter(row => !row.ok).length));
-      announceBatch(action, results, games);
+      announceBatch(action, results, games, seeProblem);
       // A folder held open by other programs: the notice names them, can close the Explorer windows and tries again.
       const locked = results.find(row => !row.ok && row.in_use_folder);
       if (locked?.in_use_folder) void showFolderInUse(locked.in_use_folder, () => void runBatch(action, [locked.app_id]));
       setSelection({});
-    } catch (failure) { setMessage(String(failure)); notify(translate("toastActionFailed", { error: String(failure) }), { tone: "error" }); } finally { setBusy(false); setPending(null); await scanLibrary(); notifyLibraryChanged(); }
+    } catch (failure) { for (const id of ids) batchErrors.current[id] = String(failure instanceof Error ? failure.message : failure); setMessage(String(failure)); notify(translate("toastActionFailed", { error: String(failure) }), { tone: "error" }); } finally { setBusy(false); setPending(null); await scanLibrary(); notifyLibraryChanged(); }
     return worked;
+  };
+  /** To the game that failed, with its steps open. */
+  const seeProblem = (appId: number) => {
+    const game = libraryScanState().games.find(item => item.app_id === appId) ?? games.find(item => item.app_id === appId);
+    if (!game) return;
+    setMoving(null);
+    setHelping(game);
   };
   /** Games that left the library also leave the child's list; the change waits for "Apply". */
   const releaseKidGames = (ids: number[]) => { if (dropKidGames(ids).length) offerKidApply(c); };
@@ -599,12 +630,16 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     return () => window.removeEventListener("keydown", onKey);
   }, [escapeGuard, onClose, embedded]);
 
-  const filters: [Filter, string, number][] = ([["all", c.all, counts.all], ["outside", c.outside, counts.outside], ["errors", c.errors, counts.errors], ["partial", c.partial, counts.partial], ["frozen", c.frozenFilter, counts.frozen]] as [Filter, string, number][]).filter(([id, , count]) => id === "all" || id === filter || count > 0);
-  const absent = filter === "all" ? members.filter(member => !games.some(game => game.app_id === (member.app_id ?? member.id)) && !downloading.has(member.app_id ?? member.id) && matches(member.name, member.app_id ?? member.id)) : [];
+  // Games noted in the library with no files on this PC: they are not part of the inventory, so they have their own
+  // filter, where they can be ticked and taken out (Seba, 2026-12-10).
+  const noFiles = members.filter(member => !games.some(game => game.app_id === (member.app_id ?? member.id)) && !downloading.has(member.app_id ?? member.id) && matches(member.name, member.app_id ?? member.id));
+  const filters: [Filter, string, number][] = ([["all", c.all, counts.all], ["help", t("lmHelpTitle"), counts.help], ["outside", c.outside, counts.outside], ["errors", c.errors, counts.errors], ["partial", c.partial, counts.partial], ["frozen", c.frozenFilter, counts.frozen], ["nofolder", t("lmStatusNoFolder"), noFiles.length]] as [Filter, string, number][]).filter(([id, , count]) => id === "all" || id === filter || count > 0);
+  const absent = filter === "nofolder" ? noFiles : [];
   const absentKey = absent.map(member => member.app_id ?? member.id).join(",");
+  const fromSteam = new Set(steamMemberIds());
   const gridRowsAll: GridRow[] = useMemo(() => [
     ...rows.map(game => ({ key: String(game.app_id ?? game.folder), uid: `${game.app_id ?? ""}|${game.folder}`, name: game.name, status: statusOf(game, c, t), path: isSteamOwned(game) ? "" : game.folder, size: sizeOf(game), kind: kindOf(game), source: sourceOf(game), plays: game.plays ?? 0, idle: idleDays(game), game })),
-    ...absent.map(member => ({ key: `member-${member.app_id ?? member.id}`, uid: `member-${member.app_id ?? member.id}`, name: member.name, status: { rank: 11, label: t("lmStatusNoFolder"), tone: "muted" as const }, path: "", size: 0, kind: "dd" as const, source: "", plays: 0, idle: null, member })),
+    ...absent.map(member => ({ key: `member-${member.app_id ?? member.id}`, uid: `member-${member.app_id ?? member.id}`, name: member.name, status: { rank: 11, label: t("lmStatusNoFolder"), tone: "muted" as const }, path: "", size: 0, kind: (fromSteam.has(member.app_id ?? member.id) ? "steam" : "none") as Kind, source: "", plays: 0, idle: null, member })),
   ], [rows, absentKey, c, t]); // eslint-disable-line react-hooks/exhaustive-deps
   // The grid is a TanStack Table (Seba, 2026-11-17): it sorts, filters each column and counts each column's values;
   // the rows are still drawn here, with the app's look. Within one sort, by name.
@@ -627,6 +662,7 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     const apply = () => {
       const asked = takeManagerRequest();
       if (!asked) return;
+      if (asked.import) setImportOpen(true);
       if (asked.filter) setFilter(asked.filter);
       if (asked.sort) setSort(asked.sort);
       const search = asked.search;
@@ -643,14 +679,15 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   const openFilter = (key: SortKey, anchor: DOMRect) => setFilterOpen({ key, anchor });
   const headerProps = { sort, setSort, t, onFilter: openFilter };
   const columns = 8;
-  const pickedRow = picked == null ? undefined : gridRows.find(row => row.game?.app_id === picked);
+  const rowId = (row: GridRow) => row.game ? row.game.app_id : row.member ? row.member.app_id ?? row.member.id : null;
+  const pickedRow = picked == null ? undefined : gridRows.find(row => rowId(row) === picked);
   /**
    * La grilla se abre siempre con un juego elegido, así el panel de la izquierda muestra algo en vez de un hueco
    * (Seba, 2026-11-19). También vuelve a elegir si el que estaba se fue de la lista (un filtro, una desinstalación).
    */
   useEffect(() => {
     if (pickedRow) return;
-    const first = gridRows.find(row => row.game?.app_id != null)?.game?.app_id;
+    const first = gridRows.map(rowId).find(id => id != null);
     if (first != null) setPicked(first);
   }, [pickedRow, gridRows]);
   // One block per library: Game Access's own first, then each account's (apps/launcher/account_registry.py).
@@ -662,9 +699,152 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     groups.get(key)!.rows.push(row);
   }
   const blocks = [...groups.entries()].filter(([, group]) => group.rows.length);
-  const selectable = rows.filter(game => game.app_id != null).map(game => String(game.app_id));
+  const selectable = filter === "nofolder" ? absent.map(member => `member-${member.app_id ?? member.id}`) : rows.filter(game => game.app_id != null).map(game => String(game.app_id));
+  const tickedMembers = absent.filter(member => selection[`member-${member.app_id ?? member.id}`]);
+  const removeMembers = async () => {
+    const ok = await confirmNotice({ title: t("lmRemoveMembersTitle", { count: tickedMembers.length }), text: t("lmRemoveMembersText"), confirmLabel: t("lmRemoveMembers"), cancelLabel: c.cancel, kind: "danger" });
+    if (!ok) return;
+    for (const member of tickedMembers) libraryMembership.remove(member);
+    releaseKidGames(tickedMembers.map(member => member.app_id ?? member.id));
+    setSelection({});
+  };
   const allSelected = selectable.length > 0 && selectable.every(key => selection[key]);
   const rowProps = { c, locale, picked, onPick: setPicked, selection, setSelection, largest, verdict, verifying: verifying?.id ?? null, focusId: focusAppId ?? null };
+  const demo = () => libraryDemo() || uiDemo();
+  const said = (failure: unknown) => String(failure instanceof Error ? failure.message : failure);
+  const deleteFolder = async (game: LibraryGame, folder: string) => {
+    if (!await confirmNotice({ title: t("lmDelTitle"), text: t("lmDelText", { folder }), confirmLabel: t("lmDelConfirm"), cancelLabel: c.cancel, kind: "danger" })) return false;
+    try {
+      const outcome = demo() ? undefined : (await digitalProcessManager.libraryDeleteFolder(game.app_id as number, folder)).results?.[0];
+      if (outcome && !outcome.ok) throw new Error(outcome.error);
+      notify(t("lmDelDone"), { tone: "success" });
+      return true;
+    } catch (failure) {
+      notify(translate("toastActionFailed", { error: said(failure) }), { tone: "error" });
+      return false;
+    }
+  };
+  /** The game as the last scan left it: right now, or what is still wrong with it. */
+  const howItIs = (game: LibraryGame, why?: string): HelpOutcome => {
+    const now = libraryScanState().games.find(item => game.app_id != null ? item.app_id === game.app_id : item.folder === game.folder);
+    const kind = now ? helpKind(now) : null;
+    if (!now) return { ok: true, text: t("lmHelpRemoved", { name: game.name }) };
+    if (!kind) return { ok: true, text: t("lmHelpFixed", { name: game.name }) };
+    return { ok: false, text: [t("lmHelpStill", { name: now.name, problem: t(`lmHelpWhat_${kind}`) }), why].filter(Boolean).join(" ") };
+  };
+  /** "I fixed it": the folder is checked again (and marked ready when it is). */
+  const recheck = async (game: LibraryGame): Promise<HelpOutcome> => {
+    try {
+      let why: string | undefined;
+      if (game.app_id != null && !game.linked && ["noExe", "failed"].includes(helpKind(game) ?? "") && !demo()) {
+        const outcome = (await digitalProcessManager.libraryBatch("manual_fixed", [game.app_id])).results?.[0];
+        if (outcome && !outcome.ok) why = outcome.error;
+      }
+      await scanLibrary(true);
+      notifyLibraryChanged();
+      return howItIs(game, why);
+    } catch (failure) { return { ok: false, text: said(failure) }; }
+  };
+  /** The system's file picker, in the game's folder. Null when the player picked nothing. */
+  const pickExecutable = async (game: LibraryGame): Promise<string | null> => {
+    // The design preview has no system dialog.
+    if (demo()) return `${game.folder}\\Game.exe`;
+    try {
+      const { open } = await import("@tauri-apps/plugin-dialog");
+      const picked = await open({ multiple: false, directory: false, defaultPath: game.folder, title: t("downloadsManualSetupPick", { name: game.name }),
+        filters: [{ name: t("downloadsManualSetupFilter"), extensions: ["exe", "bat", "cmd"] }] });
+      return typeof picked === "string" ? picked : null;
+    } catch (failure) {
+      notify(translate("toastActionFailed", { error: said(failure) }), { tone: "error" });
+      return null;
+    }
+  };
+  /** A launcher call that changes the game, and how the game is after it. */
+  const changeThen = async (game: LibraryGame, call: () => Promise<{ results?: Array<{ ok: boolean; error?: string }> }>): Promise<HelpOutcome> => {
+    try {
+      const outcome = demo() ? undefined : (await call()).results?.[0];
+      if (outcome && !outcome.ok) return { ok: false, text: outcome.error ?? "" };
+      await scanLibrary(true);
+      notifyLibraryChanged();
+      // The preview's sample games never change: it goes on as if they had.
+      return demo() ? { ok: true, text: "" } : howItIs(game);
+    } catch (failure) { return { ok: false, text: said(failure) }; }
+  };
+  /** Opens the game, sees that it stays open and closes it; what failed is said in the player's words. */
+  const testGame = async (game: LibraryGame): Promise<HelpOutcome> => {
+    // The preview shows the failure, which is the screen with more on it.
+    if (demo()) return { ok: false, text: t("lmHelpTestClosed") };
+    try {
+      let result = await digitalProcessManager.verifyRun(asGame(game));
+      if (result.skipped === "running" && await confirmNotice({ title: c.verifyOpenTitle(game.name), text: c.verifyOpenText, confirmLabel: c.verifyOpenYes, cancelLabel: c.cancel })) {
+        result = await digitalProcessManager.verifyRun(asGame(game), true);
+      }
+      const check = result.check;
+      if (!check) return { ok: false, text: t("lmHelpTestSkipped") };
+      setVerdicts(current => ({ ...current, [game.app_id as number]: check }));
+      const passed = check.state === "checked";
+      const why = check.detail.startsWith("it closed by itself") || check.detail === "it did not stay open" ? t("lmHelpTestClosed")
+        : check.detail.startsWith("no game process appeared") ? t("lmHelpTestNothing") : check.detail;
+      if (!game.linked) await digitalProcessManager.libraryRepair("mark_test", game.app_id as number, game.name, { passed, error: passed ? undefined : why });
+      await scanLibrary();
+      notifyLibraryChanged();
+      return passed ? { ok: true, text: t("lmHelpTestOk", { name: game.name }) } : { ok: false, text: why };
+    } catch (failure) { return { ok: false, text: said(failure) }; }
+  };
+  const reinstall = async (game: LibraryGame, catalogGame: CatalogGame) => {
+    if (!await confirmNotice({ title: t("lmHelpReinstallTitle", { name: game.name }), text: t("lmHelpReinstallText"), confirmLabel: t("lmHelpReinstall"), cancelLabel: c.cancel, kind: "danger" })) return false;
+    if (!(await runBatch("uninstall", [game.app_id as number])).length) return false;
+    onInstall?.(catalogGame);
+    return true;
+  };
+  const removeAll = async (game: LibraryGame) => {
+    if (!await confirmNotice({ title: t("lmHelpRemoveAllTitle", { name: game.name }), text: t("lmHelpRemoveAllText"), confirmLabel: t("lmHelpRemoveAll"), cancelLabel: c.cancel, kind: "danger" })) return false;
+    const gone = await runBatch("uninstall", [game.app_id as number]);
+    releaseKidGames(gone);
+    return gone.length > 0;
+  };
+  const helpActions = (game: LibraryGame): HelpActions => {
+    const catalogGame = findCatalogGame(game);
+    return {
+      openFolder: path => void openGameFolder(asGame(game), path),
+      deleteFolder: folder => deleteFolder(game, folder),
+      chooseExecutable: () => pickExecutable(game),
+      setExecutable: file => changeThen(game, () => digitalProcessManager.librarySetExecutable(game.app_id as number, game.name, file)),
+      retry: async () => { await runBatch("adopt", [game.app_id as number]); return demo() ? { ok: true, text: "" } : howItIs(game, batchErrors.current[game.app_id as number]); },
+      reinstall: catalogGame && onInstall && game.app_id != null && !game.linked ? () => reinstall(game, catalogGame) : undefined,
+      removeAll: game.app_id != null && !game.linked ? () => removeAll(game) : undefined,
+      importGames: () => { rememberKnown(); setImportOpen(true); },
+      recheck: () => recheck(game),
+      test: () => testGame(game),
+      findProgram: async () => {
+        if (demo()) return { ok: false, text: t("lmHelpWhat_noExe") };
+        try {
+          await scanLibrary();
+          const now = libraryScanState().games.find(item => item.app_id === game.app_id);
+          // Still two folders (it had three): the player goes on deleting.
+          if (now && helpKind(now) === "duplicate") return howItIs(game);
+          const found = (await digitalProcessManager.libraryBatch("manual_fixed", [game.app_id as number])).results?.[0];
+          await scanLibrary();
+          notifyLibraryChanged();
+          return found?.ok ? { ok: true, text: "" } : { ok: false, text: found?.error ?? t("lmHelpWhat_noExe") };
+        } catch (failure) { return { ok: false, text: said(failure) }; }
+      },
+      sources: async () => {
+        if (demo()) return ["setup_game.exe"];
+        if (game.app_id == null || game.linked) return [];
+        try { return (await digitalProcessManager.libraryRepair("unpack_sources", game.app_id, game.name)).results?.[0]?.files ?? []; }
+        catch { return []; }
+      },
+      unpackAgain: () => changeThen(game, () => digitalProcessManager.libraryRepair("unpack_again", game.app_id as number, game.name)),
+    };
+  };
+  // The game whose steps are open, as the latest scan has it (it keeps its last state once it is right or gone).
+  const helped = helping ? games.find(game => helping.app_id != null ? game.app_id === helping.app_id : game.folder === helping.folder) ?? helping : null;
+  // (Something that failed without being one of the known problems gets the steps of a failed install.)
+  const openedFor = helping ? helpKind(helping) : null;
+  // (With the spare folder gone and no known problem left, what is missing is the program.)
+  const helpedKind = helped ? helpKind(helped) ?? (openedFor === "duplicate" ? "noExe" : openedFor ?? "failed") : null;
+  const pickedHelp = pickedRow?.game ? helpKind(pickedRow.game) : null;
   // The picked game's own actions, drawn in the detail: the grid only keeps what is done to groups of games.
   const pickedActions = pickedRow?.game ? gameActions(pickedRow.game, { c, busy, catalogGame: findCatalogGame(pickedRow.game), verifying: verifying?.id ?? null,
     onInstall, onPlay, askPlan, setPending, retry: (id: number) => void runBatch("adopt", [id]),
@@ -705,11 +885,18 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
             <Button size="sm" variant="destructive" disabled={busy} onClick={() => setPending({ kind: "uninstall", ids: selectedIds })}><Trash2 />{c.uninstall}</Button>
             <Button size="icon" variant="ghost" aria-label={c.clear} onClick={() => setSelection({})}><X /></Button>
           </div> : null}
+          {tickedMembers.length ? <div className="lm-selection">
+            <b>{c.selected(tickedMembers.length)}</b>
+            <Button size="sm" variant="destructive" disabled={busy} onClick={() => void removeMembers()}><Trash2 />{t("lmRemoveMembers")}</Button>
+            <Button size="icon" variant="ghost" aria-label={c.clear} onClick={() => setSelection({})}><X /></Button>
+          </div> : null}
           {message ? <p role="status" className="lm-message">{message}</p> : null}
           {error ? <p role="alert" className="lm-message is-error">{error}</p> : null}
           {/* The detail of the game picked at the left, the list of games at the right (§4.49). */}
           <div className="lm-split">
-          <GameDetail game={pickedRow?.game} member={pickedRow?.member} catalogGame={pickedRow?.game ? findCatalogGame(pickedRow.game) : undefined} c={c} picked={selectedIds.length} actions={pickedActions} />
+          <GameDetail game={pickedRow?.game} member={pickedRow?.member} catalogGame={pickedRow?.game ? findCatalogGame(pickedRow.game) : undefined} c={c} picked={selectedIds.length}
+            actions={pickedHelp ? pickedActions.filter(action => !(action.tone === "danger" && action.disabled && !busy)) : pickedActions}
+            help={pickedRow?.game && pickedHelp ? <HelpNotice kind={pickedHelp} busy={busy} onOpen={() => setHelping(pickedRow.game ?? null)} /> : undefined} />
           <div ref={scrollRef} className="lm-grid-wrap">
             {gridRowsAll.length ? <table className="lm-grid">
               <thead><tr>
@@ -727,7 +914,7 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
                 {blocks.length > 1 ? <tr className="lm-group-row"><th colSpan={columns} scope="rowgroup">
                   <button type="button" className="lm-group-toggle" aria-expanded={!shut} aria-label={t("lmGroupFold")} title={t("lmGroupFold")} onClick={() => fold(key)}><ChevronDown size={16} aria-hidden="true" /></button>
                   <span className="lm-group-title">{group.title}</span><span className="lm-group-count">{group.rows.length}</span><span className="lm-group-hint">{group.hint}</span></th></tr> : null}
-                {shut ? null : group.rows.map(row => row.game ? <ManagerRow key={row.uid} row={row} game={row.game} {...rowProps} /> : row.member ? <AbsentRow key={row.uid} row={row} game={row.member} c={c} picked={picked} onPick={setPicked} /> : null)}
+                {shut ? null : group.rows.map(row => row.game ? <ManagerRow key={row.uid} row={row} game={row.game} {...rowProps} /> : row.member ? <AbsentRow key={row.uid} row={row} game={row.member} {...rowProps} /> : null)}
               </tbody>; })}
             </table> : <p className="lm-empty">{games.length || members.length ? c.empty : scanning ? c.scanning : c.noGames}</p>}
             <ThirdPartyApps c={c} />
@@ -740,8 +927,10 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
         anchor={filterOpen.anchor} unit={filterOpen.key === "size" ? sizeUnit : undefined} onClose={() => setFilterOpen(null)} /> : null}
       {linkOpen ? <ManualLinkDialog onClose={() => setLinkOpen(false)} /> : null}
       {renaming ? <RenameGameDialog game={asGame(renaming)} current={renaming.label ?? ""} onClose={() => setRenaming(null)} /> : null}
+      {helped && helpedKind ? <HelpWizard game={helped} kind={helpedKind} reason={helped.app_id != null ? batchErrors.current[helped.app_id] : undefined} actions={helpActions(helped)} onClose={() => setHelping(null)} /> : null}
       {importOpen ? <ImportWizard catalog={catalog} c={c} onClose={imported => { setImportOpen(false); if (imported) { notifyLibraryChanged(); void suggestVerify(); } }} /> : null}
-      {moving ? <MoveWizard plans={moving.plans} c={c} run={() => runBatch("adopt", moving.ids)} onClose={() => setMoving(null)} /> : null}
+      {moving ? <MoveWizard plans={moving.plans} c={c} run={() => runBatch("adopt", moving.ids)} errorOf={id => batchErrors.current[id] ?? moving.plans.find(plan => plan.app_id === id)?.error}
+        onHelp={id => games.some(item => item.app_id === id) ? () => seeProblem(id) : undefined} onClose={() => setMoving(null)} /> : null}
     </TooltipProvider>
   );
 }
