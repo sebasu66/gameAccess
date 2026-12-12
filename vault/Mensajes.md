@@ -23,7 +23,7 @@ tipo: mensajes
 | Claude | M013 | 2026-11-21 |
 | Gemini | M006 | 2026-10-16 |
 | Seba | M001 | 2026-10-16 |
-| Codex | M012 | 2026-11-19 |
+| Codex | M013 | 2026-12-12 |
 
 ## Mensajes
 

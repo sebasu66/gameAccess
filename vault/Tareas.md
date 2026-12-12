@@ -394,3 +394,16 @@ Reglas de Seba para estas tareas: (1) el alcance es **el marco** —navegación 
 - [ ] **EN11 · Catálogo: enchufar los submodos de IA (Seba, 2026-11-17; siguiente tarea)**: en Catálogo › modo catálogo, **Búsqueda smart**, **Sugerencias de IA** y **Perfil de gustos** parecen no llevar a ninguna página ni mostrar contenido. Revisar a qué vista apunta cada uno en el Escena y conectarlos a lo que ya existe (`aiSuggestions.ts`, `aiProfile.ts`, la búsqueda), con su estado vacío cuando no hay IA conectada.
 
 Más adelante (no ahora): plantillas propias por colección en Librería › Jugar; cuando una colección tenga plantilla activa, la imagen del modo se oculta o se achica para que no choquen los estilos.
+
+## 2026-12-12 — Auditoría visual y secuencia de entrada
+
+- [x] Corregir la distribución del Perfil de gustos y el recorte o deformación del radar de afinidad. Verificados en la demo 1600 × 900 y 1024 × 576.
+- [ ] Continuar el [[Inventario visual 2026-12-12]]: legibilidad y recortes en Inventario y Descargas, Carreras y Apariencia. Reproducir la vibración informada en la app instalada y comprobar el cambio que separa la caja de medición de las cartas de su animación.
+- [x] Dibujar el marco inferior de la ficha y los diales de Rocola una vez durante la sesión y coordinar su final con los datos o fondos dependientes. Verificado en demo.
+- [ ] Recorrer las demás pantallas con dibujos SVG propios y comprobar en cuáles corresponde aplicar la misma regla de sesión.
+- [ ] Validar en la app instalada la ficha con requisitos en Descripción y la pestaña condicional Co-Optimus, con juegos y datos variados.
+- [x] **Tienda › banner:** resolver logos recientes con las rutas con hash de los metadatos PICS cuando falla la ruta fija. Las imágenes de los dos AppID reportados responden 200 desde el CDN de Steam.
+- [ ] **Tienda › banner:** verificar el reemplazo de título por logo y su presentación en la app instalada con juegos recientes. Ver [[Inventario visual 2026-12-12]].
+- [x] **Caché de la sesión:** conservar carátulas vistas en Grilla y Mazos, arte propio, fondos cargados de Rocola, imágenes precargadas de interfaz y sonidos de navegación.
+- [ ] **Imágenes y animaciones:** medir descargas, decodificación y memoria en la app instalada al navegar con una biblioteca real. Ver [[Inventario visual 2026-12-12]].
+- [ ] **Sincronización y diagnóstico:** verificar interrupciones, cambios rápidos y casos restantes en la app instalada. Las trazas de la ficha y de la Rocola ya registran el final efectivo de sus animaciones de entrada.
