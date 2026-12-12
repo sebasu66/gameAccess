@@ -1,0 +1,8 @@
+/*
+ * El contenedor de las vistas de «Jugar» (Seba, 2026-12-10): lo que se muestra llega justo hasta la línea del encabezado
+ * y hasta la del pie, igual en todas. Está acá una sola vez: una vista de pantalla completa nueva solo pone la clase
+ * `ga-full-view` en su raíz.
+ */
+html[data-ga-nav-mode="play"] .library-room-catalog > .ga-grid-toolbar { margin-bottom: 0; }
+html.ga-navigation-shell[data-ga-nav-mode="play"] body .app-shell > main > .library-room:not(.surface-display):not(.surface-tablet) { padding-bottom: 0 !important; }
+.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-full-view) { padding-block: 0 !important; overflow: hidden !important; }

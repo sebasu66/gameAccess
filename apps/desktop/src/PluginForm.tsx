@@ -1,3 +1,4 @@
+import { GaSearchField } from "./components/ga/SearchField";
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, FileJson, FolderTree, Plus, Search, X } from "lucide-react";
 import { GaButton } from "./components/ga/Buttons";
@@ -112,7 +113,7 @@ function SearchSection({ plugin, section }: { plugin: PluginStatus; section: Plu
   return <fieldset className="ga-group ga-settings-group">
     <legend className="ga-label">{section.title}</legend>
     <form className="ga-plugin-row" role="search" onSubmit={event => { event.preventDefault(); void search(); }}>
-      <input aria-label={section.title} placeholder={section.placeholder} value={query} disabled={busy} onChange={event => setQuery(event.target.value)} />
+      <GaSearchField compact value={query} onChange={setQuery} hint={section.placeholder ?? section.title} aria-label={section.title} disabled={busy} />
       <GaButton type="submit" variant="primary" icon={<Search size={16} />} disabled={busy || !query.trim()}>{section.button}</GaButton>
     </form>
     {results ? results.length ? <>

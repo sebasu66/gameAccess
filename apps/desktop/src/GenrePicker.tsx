@@ -1,5 +1,6 @@
+import { GaSearchField } from "./components/ga/SearchField";
 import { useMemo, useState } from "react";
-import { CircleMinus, CirclePlus, Search } from "lucide-react";
+import { CircleMinus, CirclePlus } from "lucide-react";
 import { genreIcon } from "./genreIcons";
 import { genreLabel } from "./libraryGenres";
 import { normalizeSearchText } from "./libraryText";
@@ -30,11 +31,7 @@ export default function GenrePicker({ genres, stateOf, onSet, onClear }: {
   return (
     <div className="ga-sx-genres">
       <div className="ga-sx-genre-head">
-      <label className="ga-sx-search">
-        <Search size={15} aria-hidden="true" />
-        <input type="search" value={text} placeholder={t("uiBuscarGenero")} aria-label={t("uiBuscarGenero")} autoFocus
-          onChange={event => setText(event.target.value)} />
-      </label>
+      <GaSearchField compact className="ga-sx-search" value={text} onChange={setText} hint={t("uiBuscarGenero")} autoFocus />
       <ClearButton onClick={onClear} disabled={!genres.some(genre => stateOf(genre) !== "off")} />
       </div>
       <ul className="ga-sx-genre-list" aria-label={t("uiGeneros")}>

@@ -1556,18 +1556,22 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
             let p_idx = sql_params.len() + 1;
             // Only a game with no score at all is spared: a known score under the bar is out, even with few
             // reviews or a recent release (Seba, 2026-11-02: "rating >= 8" showed a game at 33 % with 6 reviews).
-            if include_unrated {
-                where_clauses.push(format!(
-                    "(m.steam_review_score >= ?{0} OR m.steam_review_score IS NULL)",
-                    p_idx
-                ));
+            let bar = if include_unrated {
+                format!("m.steam_review_score >= ?{0} OR m.steam_review_score IS NULL", p_idx)
             } else {
-                where_clauses.push(format!(
-                    "(m.steam_review_score IS NOT NULL AND m.steam_review_score >= ?{0})",
-                    p_idx
-                ));
-            }
+                format!("(m.steam_review_score IS NOT NULL AND m.steam_review_score >= ?{0})", p_idx)
+            };
             sql_params.push(SqlValue::Real(effective_min_score));
+            // A game searched by its whole name is not hidden by the bar that comes set (DEFAULT_MIN_REVIEW_SCORE of
+            // librarySearch.ts): that reads as "it is not there" (s&box, at 49 %). A bar the player chose still holds.
+            let title = params.query.as_deref().map(str::trim).filter(|q| !q.is_empty() && effective_min_score == 60.0);
+            if let Some(title) = title {
+                let q_idx = sql_params.len() + 1;
+                sql_params.push(SqlValue::Text(title.to_string()));
+                where_clauses.push(format!("({} OR g.name = ?{} COLLATE NOCASE)", bar, q_idx));
+            } else {
+                where_clauses.push(format!("({})", bar));
+            }
         }
     }
 

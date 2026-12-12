@@ -200,6 +200,9 @@ html.ga-navigation-shell body:not(.ga-pixel-field-on) { background: var(--ga-nav
 .ga-nav-status-item[data-state="on"] svg, .ga-nav-status-sync svg { color: var(--ga-nav-ok); }
 .ga-nav-status-item[data-state="bad"] svg { color: var(--ga-nav-bad); }
 .ga-nav-status-item:hover, .ga-nav-status-item:focus-visible { color: var(--ga-nav-shell-ink); background: var(--ga-nav-status-hover); outline: var(--ga-nav-line-w) solid var(--ga-mode-acc); }
+/* El parlantito: encendido con el color del modo (siempre), con la tinta de la barra (espaciado) y apagado (silencio). */
+.ga-nav-sound[data-sound="always"] svg { color: var(--ga-mode-acc); }
+.ga-nav-sound[data-sound="silent"] :is(svg, b) { opacity: var(--ga-nav-disabled-opacity); }
 .ga-nav-status-item:disabled { opacity: var(--ga-nav-disabled-opacity); cursor: default; }
 /* La chapa del plan (Seba, 2026-11-27): se nota —tiene su recuadro— pero es de la barra, no un cartel pegado.
    Con PLUS se enciende con el color de acento; con BASE queda en la tinta de la barra, delineada. */
@@ -273,15 +276,6 @@ html.ga-navigation-shell[data-ga-nav-head="games"], html.ga-navigation-shell[dat
 /* Search, filters and sort in one row when they fit; on a narrow content the controls go to the next row. */
 html.ga-navigation-shell .ga-grid-toolbar { flex-wrap: wrap; row-gap: var(--ga-nav-pill-gap); }
 .ga-nav-grid-search { flex: 1 1 var(--ga-nav-head-search-w); min-width: var(--ga-nav-grid-search-min); max-width: var(--ga-nav-head-search-w); }
-.ga-nav-head-field, .ga-nav-grid-search .global-search-box { width: 100% !important; max-width: none; margin: 0; display: flex; align-items: center; gap: var(--ga-nav-section-gap); height: var(--ga-nav-head-field-h); padding: 0 var(--ga-nav-section-gap); box-sizing: border-box;
-  border: var(--ga-nav-line-w) solid var(--ga-nav-tab-line); border-left: var(--ga-nav-section-bar) solid var(--ga-mode-acc); border-radius: var(--ga-nav-button-radius); background: var(--ga-nav-section-fill); backdrop-filter: blur(var(--ga-nav-glass-blur));
-  color: var(--ga-nav-shell-ink); transition: border-color var(--ga-nav-hover-time), box-shadow var(--ga-nav-hover-time); }
-.ga-nav-head-field:focus-within, .ga-nav-grid-search .global-search-box:focus-within { border-color: var(--ga-mode-acc); box-shadow: 0 0 calc(var(--ga-nav-glow-r) * var(--ga-nav-glow)) color-mix(in srgb, var(--ga-mode-acc) 45%, transparent); }
-.ga-nav-head-field svg, .ga-nav-grid-search .global-search-box svg { flex: none; width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); color: var(--ga-mode-acc); }
-.ga-nav-head-field input, .ga-nav-grid-search .global-search-box input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: inherit; font: 600 var(--ga-nav-head-text)/1 var(--ga-text-family); outline: none; }
-.ga-nav-head-field input::placeholder, .ga-nav-grid-search .global-search-box input::placeholder { color: var(--ga-nav-shell-muted); }
-.ga-nav-head-field button, .ga-nav-grid-search .global-search-box button { flex: none; display: grid; place-items: center; width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); padding: 0; border: 0; background: none; color: var(--ga-nav-shell-muted); cursor: pointer; }
-.ga-nav-head-field button:hover, .ga-nav-grid-search .global-search-box button:hover { color: var(--ga-nav-shell-ink); }
 .ga-nav-grid-search .global-search { width: 100%; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
 .ga-nav-head-note { position: absolute; top: 100%; left: 0; margin: var(--ga-nav-hero-gap) 0 0; color: var(--ga-nav-shell-muted); font: 500 var(--ga-nav-section-desc-size)/var(--ga-t2-leading) var(--ga-text-family); }
 .ga-nav-head-summary { display: flex; gap: var(--ga-nav-head-fact-gap); margin: 0; }

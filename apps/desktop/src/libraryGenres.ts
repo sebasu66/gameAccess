@@ -157,6 +157,18 @@ export function primaryGenre(game: { genres?: readonly string[] | null; tag_sour
   return candidates.find(id => !WEAK_DECK.has(id)) ?? candidates[0] ?? null;
 }
 
+/** A game's genres from the list the player chooses from, the one that applies most first: its main one, then the
+ *  rest as the store's community tags weigh them. */
+export function rankedGenres(game: { genres?: readonly string[] | null; tag_sources?: Record<string, string[]> | null }): string[] {
+  const listed = (raw: string) => { const concept = knownConcept(raw); return concept && !concept.software && !NOT_A_DECK.has(concept.id) ? concept.id : null; };
+  const tags = (game.tag_sources?.["steam-store"] ?? []).map(listed);
+  const weight = (id: string) => { const at = tags.indexOf(id); return at < 0 ? tags.length : at; };
+  const primary = primaryGenre(game);
+  const rest = [...new Set((game.genres ?? []).map(listed))].filter((id): id is string => id !== null && id !== primary)
+    .sort((left, right) => weight(left) - weight(right));
+  return primary ? [primary, ...rest] : rest;
+}
+
 /** The genres a game's deck can be chosen from (the game's card), in the app's alphabetical order. */
 export function deckGenres(): string[] {
   return CONCEPTS.filter(concept => !concept.software && !NOT_A_DECK.has(concept.id)).map(concept => concept.id)

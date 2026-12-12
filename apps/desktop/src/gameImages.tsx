@@ -11,6 +11,7 @@ import { gameCardKey, useGameCards, type ArtFrame, type ArtSlot } from "./gameCa
 import { hasTauriRuntime } from "./native";
 import { galleryUrl, isGalleryRef } from "./collections/gallery";
 import { readAsset } from "./collections/designStore";
+import { retainSessionImage } from "./sessionImages";
 
 const read = new Map<string, Promise<string>>();
 export function readOwnPicture(source: string): Promise<string> {
@@ -78,5 +79,5 @@ function OwnPicture({ source, frame, className, lazy, fallback }: Props & { sour
   const [broken, setBroken] = useState(false);
   if (!picture || broken) return <>{fallback}</>;
   return <img className={className} src={picture} alt="" draggable={false} loading={lazy ? "lazy" : undefined}
-    style={frameStyle(frame)} onError={() => setBroken(true)} />;
+    style={frameStyle(frame)} onLoad={event => retainSessionImage(picture, event.currentTarget)} onError={() => setBroken(true)} />;
 }

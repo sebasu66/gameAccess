@@ -4,7 +4,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTit
 import { GaButton } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
 import { digitalProcessManager } from "./catalog/DigitalProcessManager";
-import { useOpeningSettled } from "./centralDialog/openingSettled";
+import { useStartupSettled } from "./centralDialog/startupSettled";
 import { centralDialog } from "./centralDialog/centralDialog";
 import { showNotice } from "./notice/notice";
 import { uiDemo } from "./devDemo/uiDemo";
@@ -35,12 +35,12 @@ export async function checkAntivirus(): Promise<Open | null> {
 }
 
 /**
- * Asks once, after the opening, whether the antivirus may leave the direct-download folders alone (also after the
+ * Asks once, after the opening and the start's foreground work (startupSettled.ts), whether the antivirus may leave the direct-download folders alone (also after the
  * games folder changes, `requestAntivirusCheck`, and by hand from Settings, `openAntivirusDialog`). "No, thanks" or
  * closing it is kept for those folders. Not shown in a child's account (kid mode has its own screen).
  */
 export default function AntivirusGate() {
-  const settled = useOpeningSettled();
+  const settled = useStartupSettled();
   const [open, setOpen] = useState<Open | null>(null);
   const checking = useRef(false);
   const check = useCallback(async (manual: boolean) => {

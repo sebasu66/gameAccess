@@ -290,7 +290,11 @@ function dropReason(game: CatalogGame, terms: string[], filters: LibrarySearchFi
     const searchable = searchableText(game);
     if (!terms.every((term) => searchable.includes(term))) return "filter";
   }
-  if (hasQualityFilters(filters) && !gamePassesQualityFilters(game, filters, now)) {
+  // A game searched by its whole name is not hidden by the score bar that comes set (as in the catalog's query,
+  // catalog_cache.rs). A bar the player chose still holds.
+  const byTitle = filters.minReviewScore === DEFAULT_MIN_REVIEW_SCORE && terms.length > 0 && normalizeSearchText(game.name) === terms.join(" ");
+  const bars = byTitle ? { ...filters, minReviewScore: undefined } : filters;
+  if (hasQualityFilters(bars) && !gamePassesQualityFilters(game, bars, now)) {
     return filters.hideAdult && gameIsAdult(game, filters.adultIncludesNudity) ? "adult" : "quality";
   }
   if (classifyFilterMatch(game, filters) === "excluded") return "filter";

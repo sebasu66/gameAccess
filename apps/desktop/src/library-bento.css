@@ -17,6 +17,7 @@
 .ga-bento-divider button:focus-visible { box-shadow: 0 0 0 2px #cc8333; }
 
 .ga-bento-slot { position: relative; min-width: 0; min-height: 0; }
+.ga-bento-reveal { position: absolute; inset: 0; }
 /* A card that moves (hover, focus, coming back from the detail) is lifted above its neighbours so they never cut it. */
 .ga-bento-slot:is(:hover, :focus-within), .ga-bento-slot:has([data-revealing]),
 .library-room-card-shell:is(:hover, :focus-within), .library-room-card-shell:has([data-revealing]) { z-index: 5; }

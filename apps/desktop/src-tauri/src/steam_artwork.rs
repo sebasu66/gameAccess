@@ -76,8 +76,33 @@ fn fetch_portrait(app_id: u32, size: ArtSize) -> Result<Option<String>, String> 
     Ok(portrait_url(&payload, app_id, size))
 }
 
+/// The store's cover response omits logos. Read the public app's library logo filename from its PICS metadata
+/// and keep the image request on the Steam CDN.
+fn library_logo_url(response: &serde_json::Value, app_id: u32) -> Option<String> {
+    let id = app_id.to_string();
+    let images = response.get("data")?.get(id.as_str())?.get("common")?
+        .get("library_assets_full")?.get("library_logo")?.get("image")?.as_object()?;
+    let url = |value: &serde_json::Value| {
+        let (hash, filename) = value.as_str()?.split_once('/')?;
+        if hash.len() != 40 || !hash.bytes().all(|byte| byte.is_ascii_hexdigit())
+            || !filename.starts_with("logo") || !filename.ends_with(".png")
+            || !filename.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.'))
+        {
+            return None;
+        }
+        Some(format!("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/{hash}/{filename}"))
+    };
+    images.get("english").into_iter().chain(images.values()).find_map(url)
+}
+
 #[tauri::command]
 pub async fn steam_library_cover(app_id: u32, size: Option<String>) -> Result<Option<String>, String> {
+    if size.as_deref() == Some("logo") {
+        return tauri::async_runtime::spawn_blocking(move || {
+            let response = fetch_json(&format!("https://api.steamcmd.net/v1/info/{app_id}"))?;
+            library_logo_url(&response, app_id)
+        }).await.map_err(|error| error.to_string());
+    }
     let size = match size.as_deref() {
         Some("1x") => ArtSize::Small,
         Some("wide") => ArtSize::Wide,
@@ -205,6 +230,16 @@ mod tests {
         let response = serde_json::json!({"response":{"store_items":[{"appid":42,"assets":{"asset_url_format":"steam/apps/42/${FILENAME}?t=1","library_capsule_2x":"abc/library_capsule_2x.jpg","header":"wide.jpg"}}]}});
         assert_eq!(portrait_url(&response,42,ArtSize::Large).unwrap(),"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42/abc/library_capsule_2x.jpg?t=1");
         assert!(portrait_url(&response, 43, ArtSize::Large).is_none());
+    }
+    #[test]
+    fn finds_the_hashed_logo_for_the_requested_game() {
+        let response = serde_json::json!({"data":{"5279840":{"common":{"library_assets_full":{
+            "library_logo":{"image":{"english":"7feaa36dae06a9f927c91b9ccc7c35a2b1f6efe4/logo.png"}}
+        }}}}});
+        assert_eq!(library_logo_url(&response, 5279840).as_deref(), Some(
+            "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5279840/7feaa36dae06a9f927c91b9ccc7c35a2b1f6efe4/logo.png"
+        ));
+        assert!(library_logo_url(&response, 4150720).is_none());
     }
     #[test]
     fn does_not_substitute_landscape_assets() {

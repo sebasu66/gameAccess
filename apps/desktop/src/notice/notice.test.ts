@@ -34,6 +34,7 @@ describe("single notice", () => {
     expect(notice.actions.map(action => action.label)).toEqual(["Cancelar", "Desinstalar"]);
     notice.actions[1].run();
     await expect(answer).resolves.toBe(true);
+    expect(getNotice()).toBeNull();
   });
 
   it("treats a replaced or cancelled confirmation as no", async () => {

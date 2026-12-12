@@ -46,11 +46,12 @@ async function runWithSlot<T>(task: () => Promise<T>, signal?: AbortSignal): Pro
   }
 }
 
-/** A portrait size, or "wide" for the hashed header (asked only when every unhashed wide path failed). */
-export type ArtworkSize = CoverTier | "wide";
+/** A portrait size, the hashed header or the hashed library logo. */
+export type ArtworkSize = CoverTier | "wide" | "logo";
 
 // The 2x key keeps the original format so covers cached before size tiers existed stay valid.
-const cacheKey = (appId: number, tier: ArtworkSize) => tier === "2x" ? `gameaccess:portrait:${appId}` : tier === "wide" ? `gameaccess:wide:${appId}` : `gameaccess:portrait1x:${appId}`;
+const CACHE_KIND: Record<ArtworkSize, string> = { "1x": "portrait1x", "2x": "portrait", wide: "wide", logo: "logo" };
+const cacheKey = (appId: number, tier: ArtworkSize) => `gameaccess:${CACHE_KIND[tier]}:${appId}`;
 const slot = (appId: number, tier: ArtworkSize) => `${tier}:${appId}`;
 
 /** Drops a cached path that stopped loading (Steam moved the art to a new hash), so the next card asks again. */

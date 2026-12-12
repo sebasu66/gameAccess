@@ -126,7 +126,7 @@ export default function CollectionDome({ games, art: artKind }: {
     }
   };
 
-  return <div className="ga-dome">
+  return <div className="ga-dome ga-full-view">
     <div ref={stage} className="ga-dome-stage" tabIndex={0} role="region" aria-label={t("domeLabel", { n: games.length })} onKeyDown={keys}>
       <div className="ga-dome-scene" style={{ perspective: layout.perspective }}>
         {Array.from({ length: count }, (_, i) => {

@@ -417,6 +417,7 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - No entran los chicos con la imagen del juego de fondo, la tarjeta de propiedades ni las pantallas completas.
 - La máscara es un degradado radial (`--ga-smoke-mask`) en vez de un PNG: mismo resultado, sin archivo, y cada sabor la puede cambiar. Vidrio y oscuro: `--ga-smoke-glass`, `--ga-smoke-bg`. Recorrido mínimo: `--ga-smoke-travel`.
 - `GaSmoke`: Esc o un clic en el humo cierra; el foco va a lo marcado con `data-autofocus` y vuelve a donde estaba.
+- **Todo diálogo sobre el humo es modal (2026-12-10).** `components/ga/modalGuard.ts`, movido por `smokeStage`: mientras haya uno, lo de atrás queda `inert` (sin clic, foco ni Tab), el foco vuelve al diálogo al regresar a la ventana, y una tecla apretada con el foco afuera no llega a la página (Esc va al diálogo). Siguen andando los botones de la ventana, los avisos y el teclado del mando. Un overlay nuevo no hace nada: alcanza con que su caja esté en `SMOKE_SURFACES`.
 - **Un solo estándar para mostrar algo con humo (2026-12-02).** `GaSmoke` (declarativo) o `showSmoke({ label, content })` (desde código) en `components/ga/GaSmoke.tsx`; las familias que ya existen siguen entrando por `SMOKE_SURFACES`. Garantías, todas en `smokeStage.ts`:
   - **Capas por pila, no por z-index propio:** el diálogo n-ésimo abierto recibe `--ga-smoke-layer + 2n` (en el ancestro `fixed` más externo) y el humo va justo entre el de arriba y el de abajo; el contenido siempre queda sobre el humo y el más nuevo siempre arriba, venga de la familia que venga. Las familias solo declaran `z-index: var(--ga-smoke-layer)` (sin números sueltos); los avisos (`--ga-toast-layer`) quedan por encima de todos.
   - **Apila:** el nuevo empuja al viejo (se desplaza y se atenúa, queda `inert`) y vuelve cuando el nuevo se cierra.
@@ -562,12 +563,16 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - **Un clic en el control que lo lleva va a la suscripción**, igual que el menú principal de navegación: `openPlusScreen()` (el mismo `OPEN_PREMIUM_EVENT` del botón PLUS del marco). El control bloqueado **no abre su contenido**.
 - Ya lo saben hacer las dos plantillas generales: una pestaña (`GaTab` con `locked`) y una sección del acordeón (`GaAccordionItem` con `locked`) muestran el candado en lugar de su marca y llevan a la suscripción. Ejemplo: **Personalización** en el detalle del Manager y en el diálogo de opciones del juego.
 
+### 4.48b Librería: Inventario, Descargas y Espacio son una sola pantalla (Seba, 2026-12-09)
+- Las tres usan el tema de Espacio (grafito, plata, botones cortados como placas, columnas en monoespaciada) con los negros de la columna de propiedades (`--ga-insp-*`). Se define una sola vez en `templates/flavor-terminal.css`, para las tres secciones de la navegación: un color o un botón distinto en una de ellas es un error.
+
 ### 4.49 Manager › Juegos como lista con detalle (Seba, 2026-11-19)
 - **Dos columnas** (`lm-split`, `library-manager/list-detail.css`): el detalle del juego a la izquierda, ancho `--ga-lm-detail-w` (un cuarto del espacio, entre 320 y 440 px), y la lista a la derecha con el ancho que sobra; la pantalla ya no está limitada a 1100 px. Bajo 900 px de contenido, el detalle pasa arriba de la lista. El detalle queda fijo (`sticky`) mientras la lista se desplaza.
 - **La tapa se muestra entera sola** (Seba, 2026-11-19): como está recortada, hace un **paneo lento** de arriba abajo y vuelve (`--ga-lm-cover-pan-time`, 22 s, `object-position` animada). Con el cursor encima el paneo se detiene, la imagen se acerca apenas (`--ga-lm-cover-lift`) y una **luz inclinada la cruza una vez** (`--ga-lm-cover-sheen`). Todo por código, sin recortes ni imágenes extra; con la pestaña oculta el navegador no anima nada. Un velo abajo (`--ga-lm-cover-veil`) separa la tapa del nombre.
 - **El detalle** (`GameDetail.tsx`): la portada **a todo el ancho del detalle**, pegada a sus bordes y recortada hasta `--ga-lm-cover-max-h` (como un héroe, no como una estampilla), el nombre debajo, qué le falta si tiene problemas, y después sus propiedades como **secciones que se abren de a una** (§4.50): **Idioma** y **Ejecución** (BASE), **Personalización** (PLUS, con el candado §4.48) y el **registro** del juego. Son los mismos campos del diálogo de opciones (`DigitalGameOptions` con `layout="panel"`), no una copia.
 - **No repite nada de la grilla** (Seba, 2026-11-19): ni estado, ni tamaño, ni partidas, ni días sin jugar, ni carpeta. La grilla es para mirar y comparar; el detalle es para **editar las propiedades del juego, ver su imagen y leer su historial**. Por eso tampoco están ya en el menú de la fila «Opciones» ni «Ficha del juego»: se editan acá, a la vista, en vez de abrir un overlay.
 - **El Manager es una pestaña de Librería**, al mismo nivel que Cuentas y Espacio (`DownloadCatalogPanel`): se dibuja `embedded`, sin cabecera ni botón de volver propios. La vista previa `?libraryDemo=1` también lo dibuja así.
+- **La columna es un editor de propiedades** (Seba, 2026-12-09): mismo aspecto que la ventana de propiedades (`ga-prop-sheet`), grupos plegables (`GaPropGroup`; Personalización e Historial empiezan cerrados), una fila por propiedad (`GaPropRow`, `GaPropSelect`, `GaPropToggle`) y botones chicos del ancho de su texto (`GaPropButton` dentro de `GaPropButtons`), nunca de lado a lado.
 - Muestra **la última fila elegida**. Con varias filas marcadas, una línea arriba dice cuántas y abajo sigue la última, así siempre se lee un juego. Esa fila va marcada en la lista (`is-picked`: fondo cálido y un filo naranja a la izquierda).
 - **Reemplaza la fila que se desplegaba** (§4.20b): el registro vive en el detalle y la grilla es solo una lista. Tampoco muestra la portada de cada juego: la imagen está en el detalle.
 - **El criterio entre la grilla y el detalle** (Seba, 2026-11-19): lo que es **de un solo juego** —jugar, reanudar, corregirlo, verificar que corre, abrir su carpeta, cambiarle el nombre, desinstalarlo, moverlo a la carpeta de juegos, quitarlo de la biblioteca— se maneja **desde el detalle**, donde ese juego ya está abierto; lo que es **de grupos de juegos** —importar, corregir todo, verificar los instalados, y lo que se hace con las filas marcadas— se queda en la grilla, en su barra y en la franja de selección. Por eso la fila ya **no tiene menú ⋯ ni menú contextual**: sus acciones son botones bajo el nombre del juego en el detalle (`lm-detail-acts`), a la vista en vez de dentro de un overlay.
@@ -583,7 +588,7 @@ Los diálogos grandes del centro no son cajas: vidrio esmerilado sobre toda la v
 - **Siempre hay exactamente una abierta**, la primera al abrirse: un clic en una cerrada la abre y cierra la que estaba; un clic en la abierta la deja abierta. Así la columna nunca queda vacía ni se convierte en un muro de campos.
 - Cada encabezado es un `button` con `aria-expanded` y `aria-controls`, y su cuerpo una región con su nombre. Ícono a la izquierda, nombre, y a la derecha la V que gira.
 - **Lee como los paneles de la ficha de juego** (§4.43): la misma letra de título, el mismo ámbar y el mismo tamaño de ícono (`--ga-accordion-head-font`, `--ga-accordion-head-ink-open` e `--ga-accordion-icon` salen de los tokens de la ficha), para que las dos vistas de detalle sean una sola familia.
-- Es para una columna de propiedades que se leen de a un grupo (el detalle del Manager, §4.49), no para lo que hay que comparar lado a lado.
+- Es para una columna de propiedades que se leen de a un grupo, no para lo que hay que comparar lado a lado. El detalle del Manager dejó de usarlo el 2026-12-09 (§4.49).
 
 ### 4.51 Barras de desplazamiento (Seba, 2026-11-19)
 - **Una sola barra en toda la aplicación** (Seba, 2026-11-28): la línea fina con la perilla redonda (`CircularScrollbar.tsx` + `circle-scrollbar.css`; medidas `--ga-circle-*`, colores del sabor).
@@ -647,6 +652,28 @@ La interfaz se diseña como la de un juego, no para cualquier ventana (`src-taur
 - La ventana no se achica a menos de **1200 × 660**.
 - Se usan enteras las proporciones **de 3:2 a 3,8:1**. Una ventana más alta o más ancha deja la interfaz centrada en la más cercana, con el fondo alrededor.
 - Con menos de **1280 × 720** para la interfaz, se achica entera (zoom) en vez de reacomodarse.
+
+### 4.67 Barras de imágenes `GaFoldStrip` (Seba, 2026-12-12)
+
+`components/ga/FoldStrip.tsx`. Barras verticales inclinadas, **todas en el mismo plano y del mismo alto**, como las franjas
+de la portada de Game Access. La activa es ancha, va al centro y se ve entera; las demás son angostas y llenan el espacio de
+los costados. El orden es circular. Un toque en una barra la abre; en la activa, abre lo suyo.
+
+El banner de la Tienda la usa desde 1200 px de ancho, **en el mismo alto y lugar que la imagen única**, con la imagen más
+ancha de Steam (el *hero*, 1920×620) y el logo del juego sobre la activa (sin rótulos ni rayitas). Junta siempre al menos cinco juegos (los más populares entre los
+últimos que salieron, ampliando las fechas hasta alcanzar) y no muestra los que el jugador ya tiene.
+
+Una **pestaña** (`GaFoldTab`, con la forma del botón de editar) sobre la esquina del banner lo oculta y lo vuelve a
+mostrar, sin sumar altura; se recuerda. La grilla de la tienda se elige en **tres tamaños de carta** (`gridFit.ts`): con el
+alto libre se calcula el ancho para que entren filas completas, con su título.
+
+### 4.68 Buscador `GaSearchField` (Seba, 2026-12-12)
+
+`components/ga/SearchField.tsx`. **El único campo de búsqueda de la app**: todas las pantallas y diálogos que buscan usan
+este. Borde del color de resalte, redondeado; el extremo de la lupa va relleno con la lupa calada; el texto de ayuda es
+blanco, con una franja del resalte que lo recorre de izquierda a derecha. `compact` para un panel o un desplegable. Solo
+dibuja: lo escrito y lo que hace quedan en cada pantalla. En las grillas toma el foco al entrar, y las flechas (y Enter, sin
+texto) siguen eligiendo juegos. No crear otro campo de búsqueda.
 
 ## 5. Reglas de uso
 
@@ -721,8 +748,10 @@ Novedades es un registro de cambios que crece: de la versión instalada hacia at
 
 - **Dónde:** no hay un panel de bienvenida aparte (la portada ya da la bienvenida). La primera franja es «Integración»
   (`integration/IntegrationCard.tsx`); «Ayuda» pasó a la última, junto con soporte.
-- **Pasos**, todos saltables: cuentas de Steam (`AccountLibraries`), juegos en la PC (`ImportWizard`, abierto encima), cómo
-  moverte y listo.
+- **Pasos**, todos saltables: cuentas de Steam, juegos en la PC, cómo moverte y listo.
+- **Es una guía, no hace nada ahí dentro** (2026-12-10): cada paso dice si está **Cumplido** o **Pendiente** y tiene un
+  botón que lleva a donde se hace (Administrar › Inventario › Cuentas; Inventario con «Importar juegos» abierto). No se
+  copian pantallas de otra sección.
 - **Aviso:** mientras no se haya sincronizado Steam y buscado juegos alguna vez (`gameaccess:setup:v1`), la franja **late**
   suave (`beat` de `GaSlantIndex`), sin carteles sobre el diseño. Quien ya tenía cuentas sincronizadas o juegos instalados
   no lo ve.

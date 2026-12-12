@@ -202,7 +202,10 @@ class GameLibraryManager:
                 status = self.storage.status(app_id, title)
             except ValueError as error:
                 status = {}
-                entry["issues"] = [{"code": "duplicate_folder", "message": str(error)}]
+                folders = [str(path) for path in self.storage.app_folders(app_id)]
+                listed = " · ".join(f"{number}) {path}" for number, path in enumerate(folders, 1))
+                entry["issues"] = [{"code": "duplicate_folder", "message": ui("libDuplicateFolders", folders=listed) if len(folders) > 1 else str(error),
+                                    "folders": folders if len(folders) > 1 else []}]
             entry.update(installed=bool(status.get("installed")), needs_repair=bool(status.get("needs_repair")),
                          error=status.get("error", ""), **play_history(folder))
             source = self.storage.source(app_id)
@@ -410,7 +413,7 @@ class GameLibraryManager:
         unfinished = {g["app_id"] for g in listed if g.get("unfinished") and not g.get("stalled")}
         misnamed = {g["app_id"]: g for g in listed if g.get("misnamed")}
         plans = []
-        for app_id in dict.fromkeys(int(i) for i in app_ids):
+        for app_id in dict.fromkeys(int(i) for i in app_ids if i is not None):   # a folder of no known game has no AppID
             if app_id in misnamed:
                 game = misnamed[app_id]
                 standard = f"{app_id}-{self.storage.folder_name(game['name'])}"
@@ -694,7 +697,7 @@ class GameLibraryManager:
         # A game being frozen or thawed is left alone until that ends.
         owner = freeze_holder(self.freezer.records)
         busy = int(owner["app_id"]) if owner else None
-        for app_id in dict.fromkeys(int(i) for i in app_ids):
+        for app_id in dict.fromkeys(int(i) for i in app_ids if i is not None):
             name = names.get(app_id)
             if app_id == busy:
                 results.append({"app_id": app_id, "ok": False, "error": "Se está comprimiendo o descomprimiendo: esperá a que termine o cancelalo."})

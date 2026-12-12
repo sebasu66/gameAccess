@@ -76,21 +76,21 @@ export function affinityOf(game: CatalogGame & { steam?: SteamMetadata | null })
   return { gameValues, userValues, percent: Math.round(shared.reduce((sum, value) => sum + value, 0) / shared.length * 100) };
 }
 
-export default function TasteAffinity({ game, steam }: { game: CatalogGame; steam?: SteamMetadata | null }) {
+export default function TasteAffinity({ game, steam, ready = true }: { game: CatalogGame; steam?: SteamMetadata | null; ready?: boolean }) {
   const { t } = useI18n();
   const chart = useRef<GaAffinityChart>(null);
   const data = useMemo(() => affinityOf({ ...game, steam }), [game, steam]);
   const axes = useMemo(() => AXES.map(axis => ({ id: axis.id, label: t(axis.label), art: `/ga/generos/${axis.art}.png` })), [t]);
   useEffect(() => {
     const element = chart.current;
-    if (!element || !data) return;
+    if (!ready || !element || !data) return;
     element.heading = t("tasteAffinityHeading");
     element.label = t("tasteAffinityAria", { percent: data.percent });
     element.percent = data.percent;
     element.axes = axes;
     element.user = data.userValues;
     element.game = data.gameValues;
-  }, [data, axes, t]);
+  }, [ready, data, axes, t]);
   if (!data) return null;
   return <ga-affinity-chart ref={chart} class="ga-affinity" />;
 }

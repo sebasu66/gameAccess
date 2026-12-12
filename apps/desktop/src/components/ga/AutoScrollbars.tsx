@@ -23,6 +23,8 @@ function scrollAreas(): Area[] {
     // El alto primero, que es barato; el estilo solo se pregunta a lo que de verdad desborda.
     if (element.clientHeight < MIN_HEIGHT || element.scrollHeight <= element.clientHeight + 1) continue;
     if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) continue;
+    // La ventana de propiedades usa la barra del sistema (inspector.css).
+    if (element.closest(".ga-inspector, .ga-insp-menu")) continue;
     if (element.id && manual.has(element.id)) continue;
     const overflow = getComputedStyle(element).overflowY;
     if (overflow !== "auto" && overflow !== "scroll") continue;

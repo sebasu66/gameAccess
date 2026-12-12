@@ -121,19 +121,16 @@
 .ga-sheet-title.has-logo { display: flex; align-items: flex-end; width: 100%; height: var(--ga-sheet-logo-h); }
 /* Every logo gets about the same area (Seba: they looked of different sizes): its height shrinks with the square root
    of how much wider than the reference shape it is; never wider than the column. */
-.ga-sheet-title img { display: block; width: auto; max-width: 100%; height: calc(var(--ga-sheet-logo-h) * min(1, sqrt(var(--ga-sheet-logo-ref-aspect) / var(--ga-logo-aspect, var(--ga-sheet-logo-ref-aspect))))); object-fit: contain; object-position: left bottom; filter: drop-shadow(var(--ga-sheet-logo-shadow)); }
+.ga-sheet-title img { display: block; width: auto; max-width: 100%; height: calc(var(--ga-sheet-logo-h) * min(1, sqrt(var(--ga-sheet-logo-ref-aspect) / var(--ga-logo-aspect, var(--ga-sheet-logo-ref-aspect))))); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 0 3px var(--ga-detail-wide-ink)) drop-shadow(var(--ga-sheet-logo-shadow)); }
 .ga-sheet-title:not(.has-logo) { display: -webkit-box; white-space: normal; text-align: start; text-wrap: balance; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   color: var(--ga-sheet-ink); font: var(--ga-sheet-name-font); letter-spacing: var(--ga-sheet-title-track); text-transform: uppercase; }
 
 /* The information: the file's number, genres, the short text, three stats, the keys and "more like this". */
 .ga-sheet-info { grid-area: info; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content minmax(0, 1fr) max-content max-content max-content; align-content: stretch; row-gap: var(--ga-sheet-info-row-gap); min-height: 0; padding: var(--ga-sheet-info-pad-y) var(--ga-sheet-info-pad-x); box-sizing: border-box; overflow: auto; scrollbar-width: thin; }
-/* The frame of the whole upper half (grid, glass, blur): behind the video, the pictures and the information; it rises to the edge of the
-   window and its top melts into the shadow there. */
-/* The lines of the upper half (the same moulding as the tab panel's), drawn over its frame. */
-.ga-sheet-main > .ga-sheet-top-lines { grid-area: 1 / 1 / 3 / -1; z-index: 1; position: relative; inset: auto; width: 100%; height: 100%; margin-block-start: calc(-1 * var(--ga-sheet-gap)); }
-.ga-sheet-top-lines .ga-shape-notch { display: none; }
-.ga-sheet-main > .ga-sheet-top { grid-area: 1 / 1 / 3 / -1; z-index: 1; margin-block-start: calc(-1 * var(--ga-sheet-gap)); pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent 0, var(--ga-detail-wide-mask-ink) var(--ga-sheet-info-lift)); }
+/* The upper half's frame: its two orange corners and nothing else, a little outside the content so they cut nothing and
+   meet where the section ends (Seba, 2026-12-12). */
+.ga-sheet-main > .ga-sheet-top-lines { grid-area: 1 / 1 / 3 / -1; z-index: 1; position: relative; inset: auto; justify-self: center; width: calc(100% + var(--ga-sheet-gap)); height: calc(100% + 1.5 * var(--ga-sheet-gap)); margin-block-start: calc(-1 * var(--ga-sheet-gap)); }
+.ga-sheet-top-lines > :not(.ga-shape-bracket) { display: none; }
 /* Each part has its own row and the same left edge: the maker and the logo, the genres, the text (it takes what is left), the score, the modes and the buttons. */
 .ga-sheet-summary { display: contents; }
 .ga-sheet-info > .ga-sheet-hero { grid-row: 1; }
@@ -180,6 +177,8 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
 
 /* The media as a strip: the trailer (or the chosen picture) and the screenshots beside it. */
 .ga-sheet-media { grid-area: media; min-height: var(--ga-sheet-media-min); container-type: size; }
+/* The video and the pictures stand in a box of their own: straight on the blurred background they read as one smudge (Seba). */
+.ga-game-detail.is-sheet .ga-sheet-media { box-sizing: border-box; padding: var(--ga-affinity-pad); border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); border-radius: var(--ga-sheet-radius); background: var(--ga-sheet-panel-bg); }
 /* A column: the trailer fills the panel and, under it, one row of pictures with an arrow at each end. */
 .ga-game-detail.is-sheet .ga-sheet-media .library-detail-media { display: flex; flex-direction: column; gap: var(--ga-sheet-gap); height: 100%; max-height: none; }
 .ga-game-detail.is-sheet .ga-sheet-media .library-room-feature-media { flex: 1 1 0; width: 100%; min-height: 0; aspect-ratio: auto; border-radius: var(--ga-sheet-radius); box-shadow: 0 0 0 var(--ga-sheet-line-w) var(--ga-sheet-edge), var(--ga-sheet-active-glow); }
@@ -215,28 +214,31 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
 /* A thin, subtle edge on each picture; the one shown takes the highlight (Seba). */
 .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button { border: var(--ga-sheet-line-w) solid var(--ga-sheet-edge); }
 .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button[aria-pressed="true"] { border-color: var(--ga-sheet-ink); }
-/* A wide media area (the window is wide): the pictures stand in a column beside the trailer; otherwise they lie under it. */
-@container (min-aspect-ratio: 9 / 5) {
-  .ga-game-detail.is-sheet .ga-sheet-media .library-detail-media { flex-direction: row; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip { flex-direction: column; width: var(--ga-sheet-thumb-side-w); height: auto; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: calc((100% - (var(--ga-sheet-shots-col) - 1) * var(--ga-sheet-gap)) / var(--ga-sheet-shots-col)); width: 100%; height: auto; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; }
-  /* The arrows are small triangles floating over the first and the last picture, half of each beyond the column, so the pictures take the whole height. */
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip { position: relative; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow { position: absolute; inset-inline: 0; z-index: 2; width: var(--ga-sheet-tri-hit-w); height: var(--ga-sheet-tri-hit-h); margin-inline: auto; padding: 0; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 var(--ga-space-1) var(--ga-detail-wide-void)) drop-shadow(0 var(--ga-space-1) var(--ga-space-2) var(--ga-detail-wide-void)); }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:first-child { inset-block-start: calc(-0.5 * var(--ga-sheet-tri-hit-h)); }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:last-child { inset-block-end: calc(-0.5 * var(--ga-sheet-tri-hit-h)); }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow > svg:not(.ga-tri) { display: none; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow .ga-tri { display: block; width: 100%; height: 100%; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow .ga-tri.is-down { rotate: 180deg; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:hover { background: none; }
-  .ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:hover .ga-tri-face { fill: var(--ga-detail-wide-ink); }
-}
+/* The box never changes size with the video's shape: the video fits whole inside it, with black bars where it does not fill it (Seba). */
+.ga-game-detail.is-sheet .ga-sheet-media .library-room-video { object-fit: contain; background: var(--ga-detail-wide-void); }
+/* The pictures stand in a column beside the trailer, always: under it they pushed the rest of the sheet down (Seba, 2026-12-12). */
+.ga-game-detail.is-sheet .ga-sheet-media .library-detail-media { flex-direction: row; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip { flex-direction: column; width: var(--ga-sheet-thumb-side-w); height: auto; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: calc((100% - (var(--ga-sheet-shots-col) - 1) * var(--ga-sheet-gap)) / var(--ga-sheet-shots-col)); width: 100%; height: auto; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; }
+/* The arrows are small triangles floating over the first and the last picture, half of each beyond the column, so the pictures take the whole height. */
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip { position: relative; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow { position: absolute; inset-inline: 0; z-index: 2; width: var(--ga-sheet-tri-hit-w); height: var(--ga-sheet-tri-hit-h); margin-inline: auto; padding: 0; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 var(--ga-space-1) var(--ga-detail-wide-void)) drop-shadow(0 var(--ga-space-1) var(--ga-space-2) var(--ga-detail-wide-void)); }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:first-child { inset-block-start: calc(-0.5 * var(--ga-sheet-tri-hit-h)); }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:last-child { inset-block-end: calc(-0.5 * var(--ga-sheet-tri-hit-h)); }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow > svg:not(.ga-tri) { display: none; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow .ga-tri { display: block; width: 100%; height: 100%; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow .ga-tri.is-down { rotate: 180deg; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:hover { background: none; }
+.ga-game-detail.is-sheet .ga-sheet-media .ga-media-strip-arrow:hover .ga-tri-face { fill: var(--ga-detail-wide-ink); }
 /* No labels over the media: the trailer and the pictures speak for themselves (Seba). A picture opens full screen. */
 .ga-game-detail.is-sheet .ga-sheet-media :is(.ga-media-bottom, .ga-media-caption, .ga-media-badge) { display: none; }
 .ga-game-detail.is-sheet .ga-sheet-media .library-detail-media:not(.is-expanded) .library-room-feature-media:not(:has(.library-room-video)), .ga-game-detail.is-sheet .ga-sheet-media .ga-media-thumbnails button { cursor: zoom-in; }
 
 /* The tabs (GaTabs) over one wide panel: description beside its facts, requirements, details, related. */
-.ga-sheet-tabs { grid-area: tabs; display: flex; flex-direction: column; min-height: 0; }
+/* The lower section: the tabs and, beside them, the fit with the player. */
+.ga-sheet-lower { grid-area: tabs; display: flex; align-items: stretch; gap: var(--ga-sheet-gap); min-height: 0; position: relative; }
+.ga-sheet-lower[data-drawing] > :not(.ga-sheet-lower-lines) { visibility: hidden; }
+.ga-sheet-tabs { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; }
 .ga-sheet-tabs .ga-tabs { flex: 1 1 0; }
 .ga-sheet-tabs .ga-tabs .ga-tabs-panel { flex: 1 1 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ga-sheet-edge) transparent; padding: var(--ga-sheet-body-top) var(--ga-sheet-pad) var(--ga-sheet-body-foot);
   color: var(--ga-detail-wide-read); font: var(--ga-sheet-body-font); }
@@ -283,7 +285,7 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
 .ga-sheet-rows div:last-child { border-bottom: 0; }
 .ga-sheet-rows dt { display: flex; align-items: center; gap: var(--ga-sheet-head-gap); color: var(--ga-detail-wide-soft); font: var(--ga-sheet-body-font); }
 .ga-sheet-rows dt svg { flex: none; width: var(--ga-sheet-stat-icon); height: var(--ga-sheet-stat-icon); color: var(--ga-detail-wide-soft); }
-.ga-sheet-rows dd { display: flex; align-items: center; gap: var(--ga-sheet-crumb-gap); min-width: 0; margin: 0; color: var(--ga-detail-wide-ink); font: var(--ga-sheet-value-font); }
+.ga-sheet-rows dd { display: flex; align-items: center; gap: var(--ga-sheet-crumb-gap); min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--ga-detail-wide-ink); font: var(--ga-sheet-value-font); }
 .ga-sheet-dot { flex: none; width: var(--ga-sheet-dot); height: var(--ga-sheet-dot); border-radius: 50%; background: var(--ga-detail-wide-muted); }
 .ga-sheet-dot.is-on { background: var(--ga-detail-wide-good); }
 
@@ -324,7 +326,7 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
   .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-main { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content var(--ga-sheet-art-narrow-h) repeat(3, max-content); grid-template-areas: "bar" "art" "info" "media" "tabs"; }
   .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-media { height: calc(var(--ga-sheet-thumbs-h) * 6); }
   .ga-game-detail.ga-game-detail-wide.is-sheet .ga-sheet-media .library-detail-media { height: auto; }
-  .ga-sheet-cols { grid-template-columns: minmax(0, 1fr); }
+  .ga-sheet-cols, .ga-sheet-cols.is-sided { grid-template-columns: minmax(0, 1fr); }
   .ga-sheet-col.is-facts { padding-inline-start: 0; border-inline-start: 0; }
   .ga-game-detail.ga-game-detail-wide.is-sheet:not(.has-extras) .ga-sheet-main { grid-template-columns: minmax(0, 1fr); }
   .ga-sheet-panel-body, .ga-sheet-extras, .ga-sheet-info, .ga-sheet-tabs .ga-tabs .ga-tabs-panel { overflow: visible; }
@@ -346,15 +348,41 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
 .ga-sheet-peek.is-prev .ga-sheet-peek-name { text-align: start; }
 .ga-sheet-peek.is-next .ga-sheet-peek-name { text-align: end; }
 
-/* The fit with the player (TasteAffinity): a band along the right edge of the upper half, behind the tools, when the sheet is wide enough to hold it; otherwise it is not shown. */
+/* The fit with the player (TasteAffinity): beside the tabs, or below them in a narrow window. */
 .ga-sheet-main { container-type: inline-size; }
-.ga-sheet-main > .ga-affinity { display: none; }
+.ga-sheet-lower > .ga-affinity { flex: none; width: min(100%, var(--ga-affinity-w)); }
+@media (max-width: 1100px) {
+  .ga-sheet-lower { flex-direction: column; }
+  .ga-sheet-lower > .ga-affinity { block-size: var(--ga-affinity-w); align-self: flex-start; }
+  .ga-sheet-tabs, .ga-sheet-tabs .ga-tabs, .ga-sheet-tabs .ga-tabs.is-frame > .ga-tabs-body,
+  .ga-sheet-tabs .ga-tabs .ga-tabs-panel { flex: none; }
+  .ga-sheet-lower:has(> .ga-affinity) .ga-sheet-tabs .ga-tabs .ga-tabs-panel {
+    max-block-size: max(var(--ga-sheet-panels-min), var(--ga-sheet-panels-open-h));
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+}
 @container (min-width: 1700px) {
-  .ga-sheet-info { padding-inline-end: calc(var(--ga-affinity-w) + var(--ga-sheet-info-pad-x) + var(--ga-sheet-gap)); }
-  /* The logo row is reserved: it runs under the whole width, over the band, so the logo can grow; the radar starts below it. */
-  .ga-sheet-info > .ga-sheet-hero { margin-inline-end: calc(-1 * (var(--ga-affinity-w) + var(--ga-sheet-gap))); position: relative; z-index: 2; }
-  .ga-sheet-main > .ga-affinity { z-index: 1; }
-  .ga-sheet-main > .ga-affinity { display: grid; grid-area: 1 / 2 / 3 / 3; justify-self: end; width: calc(var(--ga-affinity-w) + var(--ga-sheet-info-pad-x)); margin-block-start: calc(-1 * var(--ga-sheet-gap)); }
   .ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions { column-gap: calc(var(--ga-sheet-gap) / 2); flex-wrap: nowrap; }
   .ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions > :first-child { margin-inline-end: 0; }
 }
+/* Requirements sit beside the description and its facts when there is room, and below them when space is tight. */
+.ga-sheet-cols.is-sided { grid-template-columns: minmax(0, var(--ga-sheet-read-w)); }
+@container (min-width: 1300px) {
+  .ga-sheet-cols.is-sided:has(> .is-reqs) { grid-template-columns: minmax(0, var(--ga-sheet-read-w)) minmax(0, 1fr); }
+}
+/* Running text is justified and kept to a reading width (Seba, 2026-12-12). */
+.ga-sheet-tabs .ga-sheet-col.is-text :is(.steam-rich-text, .steam-rich-text li, .ga-sheet-copy), .ga-sheet-info .ga-sheet-lead { text-align: justify; hyphens: auto; }
+/* The lower section's frame, like the upper one: its orange corners only, outside the content and low. It holds the tabs
+   and the affinity widget, which has a box of its own (Seba, 2026-12-12). */
+.ga-sheet-tabs .ga-tabs.is-frame > .ga-tabs-body > .ga-tabs-panel { background: none; box-shadow: none; clip-path: none; }
+.ga-sheet-tabs .ga-panel-moulding { display: none; }
+.ga-sheet-lower > .ga-sheet-lower-lines { left: calc(-0.5 * var(--ga-sheet-gap)); width: calc(100% + var(--ga-sheet-gap)); height: calc(100% + 1.2 * var(--ga-sheet-gap)); }
+.ga-sheet-lower-lines > :not(.ga-shape-bracket) { display: none; }
+/* Steam's description banners are decoration: the captures are above, so here the words lead. */
+.ga-sheet-tabs .ga-sheet-col.is-worded .steam-rich-text :is(img, video) { display: none; }
+.ga-sheet-minor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ga-sheet-side-w)), 1fr)); align-items: start; gap: calc(2 * var(--ga-sheet-gap)); }
+.ga-sheet-tabs .ga-sheet-minor .steam-rich-text, .ga-sheet-tabs .ga-sheet-minor .steam-rich-text li { font: var(--ga-sheet-body-font); }
+.ga-sheet-tabs .ga-sheet-minor .steam-rich-text li { padding: var(--ga-sheet-side-row-pad) 0; }
+/* The summary beside the video reads in white, not grey, over any game art (Seba). */
+.ga-game-detail.is-sheet .ga-sheet-info :is(.ga-sheet-maker, .ga-sheet-lead, .ga-sheet-score-label) { color: var(--ga-detail-wide-ink); }

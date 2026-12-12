@@ -1,3 +1,4 @@
+import { ago } from "./relativeTime";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
@@ -102,17 +103,6 @@ function Bars({ bars, top, empty }: { bars: GenreBar[]; top: number; empty: stri
   </ul> : <p className="ga-hint">{empty}</p>;
 }
 
-/** "3 days ago" in the player's language, from a "2026-10-16 18:02:00" date. */
-function ago(iso: string | undefined, locale: string): string | null {
-  const when = iso ? Date.parse(iso.replace(" ", "T")) : NaN;
-  if (!Number.isFinite(when)) return null;
-  const days = Math.round((when - Date.now()) / 86400000);
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  if (Math.abs(days) >= 365) return format.format(Math.round(days / 365), "year");
-  if (Math.abs(days) >= 30) return format.format(Math.round(days / 30), "month");
-  return format.format(days, "day");
-}
-
 /**
  * El perfil de gustos (Seba, 2026-11-30): la ilustración al centro; a sus lados, **tablas** con los juegos que gustan
  * (izquierda) y los que no (derecha), cuyo borde interior sigue la curva del círculo; debajo, dos paneles con sus
@@ -133,7 +123,7 @@ export default function TasteProfileScreen() {
 
   const item = (row: Row) => <>
     {row.game?.capsule_image || row.game?.header_image ? <img className="ga-taste-thumb" src={row.game.capsule_image ?? row.game.header_image ?? ""} alt="" loading="lazy" draggable={false} /> : <span className="ga-taste-thumb" aria-hidden="true" />}
-    <span className="ga-taste-name">{row.name}</span>
+    <span className="ga-taste-name" title={row.name}>{row.name}</span>
     <GaIconButton className="ga-taste-remove" icon={<X size={14} aria-hidden="true" />} label={t("aiProfileRemove", { name: row.name })} onClick={() => removeRating(row.id)} />
   </>;
 

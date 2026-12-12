@@ -39,6 +39,8 @@ html.ga-navigation-shell[data-ga-rail] {
   border: var(--ga-nav-line-w) solid var(--ga-rail-line); box-shadow: var(--ga-rail-shadow);
   color: var(--ga-nav-shell-ink);
 }
+/* Con el puntero o el foco en la columna, sus globos con el nombre pasan por encima de la ruta de arriba (que está en la capa del lápiz de edición). */
+.ga-rail:is(:hover, :focus-within) { z-index: calc(var(--ga-edit-layer) + 1); }
 /* Entre un botón y el siguiente, una raya finita que no llega a los bordes de la columna. */
 .ga-rail-top > li, .ga-rail-places > li { position: relative; }
 .ga-rail-top > li + li::before, .ga-rail-places > li + li::before {
@@ -151,7 +153,7 @@ html.ga-navigation-shell .ga-scene-plan { right: calc(var(--ga-nav-content-right
   border-bottom: var(--ga-nav-line-w) solid var(--ga-rail-group, var(--ga-rail-tip-line));
   transform: translateY(-50%) rotate(45deg);
 }
-.ga-rail-item:hover > .ga-rail-tip, .ga-rail-item:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+.ga-rail-item:hover > .ga-rail-tip, .ga-rail-item:focus-visible > .ga-rail-tip, .ga-col-gear:hover > .ga-rail-tip, .ga-col-gear:focus-visible > .ga-rail-tip, .ga-cube:hover > .ga-rail-tip, .ga-cube:focus-visible > .ga-rail-tip { opacity: 1; visibility: visible; transform: translate(0, -50%); }
 html[data-ga-rail="wide"] .ga-rail-tip { display: none; }
 
 /* El triangulito de la esquina: dice que ese lugar se despliega. Girado, que está desplegado. */

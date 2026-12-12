@@ -11,12 +11,14 @@ import "./admin-gate.css";
  * free until it does, and then the dots turn green and parental control opens. Below it: "I forgot the key". It lives in
  * the parental control dialog (ParentKeyDialog.tsx).
  */
+import { extraSoundsOn } from "./soundPolicy";
 const VISIBLE_DOTS = 24;
 const GREEN_MS = 650;
 
 let audio: AudioContext | null = null;
 /** A short mechanical tick, made with the sound card (no file): a click of noise-free tone with a fast fall. */
 function tick() {
+  if (!extraSoundsOn()) return;
   try {
     audio ??= new AudioContext();
     const start = audio.currentTime;

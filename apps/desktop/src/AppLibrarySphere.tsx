@@ -1,5 +1,6 @@
+import { GaSearchField } from "./components/ga/SearchField";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Gamepad2, Search, X } from "lucide-react";
+import { Gamepad2, X } from "lucide-react";
 
 import { DEFAULT_LIBRARY_FILTERS, filterLibraryGames, getLibrarySearchFacets, LIBRARY_FEATURE_OPTIONS } from "./librarySearch";
 import { genreLabel } from "./libraryGenres";
@@ -84,12 +85,12 @@ export function LibrarySphere({ games, query, setQuery, searchFilters = DEFAULT_
       <div className="library-vault-head">
         <div><span className="eyebrow">{t("uiBibliotecaInmersiva")}</span><h2>{selectedGame?.name ?? t("sphereYourGames")}</h2><p>{t("sphereGamesInView", { count: visible.length })}</p></div>
         <div className="library-vault-actions">
-          <label className="library-search"><Search size={18} onClick={() => setQuery(draftQuery.trim())} style={{ cursor: "pointer" }} /><input ref={searchRef} value={draftQuery} onChange={(event) => setDraftQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); setQuery(draftQuery.trim()); } }} placeholder={t("uiBuscarEnTuBiblioteca")} />{draftQuery || query ? <button type="button" onClick={() => { setDraftQuery(""); setQuery(""); }} aria-label={t("uiLimpiarBusqueda")}><X size={16} /></button> : null}</label>
+          <GaSearchField ref={searchRef} className="library-search" value={draftQuery} onChange={setDraftQuery} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); setQuery(draftQuery.trim()); } }} hint={t("uiBuscarEnTuBiblioteca")} onIcon={() => setQuery(draftQuery.trim())} clearLabel={t("uiLimpiarBusqueda")} onClear={draftQuery || query ? () => { setDraftQuery(""); setQuery(""); } : undefined} />
           <div className="library-search-filters">
             <details className="library-search-filter-dropdown">
               <summary>Géneros{searchFilters.genres.length ? ` · ${searchFilters.genres.length}` : ""}</summary>
               <div className="library-search-filter-menu">
-                <input type="search" value={genreQuery} onChange={event => setGenreQuery(event.target.value)} placeholder={t("uiBuscarGenero")} aria-label={t("uiBuscarGenero")} />
+                <GaSearchField compact value={genreQuery} onChange={setGenreQuery} hint={t("uiBuscarGenero")} />
                 <div className="library-search-filter-options">
                   {facets.genres.filter(value => genreLabel(value).toLocaleLowerCase("es").includes(genreQuery.trim().toLocaleLowerCase("es"))).map(value => <label key={value}><input type="checkbox" checked={searchFilters.genres.includes(value)} onChange={() => toggleFilter("genres", value)} />{genreLabel(value)}</label>)}
                   {!facets.genres.length ? <p>{t("uiNoHayGenerosDisponibles")}</p> : null}
@@ -100,7 +101,7 @@ export function LibrarySphere({ games, query, setQuery, searchFilters = DEFAULT_
             <details className="library-search-filter-dropdown">
               <summary>Modo de juego{searchFilters.features.length ? ` · ${searchFilters.features.length}` : ""}</summary>
               <div className="library-search-filter-menu">
-                <input type="search" value={featureQuery} onChange={event => setFeatureQuery(event.target.value)} placeholder={t("uiBuscarModo")} aria-label={t("uiBuscarModoDeJuego")} />
+                <GaSearchField compact value={featureQuery} onChange={setFeatureQuery} hint={t("uiBuscarModo")} aria-label={t("uiBuscarModoDeJuego")} />
                 <div className="library-search-filter-options">
                   {LIBRARY_FEATURE_OPTIONS.filter(option => facets.features.includes(option.key) && option.label.toLocaleLowerCase("es").includes(featureQuery.trim().toLocaleLowerCase("es"))).map(({ key, label }) => <label key={key}><input type="checkbox" checked={searchFilters.features.includes(key)} onChange={() => toggleFilter("features", key)} />{label}</label>)}
                   {!facets.features.length ? <p>{t("uiNoHayModosDe")}</p> : null}

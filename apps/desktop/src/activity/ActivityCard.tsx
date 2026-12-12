@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
-import { AlertTriangle, Check, Download, Info, Loader2, X, type LucideIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { AlertTriangle, Check, ChevronDown, Download, Info, Loader2, X, type LucideIcon } from "lucide-react";
 import { GaClose } from "../components/ga/Buttons";
 import { useI18n } from "../i18n";
 import type { ActivitySeverity } from "./activity";
 import type { Notice } from "./activityFeed";
+import { useAgo } from "./useAgo";
 import "./activity-card.css";
 
 /**
@@ -30,27 +31,46 @@ export interface ActivityCardProps {
   /** Cuándo fue, ya dicho en palabras. */
   time: string;
   onClose?: () => void;
+  /** Se tocó la tarjeta y ya se fue a su lugar. */
+  onOpened?: () => void;
   /** Renglones propios de un aviso (sus pasos, su avance, un registro), antes de los botones. */
   children?: ReactNode;
 }
 
-export default function ActivityCard({ notice, withImage = true, time, onClose, children }: ActivityCardProps) {
+export default function ActivityCard({ notice, withImage = true, time, onClose, onOpened, children }: ActivityCardProps) {
   const { t } = useI18n();
   const Icon = notice.running ? Loader2 : notice.category === "downloads" && notice.tone === "info" ? Download : TONE_ICON[notice.tone];
   const image = withImage ? notice.image : undefined;
+  const open = notice.open;
+  const ago = useAgo();
+  const [expanded, setExpanded] = useState(false);
+  const earlier = notice.earlier ?? [];
   return <article className="ga-note" data-tone={notice.tone} data-running={notice.running || undefined}>
+    {/* Toda la tarjeta lleva a su lugar; el aspa y los botones quedan por encima. */}
+    {open ? <button type="button" className="ga-note-open" aria-label={t("noteOpen", { name: notice.title })} onClick={() => { open(); onOpened?.(); }} /> : null}
     <span className="ga-note-state" aria-hidden="true">
       <Icon size={notice.tone === "error" && !notice.running ? 20 : 18} strokeWidth={2.6} className={notice.running ? "ga-note-spin" : undefined} />
     </span>
     <div className="ga-note-body">
     <div className="ga-note-head">
-      <b>{notice.title}{notice.count > 1 ? ` · ${notice.count}` : ""}</b>
+      <b>{notice.title}</b>
       <time dateTime={new Date(notice.at).toISOString()}>{time}</time>
       {onClose ? <GaClose small className="ga-note-close" label={t("close")} onClick={onClose} /> : null}
     </div>
     {/* En `span` y no en `p`: un párrafo trae el margen de la regla general de los textos, y acá el espacio lo
         pone la grilla. */}
     <span className="ga-note-text">{notice.text}</span>
+    {earlier.length ? <button type="button" className="ga-note-more" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+      {earlier.length === 1 ? t("noteMoreOne") : t("noteMore", { count: earlier.length })}
+      <ChevronDown size={16} aria-hidden="true" />
+    </button> : null}
+    {expanded ? <ul className="ga-note-earlier">
+      {earlier.map(item => {
+        const body = <><span>{item.text}</span><time dateTime={new Date(item.at).toISOString()}>{ago(item.at)}</time></>;
+        const go = item.open;
+        return <li key={item.id}>{go ? <button type="button" onClick={() => { go(); onOpened?.(); }}>{body}</button> : <div>{body}</div>}</li>;
+      })}
+    </ul> : null}
     {image ? <span className="ga-note-art"><img src={image} alt="" draggable={false} loading="lazy" /></span> : null}
     {children}
     {notice.actions?.length ? <div className="ga-note-actions">

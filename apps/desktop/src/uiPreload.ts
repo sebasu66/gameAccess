@@ -6,12 +6,15 @@
 const ASSETS = import.meta.glob("./assets/**/*.{webp,png,jpg,jpeg,avif}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const TEXTURES = ["/textures/glass-scratches.jpg", "/textures/scratches.jpg", "/textures/scratches-dark.jpg"];
 const LIMIT_MS = 8000;
+// Keep the UI images alive for this session after decoding: later pages reuse them.
+const retainedUiImages = new Map<string, HTMLImageElement>();
 
 export const UI_IMAGES: readonly string[] = [...Object.values(ASSETS), ...TEXTURES];
 
 const load = (src: string) => new Promise<void>(resolve => {
+  if (retainedUiImages.has(src)) { resolve(); return; }
   const image = new Image();
-  image.onload = () => { void image.decode().catch(() => undefined).finally(resolve); };
+  image.onload = () => { void image.decode().catch(() => undefined).finally(() => { retainedUiImages.set(src, image); resolve(); }); };
   image.onerror = () => resolve();
   image.src = src;
 });

@@ -1,3 +1,5 @@
+import { extraSoundsOn } from "./soundPolicy";
+
 export type UiSoundKind = "move" | "activate";
 
 const SOUND_FILES: Record<UiSoundKind, string> = {
@@ -6,15 +8,21 @@ const SOUND_FILES: Record<UiSoundKind, string> = {
 };
 
 const VOLUME: Record<UiSoundKind, number> = { move: 0.48, activate: 0.68 };
+const navigationAudio = new Map<UiSoundKind, HTMLAudioElement>();
 
 export function playUiSound(kind: UiSoundKind) {
-  if (typeof Audio === "undefined") return;
+  if (typeof Audio === "undefined" || !extraSoundsOn()) return;
   try {
-    // A new element intentionally retries the path: dropping the file into public/sounds
-    // while the dev app is running makes the next interaction pick it up automatically.
-    const audio = new Audio(SOUND_FILES[kind]);
-    audio.volume = VOLUME[kind];
-    audio.preload = "auto";
+    let audio = navigationAudio.get(kind);
+    if (!audio) {
+      audio = new Audio(SOUND_FILES[kind]);
+      audio.volume = VOLUME[kind];
+      audio.preload = "auto";
+      audio.addEventListener("error", () => navigationAudio.delete(kind), { once: true });
+      navigationAudio.set(kind, audio);
+    } else {
+      audio.currentTime = 0;
+    }
     void audio.play().catch(() => undefined);
   } catch {
     // Missing optional sound assets must never affect navigation.
@@ -23,6 +31,7 @@ export function playUiSound(kind: UiSoundKind) {
 
 /** Quiet two-part bell, synthesized locally; no network or optional asset. */
 export function playCatalogBell() {
+  if (!extraSoundsOn()) return;
   try {
     const context = new AudioContext();
     void context.resume().then(() => {
@@ -45,6 +54,7 @@ export function playCatalogBell() {
 
 /** Three rising notes ("tin tin tin"), synthesized locally: a feature has just become available. */
 export function playUnlockChime() {
+  if (!extraSoundsOn()) return;
   try {
     const context = new AudioContext();
     void context.resume().then(() => {
@@ -70,6 +80,7 @@ let lastAlertToneTime = 0;
  *  This limiter is the only one: it keeps a burst of alerts audible without
  *  letting a sustained spike turn into a solid tone. */
 export function playResourceAlertTone(force = false): void {
+  if (!extraSoundsOn()) return;
   const now = Date.now();
   if (!force && now - lastAlertToneTime < 1200) return;
   lastAlertToneTime = now;

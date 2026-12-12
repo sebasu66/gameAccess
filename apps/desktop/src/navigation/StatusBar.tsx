@@ -1,3 +1,4 @@
+import { usePlanStatus } from "../planStatus";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Archive, Bell, Download, HardDrive, Puzzle, TriangleAlert } from "lucide-react";
 import BackendStatus from "../BackendStatus";
@@ -17,6 +18,7 @@ import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
 import { useState } from "react";
 import { loadDrives, useLibraryDrives } from "../library-manager/libraryDrives";
 import { disksInUse, formatSpeed, useAppVersion } from "./statusBarData";
+import SoundSwitch from "./SoundSwitch";
 
 const openNews = () => { showGameAccessCard("news"); setAppScreen("home"); };
 /** Cuántas celdas tiene la barra de progreso del pie. */
@@ -81,6 +83,9 @@ export default function StatusBar() {
     return () => window.removeEventListener(ACTIVATION_CHANGED_EVENT, read);
   }, []);
 
+  const pc = usePlanStatus();
+  const planName = pc.trial ? t("navPlanTrial", { n: pc.trialDays }) : t(tier ? "navPlanPlus" : "navPlanBase");
+
   // Dos mitades con un hueco al medio: ahí abajo está la botonera de los modos, y nada se imprime detrás de ella
   // (Seba, 2026-11-22). El ancho del hueco lo mide el marco (`--ga-modes-w`, DeviceFrame.tsx).
   return <footer className="ga-nav-status" aria-label={t("navStatusAria")}>
@@ -130,10 +135,12 @@ export default function StatusBar() {
     <div className="ga-nav-status-side is-end">
     {/* Cómo venía el catálogo se fue de acá: eso es un aviso y va en la actividad, no en la barra. En su lugar, el
         plan, que antes era una chapa arriba (Seba, 2026-11-27). */}
-    <button type="button" className="ga-nav-status-item ga-nav-plan" data-plan={tier ? "plus" : "base"} onClick={openPlan}
-      aria-label={`${t("navSumPlan")}: ${t(tier ? "navPlanPlus" : "navPlanBase")}`}>
-      <b>{t(tier ? "navPlanPlus" : "navPlanBase")}</b>
+    <button type="button" className="ga-nav-status-item ga-nav-plan" data-plan={tier || pc.trial ? "plus" : "base"} onClick={openPlan}
+      aria-label={`${t("navSumPlan")}: ${planName}`}>
+      <b>{planName}</b>
     </button>
+    {/* El sonido, siempre a la vista y a un toque: pasa de siempre a espaciado y a silencio (soundPolicy.ts). */}
+    <SoundSwitch />
     {version && <><span className="ga-nav-status-sep" aria-hidden="true" />
       <button type="button" className="ga-nav-status-item" onClick={openNews}>{t("navVersion")} <b>{version}</b></button></>}
     <span className="ga-nav-status-sep" aria-hidden="true" />
@@ -145,7 +152,7 @@ export default function StatusBar() {
       aria-label={unseen ? t("statusBell", { count: unseen }) : t("statusBellNone")}>
       <Bell aria-hidden="true" fill="currentColor" />{unseen > 0 && <em>{unseen}</em>}
     </button>
-    {history ? <ActivityCenter /> : null}
+    {history ? <ActivityCenter onClose={() => setHistory(false)} /> : null}
     </div>
   </footer>;
 }

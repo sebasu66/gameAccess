@@ -5,8 +5,6 @@
 
 /* La vista ocupa todo el alto que hay: las medidas salen de ese alto (cqh) y el reflejo llega hasta la barra de
    estado, sin el relleno de abajo que usan las grillas. */
-.library-room:has(.ga-race) { padding-bottom: 0 !important; }
-.library-room:not(.surface-display):not(.surface-tablet) .library-room-grid.library-section-scroll:has(.ga-race) { padding-bottom: 0 !important; overflow: hidden !important; }
 .ga-race { position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; container-type: size; }
 
 /* El banner, con el emblema a la izquierda y los controles a la derecha. */

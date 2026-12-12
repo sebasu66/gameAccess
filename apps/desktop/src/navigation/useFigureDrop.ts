@@ -6,18 +6,42 @@
  * From there the sliders move and scale it by hand as before.
  *
  * The same checks as the file picker (an image, under 12 MB, the original's proportion, a transparent background);
- * what went wrong is said in a toast, in the player's language.
+ * what went wrong is said in a toast, in the player's language. An image **with** a background is not turned away any
+ * more (Seba, 2026-12-08): the player is asked whether to remove it (adorn/useRemoveBackground), and the cut-out is placed.
  */
 import { useCallback, useState, type DragEvent } from "react";
+import { useRemoveBackground } from "../adorn/useRemoveBackground";
 import { useI18n } from "../i18n";
 import { notify } from "../toasts";
 import type { FigureCheck, SceneMode } from "./sceneLook";
 import { setSceneFigureImage } from "./sceneLookActions";
 
-/** True while a file is being dragged over, and the three handlers to spread on the element that takes it. */
+const asDataUrl = (file: Blob) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(new Error("read"));
+  reader.readAsDataURL(file);
+});
+
+/**
+ * True while a file is being dragged over, the three handlers to spread on the element that takes it, `place` for a
+ * file chosen some other way (the picker), and the dialog of «remove the background» to draw beside them.
+ */
 export function useFigureDrop(mode: SceneMode, done?: (check: FigureCheck) => void) {
   const { t } = useI18n();
   const [over, setOver] = useState(false);
+  const cutout = useRemoveBackground({ shrink: false });
+  const place = (file: File, report: (check: FigureCheck) => void) => {
+    void setSceneFigureImage(mode, file, true).then(check => {
+      if (!check.ok && check.reason === "lookFigureOpaque" && file.type.startsWith("image/")) {
+        void asDataUrl(file).then(url => cutout.run(url, picture => {
+          void fetch(picture).then(response => response.blob()).then(blob => setSceneFigureImage(mode, blob, true)).then(report);
+        }, t("bgRemoveOpaqueAsk")));
+        return;
+      }
+      report(check);
+    });
+  };
   const carriesFile = (event: DragEvent) => Array.from(event.dataTransfer?.items ?? []).some(item => item.kind === "file");
   const onDragOver = useCallback((event: DragEvent) => {
     if (!carriesFile(event)) return;
@@ -29,16 +53,16 @@ export function useFigureDrop(mode: SceneMode, done?: (check: FigureCheck) => vo
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
     setOver(false);
   }, []);
-  const onDrop = useCallback((event: DragEvent) => {
+  const onDrop = (event: DragEvent) => {
     if (!carriesFile(event)) return;
     event.preventDefault();
     setOver(false);
     const file = event.dataTransfer.files[0];
     if (!file) return;
-    void setSceneFigureImage(mode, file, true).then(check => {
+    place(file, check => {
       notify(check.ok ? t("lookFigureDropped") : t(check.reason), { tone: check.ok ? "success" : "error" });
       done?.(check);
     });
-  }, [mode, t, done]);
-  return { over, handlers: { onDragOver, onDragLeave, onDrop } };
+  };
+  return { over, handlers: { onDragOver, onDragLeave, onDrop }, place, dialog: cutout.dialog };
 }

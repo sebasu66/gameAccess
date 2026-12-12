@@ -13,6 +13,7 @@
 
 /* A field and its buttons in one row, all the same height; the field takes what is left. */
 .ga-plugin-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 0; }
+.ga-plugin-row > .ga-search { flex: 1 1 280px; width: auto; }
 .ga-plugin-row > input:not([hidden]) { flex: 1 1 280px; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--ga-line); border-radius: 8px; background: var(--ga-field-bg); color: var(--ga-white); font: 14px var(--ga-text-family); }
 .ga-plugin-row > input:focus-visible { outline: 2px solid var(--ga-orange); outline-offset: 2px; }
 

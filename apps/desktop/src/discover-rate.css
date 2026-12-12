@@ -1,5 +1,4 @@
 /* The thumbs of the store's cards (DiscoverRate.tsx): layout and motion only; sizes and times are tokens of the base. */
-.library-room-card-shell { --ga-ash: 0%; }
 .ga-rate-thumbs { position: absolute; z-index: 6; left: 50%; top: calc(var(--ga-rate-art-bottom, 100%) - var(--ga-rate-size) - var(--ga-rate-bottom)); display: flex; gap: var(--ga-rate-gap); transform: translateX(-50%); animation: ga-rate-in var(--ga-rate-in-time) cubic-bezier(.2, .8, .2, 1) both; }
 .ga-rate-thumb { display: grid; place-items: center; width: var(--ga-rate-size); height: var(--ga-rate-size); padding: 0; border: 1px solid var(--ga-rate-ring); border-radius: 50%; background: var(--ga-rate-bg); color: var(--ga-rate-ink); cursor: pointer; backdrop-filter: blur(6px); transition: transform .18s, background .18s, color .18s; }
 .ga-rate-thumb { color: var(--ga-rate-like); }
@@ -9,12 +8,9 @@
 .ga-rate-thumb[data-on] { background: var(--ga-rate-like); color: var(--ga-rate-on); }
 @keyframes ga-rate-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.85); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
-/* Dislike: the card burns away from the bottom up (a moving mask) and the flecks rise from it. */
-.library-room-card-art.is-ashing { -webkit-mask-image: linear-gradient(to bottom, var(--ga-shade) calc(100% - var(--ga-ash)), transparent calc(128% - var(--ga-ash))); mask-image: linear-gradient(to bottom, var(--ga-shade) calc(100% - var(--ga-ash)), transparent calc(128% - var(--ga-ash))); }
+/* Dislike: the card burns away (motion/burn-away.css) and its caption goes with it. */
 .library-room-card-shell:has(.is-ashing) { pointer-events: none; }
 .library-room-card-shell:has(.is-ashing) .ga-card-caption { opacity: 0; transition: opacity .6s; }
-.ga-rate-ash { position: absolute; z-index: 7; pointer-events: none; }
-.ga-rate-ash i { position: absolute; border-radius: 50% 40% 55% 45%; background: var(--ga-rate-ash); opacity: 0; }
 
 /* Like: a reflection runs up the card, then the stamp is printed on its corner. */
 .ga-rate-sheen { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(to top, transparent 20%, rgb(255 255 255 / .55) 50%, transparent 80%); mix-blend-mode: screen; }

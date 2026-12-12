@@ -68,6 +68,8 @@ export const STEAM_MEMBERS_KEY = "gameaccess.steam.members.v1";
 function readSteamMembers(): number[] {
   try { const saved = JSON.parse(localStorage.getItem(STEAM_MEMBERS_KEY) || "[]"); return Array.isArray(saved) ? saved.filter(Number.isInteger) : []; } catch { return []; }
 }
+/** The games the Steam accounts put in the library list. */
+export const steamMemberIds = () => readSteamMembers();
 function writeSteamMembers(ids: number[]) {
   try { localStorage.setItem(STEAM_MEMBERS_KEY, JSON.stringify(ids)); } catch { /* storage full or blocked: the next sync tries again */ }
 }

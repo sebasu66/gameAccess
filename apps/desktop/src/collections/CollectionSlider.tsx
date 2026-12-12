@@ -48,7 +48,7 @@ export default function CollectionSlider({ collection, games }: { collection: Co
       icon: <span key="icon" className="ga-slider-icon"><GameThumb appId={game.app_id} image={game.capsule_image ?? game.header_image} /></span>,
       text: <SliderText key={`text-${gameKey(game)}`} game={game} />,
       buttons: <div key="buttons" className="ga-actions">
-        <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+        {services.owned(game) ? <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton> : null}
         <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
       </div>,
     };
@@ -56,7 +56,7 @@ export default function CollectionSlider({ collection, games }: { collection: Co
     for (const name of SLIDER_PARTS) if (look[name].show) zones[look[name].at].push(pieces[name]);
     return zones;
   };
-  return <div className="ga-slider" data-view={view} data-transition={look.transition} data-back={look.back.kind} data-texture={look.back.texture} data-parallax={look.parallax ? undefined : "off"} style={vars}>
+  return <div className="ga-slider ga-full-view" data-view={view} data-transition={look.transition} data-back={look.back.kind} data-texture={look.back.texture} data-parallax={look.parallax ? undefined : "off"} style={vars}>
     {look.back.kind !== "none" ? <div className="ga-slider-back" aria-hidden="true" /> : null}
     <div className="ga-slider-board">
       {shown.map((game, slot) => {

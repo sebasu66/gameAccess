@@ -11,7 +11,7 @@ import type { RaceTemplate } from "./raceTemplate";
 export interface CollectionTemplate {
   id: string;
   genre: string;
-  /** La carpeta de sus imágenes en `assets/colecciones`. */
+  /** La carpeta de sus imágenes en `biblioteca-imagenes`. */
   gallery: string;
   race: Pick<RaceTemplate, "bars" | "setup">;
   banner: Adorn;

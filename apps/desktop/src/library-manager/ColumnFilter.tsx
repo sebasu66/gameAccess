@@ -5,7 +5,10 @@
  *   (TanStack's faceted unique values, which already count only the rows the other columns' filters leave).
  * - "range": from and to, for numbers (size, plays, days), with the range the rows have (faceted min and max).
  * - "text": only the word (the name: one value per row, no list worth ticking).
+ * What is typed or ticked is applied with "Done" or Enter, not at every key (Seba, 2026-12-10): filtering hundreds of
+ * rows while typing got in the way. Escape or a click outside leaves the grid as it was.
  */
+import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
@@ -75,7 +78,14 @@ export default function ColumnFilter<T>({ column, kind, label, anchor, unit, onC
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const [place, setPlace] = useState({ left: anchor.left, top: anchor.bottom });
-  const current = column.getFilterValue();
+  const applied = column.getFilterValue();
+  const [current, setDraft] = useState<unknown>(applied);
+  /** The column as the fields see it: they read and write the draft. */
+  const draftColumn: FilterColumn<T> = {
+    getFilterValue: () => current, setFilterValue: next => setDraft(next),
+    getFacetedUniqueValues: () => column.getFacetedUniqueValues(), getFacetedMinMaxValues: () => column.getFacetedMinMaxValues(),
+  };
+  const apply = () => { column.setFilterValue(filterActive(current) ? current : undefined); onClose(); };
 
   useLayoutEffect(() => {
     const width = box.current?.offsetWidth ?? 0, height = box.current?.offsetHeight ?? 0;
@@ -93,14 +103,15 @@ export default function ColumnFilter<T>({ column, kind, label, anchor, unit, onC
 
   return createPortal(
     <div ref={box} className="lm-colfilter" role="dialog" aria-label={t("lmFilterTitle", { column: label })} style={{ left: place.left, top: place.top }}
-      onContextMenu={event => event.preventDefault()}>
+      onContextMenu={event => event.preventDefault()}
+      onKeyDown={event => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) { event.preventDefault(); apply(); } }}>
       <span className="ga-label">{t("lmFilterTitle", { column: label })}</span>
       {kind === "range"
-        ? <RangeFields column={column} value={(current as RangeFilter | undefined) ?? {}} unit={unit} field={field} />
-        : <ListFields column={column} value={isList(current) ? current : { text: "", values: [] }} withList={kind === "list"} field={field} />}
+        ? <RangeFields column={draftColumn} value={(current as RangeFilter | undefined) ?? {}} unit={unit} field={field} />
+        : <ListFields column={draftColumn} value={isList(current) ? current : { text: "", values: [] }} withList={kind === "list"} field={field} />}
       <div className="lm-colfilter-actions">
-        <GaButton disabled={!filterActive(current)} onClick={() => column.setFilterValue(undefined)}>{t("lmFilterClear")}</GaButton>
-        <GaButton variant="primary" onClick={onClose}>{t("lmFilterDone")}</GaButton>
+        <GaButton disabled={!filterActive(current) && !filterActive(applied)} onClick={() => { setDraft(undefined); column.setFilterValue(undefined); }}>{t("lmFilterClear")}</GaButton>
+        <GaButton variant="primary" onClick={apply}>{t("lmFilterDone")}</GaButton>
       </div>
     </div>,
     document.body,
@@ -124,10 +135,7 @@ function ListFields<T>({ column, value, withList, field }: { column: FilterColum
   for (const ticked of value.values) if (!shown.some(option => option.value === ticked)) shown.push({ value: ticked, count: 0 });
   const toggle = (item: string) => set({ ...value, values: value.values.includes(item) ? value.values.filter(other => other !== item) : [...value.values, item] });
   return <>
-    <label className="lm-colfilter-search">
-      <Search aria-hidden="true" />
-      <input ref={field} type="search" value={value.text} placeholder={t("lmFilterSearch")} aria-label={t("lmFilterSearch")} onChange={event => set({ ...value, text: event.target.value })} />
-    </label>
+    <GaSearchField ref={field} compact className="lm-colfilter-search" value={value.text} onChange={text => set({ ...value, text })} hint={t("lmFilterSearch")} />
     {withList ? <div className="lm-colfilter-list" role="group">
       {shown.length ? shown.map(option => <label key={option.value} className="lm-colfilter-option">
         <input type="checkbox" tabIndex={-1} checked={value.values.includes(option.value)} onChange={() => toggle(option.value)} />

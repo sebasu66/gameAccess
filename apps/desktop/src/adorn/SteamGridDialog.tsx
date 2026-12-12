@@ -1,3 +1,4 @@
+import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useMemo, useState } from "react";
 import GaSheet from "../components/ga/Sheet";
 import { type ArtSlot, ART_SLOTS } from "../gameCard";
@@ -14,14 +15,18 @@ const MAX_GAMES = 60;
  * pictures for it and use one anywhere a picture goes (an element, a background, a cover of this collection). The picture is kept as its
  * web address, like the pictures of a game's card. Needs the player's SteamGridDB key (Settings › Appearance), as the game card does.
  */
-export default function SteamGridDialog({ onPick, onClose }: { onPick: (url: string) => void; onClose: () => void }) {
+export default function SteamGridDialog({ game, onPick, onClose }: {
+  /** El juego con el que abre; sin él, el primero de la biblioteca. */
+  game?: { appId: number; name: string };
+  onPick: (url: string) => void; onClose: () => void;
+}) {
   const { t } = useI18n();
   const grid = useGridState();
   const connected = grid.connected || gridDemo();
   const { games } = useLibraryScan();
   const named = useMemo(() => games.filter(game => game.app_id != null).sort((a, b) => a.name.localeCompare(b.name)), [games]);
-  const [query, setQuery] = useState("");
-  const [appId, setAppId] = useState<number | null>(null);
+  const [query, setQuery] = useState(game?.name ?? "");
+  const [appId, setAppId] = useState<number | null>(game?.appId ?? null);
   const [slot, setSlot] = useState<ArtSlot>("banner");
   const [list, setList] = useState<{ key: string; items: GridArt[] } | "failed" | null>(null);
   const found = useMemo(() => named.filter(game => game.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, MAX_GAMES), [named, query]);
@@ -51,10 +56,11 @@ export default function SteamGridDialog({ onPick, onClose }: { onPick: (url: str
   return <GaSheet title={t("colGridPickTitle")} lead={t("colGridPickLead")} onClose={onClose}>
     <div className="ga-stack">
       {gridDemo() ? <p className="ga-hint">{t("artGridDemo")}</p> : null}
-      <label className="ga-path-control"><span>{t("colGridPickSearch")}</span>
-        <input type="search" value={query} onChange={event => { setQuery(event.target.value); setAppId(null); }} /></label>
+      <div className="ga-path-control"><span>{t("colGridPickSearch")}</span>
+        <GaSearchField compact value={query} onChange={text => { setQuery(text); setAppId(null); }} hint={t("colGridPickSearch")} /></div>
       <label className="ga-path-control"><span>{t("colCoversGame")}</span>
         <select value={chosen ?? ""} onChange={event => setAppId(Number(event.target.value))}>
+          {game && chosen === game.appId && !found.some(item => item.app_id === game.appId) ? <option value={game.appId}>{game.name}</option> : null}
           {found.map(game => <option key={game.app_id} value={game.app_id ?? ""}>{game.name}</option>)}
         </select></label>
       <label className="ga-path-control"><span>{t("colGridPickShape")}</span>

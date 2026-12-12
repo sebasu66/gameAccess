@@ -1,5 +1,6 @@
+import { GaSearchField } from "./components/ga/SearchField";
 import { useEffect, useMemo, useState } from "react";
-import { Search, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { genreLabel, offeredGenres } from "./libraryGenres";
 import { GaIconButton } from "./components/ga/Buttons";
 import { loadAiProfile, MULTIPLAYER_MODES, PREFERENCES_CHANGED_EVENT, PROFILE_TEXT_LIMIT, removeRating, saveAiProfile, type AiProfile, type MultiplayerMode, type PlayStyle } from "./aiProfile";
@@ -67,9 +68,7 @@ function RatedGames() {
   if (!rows.length) return <p className="ga-hint">{t("aiProfileNoGames")}</p>;
   return <>
     <div className="ga-profile-tools">
-      <label className="ga-profile-search"><Search size={18} aria-hidden="true" />
-        <input type="search" value={text} placeholder={t("aiProfileSearch")} aria-label={t("aiProfileSearch")} onChange={event => setText(event.target.value)} />
-      </label>
+      <GaSearchField compact value={text} onChange={setText} hint={t("aiProfileSearch")} />
       <div className="ga-settings-choices" role="group" aria-label={t("aiProfileShow")}>
         {SHOWN.map(option => <Chip key={option} on={shown === option} onClick={() => setShown(option)}>{t(`aiProfileShow_${option}`)}</Chip>)}
       </div>

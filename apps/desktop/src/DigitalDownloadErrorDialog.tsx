@@ -1,3 +1,4 @@
+import { openGameFolder } from "./openGameFolder";
 import { useEffect } from "react";
 import { digitalDownloadService } from "./catalog/DigitalDownloadService";
 import { digitalErrorMessage } from "./digitalErrors";
@@ -39,7 +40,7 @@ async function fixedByHand(game: CatalogGame) {
     const row = ((result as { results?: Array<{ ok: boolean; error?: string }> }).results ?? [])[0];
     if (!row?.ok) {
       showNotice({ game: noticeGame(game), tone: "error", title: translate("manualFixNotReady", { name: game.name }), text: localizeLauncherText(row?.error ?? ""),
-        actions: [{ label: translate("noticeOpenFolder"), kind: "primary", run: () => void digitalProcessManager.openFolder(game) }, { label: translate("close"), kind: "secondary", run: () => hideNotice() }] });
+        actions: [{ label: translate("noticeOpenFolder"), kind: "primary", run: () => void openGameFolder(game) }, { label: translate("close"), kind: "secondary", run: () => hideNotice() }] });
       return;
     }
     addReadyGameToLibrary(appId, game.name);

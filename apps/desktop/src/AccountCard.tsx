@@ -44,7 +44,7 @@ function Profile({ account }: { account: Account }) {
       ...(pc.keyEnd ? [{ label: t("accountKeyLabel"), value: `•••• ${pc.keyEnd}` }] : []),
     ]} />
     <GaArticleActions>
-      {pc.plus ? null : <GaButton variant="primary" icon={<Sparkles size={16} aria-hidden="true" />} onClick={activatePlus}>{t("homeActivatePlus")}</GaButton>}
+      {pc.plus && !pc.trial ? null : <GaButton variant="primary" icon={<Sparkles size={16} aria-hidden="true" />} onClick={activatePlus}>{t("homeActivatePlus")}</GaButton>}
       <GaButton icon={<Crown size={16} aria-hidden="true" />} onClick={() => showGameAccessCard("plan")}>{t("accountSeePlans")}</GaButton>
       <GaButton icon={<LogOut size={16} aria-hidden="true" />} onClick={() => void signOutAccount()}>{t("accountSignOut")}</GaButton>
     </GaArticleActions>

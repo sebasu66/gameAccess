@@ -122,7 +122,8 @@ export function confirmNotice(input: { game?: NoticeGame; title: string; text?: 
       if (pendingConfirm !== resolver) return;
       pendingConfirm = null;
       resolve(ok);
-      if (!ok) hideNotice(id);
+      // Answered either way, the question leaves: whoever asked shows what follows, if anything does.
+      hideNotice(id);
     };
     id = showNotice({
       game: input.game, title: input.title, text: input.text, tone: input.kind === "frost" ? "frost" : input.kind === "primary" ? "info" : "danger", timer: false, question: true,

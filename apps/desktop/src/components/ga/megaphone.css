@@ -1,0 +1,15 @@
+/* <Megaphone> (Megaphone.tsx). Layout only; sizes --ga-megaphone-* in templates/base.css, colours --ga-megaphone-* of the flavor. */
+.ga-megaphone { width: var(--ga-megaphone-w-1); height: auto; flex: none; overflow: visible; }
+.ga-megaphone[data-level="0"] { width: var(--ga-megaphone-w-0); }
+.ga-megaphone[data-level="2"] { width: var(--ga-megaphone-w-2); }
+.ga-megaphone :is(.body, .mouth, .throat, .band, .cap, .grip) { stroke: var(--ga-megaphone-line); stroke-width: var(--ga-megaphone-stroke); stroke-linejoin: round; }
+.ga-megaphone .body { fill: var(--ga-megaphone-body); }
+.ga-megaphone .mouth { fill: var(--ga-megaphone-light); }
+.ga-megaphone :is(.throat, .grip, .cap) { fill: var(--ga-megaphone-dark); }
+.ga-megaphone .band { fill: var(--ga-megaphone-light); }
+.ga-megaphone :is(.shine, .burst path, .cross) { fill: none; stroke: var(--ga-megaphone-light); stroke-width: var(--ga-megaphone-stroke); stroke-linecap: round; }
+.ga-megaphone :is(.burst path, .cross) { stroke: var(--ga-megaphone-body); stroke-width: calc(var(--ga-megaphone-stroke) * 1.6); }
+/* Lo que más suena, más resaltado (Seba). */
+.ga-megaphone[data-level="2"] { filter: var(--ga-megaphone-glow); }
+.ga-megaphone[data-level="1"] { opacity: var(--ga-megaphone-soft); }
+.ga-megaphone[data-level="0"] { opacity: var(--ga-megaphone-faint); }

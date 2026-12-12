@@ -13,6 +13,7 @@ import "./float-panel.css";
  * cambiar una colección, donde los juegos se eligen tocándolos en la grilla—.
  *
  * Dónde quedó se recuerda por panel (`id`), porque moverlo cada vez al mismo rincón sería trabajo del jugador.
+ * La ventana de propiedades además **se ensancha** desde su borde derecho, y su ancho también se recuerda.
  */
 export interface GaFloatProps {
   /** Con qué nombre se recuerda dónde lo dejaron. */
@@ -43,6 +44,12 @@ const readSpot = (id: string): Spot | null => {
   } catch { return null; }
 };
 
+const WIDTH_KEY = (id: string) => `gameaccess:float-width:${id}`;
+const readWidth = (id: string): number | null => {
+  try { return Number(localStorage.getItem(WIDTH_KEY(id))) || null; } catch { return null; }
+};
+const MIN_WIDTH = 300;
+
 /** Que no se vaya de la ventana: siempre queda agarrable. */
 const EDGE = 8;
 const inside = (spot: Spot, panel: HTMLElement | null): Spot => {
@@ -63,6 +70,16 @@ export default function GaFloat({ id, title, lead, children, foot, className, va
   const panel = useRef<HTMLElement>(null);
   const [spot, setSpot] = useState<Spot | null>(() => readSpot(id));
   const grab = useRef<Spot | null>(null);
+  const resizable = variant === "inspector";
+  const [width, setWidth] = useState<number | null>(() => (resizable ? readWidth(id) : null));
+  const keepWidth = (next: number | null) => {
+    setWidth(next);
+    try { if (next) localStorage.setItem(WIDTH_KEY(id), String(next)); else localStorage.removeItem(WIDTH_KEY(id)); } catch { /* esta sesión nomás */ }
+  };
+  const widen = (wanted: number) => {
+    const left = panel.current?.getBoundingClientRect().left ?? 0;
+    keepWidth(Math.round(Math.max(MIN_WIDTH, Math.min(wanted, window.innerWidth - left - EDGE))));
+  };
 
   // Sin lugar recordado, arranca abajo a la izquierda del contenido, que es de donde sale el trabajo.
   useEffect(() => {
@@ -130,8 +147,17 @@ export default function GaFloat({ id, title, lead, children, foot, className, va
   </>;
   return createPortal(
     <section ref={panel} className={["ga-float", variant === "inspector" ? "ga-inspector" : "", className ?? ""].filter(Boolean).join(" ")} role="dialog" aria-label={title}
-      style={spot ? { left: `${spot.x}px`, top: `${spot.y}px` } : { visibility: "hidden" }}>
+      style={{ ...(spot ? { left: `${spot.x}px`, top: `${spot.y}px` } : { visibility: "hidden" }), ...(width ? { width: `${width}px` } : null) }}>
       {variant === "inspector" ? <GaInspectorFrame>{parts}</GaInspectorFrame> : parts}
+      {resizable ? <div className="ga-float-resize" role="separator" aria-orientation="vertical" aria-label={t("floatResize")} title={t("floatResize")} tabIndex={0}
+        onPointerDown={event => { if (event.button === 0) event.currentTarget.setPointerCapture(event.pointerId); }}
+        onPointerMove={event => { if (event.currentTarget.hasPointerCapture(event.pointerId)) widen(event.clientX - (panel.current?.getBoundingClientRect().left ?? 0)); }}
+        onDoubleClick={() => keepWidth(null)}
+        onKeyDown={event => {
+          const step = event.key === "ArrowRight" ? 24 : event.key === "ArrowLeft" ? -24 : 0;
+          if (!step) return;
+          event.preventDefault(); event.stopPropagation(); widen((panel.current?.offsetWidth ?? MIN_WIDTH) + step);
+        }} /> : null}
     </section>,
     document.body,
   );

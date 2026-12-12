@@ -143,13 +143,13 @@ class DigitalStorageTests(unittest.TestCase):
         self.assertTrue(self.runner.run("uninstall", 1664220, "Renamed Title")["ok"])
         self.assertFalse(folder.exists())
 
-    def test_uninstall_refuses_ambiguous_app_id_folders(self):
+    def test_uninstall_removes_every_folder_of_the_app_id(self):
         for name in ["1-First", "1-Second"]:
             (self.storage.root / name).mkdir(parents=True)
         result = self.runner.run("uninstall", 1, "First")
-        self.assertFalse(result["ok"])
-        self.assertTrue((self.storage.root / "1-First").exists())
-        self.assertTrue((self.storage.root / "1-Second").exists())
+        self.assertTrue(result["ok"], result)
+        self.assertFalse((self.storage.root / "1-First").exists())
+        self.assertFalse((self.storage.root / "1-Second").exists())
 
     def test_uninstall_partial_or_missing_game_without_installation_checks(self):
         folder = self.storage.register(1, "Incomplete")

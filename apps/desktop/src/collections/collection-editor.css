@@ -42,7 +42,6 @@
 .ga-col-pick { display: flex; flex-direction: column; gap: var(--ga-space-2); }
 .ga-col-edit-choice small { opacity: .7; font: inherit; }
 .ga-col-edit-choice[data-partial="true"] { border-color: var(--ga-accent); color: var(--ga-white); }
-.ga-col-edit-field input[type="search"] { appearance: none; }
 .ga-col-pick-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-col-pick-cell), 1fr)); gap: var(--ga-space-2);
   max-height: var(--ga-col-pick-h); overflow-y: auto; margin: 0; padding: 0; list-style: none;

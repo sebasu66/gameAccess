@@ -241,7 +241,11 @@ def accept_executable(app_id: int, name: str, executable: str) -> None:
             executable = str(chosen.resolve().relative_to(folder.resolve()))
         except ValueError:
             raise ValueError("Ese archivo está fuera de la carpeta del juego.") from None
+    if Path(executable).name.lower().startswith(("setup", "unins")):
+        raise ValueError("Ese es el instalador, no el juego. Instalalo primero y elegí el archivo que abre el juego.")
     relative = DigitalGameOptions(storage).save(app_id, name, {"executable": executable})["executable"]
+    if not relative:   # chosen before and gone since
+        raise ValueError("Ese archivo ya no está en la carpeta del juego.")
     (folder / ".gameaccess_exe").write_text(relative, encoding="utf-8")
     journal.note(folder, "ejecutable", f"elegido por el jugador: {relative}")
     storage.set_status(app_id, name, "ready")

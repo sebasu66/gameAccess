@@ -9,7 +9,7 @@ import { beginMcpWork } from "./mcp/activity";
 import { BUDDIES, BUDDY_SOUNDS, buddyArt, setBuddy, setBuddySound, useBuddy, useBuddySound } from "./mcp/buddy";
 import "./mcp-settings.css";
 
-interface McpState { enabled: boolean; running: boolean; port: number; url: string; confirm: boolean; developer: boolean; error: string }
+interface McpState { enabled: boolean; running: boolean; port: number; url: string; confirm: boolean; developer: boolean; allowed: string[]; error: string }
 interface McpClient { id: string; name: string; found: boolean; configured: boolean; path: string; snippet: string }
 type Status = { tone: "ok" | "warn" | "error"; text: string } | null;
 
@@ -17,7 +17,8 @@ const hasTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in
 
 /**
  * Settings › AI control: Game Access as an MCP server for the player's own AI (mcp_server.rs, src/mcp). The switch,
- * the question before big actions, and each AI app on this PC with Set up / Remove / Copy (mcp_clients.rs). With
+ * the question before big actions, the AIs the player allowed (each one is asked for the first time it connects), and
+ * each AI app on this PC with Set up / Remove / Copy (mcp_clients.rs). With
  * parental control on, turning it on needs the parent's password.
  */
 export default function McpSettings() {
@@ -31,7 +32,7 @@ export default function McpSettings() {
   const buddySound = useBuddySound();
 
   const refresh = useCallback(async () => {
-    if (!hasTauri()) { setState({ enabled: false, running: false, port: 38160, url: "http://127.0.0.1:38160/mcp", confirm: true, developer: false, error: "" }); return; }
+    if (!hasTauri()) { setState({ enabled: false, running: false, port: 38160, url: "http://127.0.0.1:38160/mcp", confirm: true, developer: false, allowed: [], error: "" }); return; }
     setState(await invoke<McpState>("mcp_state"));
     setClients(await invoke<McpClient[]>("mcp_clients").catch(() => []));
   }, []);
@@ -58,6 +59,10 @@ export default function McpSettings() {
   const setup = (client: McpClient, add: boolean) => run(async () => {
     await invoke("mcp_client_setup", { id: client.id, add });
     return { tone: "ok", text: t(add ? "mcpSetupDone" : "mcpRemoved", { name: client.name }) };
+  });
+  const forget = (name: string) => run(async () => {
+    await invoke("mcp_forget_ai", { name });
+    return { tone: "ok", text: t("mcpAllowedForgot", { name }) };
   });
   const copy = async (client: McpClient) => {
     try { await navigator.clipboard.writeText(client.snippet); setCopied(client.id); setStatus({ tone: "ok", text: t("mcpCopied") }); }
@@ -127,6 +132,22 @@ export default function McpSettings() {
             ? <GaButton disabled={busy} onClick={() => void setDeveloper(false)}>{t("mcpTurnOff")}</GaButton>
             : <GaButton disabled={busy} onClick={() => void setDeveloper(true)}>{t("mcpTurnOn")}</GaButton>}
         </div>
+      </div>
+
+      <div className="ga-stack">
+        <h3 className="ga-heading ga-mcp-title">{t("mcpAllowedTitle")}</h3>
+        <p className="ga-hint">{t("mcpAllowedHint")}</p>
+        {state.allowed.length ? <ul className="ga-mcp-clients">
+          {state.allowed.map(name => <li key={name} className="ga-settings-group ga-mcp-card">
+            <div className="ga-mcp-text">
+              <span className="ga-label">{name}</span>
+              <p className="ga-status is-ok"><Check size={14} aria-hidden="true" />{t("mcpAllowedOk")}</p>
+            </div>
+            <div className="ga-mcp-actions">
+              <GaButton disabled={busy} onClick={() => void forget(name)}>{t("mcpRemove")}</GaButton>
+            </div>
+          </li>)}
+        </ul> : <p className="ga-status">{t("mcpAllowedNone")}</p>}
       </div>
 
       <div className="ga-stack">

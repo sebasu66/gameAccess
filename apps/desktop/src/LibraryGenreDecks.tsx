@@ -370,7 +370,7 @@ export default function LibraryGenreDecks({ games, indexes, onSelect }: Props) {
               className="ga-deck-card" data-fan={open ? undefined : FAN - 1 - index} data-library-game-id={game.id}
               tabIndex={open ? 0 : -1} aria-label={game.name} onPointerMove={glareFollows}
               onClick={event => { event.stopPropagation(); const at = indexes.get(game.id); if (at != null) onSelect(at); }}>
-              <span className="ga-deck-art"><span className="ga-deck-face"><SteamCover game={game} /></span></span>
+              <span className="ga-deck-art"><span className="ga-deck-face"><SteamCover game={game} retain /></span></span>
               {open ? <span className="ga-deck-title">{game.name}</span> : null}
             </button>)}
             <i className="ga-deck-glow" aria-hidden="true" />

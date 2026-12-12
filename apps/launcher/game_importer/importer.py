@@ -13,7 +13,7 @@ import game_journal as journal
 import app_log
 from game_execution_manager.archives import is_backup_name, pending_archives
 from game_execution_manager.execution_profile import declared_fix_archive, load_profile
-from game_execution_manager.setup_installer import find_setup
+from game_execution_manager.setup_installer import TARGET_FOLDER, find_setup, install_if_needed
 from disk_space import GIB, check_space, disk_info, folder_size
 from game_scanner import is_steam_path
 from game_paths import fits, longest_inside
@@ -124,6 +124,8 @@ class GameImporter:
         if any(source.resolve() == r or source.resolve().is_relative_to(r) for r in self.storage.roots):
             raise ValueError("Ese juego ya está dentro de la biblioteca.")
         linked = self.storage.linked.get(app_id)
+        if linked and not Path(linked["path"]).is_dir():
+            linked = None  # the folder it pointed at is gone (moved or renamed): this import takes its place
         if linked:
             # Linking the same folder again (a repeated click, a second scan) is not an error: it is already done.
             if Path(linked["path"]).resolve() == source.resolve():
@@ -173,6 +175,49 @@ class GameImporter:
             progress.step("adopt")
         outcome = self.adopt(app_id, name)
         return {"mode": "move", "moved_bytes": moved["bytes"], "resumed_bytes": moved["resumed_bytes"], "renamed": moved["renamed"], **outcome}
+
+    def unpack_sources(self, app_id: int, name: str) -> list[Path]:
+        """What the game could be unpacked again from, if it is still on disk: the archive its download left, or the
+        archives (or the installer) in its folder or in the downloads folder."""
+        point = self.storage.resume_point(app_id)
+        if point.get("step") == "extract":
+            return [Path(point["archive"])]
+        folder = self.storage.folder(app_id, name)
+        downloads = [p for root in self.storage.temporary_roots() if root.is_dir() for p in root.glob(f"{int(app_id)}-*")]
+        for place in [folder, *downloads]:
+            if place.is_dir() and (archives := pending_archives(place)):
+                return archives
+        setup = find_setup(folder, load_profile(self.storage.launcher, app_id).get("setupPattern") or "setup*.exe") if folder.is_dir() else None
+        return [setup] if setup is not None else []
+
+    def unpack_again(self, app_id: int, name: str, progress=lambda text: None) -> dict:
+        """The player asked to start over from the installation files: unpack them (and run the installer, over a clean
+        target) and carry on as any install does."""
+        sources = self.unpack_sources(app_id, name)
+        if not sources:
+            return {"ok": False, "error": "Los archivos de instalación ya no están en el disco."}
+        folder = self.storage.folder(app_id, name)
+        folder.mkdir(parents=True, exist_ok=True)
+        journal.note(folder, "reparación", f"descomprimir de cero: {', '.join(source.name for source in sources)}")
+        self.storage.set_status(app_id, name, "installing")
+        folder = self.storage.folder(app_id, name)
+        try:
+            # (The folder was just renamed: sources inside it are looked up again.)
+            sources = self.unpack_sources(app_id, name)
+            for archive in (source for source in sources if source.suffix.lower() != ".exe"):
+                self.manager.extractor(folder, archive)
+            profile = load_profile(self.storage.launcher, app_id)
+            if find_setup(folder, profile.get("setupPattern") or "setup*.exe") is not None and profile.get("runSetup") is not False:
+                if (folder / TARGET_FOLDER).is_dir():
+                    shutil.rmtree(folder / TARGET_FOLDER)   # what the failed install left behind
+                runner = {"runner": self.manager.installer} if self.manager.installer else {}
+                install_if_needed(folder, {**profile, "runSetup": True}, self.log, progress, remove_sources=False, **runner)
+        except Exception as error:
+            self.log.error("AppID %s: unpacking again failed: %s", app_id, error)
+            self.storage.write_error(app_id, name, str(error))
+            return {"ok": False, "error": str(error)}
+        self.storage.clear_resume(app_id)
+        return self.adopt(app_id, name, progress)
 
     def adopt(self, app_id: int, name: str, progress=lambda text: None) -> dict:
         folder = self.storage.folder(app_id, name)

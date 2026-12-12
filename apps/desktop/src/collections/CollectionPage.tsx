@@ -3,6 +3,10 @@ import CollectionRace from "./CollectionRace";
 import CollectionPortada from "./CollectionPortada";
 import CollectionSlider from "./CollectionSlider";
 import CollectionDome from "./dome/CollectionDome";
+import CollectionArch from "./arch/CollectionArch";
+import CollectionShelf from "./shelf/CollectionShelf";
+import CollectionJukebox from "./jukebox/CollectionJukebox";
+import { useOpenSoundOnMount } from "./openSound";
 import { CollectionPageServicesProvider, type CollectionPageProps } from "./collectionPageServices";
 import { LAYOUT_RULES, LAYOUT_WIDGETS, isStripeLayout, layoutAllowsPanel, layoutHasGrid, type Collection, type CollectionLayout, type LayoutWidget } from "./collections";
 
@@ -19,6 +23,9 @@ import { LAYOUT_RULES, LAYOUT_WIDGETS, isStripeLayout, layoutAllowsPanel, layout
  * To add a layout: add its id to `COLLECTION_LAYOUTS` and its rules and widgets in collections.ts, write its view reading
  * `useCollectionPage()`, and add a subclass here (the `PAGES` record asks for it: it does not compile without one).
  */
+/** The sound every collection page makes when it opens (openSound.ts); the player chooses it, or none, in the collection's settings. */
+function OpenSound({ layout }: { layout: CollectionLayout }) { useOpenSoundOnMount(layout); return null; }
+
 export abstract class CollectionLayoutPage {
   abstract readonly layout: CollectionLayout;
   /** What this layout draws for the games; it reads `useCollectionPage()` for everything every page shares. */
@@ -37,7 +44,7 @@ export abstract class CollectionLayoutPage {
 
   /** The page, always inside the shared services: the only way a layout is put on screen. */
   render(props: CollectionPageProps): ReactNode {
-    return <CollectionPageServicesProvider onPlay={props.onPlay} onDetails={props.onDetails}>{this.content(props)}</CollectionPageServicesProvider>;
+    return <CollectionPageServicesProvider onPlay={props.onPlay} onDetails={props.onDetails} isOwned={props.isOwned}><OpenSound key={props.collection.id} layout={this.layout} />{this.content(props)}</CollectionPageServicesProvider>;
   }
 }
 
@@ -59,6 +66,18 @@ class DomePage extends CollectionLayoutPage {
   readonly layout = "domo";
   protected content({ collection, games }: CollectionPageProps) { return <CollectionDome art={collection.grid?.art} games={games} />; }
 }
+class ArchPage extends CollectionLayoutPage {
+  readonly layout = "arco";
+  protected content({ collection, games }: CollectionPageProps) { return <CollectionArch collection={collection} games={games} />; }
+}
+class ShelfPage extends CollectionLayoutPage {
+  readonly layout = "estante";
+  protected content({ collection, games }: CollectionPageProps) { return <CollectionShelf collection={collection} games={games} />; }
+}
+class JukeboxPage extends CollectionLayoutPage {
+  readonly layout = "rocola";
+  protected content({ collection, games }: CollectionPageProps) { return <CollectionJukebox collection={collection} games={games} />; }
+}
 /** The layouts that are in the model but not drawn yet: the library's grid shows them. */
 class PlainPage extends CollectionLayoutPage {
   constructor(readonly layout: CollectionLayout) { super(); }
@@ -67,8 +86,9 @@ class PlainPage extends CollectionLayoutPage {
 }
 
 const PAGES: Record<CollectionLayout, CollectionLayoutPage> = {
-  mosaico: new MosaicPage(), carreras: new RacePage(), portada: new CoverPage(), domo: new DomePage(),
-  fila: new PlainPage("fila"), mazos: new PlainPage("mazos"), estante: new PlainPage("estante"),
+  mosaico: new MosaicPage(), carreras: new RacePage(), portada: new CoverPage(), domo: new DomePage(), arco: new ArchPage(),
+  fila: new PlainPage("fila"), mazos: new PlainPage("mazos"), estante: new ShelfPage(),
+  rocola: new JukeboxPage(),
 };
 
 /** The page class of a collection's layout. */

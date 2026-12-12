@@ -116,13 +116,13 @@ const CARDS: Record<GameAccessCard, { title: TranslationKey; text: TranslationKe
  */
 function Plans() {
   const { t, locale } = useI18n();
-  const { plus } = usePlanStatus();
+  const { plus, trial } = usePlanStatus();
   return <>
     <p>{t("planWhyFree")}</p>
     {/* El botón de siempre, arriba: abajo quedaba al final de un scroll largo, pegado al marco, y no se veía. Abre la
         ventana de PLUS, con el enlace a la web y el lugar para la llave. */}
     <GaArticleActions>
-      <GaButton variant="primary" icon={<Sparkles size={16} aria-hidden="true" />} onClick={activatePlus}>{t(plus ? "planWebButton" : "homeActivatePlus")}</GaButton>
+      <GaButton variant="primary" icon={<Sparkles size={16} aria-hidden="true" />} onClick={activatePlus}>{t(plus && !trial ? "planWebButton" : "homeActivatePlus")}</GaButton>
     </GaArticleActions>
     <div className="ga-plan-cards">
       <GaSliceCard className={`ga-plan-card is-base${plus ? "" : " is-current"}`} art={locale === "en" ? PLAN_ART.basic : PLAN_ART.base} title={t("navPlanBase")} titleId="ga-plan-base-title"
@@ -171,7 +171,7 @@ function Guides() {
 
 function CardBody({ card, games }: { card: GameAccessCard; games?: CatalogGame[] }) {
   if (card === "news") return <News />;
-  if (card === "setup") return <IntegrationCard games={games} />;
+  if (card === "setup") return <IntegrationCard />;
   if (card === "plan") return <Plans />;
   if (card === "account") return <AccountCard />;
   // La búsqueda filtra las preguntas de esta ficha (ContentHeader.tsx).

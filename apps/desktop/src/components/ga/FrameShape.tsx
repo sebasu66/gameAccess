@@ -31,21 +31,24 @@ function useMetrics() {
  * The shape draws itself once, when it is first measured: every line is traced along its length (stroke dash), one after the other,
  * and the plates fade in under them, like the logo of the splash. Afterwards the dashes are cleared so the shape can resize freely.
  */
-function useDrawOn(ref: RefObject<SVGSVGElement>, ready: boolean, delay: number) {
+function useDrawOn(ref: RefObject<SVGSVGElement>, ready: boolean, delay: number, animate: boolean, onDrawn?: () => void) {
   const drawn = useRef(false);
   useGSAP(() => {
     const svg = ref.current;
-    if (!ready || drawn.current || !svg || !motionOk()) return;
+    if (!ready || drawn.current || !svg || !animate) return;
     drawn.current = true;
-    const lines = [...svg.querySelectorAll<SVGGeometryElement>(".ga-shape-edge, .ga-shape-ring, .ga-shape-cap, .ga-shape-notch, .ga-shape-bracket")].filter(line => typeof line.getTotalLength === "function");
+    const lines = [...svg.querySelectorAll<SVGGeometryElement>(".ga-shape-edge, .ga-shape-ring, .ga-shape-cap, .ga-shape-notch, .ga-shape-bracket")]
+      .filter(line => typeof line.getTotalLength === "function" && getComputedStyle(line).display !== "none");
     const plates = svg.querySelectorAll(".ga-shape-fill");
+    if (!motionOk() || (!lines.length && !plates.length)) { onDrawn?.(); return; }
     for (const line of lines) { const length = line.getTotalLength(); line.style.strokeDasharray = String(length); line.style.strokeDashoffset = String(length); }
     gsap.set(plates, { opacity: 0 });
     const clear = () => { for (const line of lines) { line.style.strokeDasharray = ""; line.style.strokeDashoffset = ""; } };
-    gsap.timeline({ delay, defaults: { ease: "power2.inOut" }, onComplete: clear })
+    gsap.timeline({ delay, defaults: { ease: "power2.inOut" }, onComplete: () => { clear(); onDrawn?.(); } })
       .to(lines, { strokeDashoffset: 0, duration: .9, stagger: .07 })
       .to(plates, { opacity: 1, duration: .5 }, "<.25");
-  }, { dependencies: [ready], scope: ref });
+    return clear;
+  }, { dependencies: [ready, animate], scope: ref });
 }
 
 const pts = (list: Array<[number, number]>) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
@@ -80,10 +83,10 @@ function inset(poly: Point[], k: number): Point[] {
  * One tab: a slanted plate with bevelled corners (two fills), its edge, a second line inside it, bright corner brackets on the two
  * sharp corners, a few slashes (grooves) at both ends and, when selected, a bright cap.
  */
-export function TabShape({ delay = 0 }: { delay?: number }) {
+export function TabShape({ delay = 0, animate = true }: { delay?: number; animate?: boolean }) {
   const { ref, m } = useMetrics();
   const id = useId();
-  useDrawOn(ref, Boolean(m), delay);
+  useDrawOn(ref, Boolean(m), delay, animate);
   return <svg ref={ref} className="ga-shape ga-tab-shape" aria-hidden="true" focusable="false">
     <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop className="ga-shape-stop-a" offset="0" /><stop className="ga-shape-stop-b" offset="1" /></linearGradient></defs>
     {m && (() => {
@@ -113,9 +116,9 @@ export function TabShape({ delay = 0 }: { delay?: number }) {
 }
 
 /** The panel's moulding: a thin top edge with dots; bright brackets in the two lower corners, a second line along the foot and a small step at the middle. */
-export function PanelMoulding({ className = "", delay = 0 }: { className?: string; delay?: number }) {
+export function PanelMoulding({ className = "", delay = 0, animate = true, onDrawn }: { className?: string; delay?: number; animate?: boolean; onDrawn?: () => void }) {
   const { ref, m } = useMetrics();
-  useDrawOn(ref, Boolean(m), delay);
+  useDrawOn(ref, Boolean(m), delay, animate, onDrawn);
   return <svg ref={ref} className={`ga-shape ga-panel-moulding ${className}`.trim()} aria-hidden="true" focusable="false">
     {m && (() => {
       const { w, h, cut: c, mould: k, tick: t } = m, mid = w / 2, step = k * 2;

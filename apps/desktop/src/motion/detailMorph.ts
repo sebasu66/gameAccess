@@ -90,15 +90,18 @@ export function morphClose(dialog: HTMLElement, source: HTMLElement | null): Pro
  * outward with some randomness, in 1.2 s (`duration`; `onDone` says when it ended, or at once if there was nothing to draw). The card is back in its place in the grid and the canvas is its own child,
  * so it moves with the grid (scroll, a panel opening) while it fills; the card's content stays hidden until then.
  */
-export function pixelReveal(element: HTMLElement, options: { duration?: number; onDone?: () => void } = {}): void {
+export function pixelReveal(element: HTMLElement, options: { duration?: number; onDone?: () => void } = {}): (() => void) | undefined {
   const image = coverImage(element);
   const screen = element.getBoundingClientRect();
   // Layout size, not the on-screen box: the canvas lives inside the card and shares its transforms.
   const rect = { width: element.clientWidth, height: element.clientHeight };
   let restorePosition = "";
-  const done = () => {
+  const restore = () => {
     delete element.dataset.revealing;
     if (restorePosition) element.style.position = restorePosition === "static" ? "" : restorePosition;
+  };
+  const done = () => {
+    restore();
     gsap.set(element, { opacity: 1 });
     options.onDone?.();
   };
@@ -131,5 +134,10 @@ export function pixelReveal(element: HTMLElement, options: { duration?: number; 
     }
   };
   const progress = { v: 0 };
-  gsap.to(progress, { v: 1, duration: options.duration ?? 1.2, ease: "power1.inOut", onUpdate: () => paint(Math.floor(progress.v * cells.length)), onComplete: () => { paint(cells.length); done(); canvas.remove(); } });
+  const tween = gsap.to(progress, { v: 1, duration: options.duration ?? 1.2, ease: "power1.inOut", onUpdate: () => paint(Math.floor(progress.v * cells.length)), onComplete: () => { paint(cells.length); done(); canvas.remove(); } });
+  return () => {
+    tween.kill();
+    canvas.remove();
+    restore();
+  };
 }

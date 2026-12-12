@@ -21,7 +21,7 @@ import "./collection-race.css";
  * La distribución **«barras diagonales»** de una colección (maqueta `examples/colecciones/carreras.html` y la imagen de
  * referencia de Seba, 2026-11-29): un banner ancho arriba y, debajo, los juegos en barras inclinadas. Al hacer clic una
  * barra se abre y muestra nombre, descripción, la marca de Steam, Jugar y la ficha. Lo que se ve es una plantilla
- * (raceTemplate.ts) que se cambia en un diálogo (studio/CollectionStudio.tsx), el que también usa esta vista como
+ * (raceTemplate.ts) que se cambia en un diálogo (inspector/PiecesInspector.tsx), el que también usa esta vista como
  * muestra de lo que se va armando.
  */
 export interface CollectionRaceProps {
@@ -86,7 +86,7 @@ export default function CollectionRace({ collection, games, preview }: Collectio
   const banner = !adorned && current?.app_id ? steamHero(current.app_id) : undefined;
   const off = (value: boolean | undefined) => (value === false ? "off" : undefined);
 
-  return <div className="ga-race" data-slant={setup.slant} data-height={setup.height} data-reflect={off(setup.reflect)} data-parallax={off(setup.parallax)}>
+  return <div className="ga-race ga-full-view" data-slant={setup.slant} data-height={setup.height} data-reflect={off(setup.reflect)} data-parallax={off(setup.parallax)}>
     <header className="ga-race-banner">
       {adorned ? <AdornStage adorn={adorn!} ratio={ADORN_RATIO.banner} selected={preview?.layer} onSelect={preview?.onLayer} onMove={preview?.onMove} /> : null}
       {banner ? <img key={banner} className="ga-race-picture" src={banner} alt="" draggable={false} /> : null}
@@ -139,7 +139,7 @@ export default function CollectionRace({ collection, games, preview }: Collectio
               {setup.text === false ? null : <RaceText key={`text-${game.id}`} game={game} own={look.text} />}
               {/* En la muestra del editor no hay nada que jugar: sin los botones, el texto entra. */}
               {preview ? null : <div className="ga-actions">
-                <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+                {services.owned(game) ? <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton> : null}
                 <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
               </div>}
             </div>

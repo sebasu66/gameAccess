@@ -30,8 +30,11 @@ import { seedDemoActivity } from "./devDemo/demoActivity";
 import { trackAppVersion } from "./releaseNotes";
 import { repairShortcutIcons } from "./shortcutIcons";
 import { startSteamGuide } from "./steamGuide";
+import { holdStartup } from "./centralDialog/startupSettled";
 import { startSmokeStage } from "./components/ga/smokeStage";
 import { startMcpBridge } from "./mcp/bridge";
+import { loadGallery } from "./collections/gallery";
+import { addIncludedCollections } from "./collections/included";
 import { startExternalLinks } from "./externalLinks";
 import McpWorking from "./mcp/McpWorking";
 import SetupCompanion from "./integration/SetupCompanion";
@@ -124,7 +127,7 @@ function CatalogShell() {
   // The catalog database is in place before the library opens (the central dialog appears only if it has to be
   // installed); the news arrive afterwards, as a task of the Activity panel.
   const [prepared, setPrepared] = React.useState(false);
-  React.useEffect(() => { void runStartupPreparation().finally(() => setPrepared(true)); repairShortcutIcons(); trackAppVersion(); seedDemoActivity(); }, []);
+  React.useEffect(() => { const preparing = runStartupPreparation(); holdStartup(preparing); void preparing.finally(() => setPrepared(true)); repairShortcutIcons(); trackAppVersion(); seedDemoActivity(); }, []);
   useAnnouncements(prepared);
   // Home is where a new install opens, with the welcome (Settings › Appearance chooses another screen), once the
   // opening has ended: a change of mode under the logo animation would run behind it.
@@ -174,9 +177,9 @@ const demoKid = (): KidSession | null => import.meta.env.DEV && new URLSearchPar
 } : null;
 
 // A child's Windows account (kidMode.ts) gets only its games, in big picture mode, and nothing else of the app.
-void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => session ?? demoKid()).then(kid => {
+void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => session ?? demoKid()).then(kid => loadGallery().then(() => kid)).then(kid => {
   // Web links open the browser (externalLinks.ts), never from a child's account, where Game Access is the whole desktop.
-  if (!kid) startExternalLinks();
+  if (!kid) { startExternalLinks(); addIncludedCollections(); }
   if (kid) {
     // The adult's Game Access language (Seba, 2026-10-31), not the child's Windows one.
     if (kid.kid.language === "es" || kid.kid.language === "en") setAppLocale(kid.kid.language);

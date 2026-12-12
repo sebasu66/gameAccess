@@ -111,8 +111,8 @@ const BentoCard = memo(function BentoCard({ card, index, selected, picking, onSe
       onClick={() => (picking ? picking.toggle(game) : card.orphan ? onManage?.(game) : bigPictureActive() ? void onPlay?.(game) : onSelect(index))}
       onContextMenu={(event: ReactMouseEvent<HTMLButtonElement>) => { event.preventDefault(); const slot = event.currentTarget.closest<HTMLElement>(".ga-bento-slot"); onSelect(index, false); if (slot) onFlip(card, slot); }}
     >
-      {card.featured ? <GameWideArt game={game} className="ga-bento-feature" />
-        : kind !== "pending" ? <span className="ga-bento-cover"><SteamCover game={game} /></span> : <GameWideArt game={game} className="ga-bento-landscape" />}
+      {card.featured ? <GameWideArt game={game} className="ga-bento-feature" retain />
+        : kind !== "pending" ? <span className="ga-bento-cover"><SteamCover game={game} retain /></span> : <GameWideArt game={game} className="ga-bento-landscape" retain />}
       {card.attention ? <span className="ga-bento-alert" title={`${t("bentoAttention")}: ${card.attention}`} aria-hidden="true"><AlertTriangle size={15} /></span> : null}
       {frozen && kind !== "deep" ? <span className="ga-bento-frost" title={t("bentoFrozen")} aria-hidden="true"><Archive size={15} /></span> : null}
       {kind === "deep" ? <span className="ga-bento-ice" aria-hidden="true"><Archive size={20} /><span>{t("bentoIce")}</span></span> : null}
@@ -377,7 +377,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   // Cards reveal themselves in batches as they scroll into view (GSAP's official ScrollTrigger.batch demo).
   useRowSnap(grid, ".ga-bento-slot:not([data-leaving])");
   const revealKey = useMemo(() => ({ shown, strips }), [shown, strips]);
-  useBatchReveal(grid, ".ga-bento-slot:not([data-leaving])", revealKey, tops, { effect: gridPrefs.effect, speed: gridPrefs.speed });
+  useBatchReveal(grid, ".ga-bento-reveal", revealKey, tops, { effect: gridPrefs.effect, speed: gridPrefs.speed });
 
   // Flip only when the set of cards really changes (one added, removed or moved to another group): never when the
   // library appears (it would fight the 3D turn), on resize, on a download's progress or when a group opens or closes.
@@ -389,7 +389,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   const lastPlaced = useRef(placed);
   const flipState = useRef<Flip.FlipState | null>(null);
   if (grid.current && lastKey.current !== null && flipKey !== lastKey.current && !quiet.current && !flipState.current && motionOk()) {
-    flipState.current = Flip.getState(grid.current.querySelectorAll(".ga-bento-slot:not([data-leaving]) > .ga-bento-card"));
+    flipState.current = Flip.getState(grid.current.querySelectorAll(".ga-bento-reveal > .ga-bento-card"));
   }
   useLayoutEffect(() => {
     const still = quiet.current || lastKey.current === null;
@@ -402,7 +402,7 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     const now = new Set(placed.map(item => item.value.key));
     const gone = lastPlaced.current.filter(item => !now.has(item.value.key));
     if (gone.length) setLeaving(gone.map(item => ({ card: item.value, style: { gridColumn: gridColumn(item.kind, item.column, item.span), gridRow: `${item.row} / span ${item.rowSpan}` } })));
-    if (state) Flip.from(state, { targets: grid.current.querySelectorAll(".ga-bento-slot:not([data-leaving]) > .ga-bento-card"), duration: .6, ease: "expo.inOut", absolute: true, delay: gone.length ? .25 : 0,
+    if (state) Flip.from(state, { targets: grid.current.querySelectorAll(".ga-bento-reveal > .ga-bento-card"), duration: .6, ease: "expo.inOut", absolute: true, delay: gone.length ? .25 : 0,
       onEnter: elements => gsap.fromTo(elements, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .45, ease: "power3.out" }) });
   }, [flipKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { lastPlaced.current = placed; }, [placed]);
@@ -438,7 +438,9 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
   const renderSlot = (card: Card, style?: CSSProperties) => (
     <div key={card.key} className="ga-bento-slot" style={style}
       onPointerEnter={() => rest(card.key)} onPointerLeave={() => leave(card.key)} onFocus={() => setDotFor(card.key)}>
-      <BentoCard card={card} index={indexes.get(card.game.id) ?? 0} selected={card.game.id === selectedId} picking={picking} onSelect={onSelect} onFlip={openMenu} onManage={onManage} onPlay={onPlay} />
+      <div className="ga-bento-reveal">
+        <BentoCard card={card} index={indexes.get(card.game.id) ?? 0} selected={card.game.id === selectedId} picking={picking} onSelect={onSelect} onFlip={openMenu} onManage={onManage} onPlay={onPlay} />
+      </div>
       <MenuDot shown={dotFor === card.key && !menuFor} label={t("flipMenuLabel", { name: card.game.name })}
         onOpen={event => { const slot = (event.currentTarget as HTMLElement).closest<HTMLElement>(".ga-bento-slot"); if (slot) openMenu(card, slot); }} />
     </div>

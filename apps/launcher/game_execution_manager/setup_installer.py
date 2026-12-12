@@ -8,6 +8,7 @@ from game_download_manager.ui_text import ui
 from .executables import has_game_executable
 import subprocess
 import sys
+import time
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -22,6 +23,8 @@ LOG_FILE = "setup-install-log.txt"
 INNO_CODES = range(1, 9)
 # A target deeper than this leaves little room for the game's own folders under Windows' 260-character limit.
 LONG_TARGET = 80
+# How long a failed installer's other processes are waited for.
+LINGER_SECONDS = 15 * 60
 
 
 def find_setup(folder, pattern=DEFAULT_PATTERN):
@@ -76,13 +79,21 @@ def failure_message(setup, code: int, target: Path, log: Path) -> str:
     return " ".join(parts)
 
 
+def elevated_script(command) -> str:
+    """The PowerShell that runs the installer as administrator and ends with its exit code. Everything goes in single
+    quotes, the installer's path too (a folder called "Garry's Mod" broke it); the arguments travel as one command line,
+    so a path with spaces stays whole."""
+    def quoted(text):
+        return "'" + text.replace("'", "''") + "'"
+    return ("$ErrorActionPreference = 'Stop'; "
+            f"$p = Start-Process -FilePath {quoted(command[0])} -ArgumentList {quoted(subprocess.list2cmdline(command[1:]))} "
+            "-Verb RunAs -Wait -PassThru; exit $p.ExitCode")
+
+
 def run_installer(command, as_admin, timeout=TIMEOUT_SECONDS):
     """Return the installer's exit code. Elevates through PowerShell when Windows asks for it."""
     def elevated():
-        quoted = ",".join("'" + part.replace("'", "''") + "'" for part in command[1:])
-        script = (f"$p = Start-Process -FilePath '{command[0]}' -ArgumentList {quoted} -Verb RunAs -Wait -PassThru; "
-                  "exit $p.ExitCode")
-        return subprocess.run(["powershell.exe", "-NoProfile", "-Command", script], timeout=timeout).returncode
+        return subprocess.run(["powershell.exe", "-NoProfile", "-Command", elevated_script(command)], timeout=timeout).returncode
     if as_admin and sys.platform == "win32":
         return elevated()
     try:
@@ -91,6 +102,30 @@ def run_installer(command, as_admin, timeout=TIMEOUT_SECONDS):
         if getattr(error, "winerror", None) == 740 and sys.platform == "win32":
             return elevated()
         raise
+
+
+def installer_running(target: Path) -> bool:
+    """Whether some process is still installing into `target`: its command line carries that /DIR."""
+    needle = f"/DIR={target}".replace("'", "''")
+    script = ("@(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and "
+              f"$_.CommandLine.Contains('{needle}') }}).Count")
+    try:
+        found = subprocess.run(["powershell.exe", "-NoProfile", "-Command", script], capture_output=True, text=True,
+                               timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return int(found.stdout.strip() or 0) > 0
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+def wait_for_installer(target: Path, logger, running=installer_running, timeout=LINGER_SECONDS, pause=3.0) -> None:
+    """An installer can fail while a process it started goes on writing (Warhammer Survivors, 2026-11-11): renaming the
+    game's folder then leaves two of them, one made again by that process. So the others are waited for."""
+    if sys.platform != "win32":
+        return
+    deadline = time.monotonic() + timeout
+    while running(target) and time.monotonic() < deadline:
+        logger.info("Setup: the installer failed but one of its processes is still writing; waiting for it")
+        time.sleep(pause)
 
 
 def remove_installer_files(setup):
@@ -115,6 +150,7 @@ def install_if_needed(folder, profile, logger, progress=lambda text: None, runne
     log = folder / LOG_FILE
     code = runner(build_command(setup, target, profile, log), bool(profile.get("runAsAdmin")))
     if code != 0:
+        wait_for_installer(target, logger)
         message = failure_message(setup, code, target, log)
         journal.note(folder, "instalador", f"falló con código {code}; {message}")
         raise RuntimeError(message)

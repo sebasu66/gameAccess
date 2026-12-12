@@ -3,8 +3,8 @@
  * title's chevrons, a search over what is on screen or a summary of two or three facts. The game sections have none:
  * their banner goes up level with the title and the game search sits with the filters (DownloadCatalogPanel).
  */
+import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useState } from "react";
-import { Search, X } from "lucide-react";
 import { useI18n } from "../i18n";
 import { filterBlocks, headerKind } from "./headerSlot";
 
@@ -25,12 +25,8 @@ export function PageSearch({ section }: { section: string }) {
     return () => { observer.disconnect(); for (const screen of screens()) filterBlocks(screen, ""); };
   }, [query, section]);
   return <div className="ga-nav-head-search">
-    <label className="ga-nav-head-field">
-      <Search aria-hidden="true" />
-      <input data-ga-head-search="" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("navSearchPage")} aria-label={t("navSearchPage")} autoComplete="off"
-        onKeyDown={event => { if (event.key === "Escape" && query) { event.stopPropagation(); setQuery(""); } }} />
-      {query ? <button type="button" onClick={() => setQuery("")} aria-label={t("uiLimpiarBusqueda")}><X aria-hidden="true" /></button> : null}
-    </label>
+    <GaSearchField data-ga-head-search="" type="text" value={query} onChange={setQuery} hint={t("navSearchPage")} clearLabel={t("uiLimpiarBusqueda")} onClear={query ? () => setQuery("") : undefined}
+      onKeyDown={event => { if (event.key === "Escape" && query) { event.stopPropagation(); setQuery(""); } }} />
     {shown === 0 ? <p className="ga-nav-head-note" role="status">{t("navSearchNone", { q: query.trim() })}</p> : null}
   </div>;
 }

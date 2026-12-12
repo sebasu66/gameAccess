@@ -13,6 +13,8 @@ html body :is(.ga-smoke, .ga-dialog-backdrop, .ga-settings-backdrop, .download-c
 html body :is(.ga-dialog, .ga-overlay-dialog, .central-dialog-card, .ga-premium-dialog, .ga-filter-dialog, .ga-settings-backdrop > .ga-settings-panel, .download-complete-dialog) { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-color: transparent !important; box-shadow: none !important; }
 html body :is(.ga-dialog, .ga-overlay-dialog, .central-dialog-card, .ga-premium-dialog, .ga-filter-dialog, .ga-settings-backdrop > .ga-settings-panel, .download-complete-dialog)::before,
 html body :is(.ga-dialog, .ga-overlay-dialog, .central-dialog-card, .ga-premium-dialog, .ga-filter-dialog, .ga-settings-backdrop > .ga-settings-panel, .download-complete-dialog)::after { content: none !important; }
+/* The dialog itself takes the focus when it comes back to it (modalGuard.ts): that is not something to draw a ring on. */
+html body :is(.ga-smoke-body, .ga-dialog, .ga-overlay-dialog, .central-dialog-card, .ga-premium-dialog, .ga-filter-dialog, .ga-settings-backdrop > .ga-settings-panel, .download-complete-dialog):focus { outline: none !important; }
 
 html body .ga-smoke-ghost { animation: none; pointer-events: none; }
 /* One dialog pushes another: both move together, same time and curve, one dialog's height apart so they never overlap;

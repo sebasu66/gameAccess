@@ -14,8 +14,9 @@
  * without a password.
  */
 
+import { hasPlusFeatures } from "./trial";
 import { invoke } from "@tauri-apps/api/core";
-import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "./activation";
+import { ACTIVATION_CHANGED_EVENT } from "./activation";
 import type { LibrarySearchFilters } from "./librarySearch";
 
 const STORAGE_KEY = "gameaccess:parental-control:v1";
@@ -174,7 +175,7 @@ let effectiveFrom: ParentalPolicy | null = null;
 let effectiveWas: ParentalPolicy = NO_POLICY;
 /** What is enforced: the stored policy with PLUS, nothing without it (in the app; a plain browser has no plans). The same object while nothing changes. */
 export function effectivePolicy(policy: ParentalPolicy = state.policy): ParentalPolicy {
-  const plus = !native() || getActivationTier() === "plus";
+  const plus = !native() || hasPlusFeatures();
   const next = plus ? policy : NO_POLICY;
   if (next === NO_POLICY) return NO_POLICY;
   if (effectiveFrom !== next) { effectiveFrom = next; effectiveWas = next; }

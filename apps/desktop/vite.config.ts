@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
+import { existsSync, readdirSync } from "node:fs";
 
 /**
  * A test build (VITE_GA_TEST=1) adds src/testHook.ts as a second entry of the page: the regression pass then reaches
@@ -18,9 +19,28 @@ function testHook(): Plugin {
   };
 }
 
+/**
+ * The picture library is not part of the build (the installer carries it as loose files). The browser preview has no
+ * folder to read, so the dev server gets the list of what is in the repository's; a build gets an empty one.
+ */
+function pictureLibrary(): Plugin {
+  let serving = false;
+  const folder = new URL("./biblioteca-imagenes/", import.meta.url);
+  const list = (path: URL, depth: number): string[] => !existsSync(path) ? [] : readdirSync(path, { withFileTypes: true }).flatMap(item => {
+    if (depth < 2) return item.isDirectory() ? list(new URL(`${item.name}/`, path), depth + 1).map(rest => `${item.name}/${rest}`) : [];
+    return item.isFile() && /\.(webp|png|jpe?g|avif|svg)$/i.test(item.name) ? [item.name] : [];
+  });
+  return {
+    name: "gameaccess-picture-library",
+    configResolved(config) { serving = config.command === "serve"; },
+    resolveId: id => id === "virtual:picture-library" ? "\0picture-library" : undefined,
+    load: id => id === "\0picture-library" ? `export default ${JSON.stringify(serving ? list(folder, 0) : [])};` : undefined,
+  };
+}
+
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || "/",
-  plugins: [react(), testHook()],
+  plugins: [react(), testHook(), pictureLibrary()],
   define: {
     __BUILD_TIMESTAMP__: JSON.stringify(process.env.VITE_BUILD_TIMESTAMP || new Date().toISOString()),
   },

@@ -31,20 +31,28 @@ export const gameKey = (game: CatalogGame): number => game.app_id ?? game.id;
  * barras diagonales, fila horizontal, mazos y estante. **Todavía se dibujan todas como el mosaico**: traerlas de
  * esas maquetas es el trabajo que sigue.
  */
-export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "portada", "domo", "fila", "mazos", "estante"] as const;
+export const COLLECTION_LAYOUTS = ["mosaico", "carreras", "portada", "domo", "arco", "fila", "mazos", "estante", "rocola"] as const;
 export type CollectionLayout = (typeof COLLECTION_LAYOUTS)[number];
 /**
- * Las que se ofrecen al crear una colección: las que de verdad se dibujan. Fila, mazos y estante siguen en el modelo
- * (lo guardado no se pierde) pero no se ofrecen hasta que existan (Seba, 2026-12-05).
+ * Las que se ofrecen al crear una colección: las que de verdad se dibujan y sirven para cualquier juego. Fila y mazos
+ * siguen en el modelo (lo guardado no se pierde) pero no se ofrecen hasta que existan (Seba, 2026-12-05). Miniaturas
+ * (`arco`) y la librería arcana (`estante`) son plantillas hechas a medida: vienen incluidas y solo se les cambian
+ * los juegos, no se crean nuevas (Seba, 2026-12-10).
  */
-export const OFFERED_LAYOUTS: readonly CollectionLayout[] = ["mosaico", "carreras", "portada", "domo"];
+export const OFFERED_LAYOUTS: readonly CollectionLayout[] = ["mosaico", "carreras", "portada", "domo", "rocola"];
 /** Un layout con una pieza grande por juego no admite más de siete; los de grilla, muchos más. Nunca menos de tres. */
 export const LAYOUT_RULES: Record<CollectionLayout, { min: number; max: number }> = {
   mosaico: { min: 3, max: 100 }, domo: { min: 3, max: 40 }, mazos: { min: 3, max: 60 }, fila: { min: 3, max: 40 }, estante: { min: 3, max: 40 },
   carreras: { min: 3, max: 8 }, portada: { min: 3, max: 8 },
+  // Once figuras por página; con más, se pasa de página.
+  arco: { min: 3, max: 33 },
+  // Sin juegos elegidos muestra toda la biblioteca, repartida por género.
+  rocola: { min: 0, max: 500 },
 };
 /** Si el layout muestra un juego por pieza grande (barras, portada): ahí se elige cuál va en cada franja. */
 export const isStripeLayout = (layout: CollectionLayout) => layout === "carreras" || layout === "portada";
+/** Los que se arman juego por juego: se editan en el inspector de piezas (inspector/PiecesInspector.tsx). */
+export const hasPieces = (layout: CollectionLayout) => isStripeLayout(layout) || layout === "arco" || layout === "estante";
 /** Los layouts que admiten el panel del costado: todos menos la portada de franjas, que ya ocupa todo el ancho. */
 export const layoutAllowsPanel = (layout: CollectionLayout) => layout === "mosaico";
 
@@ -52,13 +60,15 @@ export const layoutAllowsPanel = (layout: CollectionLayout) => layout === "mosai
  * Las partes (widgets) de cada layout (Seba, 2026-12-05): cada una ocupa un lugar de la página y tiene sus ajustes
  * (`parts`: lo que abre su engranaje). Al crear una colección se dibujan como marcos de color, sin juegos todavía.
  */
-export interface LayoutWidget { id: "banner" | "grid" | "stripes" | "wall" | "side"; parts: readonly CollectionPart[]; optional?: boolean }
+export interface LayoutWidget { id: "banner" | "grid" | "stripes" | "wall" | "side" | "figures" | "dials"; parts: readonly CollectionPart[]; optional?: boolean }
 export const LAYOUT_WIDGETS: Record<CollectionLayout, readonly LayoutWidget[]> = {
   mosaico: [{ id: "grid", parts: ["grid", "games"] }, { id: "side", parts: ["panel"], optional: true }],
   carreras: [{ id: "banner", parts: ["banner"] }, { id: "stripes", parts: ["stripes", "games"] }],
   portada: [{ id: "stripes", parts: ["stripes", "games"] }],
   domo: [{ id: "wall", parts: ["grid", "games"] }],
-  fila: [{ id: "grid", parts: ["games"] }], mazos: [{ id: "grid", parts: ["games"] }], estante: [{ id: "grid", parts: ["games"] }],
+  arco: [{ id: "figures", parts: ["games"] }],
+  fila: [{ id: "grid", parts: ["games"] }], mazos: [{ id: "grid", parts: ["games"] }], estante: [{ id: "figures", parts: ["games"] }],
+  rocola: [{ id: "dials", parts: ["games"] }],
 };
 const isLayout = (value: unknown): value is CollectionLayout => (COLLECTION_LAYOUTS as readonly unknown[]).includes(value);
 
@@ -74,6 +84,8 @@ export interface Collection {
    * su humo y el nombre escrito de abajo hacia arriba. Es una opción aparte de la distribución (Seba, 2026-11-27).
    */
   panel?: boolean;
+  /** Mostrar también los juegos elegidos que el jugador no tiene (missingGames.ts); sin esto se ocultan. */
+  missing?: boolean;
   /** Un género entero (id de libraryGenres.ts): sus juegos se suman solos a los elegidos a mano. */
   genre?: string;
   /** Se está armando en la página «Nueva colección»: no se lista ni se abre hasta que se termina. */
@@ -88,6 +100,8 @@ export interface Collection {
   race?: RaceTemplate;
   /** Portadas propias de esta colección, por `gameKey`: una dirección, un archivo o una imagen (`gallery:`, `asset:`). Solo valen dentro de ella. */
   covers?: Record<string, string>;
+  /** Cómo quedó cada miniatura (vista «miniaturas»), por `gameKey`; lo que no está, sale solo. */
+  figures?: Record<string, FigureSetup>;
   /** Las partes del mosaico (banner, columnas y grilla); sin esto, la grilla sola. */
   mosaic?: MosaicSettings;
   /** Las opciones de la grilla (mosaico y domo). */
@@ -96,6 +110,10 @@ export interface Collection {
   adorn?: Partial<Record<AdornSlot, Adorn>>;
 }
 export type AdornSlot = "banner" | "side";
+/** Los ajustes de una miniatura: oculta, corrida a un costado, en qué fila, cuánto más grande o chica y con qué figura. */
+export interface FigureSetup { hidden?: boolean; shift?: number; row?: "front" | "back"; size?: number; art?: string }
+/** Hasta dónde se puede mover y agrandar: dentro de esto las figuras no tapan el frente del arco ni se salen. */
+export const FIGURE_LIMITS = { shift: 12, minSize: .8, maxSize: 1.15 };
 
 /**
  * El mosaico es flexible (Seba, 2026-12-05): un banner arriba, una columna a la izquierda y otra a la derecha, todos
@@ -188,11 +206,13 @@ function read(): readonly Collection[] {
         panel: item.panel === true,
         home: item.home === true,
         draft: item.draft === true ? true : undefined,
+        missing: item.missing === true ? true : undefined,
         genre: typeof item.genre === "string" && item.genre ? item.genre : undefined,
         character: typeof item.character === "string" ? item.character : undefined,
         art: typeof item.art === "string" ? item.art : undefined,
         race: readRaceTemplate(item.race),
         covers: readCovers(item.covers),
+        figures: readFigures(item.figures),
         grid: item.grid ? readGrid(item.grid) : undefined,
         mosaic: readMosaic(item.mosaic),
         adorn: { banner: readAdorn(item.adorn?.banner), side: readAdorn(item.adorn?.side) },
@@ -201,15 +221,28 @@ function read(): readonly Collection[] {
 }
 
 export const getCollections = () => collections;
-const gridView = (raw: any): { view?: GridView; slider?: SliderSettings } => {
+// Son `function` y no `const`: `read()` corre al cargar el módulo, antes de llegar a estas líneas.
+function gridView(raw: any): { view?: GridView; slider?: SliderSettings } {
   const view = readGridView(raw?.view);
   return view === "grid" ? {} : { view, slider: readSlider(raw?.slider, view) };
-};
-const readCovers = (raw: unknown): Record<string, string> | undefined => {
+}
+function readCovers(raw: unknown): Record<string, string> | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const found = Object.entries(raw as Record<string, unknown>).filter(([key, value]) => /^\d+$/.test(key) && typeof value === "string" && value.trim() && value.length <= 600_000).map(([key, value]) => [key, (value as string).trim()] as const);
   return found.length ? Object.fromEntries(found) : undefined;
-};
+}
+function readFigures(raw: unknown): Record<string, FigureSetup> | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const within = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : undefined;
+  const found = Object.entries(raw as Record<string, any>).filter(([key, value]) => /^\d+$/.test(key) && value && typeof value === "object").map(([key, value]) => [key, {
+    hidden: value.hidden === true ? true : undefined,
+    shift: within(value.shift, -12, 12),
+    row: value.row === "front" || value.row === "back" ? value.row : undefined,
+    size: within(value.size, .8, 1.15),
+    art: typeof value.art === "string" && value.art ? value.art : undefined,
+  } as FigureSetup] as const);
+  return found.length ? Object.fromEntries(found) : undefined;
+}
 export const useCollections = () => useSyncExternalStore(subscribe, getCollections, getCollections);
 export const findCollection = (id: string) => collections.find(item => item.id === id);
 
@@ -230,6 +263,13 @@ export function createCollection(name: string, games: readonly number[] = [], op
   collections = [...collections, made];
   changed();
   return made;
+}
+
+/** Suma colecciones ya armadas (included.ts); una que ya está no se toca. Devuelve si se pudieron guardar. */
+export function addCollections(list: readonly Collection[]): boolean {
+  const have = new Set(collections.map(item => item.id));
+  collections = [...collections, ...list.filter(item => !have.has(item.id))];
+  return changed();
 }
 
 /** Termina de armar una colección: desde ahora se lista y se puede abrir. */
@@ -259,6 +299,16 @@ export function setCollectionCover(id: string, game: number, cover: string | und
   return true;
 }
 
+/** Cambia una miniatura; con `undefined` vuelve a salir sola. Devuelve si la imagen entra. */
+export function setCollectionFigure(id: string, game: number, change: FigureSetup | undefined): boolean {
+  const target = collections.find(item => item.id === id);
+  if (!target || (change?.art?.startsWith("data:") && change.art.length > COLLECTION_ART_MAX)) return false;
+  const { [String(game)]: old, ...rest } = target.figures ?? {};
+  const figures = change ? { ...rest, [String(game)]: { ...old, ...change } } : rest;
+  collections = collections.map(item => item.id === id ? { ...item, figures: Object.keys(figures).length ? figures : undefined } : item);
+  return changed();
+}
+
 /** Marca o desmarca la colección como página de inicio; una sola a la vez. */
 export function setCollectionHome(id: string, on: boolean): void {
   collections = collections.map(item => ({ ...item, home: item.id === id ? on : false }));
@@ -271,6 +321,12 @@ export function setCollectionHome(id: string, on: boolean): void {
  */
 export function usableGames(available: readonly CatalogGame[], collection: Pick<Collection, "games" | "genre">): CatalogGame[] {
   return gamesOfCollection(available, collection as Collection);
+}
+
+/** Enciende o apaga que la colección muestre los juegos que el jugador no tiene. */
+export function setCollectionMissing(id: string, on: boolean): void {
+  collections = collections.map(item => (item.id === id ? { ...item, missing: on ? true : undefined } : item));
+  changed();
 }
 
 export function renameCollection(id: string, name: string): void {
@@ -423,12 +479,14 @@ export function openCollectionEditor(id: string | null): void {
 export type CollectionPart = "banner" | "stripes" | "view" | "games" | "general" | "panel" | "grid" | "mbanner" | "mleft" | "mright";
 let studioPart: CollectionPart = "stripes";
 export const getStudioPart = () => studioPart;
-/** Qué colección tiene abierto el ajuste de un componente (studio/CollectionStudio.tsx y CollectionSettings.tsx). */
+/** Qué colección tiene abierto el ajuste de un componente (CollectionSettings.tsx). */
 let studio: string | null = null;
 const studios = new Set<() => void>();
 const onStudio = (listener: () => void) => { studios.add(listener); return () => { studios.delete(listener); }; };
 const getStudio = () => studio;
 export const useCollectionStudio = () => useSyncExternalStore(onStudio, getStudio, getStudio);
+/** La parte abierta: pasar de un engranaje a otro con el panel abierto no cambia la colección, solo esto. */
+export const useCollectionStudioPart = () => useSyncExternalStore(onStudio, getStudioPart, getStudioPart);
 export function openCollectionStudio(id: string | null, part: CollectionPart = "stripes"): void {
   if (studio === id && studioPart === part) return;
   studio = id;

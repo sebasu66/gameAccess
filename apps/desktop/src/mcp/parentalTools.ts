@@ -6,8 +6,8 @@
  *  - All of parental control is PLUS (Seba, 2026-12-05): the filter and kid mode (Windows account, time limits, games). Changes edit the child's draft and, with `apply`, send it to
  *    Windows, which asks the parent for its own permission.
  */
+import { hasPlusFeatures } from "../trial";
 import { loadAdminKey, requestParentKey } from "../accessRole";
-import { getActivationTier } from "../activation";
 import { getKidState, kidDays, loadKidFamily, setKidDay, setKidDraft, setKidGameMinutes, applyKidDraft, KidApplyError, toggleKidGame, type KidDayLimit } from "../kidMode";
 import { getParentalState, loadParentalState, saveParentalPolicy, ParentalError, type ParentalLevel } from "../parentalControl";
 import { libraryScanState, scanLibrary } from "../libraryScan";
@@ -35,7 +35,7 @@ export const parentalTools: McpTool[] = [
       const { key, parental, draft, applied, dirty } = await readAll();
       const kid = applied ?? (draft.name ? draft : null);
       return {
-        plan: getActivationTier() === "plus" ? "PLUS" : "BASE",
+        plan: hasPlusFeatures() ? "PLUS" : "BASE",
         content_filter: { enabled: parental.policy.enabled, level: parental.policy.level, hide_violence: parental.policy.hideViolence, legacy_password_set: parental.hasPassword },
         parent_key: { set: key.enabled },
         kid: kid ? {
@@ -78,7 +78,7 @@ export const parentalTools: McpTool[] = [
       const { key, parental, draft, applied, dirty } = await readAll();
       if (!key.enabled) throw new ToolError("The parent's key is not set, so the AI may not change parental control.", "parent_key_missing", "Tell the player to set the parent's key in Settings › Parental control; then try again.");
       // All of parental control is PLUS, and the parent's key is its one password (an older filter password is dropped when the key exists).
-      if (getActivationTier() !== "plus") throw new ToolError("Parental control is part of PLUS.", "needs_plus");
+      if (!hasPlusFeatures()) throw new ToolError("Parental control is part of PLUS.", "needs_plus");
       if (touchesKid) {
         if (!applied) throw new ToolError("There is no child account applied to Windows yet: creating one asks Windows for permission and is done by the player in Kid mode.", "no_kid");
         if (dirty) throw new ToolError("The player has changes in Kid mode that are not applied; the AI does not mix with them.", "kid_draft_dirty", "Ask the player to apply or discard them first.");

@@ -33,10 +33,7 @@ body.ga-big-rail-on .ga-big-picture-label { left: calc(var(--ga-big-rail-w) + va
 .ga-big-search { position: fixed; z-index: calc(var(--ga-big-layer) + 1); top: var(--ga-space-3); right: var(--ga-space-3);
   left: calc(var(--ga-big-rail-w) + var(--ga-space-3) * 2); display: grid; gap: var(--ga-space-2); padding: var(--ga-space-2) var(--ga-space-3); }
 .ga-big-search-bar { display: flex; align-items: center; gap: var(--ga-space-2); }
-.ga-big-search-icon { flex: none; color: var(--ga-orange); }
-.ga-big-search-field { flex: 1; min-width: 0; height: var(--ga-key-h); box-sizing: border-box; padding: 0 var(--ga-space-2); border: 1px solid var(--ga-field-line);
-  border-radius: var(--ga-radius-m); background: var(--ga-field-bg); color: var(--ga-field-ink); font: var(--ga-t2-font); }
-.ga-big-search-field:focus { outline: none; border-color: var(--ga-orange); }
+.ga-big-search-bar .ga-search { --ga-search-h: var(--ga-key-h); }
 .ga-big-search .ga-actions { flex: none; align-items: center; }
 .ga-big-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); }
 .ga-big-search-rule { margin-left: auto; }

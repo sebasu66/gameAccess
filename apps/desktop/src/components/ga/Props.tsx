@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import PlusLock, { openPlusScreen } from "./PlusLock";
 import "./props.css";
 
 /**
@@ -52,18 +53,39 @@ export function GaLayerList({ rows, onPick, onToggle, showLabel, hideLabel }: {
 }
 
 /** The strip of icon buttons under a list. */
+/** A list the player orders: the first item is the one that counts most. Each row has its own small buttons. */
+export function GaRankList({ items }: { items: readonly { id: string; label: string; note?: string; actions: readonly { icon: ReactNode; label: string; disabled?: boolean; run: () => void }[] }[] }) {
+  return <ol className="ga-rank-list">{items.map((item, at) => <li key={item.id} className="ga-rank-item">
+    <span className="ga-rank-place" aria-hidden="true">{at + 1}</span>
+    <span className="ga-rank-name">{item.label}{item.note ? <small>{item.note}</small> : null}</span>
+    {item.actions.map(action => <button key={action.label} type="button" className="ga-prop-tool" aria-label={action.label} title={action.label} disabled={action.disabled} onClick={action.run}>{action.icon}</button>)}
+  </li>)}</ol>;
+}
 export function GaPropTools({ children }: { children: ReactNode }) { return <div className="ga-prop-tools">{children}</div>; }
 export function GaPropTool({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
   return <button type="button" className="ga-prop-tool" aria-label={label} title={label} onClick={onClick}>{icon}</button>;
 }
 
-/** A group of properties with a small head that folds it; several can be open at once, like in an image editor. */
-export function GaPropGroup({ title, defaultOpen = true, children }: { title: ReactNode; defaultOpen?: boolean; children: ReactNode }) {
+/**
+ * A group of properties with a small head that folds it; several can be open at once, like in an image editor. A `locked`
+ * one is part of PLUS and not included: it shows the padlock, does not open, and a click goes to the subscription.
+ */
+export function GaPropGroup({ title, defaultOpen = true, locked = false, lockReason, children }: { title: ReactNode; defaultOpen?: boolean; locked?: boolean; lockReason?: string; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
-  return <section className="ga-prop-group" data-open={open || undefined}>
-    <button type="button" className="ga-prop-group-head" aria-expanded={open} onClick={() => setOpen(!open)}><span className="ga-prop-chevron" aria-hidden="true" />{title}</button>
-    {open ? <div className="ga-prop-group-body">{children}</div> : null}
+  const shown = open && !locked;
+  return <section className="ga-prop-group" data-open={shown || undefined}>
+    <button type="button" className="ga-prop-group-head" aria-expanded={locked ? undefined : shown} onClick={() => (locked ? openPlusScreen() : setOpen(!open))}>
+      <span className="ga-prop-chevron" aria-hidden="true" />{title}{locked ? <PlusLock reason={lockReason} /> : null}</button>
+    {shown ? <div className="ga-prop-group-body">{children}</div> : null}
   </section>;
+}
+
+/** The button of a properties panel: as small as a row and as wide as its words. Several share a line (GaPropButtons). */
+export function GaPropButton({ icon, tone, children, ...button }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: ReactNode; tone?: "primary" | "danger" }) {
+  return <button type="button" {...button} className="ga-prop-button" data-tone={tone}>{icon}<span>{children}</span></button>;
+}
+export function GaPropButtons({ children, label }: { children: ReactNode; label?: string }) {
+  return <div className="ga-prop-buttons" role={label ? "group" : undefined} aria-label={label}>{children}</div>;
 }
 
 export function GaPropToggle({ label, checked, onChange }: { label: ReactNode; checked: boolean; onChange: (checked: boolean) => void }) {

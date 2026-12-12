@@ -55,22 +55,24 @@ function cancelCard(element: HTMLElement): void {
   gsap.killTweensOf(element);
 }
 
-const inView = (element: HTMLElement, scroller: HTMLElement): boolean => {
-  const view = scroller.getBoundingClientRect(), box = element.getBoundingClientRect();
-  const offset = Number(gsap.getProperty(element, "y")) || 0;
-  return box.bottom - offset > view.top && box.top - offset < view.bottom;
+export const cardInView = (element: HTMLElement, scroller: HTMLElement): boolean => {
+  const view = scroller.getBoundingClientRect(), box = (element.parentElement ?? element).getBoundingClientRect();
+  return box.bottom > view.top && box.top < view.bottom;
 };
 
 function start({ element, scroller, settings }: Pending): void {
-  if (!element.isConnected || !inView(element, scroller)) { gsap.set(element, RESET); return; }
+  if (!element.isConnected || !cardInView(element, scroller)) { gsap.set(element, RESET); return; }
   const speed = REVEAL_SPEEDS[settings.speed];
   const finish = () => { running.delete(element); pump(); };
-  let stop = () => {};
   if (settings.effect === "pixels") {
-    running.set(element, () => stop());
+    let stop: (() => void) | undefined;
+    running.set(element, () => stop?.());
     // Los cubitos dibujan la portada: si todavía no cargó, espera un momento y si no, aparece con un fundido.
     const card = element.querySelector<HTMLElement>(".ga-bento-card") ?? element;
-    const begin = () => { gsap.set(element, RESET); pixelReveal(card, { duration: speed.duration * 1.6, onDone: finish }); };
+    const begin = () => {
+      gsap.set(element, RESET);
+      stop = pixelReveal(card, { duration: speed.duration * 1.6, onDone: finish });
+    };
     if (coverImage(card)) begin();
     else {
       const watch = () => { if (coverImage(card)) { release(); begin(); } };
@@ -104,7 +106,7 @@ function pump(): void {
 /** Pide que estas tarjetas aparezcan: salen de a una, en el orden en que se pidieron. */
 export function revealCards(elements: Iterable<HTMLElement>, scroller: HTMLElement, settings: RevealSettings): void {
   for (const element of elements) {
-    if (queue.has(element) || running.has(element)) continue;
+    if (queue.has(element) || running.has(element) || Number(gsap.getProperty(element, "opacity")) >= 1) continue;
     queue.set(element, { element, scroller, settings });
   }
   pump();

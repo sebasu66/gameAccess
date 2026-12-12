@@ -26,6 +26,10 @@
 .ga-wizard-group-title { margin: 0; color: var(--ga-wizard-ink); font: var(--ga-wizard-group-font); }
 .ga-wizard-working { display: flex; align-items: center; gap: var(--ga-space-2); color: var(--ga-wizard-read); font: var(--ga-wizard-lead-font); }
 .ga-wizard-working svg { flex: none; width: var(--ga-wizard-mark); height: var(--ga-wizard-mark); color: var(--ga-wizard-on); }
+/* Things for the player to do, in order, each with its buttons under it. */
+.ga-wizard-tasks { display: grid; gap: var(--ga-space-3); margin: 0; padding-inline-start: var(--ga-space-4); color: var(--ga-wizard-read); font: var(--ga-wizard-item-font); }
+.ga-wizard-tasks li { overflow-wrap: anywhere; }
+.ga-wizard-tasks li > .ga-actions { margin-top: var(--ga-space-1); justify-content: flex-start; }
 .ga-wizard-results { display: grid; gap: var(--ga-space-1); margin: 0; padding: 0; list-style: none; }
 .ga-wizard-results li { display: flex; align-items: baseline; gap: var(--ga-space-1); color: var(--ga-wizard-read); font: var(--ga-wizard-item-font); }
 .ga-wizard-results li.is-ok::before { content: "✓"; color: var(--ga-wizard-ok); }

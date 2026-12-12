@@ -1,5 +1,7 @@
+import { GaSearchField } from "./components/ga/SearchField";
+import { bigPictureActive } from "./bigPicture";
+import { isTextField } from "./keyboardRules";
 import { useEffect, useRef, useState } from "react";
-import { Search, Sparkles, X } from "lucide-react";
 import { useAiSearch } from "./aiSuggestions";
 
 import { LIBRARY_SEARCH_EVENT } from "./librarySearch";
@@ -7,6 +9,8 @@ import { useI18n } from "./i18n";
 import { getAppScreen, setAppScreen } from "./appScreen";
 
 type Props = {
+  /** Takes the focus when its screen shows. */
+  autoFocus?: boolean;
   query: string;
   setQuery: (value: string) => void;
   /** Filter while typing (the new shell's content header, §4.3) instead of on Enter. */
@@ -16,7 +20,7 @@ type Props = {
 /** How long typing rests before a live search runs. */
 const LIVE_SEARCH_MS = 220;
 
-export default function SteamGlobalSearch({ query, setQuery, live = false }: Props) {
+export default function SteamGlobalSearch({ query, setQuery, live = false, autoFocus = false }: Props) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [draft, setDraft] = useState(query);
@@ -26,6 +30,22 @@ export default function SteamGlobalSearch({ query, setQuery, live = false }: Pro
   useEffect(() => {
     setDraft(query);
   }, [query]);
+
+  // Arriving at a grid screen, its search is ready to type in. It waits for the screen to show, and never takes the
+  // focus from a dialog, a game's detail or another field (Seba, 2026-12-12).
+  useEffect(() => {
+    if (!autoFocus || bigPictureActive()) return undefined;
+    const started = Date.now();
+    let timer = 0;
+    const take = () => {
+      const input = inputRef.current;
+      if (!input || isTextField(document.activeElement) || document.querySelector('[role="dialog"][aria-modal="true"], .ga-detail-overlay')) return;
+      if (input.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false) input.focus({ preventScroll: true });
+      if (document.activeElement !== input && Date.now() - started < 3000) timer = window.setTimeout(take, 100);
+    };
+    timer = window.setTimeout(take, 0);
+    return () => window.clearTimeout(timer);
+  }, [autoFocus]);
 
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
@@ -83,23 +103,8 @@ export default function SteamGlobalSearch({ query, setQuery, live = false }: Pro
 
   return (
     <div className={askAi ? "global-search is-ai" : "global-search"}>
-      <label className="search-box global-search-box">
-        {askAi ? <Sparkles className="ga-search-icon" size={26} strokeWidth={2} onClick={commitSearch} style={{ cursor: "pointer" }} /> : <Search className="ga-search-icon" size={28} strokeWidth={2} onClick={commitSearch} style={{ cursor: "pointer" }} />}
-        <input
-          ref={inputRef}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={askAi ? t("aiAskPlaceholder") : t("uiBuscaTuProximoJuego")}
-          autoComplete="off"
-          aria-label={t("uiBuscarJuegosPorTitulo")}
-        />
-        {draft || query ? (
-          <button type="button" onClick={handleClear} aria-label={t("uiLimpiarBusqueda")}>
-            <X size={15} />
-          </button>
-        ) : null}
-      </label>
+      <GaSearchField ref={inputRef} value={draft} onChange={setDraft} onKeyDown={handleKeyDown} hint={askAi ? t("aiAskPlaceholder") : t("uiBuscaTuProximoJuego")} aria-label={t("uiBuscarJuegosPorTitulo")}
+        ai={askAi} onIcon={commitSearch} clearLabel={t("uiLimpiarBusqueda")} onClear={draft || query ? handleClear : undefined} />
     </div>
   );
 }

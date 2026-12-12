@@ -7,6 +7,7 @@
 import { useSyncExternalStore } from "react";
 import type { RevealEffect, RevealSpeed } from "./motion/cardReveal";
 import { REVEAL_EFFECTS, REVEAL_SPEEDS } from "./motion/cardReveal";
+import { CARD_SIZES, type CardSize } from "./gridFit";
 
 /** Juegos por fila: 0 es «automático» (lo que entra según el ancho de la ventana); si no, entre el mínimo y el máximo. */
 export const GRID_PER_ROW_MIN = 3;
@@ -14,8 +15,8 @@ export const GRID_PER_ROW_MAX = 12;
 export type GridGroup = "none" | "genre";
 export const GRID_GROUPS: readonly GridGroup[] = ["none", "genre"];
 
-export interface LibraryGridPrefs { perRow: number; effect: RevealEffect; speed: RevealSpeed; group: GridGroup }
-export const DEFAULT_GRID_PREFS: LibraryGridPrefs = { perRow: 0, effect: "rise", speed: "fast", group: "none" };
+export interface LibraryGridPrefs { perRow: number; effect: RevealEffect; speed: RevealSpeed; group: GridGroup; /** The shop's card size (gridFit.ts). */ size: CardSize }
+export const DEFAULT_GRID_PREFS: LibraryGridPrefs = { perRow: 0, effect: "rise", speed: "fast", group: "none", size: "m" };
 
 /** Lo guardado, corregido: un valor que ya no existe o está fuera de rango vuelve al de fábrica. */
 export function sanitizeGridPrefs(raw: unknown): LibraryGridPrefs {
@@ -24,6 +25,7 @@ export function sanitizeGridPrefs(raw: unknown): LibraryGridPrefs {
     ? Math.min(GRID_PER_ROW_MAX, Math.max(GRID_PER_ROW_MIN, Math.round(value.perRow))) : 0;
   return {
     perRow,
+    size: CARD_SIZES.includes(value.size as CardSize) ? value.size as CardSize : DEFAULT_GRID_PREFS.size,
     effect: REVEAL_EFFECTS.includes(value.effect as RevealEffect) ? value.effect as RevealEffect : DEFAULT_GRID_PREFS.effect,
     speed: (value.speed as string) in REVEAL_SPEEDS ? value.speed as RevealSpeed : DEFAULT_GRID_PREFS.speed,
     group: GRID_GROUPS.includes(value.group as GridGroup) ? value.group as GridGroup : DEFAULT_GRID_PREFS.group,

@@ -44,6 +44,10 @@
 .ga-lp-widget[data-widget="stripes"] .ga-lp-piece > s[data-prop="colPropImage"] { flex: 1; }
 .ga-lp-widget[data-widget="wall"] .ga-lp-piece { aspect-ratio: 2 / 3; }
 
+.ga-lp-widget[data-widget="figures"] .ga-lp-pieces { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: end; align-items: end; }
+.ga-lp-widget[data-widget="figures"] .ga-lp-piece { grid-template-rows: 1fr auto; }
+.ga-lp-widget[data-widget="figures"] .ga-lp-piece:nth-child(even) { translate: 0 calc(var(--ga-lp-gap) * -2); }
+
 /* The thumbnail of the picker: the same plan, with no texts. */
 .ga-lp[data-mini="true"] { --ga-lp-pad: var(--ga-lp-mini-pad); --ga-lp-gap: var(--ga-lp-mini-gap); --ga-lp-edge: 1px; --ga-lp-piece-w: var(--ga-lp-mini-piece); --ga-lp-pieces-top: var(--ga-lp-mini-pad); --ga-lp-cell: var(--ga-lp-mini-cell); --ga-lp-fine-cell: var(--ga-lp-mini-cell); --ga-lp-prop-gap: 0px; --ga-lp-prop-h: 0px; --ga-lp-image-h: 0px; }
 .ga-lp[data-mini="true"] .ga-lp-name { display: none; }

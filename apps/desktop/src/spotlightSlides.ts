@@ -18,14 +18,27 @@ import type { CatalogGame } from "./types";
 export interface Slide { game: CatalogGame; url: string }
 
 const MIN_WIDTH = 1000;
-const kept = new Set<HTMLImageElement>();
+/** The artwork actually used by the banner stays available for this session. */
+const held = new Map<string, HTMLImageElement>();
+
+/** Keep the banner pictures alive across navigation; do not retain every candidate scanned. */
+export function retainSpotlightImages(urls: readonly string[]): void {
+  for (const url of urls) {
+    if (held.has(url)) continue;
+    const image = new Image();
+    image.src = url;
+    held.set(url, image);
+    void image.decode().catch(() => { if (held.get(url) === image) held.delete(url); });
+  }
+}
 let slides: Slide[] | null = null;
 let loading: Promise<Slide[]> | null = null;
 const listeners = new Set<() => void>();
 
 /** How recent "lately" is, widened step by step; how many slides the banner needs; how many games are looked at per window. */
-export const RECENT_WINDOWS = [14, 30, 60, 90];
-const ENOUGH = 5, CANDIDATES = 15;
+/** The last window is wide enough to take any game: the banner never stays short. `ENOUGH` leaves room for the ones the player already has, which the banner leaves out. */
+export const RECENT_WINDOWS = [14, 30, 60, 90, 180, 365, 36500];
+const ENOUGH = 15, CANDIDATES = 30;
 
 const newGames = async (days: number) => (await queryCatalogCache({ released_only: true, hide_adult: true, max_age_days: days, sort_by: "popularity", limit: CANDIDATES })).items;
 
@@ -47,18 +60,17 @@ export async function widenUntilEnough(
 
 async function withImages(games: CatalogGame[]): Promise<Slide[]> {
   const found = await Promise.all(games.map(async game => ({ game, url: await imageFor(game) })));
-  return found.filter((slide): slide is Slide => Boolean(slide.url));
+  return found.filter((slide): slide is typeof slide & { url: string } => Boolean(slide.url));
 }
 
-async function usable(url: string | null | undefined): Promise<string | null> {
+async function usable(url: string | null | undefined): Promise<HTMLImageElement | null> {
   if (!url) return null;
   const image = new Image();
   image.src = url;
   try {
     await image.decode();
     if (image.naturalWidth < MIN_WIDTH) return null;
-    kept.add(image); // keeps the decoded image in memory, so the banner shows it at once
-    return url;
+    return image;
   } catch { return null; }
 }
 
@@ -66,13 +78,13 @@ async function imageFor(game: CatalogGame): Promise<string | null> {
   const byId = game.app_id ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.app_id}/library_hero.jpg` : null;
   for (const candidate of [game.hero_image, byId]) {
     const found = await usable(candidate);
-    if (found) return found;
+    if (found) return found.src;
   }
   try {
     const steam = (await loadDetails(game.id, game)).steam;
     for (const candidate of [steam?.hero_image, steam?.background, steam?.screenshots?.[0]?.full]) {
       const found = await usable(candidate);
-      if (found) return found;
+      if (found) return found.src;
     }
   } catch { /* no details: the game is left out */ }
   return null;
@@ -82,7 +94,11 @@ async function imageFor(game: CatalogGame): Promise<string | null> {
 export function prefetchSpotlight(): Promise<Slide[]> {
   if (slides) return Promise.resolve(slides);
   loading ??= widenUntilEnough(newGames, withImages)
-    .then(found => { slides = found; return slides; })
+    .then(found => {
+      slides = found;
+      retainSpotlightImages(found.slice(0, 1).map(slide => slide.url));
+      return slides;
+    })
     .catch(() => { loading = null; return []; });
   return loading;
 }

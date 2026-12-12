@@ -88,14 +88,14 @@ export default function CollectionPortada({ collection, games, preview }: {
         <h3 className="ga-portada-name"><RaceLogo key={game.id} appId={game.app_id} name={game.name} /></h3>
         {text ? <p>{text}</p> : null}
         {preview ? null : <div className="ga-actions">
-          <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton>
+          {services.owned(game) ? <GaButton variant="primary" icon={<Play size={18} aria-hidden="true" />} onClick={() => void services.play(game)}>{t("flipPlay")}</GaButton> : null}
           <GaButton icon={<Info size={18} aria-hidden="true" />} onClick={() => services.details(game)}>{t("infoMenu")}</GaButton>
         </div>}
       </>,
     };
   });
 
-  return <div className="ga-portada">
+  return <div className="ga-portada ga-full-view">
     <GaSlantIndex items={items} paper={palette.highlight} open={preview ? null : open} onOpen={id => {
       if (preview) { const at = items.findIndex(item => item.id === id); if (at >= 0) preview.onStripe(at); return; }
       setOpen(id);
