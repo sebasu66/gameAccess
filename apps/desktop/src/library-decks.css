@@ -1,0 +1,114 @@
+/* Library › Play › By genre (LibraryGenreDecks.tsx, vault/Rediseño de navegación.md §5.9): layout only. The sizes and the
+   fan's places are in templates/base.css (--ga-deck-*), the look (shadows, light, glow) in the flavour. */
+/*
+ * **Una sola mesa, y no es de los mazos: es del modo** (Seba, 2026-11-28). Primero cada mazo tenía su estera y la
+ * página parecía un tablero de parches; después la mesa era esta grilla y por los bordes seguía asomando el fondo
+ * de la aplicación. Ahora la mesa la pone el modo y ocupa todo el contenido (navigation/navigation-shell.css,
+ * «la mesa de Jugar»), así que acá no queda ni un color: solo cómo se acomodan los mazos encima.
+ */
+.ga-decks {
+  position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-deck-w), 1fr));
+  gap: var(--ga-deck-gap-y) var(--ga-deck-gap-x); align-items: start;
+}
+.ga-deck { z-index: 1; }
+.ga-deck { position: relative; min-width: 0; padding: var(--ga-deck-pad); cursor: pointer; outline: none; }
+/* The plate behind the deck, like the profile art of the first column: a muted colour with the genre's name as a big cropped word. */
+/*
+ * La estera de cada mazo se fue: la superficie es una sola y está en `.ga-decks`. El elemento se queda —adentro
+ * viven el nombre del mazo y el anillo— pero no pinta nada: sin color, sin textura y sin relieve.
+ */
+.ga-deck-plate { position: absolute; inset: 0; background: none; box-shadow: none; pointer-events: none; }
+/* El nombre del mazo, al costado: la misma posición de siempre, pero con la letra de la casa que más pesa
+   (Archivo Black) y llena, sin contorno: se lee de un saque (Seba, 2026-11-28). */
+.ga-deck-word {
+  position: absolute; left: var(--ga-deck-pad); top: var(--ga-deck-pad); bottom: var(--ga-deck-pad);
+  /* Pegado **arriba** de su columna (Seba, 2026-11-28): centrado, al abrirse el mazo la columna crece y el
+     nombre se iba viajando hasta el nuevo centro, un movimiento que no dice nada. Como el texto está girado
+     180°, el final del eje es el borde de arriba. */
+  display: flex; align-items: center; justify-content: flex-end; writing-mode: vertical-rl; transform: rotate(180deg);
+  white-space: nowrap; text-transform: uppercase;
+  /* Que entre siempre: la palabra es vertical, así que su largo es la cantidad de letras por el cuerpo por la
+     interlínea. Con el factor justo se cortaba la primera letra («UZLES», «PG»). */
+  font: 400 min(var(--ga-deck-word-size), calc(var(--ga-deck-word-h) / (var(--ga-deck-chars) * .95)))/.85 var(--ga-deck-word-family);
+  letter-spacing: var(--ga-deck-word-track);
+  color: var(--ga-deck-word-ink);
+}
+/*
+ * **El mazo abierto va siempre a la primera fila** (Seba, 2026-11-28). Antes se abría donde estaba, así que el
+ * tablero tenía que pensarse de nuevo en cada apertura y, al pasar de un mazo a otro, se deshacía y se rehacía.
+ * Reservando la de arriba, los demás quedan todos debajo y nadie tiene que correrse hacia arriba para hacerle
+ * lugar: mientras haya un mazo abierto el tablero es siempre la misma distribución, y un cambio mueve dos mazos y
+ * nada más. Un mazo de veinte cartas se lleva varias filas, así que tampoco tiene sentido pensarlo como una fila
+ * en el medio de las demás.
+ */
+.ga-deck.is-open { grid-column: 1 / -1; grid-row: 1; cursor: default; }
+/*
+ * **Al pasar de un mazo a otro la fila no se suelta** (Seba, 2026-11-28): se le sostiene el alto mientras el
+ * primero se cierra y el segundo se abre, así el tablero no vuelve al estado cerrado y enseguida al abierto. Es
+ * el paso que hacía que un cambio fueran dos coreografías enteras y dos reacomodos.
+ */
+.ga-decks[data-holding] { grid-template-rows: var(--ga-deck-hold-h, var(--ga-deck-slot-h)) auto; }
+/*
+ * **El mazo abierto deja su hueco** (Seba, 2026-11-28). Al subir a la primera fila sale del acomodamiento, y sin
+ * esto los que vienen detrás corren un lugar cada uno. Con el hueco guardado, abrir mueve a todos una fila para
+ * abajo y nada más; y al cambiar de mazo los dos **canjean lugares**, así que no hay un segundo acomodamiento.
+ */
+.ga-deck-slot { min-height: var(--ga-deck-slot-h); pointer-events: none; }
+/* La línea sobre el mazo se queda, pero apenas se ve: es una guía, no un borde (Seba, 2026-11-28). */
+.ga-deck-head { position: relative; z-index: 1; display: flex; align-items: baseline; gap: var(--ga-row-gap); margin: 0 0 var(--ga-space-1) var(--ga-deck-word-col); padding-bottom: var(--ga-space-1); border-bottom: var(--ga-nav-line-w) solid var(--ga-deck-rule); }
+.ga-deck.is-open .ga-deck-head, .ga-deck:focus-visible .ga-deck-head { border-bottom-color: var(--ga-deck-rule-on); }
+.ga-deck-count { font: 700 var(--ga-deck-meta-size)/1 var(--ga-scene-text-family); letter-spacing: .14em; text-transform: uppercase; color: var(--ga-deck-muted); }
+
+/* Closed: four cards fanned, the first game in front. */
+.ga-deck-stack { position: relative; z-index: 2; height: var(--ga-deck-stack-h); margin-left: var(--ga-deck-word-col); }
+.ga-deck-card { position: relative; display: block; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.ga-deck-art { position: relative; display: block; overflow: hidden; box-sizing: border-box; width: var(--ga-deck-card-w); aspect-ratio: 2 / 3; padding: var(--ga-deck-paper-pad); border: var(--ga-nav-line-w) solid var(--ga-deck-card-line); border-radius: var(--ga-deck-paper-radius); background: var(--ga-deck-paper); box-shadow: var(--ga-deck-card-shadow); }
+.ga-deck-face { position: relative; display: block; overflow: hidden; width: 100%; height: 100%; border-radius: var(--ga-deck-face-radius); background: var(--ga-deck-card-bg); }
+/* Un reflejo tendido sobre la carta, como el vidrio de una lámina: tenue, y más fuerte al pasar por encima. */
+.ga-deck-face::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  background: var(--ga-deck-gloss); opacity: var(--ga-deck-gloss-a); transition: opacity var(--ga-hive-time);
+}
+.ga-deck-card:is(:hover, :focus-visible) .ga-deck-face::before { opacity: var(--ga-deck-gloss-on); }
+.ga-deck-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Scratches over the whole card: dark ones on the paper (the texture inverted, multiplied), light ones on the picture (screened). */
+.ga-deck-art::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: var(--ga-deck-scratch-dark-image) 0 0 / var(--ga-deck-scratch-size); mix-blend-mode: multiply; opacity: var(--ga-deck-scratch-dark); pointer-events: none; }
+.ga-deck-face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ga-deck-scratch-image) 0 0 / var(--ga-deck-scratch-size); mix-blend-mode: screen; opacity: var(--ga-deck-scratch-light); pointer-events: none; }
+/* The flash: a bright spot on the card where the pointer is, fading in on hover. */
+.ga-deck-art::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: radial-gradient(circle at var(--ga-glare-x, 28%) var(--ga-glare-y, 18%), color-mix(in srgb, var(--ga-deck-glare-ink) var(--ga-deck-glare-strength), transparent), transparent var(--ga-deck-glare-size)); mix-blend-mode: overlay; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.ga-deck.is-open .ga-deck-card:is(:hover, :focus-visible) .ga-deck-art::after, .ga-deck:not(.is-open):hover .ga-deck-art::after { opacity: 1; }
+.ga-deck:not(.is-open) .ga-deck-card { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.16, 1, .3, 1), filter .4s; pointer-events: none; }
+.ga-deck:not(.is-open) .ga-deck-card[data-fan="0"] { transform: var(--ga-deck-fan-0); z-index: 1; filter: brightness(var(--ga-deck-dim-0)); }
+.ga-deck:not(.is-open) .ga-deck-card[data-fan="1"] { transform: var(--ga-deck-fan-1); z-index: 2; filter: brightness(var(--ga-deck-dim-1)); }
+.ga-deck:not(.is-open) .ga-deck-card[data-fan="2"] { transform: var(--ga-deck-fan-2); z-index: 3; filter: brightness(var(--ga-deck-dim-2)); }
+.ga-deck:not(.is-open) .ga-deck-card[data-fan="3"] { transform: var(--ga-deck-fan-3); z-index: 4; }
+/* Hover or focus: the deck opens a little. */
+.ga-deck:not(.is-open):is(:hover, :focus-visible) .ga-deck-card[data-fan="0"] { transform: var(--ga-deck-hover-0); filter: brightness(var(--ga-deck-hover-dim-0)); }
+.ga-deck:not(.is-open):is(:hover, :focus-visible) .ga-deck-card[data-fan="1"] { transform: var(--ga-deck-hover-1); filter: brightness(var(--ga-deck-hover-dim-1)); }
+.ga-deck:not(.is-open):is(:hover, :focus-visible) .ga-deck-card[data-fan="2"] { transform: var(--ga-deck-hover-2); filter: none; }
+.ga-deck:not(.is-open):is(:hover, :focus-visible) .ga-deck-card[data-fan="3"] { transform: var(--ga-deck-hover-3); }
+.ga-deck-glow { position: absolute; left: 8%; bottom: var(--ga-space-1); width: 72%; height: var(--ga-deck-glow-h); background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ga-mode) 45%, transparent), transparent 72%); filter: blur(12px); opacity: .45; transition: opacity .4s, transform .4s; pointer-events: none; }
+.ga-deck:not(.is-open):hover .ga-deck-glow { opacity: 1; transform: scale(1.15); }
+.ga-deck.is-open .ga-deck-glow { display: none; }
+/* El «+22» se fue (Seba, 2026-11-28): decía cuántas cartas quedaban debajo de las cuatro del abanico, que es lo
+   mismo que ya dice «26 juegos» arriba, y con el color del modo parecía un aviso. */
+
+/* Open: the deck takes the row and its cards spread across it, the name under each. */
+.ga-deck.is-open .ga-deck-stack { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-deck-card-w), 1fr)); gap: var(--ga-deck-gap-y) var(--ga-space-3); }
+.ga-deck.is-open .ga-deck-art { width: 100%; transition: translate .25s, box-shadow .3s; }
+.ga-deck.is-open .ga-deck-card { transition: translate var(--ga-deck-hold-time) cubic-bezier(.2, .8, .2, 1), scale var(--ga-deck-hold-time) cubic-bezier(.2, .8, .2, 1), rotate var(--ga-deck-hold-time) ease; }
+/* Held in the hand: the card rises, grows a little and tilts; it is over its deck, the count and the other decks. */
+.ga-deck.is-open .ga-deck-card:is(:hover, :focus-visible) { z-index: 6; translate: 0 var(--ga-deck-hold-lift); scale: var(--ga-deck-hold-scale); rotate: var(--ga-deck-hold-tilt); }
+.ga-deck.is-open .ga-deck-card:is(:hover, :focus-visible) .ga-deck-art { box-shadow: var(--ga-deck-card-shadow-hover); }
+.ga-deck:has(.ga-deck-card:is(:hover, :focus-visible)) { z-index: 5; }
+.ga-deck.is-open .ga-deck-card:focus-visible { outline: none; }
+.ga-deck.is-open .ga-deck-card:focus-visible .ga-deck-art { border-color: var(--ga-accent); }
+.ga-deck-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: var(--ga-space-1); font: 700 var(--ga-deck-meta-size)/1.25 var(--ga-scene-text-family); color: var(--ga-deck-ink); }
+
+
+
+/* Far from the screen an open deck's cards have no blended layers: they are drawn again as they come near (IntersectionObserver). */
+.ga-deck.is-open .ga-deck-card:not(.is-near) :is(.ga-deck-art::before, .ga-deck-art::after, .ga-deck-face::after) { display: none; }
+
+/* Riding the mat back to its cell (data-travel, LibraryGenreDecks.tsx): the cards stay piled; they fan out when it lands. */
+.ga-deck[data-travel]:not(.is-open) .ga-deck-card[data-fan] { transform: none; }

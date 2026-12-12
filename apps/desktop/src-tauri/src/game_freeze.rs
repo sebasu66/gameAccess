@@ -82,7 +82,7 @@ impl GameFreezeManager {
             ));
         }
         fs::create_dir_all(&freeze_root)
-            .map_err(|err| format!("No pudimos crear el directorio de freeze: {err}"))?;
+            .map_err(|err| format!("No pudimos crear el directorio de compresión: {err}"))?;
 
         let stage = freeze_root.join("payload");
         let archive = freeze_root.join("game.tar.zst");
@@ -146,7 +146,7 @@ impl GameFreezeManager {
                     was_running,
                 );
                 return match rollback {
-                    Ok(()) => Err(format!("Freeze cancelado y restaurado sin cambios: {err}")),
+                    Ok(()) => Err(format!("Compresión cancelada y juego restaurado sin cambios: {err}")),
                     Err(rollback_err) => Err(format!(
                         "Falló la compresión ({err}) y también la restauración automática ({rollback_err}). Los datos se conservaron en {}.",
                         freeze_root.display()
@@ -169,7 +169,7 @@ impl GameFreezeManager {
                 was_running,
             );
             return match rollback {
-                Ok(()) => Err(format!("No pudimos finalizar el metadata de freeze; restauramos el juego: {err}")),
+                Ok(()) => Err(format!("No pudimos finalizar el metadata de compresión; restauramos el juego: {err}")),
                 Err(rollback_err) => Err(format!(
                     "No pudimos finalizar el metadata ({err}) ni restaurar automáticamente ({rollback_err})."
                 )),
@@ -190,7 +190,7 @@ impl GameFreezeManager {
         Self::ensure_no_running_game()?;
         let freeze_root = self
             .find_freeze_root(app_id)
-            .ok_or_else(|| format!("AppID {app_id} no está congelado."))?;
+            .ok_or_else(|| format!("AppID {app_id} no está comprimido."))?;
         let mut metadata = read_freeze_manifest(&freeze_root)?;
         self.validate_library_root(&metadata)?;
 
@@ -211,7 +211,7 @@ impl GameFreezeManager {
             return Err("Steam ya tiene archivos o un appmanifest para este juego; GameAccess no va a sobrescribirlos.".into());
         }
         if !manifest_backup.is_file() {
-            return Err("El freeze no contiene el appmanifest original; no es seguro restaurarlo automáticamente.".into());
+            return Err("La compresión no contiene el appmanifest original; no es seguro restaurarlo automáticamente.".into());
         }
 
         metadata.state = "thawing".into();
@@ -223,7 +223,7 @@ impl GameFreezeManager {
         } else {
             if !archive_path.is_file() {
                 return Err(
-                    "El freeze no contiene ni staging ni archivo comprimido restaurable.".into(),
+                    "La compresión no contiene ni staging ni archivo comprimido restaurable.".into(),
                 );
             }
             if let Some(expected) = metadata.archive_sha256.as_deref() {
@@ -266,7 +266,7 @@ impl GameFreezeManager {
 
         let cleanup_error = fs::remove_dir_all(&freeze_root).err().map(|err| {
             format!(
-                "El juego fue restaurado, pero no pudimos limpiar todo el archivo congelado: {err}"
+                "El juego fue restaurado, pero no pudimos limpiar todo el archivo comprimido: {err}"
             )
         });
         Ok(GameStorageState {
@@ -464,14 +464,14 @@ impl GameFreezeManager {
         }
         #[cfg(not(target_os = "windows"))]
         {
-            Err("Game freeze está implementado únicamente para Windows.".into())
+            Err("La compresión de juegos está implementada únicamente para Windows.".into())
         }
     }
 
     fn ensure_no_running_game() -> Result<(), String> {
         if let Some(app_id) = running_app_id() {
             return Err(format!(
-                "Cerrá el juego Steam activo (AppID {app_id}) antes de congelar o restaurar archivos."
+                "Cerrá el juego Steam activo (AppID {app_id}) antes de comprimir o restaurar archivos."
             ));
         }
         Ok(())
@@ -488,7 +488,7 @@ fn freeze_root(library_root: &Path, app_id: u32) -> PathBuf {
 fn storage_state_from_manifest(metadata: &FreezeManifest, archive: &Path) -> GameStorageState {
     GameStorageState {
         app_id: metadata.app_id,
-        state: metadata.state.clone(),
+        state: if metadata.state == "frozen" && !archive.is_file() { "not-installed".into() } else { metadata.state.clone() },
         original_size_bytes: Some(metadata.original_size_bytes),
         stored_size_bytes: metadata.stored_size_bytes,
         archive_path: archive
@@ -504,7 +504,7 @@ fn freeze_manifest_path(freeze_root: &Path) -> PathBuf {
 
 fn write_freeze_manifest(freeze_root: &Path, metadata: &FreezeManifest) -> Result<(), String> {
     let body = serde_json::to_vec_pretty(metadata)
-        .map_err(|err| format!("No pudimos serializar el metadata de freeze: {err}"))?;
+        .map_err(|err| format!("No pudimos serializar el metadata de compresión: {err}"))?;
     fs::write(freeze_manifest_path(freeze_root), body)
         .map_err(|err| format!("No pudimos guardar freeze.json: {err}"))
 }
@@ -516,7 +516,7 @@ fn read_freeze_manifest(freeze_root: &Path) -> Result<FreezeManifest, String> {
         serde_json::from_slice(&body).map_err(|err| format!("freeze.json no es válido: {err}"))?;
     if metadata.schema_version != FREEZE_SCHEMA_VERSION {
         return Err(format!(
-            "Versión de freeze no soportada: {}",
+            "Versión de compresión no soportada: {}",
             metadata.schema_version
         ));
     }
@@ -538,7 +538,7 @@ fn directory_size(path: &Path) -> Result<u64, String> {
         .map_err(|err| format!("No pudimos inspeccionar {}: {err}", path.display()))?;
     if metadata.file_type().is_symlink() {
         return Err(format!(
-            "La instalación contiene un enlace simbólico/junction no compatible con freeze seguro: {}",
+            "La instalación contiene un enlace simbólico/junction no compatible con una compresión segura: {}",
             path.display()
         ));
     }
@@ -676,7 +676,7 @@ fn stop_steam_if_running() -> Result<bool, String> {
 
 #[cfg(not(target_os = "windows"))]
 fn stop_steam_if_running() -> Result<bool, String> {
-    Err("Game freeze está implementado únicamente para Windows.".into())
+    Err("La compresión de juegos está implementada únicamente para Windows.".into())
 }
 
 #[cfg(target_os = "windows")]
@@ -735,14 +735,14 @@ fn running_app_id() -> Option<u32> {
 pub async fn freeze_game(app_id: u32) -> Result<GameStorageState, String> {
     tauri::async_runtime::spawn_blocking(move || GameFreezeManager.freeze(app_id))
         .await
-        .map_err(|err| format!("Game freeze task failed: {err}"))?
+        .map_err(|err| format!("Game compression task failed: {err}"))?
 }
 
 #[tauri::command]
 pub async fn thaw_game(app_id: u32) -> Result<GameStorageState, String> {
     tauri::async_runtime::spawn_blocking(move || GameFreezeManager.thaw(app_id))
         .await
-        .map_err(|err| format!("Game thaw task failed: {err}"))?
+        .map_err(|err| format!("Game uncompression task failed: {err}"))?
 }
 
 #[tauri::command]
@@ -763,7 +763,7 @@ pub async fn frozen_game_statuses() -> Result<Vec<SteamDownloadStatus>, String> 
             .collect::<Vec<_>>()
     })
     .await
-    .map_err(|err| format!("Frozen-game scan failed: {err}"))
+    .map_err(|err| format!("Compressed-game scan failed: {err}"))
 }
 
 #[cfg(test)]

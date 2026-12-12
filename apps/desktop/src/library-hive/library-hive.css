@@ -1,0 +1,155 @@
+/* La colmena (LibraryHive.tsx, vault/Colmena.md): solo distribución y tamaños relativos del dibujo.
+   Los colores y la letra salen del sabor; las medidas de la pieza, de templates/base.css. */
+
+/* La vista ocupa todo lo que puede: es un lugar donde mirar, no una lista (Seba, 2026-11-22). Se come el relleno
+   del panel con márgenes negativos en vez de pelearse con él. */
+.ga-hive { position: absolute; inset: 0; }
+/* El ángulo subjetivo: la perspectiva va acá y la inclinación en el tablero, así la cámara sigue siendo un paneo
+   plano del viewBox y las dos cosas no se pelean. */
+.ga-hive-stage { position: absolute; inset: 0; perspective: var(--ga-hive-perspective); perspective-origin: 50% var(--ga-hive-eye); }
+.ga-hive-board { display: block; width: 100%; height: 100%; transform: rotateX(var(--ga-hive-tilt)) scale(var(--ga-hive-zoom)); transform-origin: 50% 54%; }
+
+/* El panal de fondo: las celdas donde todavía no hay nada, apenas marcadas. */
+
+/* Every hexagon is the same piece, <ga-hive-hex> (components/ga/HiveHex.ts). Here only its place and when it is lit: the pointer or the
+   keyboard on its button, an open genre, the game the search led to. The piece does the rest (edge, glow, symbol) with --ga-hive-lit. */
+.ga-hive-piece { overflow: visible; pointer-events: none; }
+ga-hive-hex { width: 100%; height: 100%; }
+.ga-hive-cell, .ga-hive-game { --ga-hive-face-now: var(--ga-hive-face); }
+.ga-hive-cell:hover, .ga-hive-game:hover { --ga-hive-face-now: var(--ga-hive-face-hover); }
+.ga-hive-genre.is-open .ga-hive-cell { --ga-hive-face-now: var(--ga-hive-face-on); }
+.ga-hive-cell:hover ga-hive-hex, .ga-hive-game:hover ga-hive-hex,
+.ga-hive-cell:has(button:focus-visible) ga-hive-hex, .ga-hive-game:has(button:focus-visible) ga-hive-hex,
+.ga-hive-genre.is-open ga-hive-hex, .ga-hive-game.is-found ga-hive-hex { --ga-hive-lit: 1; }
+/* El clic y el foco los toma un botón con forma de hexágono (LibraryHive.tsx: `hit`). En un elemento del SVG,
+   Chromium dibuja su propio anillo de foco rectangular y no hay CSS que lo apague; en un botón de HTML sí, y el
+   recorte deja el área sensible con la forma del hexágono (Seba, 2026-11-22). */
+.ga-hive-hit { overflow: visible; }
+.ga-hive-hit button {
+  display: block; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.ga-hive-hit button:focus, .ga-hive-hit button:focus-visible { outline: none; }
+
+/* El marco de vidrio: va encima de todo menos del texto, y no toma el puntero. */
+.ga-hive-frame { opacity: var(--ga-hive-frame-a); pointer-events: none; mix-blend-mode: screen; }
+.ga-hive-cell:hover .ga-hive-frame { opacity: var(--ga-hive-frame-on); }
+
+/* El texto va en HTML dentro del SVG: así parte renglones y recorta, cosa que `<text>` no hace. */
+.ga-hive-label {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ga-hive-label-gap);
+  width: 100%; height: 100%; padding: 0 var(--ga-hive-label-pad); box-sizing: border-box;
+  text-align: center; pointer-events: none;
+}
+.ga-hive-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  color: var(--ga-hive-ink); font: var(--ga-nav-display-style) 400 var(--ga-hive-label)/1.1 var(--ga-nav-display-family);
+  text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
+}
+
+/* Los juegos: la imagen ocupa el hexágono entero, mirada como a través de un vidrio —un reflejo de arriba y una
+   sombra interior que entra desde todos los bordes—. Las que no estás mirando van desaturadas; la de abajo del
+   puntero toma color, se adelanta y recién ahí aparece su nombre (Seba, 2026-11-22). */
+.ga-hive-game { transition: filter var(--ga-hive-time); filter: saturate(var(--ga-hive-dull)) brightness(var(--ga-hive-dim)); }
+.ga-hive-game:hover { filter: none; }
+
+
+/* Personalizar: una fila por hexágono y los géneros como fichas (GaSmoke, que es para esto: corto y finito). */
+/* La caja se dibuja a sí misma: son muchas fichas como para dejarlas sueltas sobre el humo. */
+.ga-hive-tune .ga-smoke-body {
+  padding: var(--ga-hive-tune-pad); box-sizing: border-box;
+  border: var(--ga-nav-line-w) solid var(--ga-card-ring); border-radius: var(--ga-card-radius);
+  background: var(--ga-card-bg); box-shadow: var(--ga-card-shadow);
+}
+.ga-hive-slots { display: flex; flex-direction: column; gap: var(--ga-hive-row-gap); margin: 0; padding: 0; list-style: none; }
+.ga-hive-slots > li, .ga-hive-art-choice { display: flex; align-items: baseline; gap: var(--ga-hive-row-gap); }
+.ga-hive-art-choice { margin-bottom: var(--ga-hive-row-gap); }
+.ga-hive-slot-name { flex: none; width: var(--ga-hive-slot-w); color: var(--ga-muted); font: var(--ga-label-font); }
+.ga-hive-slot-choices { display: flex; flex-wrap: wrap; gap: var(--ga-hive-chip-gap); }
+
+
+/* El nombre del juego: apoyado en la base del hexágono, sin marco. El desenfoque y el humo los dibuja el SVG
+   (`.ga-hive-fog`) adentro de un óvalo que se apaga, así no queda ningún borde recto (Seba, 2026-11-22). */
+.ga-hive-caption { pointer-events: none; animation: ga-hive-caption-in var(--ga-hive-time) ease-out both; }
+@keyframes ga-hive-caption-in { from { opacity: 0; } }
+.ga-hive-fog-ink { fill: var(--ga-hive-fog-dark); }
+.ga-hive-fog-in { stop-color: var(--ga-hive-mask-ink); stop-opacity: 1; }
+.ga-hive-fog-out { stop-color: var(--ga-hive-mask-ink); stop-opacity: 0; }
+.ga-hive-name {
+  display: flex; align-items: flex-start; justify-content: center; width: 100%; height: 100%;
+  padding: 0 var(--ga-hive-name-side); box-sizing: border-box; pointer-events: none;
+}
+.ga-hive-name > span {
+  max-width: 100%; overflow: hidden; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  color: var(--ga-hive-name-ink); text-align: center;
+  font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase;
+  text-shadow: var(--ga-hive-name-shadow);
+}
+/* El juego al que llevó el buscador queda señalado: a color, con el borde encendido y su nombre puesto, hasta que se
+   escriba otra cosa. Sin esto, llegar al hexágono y no saber cuál era no servía de nada (Seba, 2026-11-27). */
+.ga-hive-game.is-found { filter: none; }
+
+/* La lista de a dónde ir: apoyada al costado derecho de la vista, por encima del panal. */
+.ga-hive-find {
+  position: absolute; top: var(--ga-hive-find-top); right: var(--ga-hive-find-side); z-index: 1;
+  display: flex; flex-direction: column; gap: var(--ga-hive-find-gap);
+  width: var(--ga-hive-find-w); max-height: var(--ga-hive-find-max-h); overflow: auto;
+  padding: var(--ga-hive-find-pad); box-sizing: border-box;
+  border: var(--ga-nav-line-w) solid var(--ga-card-ring); border-radius: var(--ga-card-radius);
+  background: var(--ga-card-bg); backdrop-filter: var(--ga-card-glass); box-shadow: var(--ga-card-shadow);
+}
+.ga-hive-find-head { margin: 0; padding: 0 var(--ga-hive-find-pad); color: var(--ga-muted); font: var(--ga-label-font); }
+.ga-hive-find-list { display: flex; flex-direction: column; gap: var(--ga-hive-find-gap); margin: 0; padding: 0; list-style: none; }
+.ga-hive-find-go {
+  display: flex; flex-direction: column; gap: var(--ga-hive-find-gap); width: 100%;
+  padding: var(--ga-hive-find-row-pad); cursor: pointer; text-align: left;
+  border: 0; border-radius: var(--ga-hive-chip-radius); background: transparent;
+  transition: background var(--ga-hive-time), color var(--ga-hive-time);
+}
+.ga-hive-find-go:hover, .ga-hive-find-go:focus-visible { background: var(--ga-hive-face-hover); outline: none; }
+.ga-hive-find-go[aria-current="true"] { background: var(--ga-hive-face-on); }
+.ga-hive-find-go:disabled { cursor: default; opacity: var(--ga-hive-dull); }
+.ga-hive-find-name { color: var(--ga-white); font: var(--ga-label-font); }
+.ga-hive-find-where { color: var(--ga-muted); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; }
+.ga-hive-find-go[aria-current="true"] .ga-hive-find-where { color: var(--ga-accent); }
+
+/* Vista inmersiva (Seba, 2026-11-22): acá no van los controles de la grilla. Queda la búsqueda —que no filtra el
+   panal: muestra a dónde ir (`.ga-hive-find`)— y el selector de vista, que es por donde se sale. */
+body.ga-hive-on .ga-library-pills,
+body.ga-hive-on .ga-strip-info,
+body.ga-hive-on .library-catalog-filter-actions { display: none !important; }
+
+/* Los géneros que no son el abierto se apagan, de los más cerca del abierto a los más lejos; al volver, reaparecen. */
+.ga-hive-genre { transform-box: fill-box; transform-origin: center; transition: opacity var(--ga-hive-away-time) ease, transform var(--ga-hive-away-time) ease; }
+.ga-hive-genre.is-away { opacity: 0; transform: scale(var(--ga-hive-away-scale)); pointer-events: none; transition-delay: calc(var(--ga-hive-away) * var(--ga-hive-away-step)); }
+/* El género abierto: su nombre y debajo «Volver» con la flecha. */
+.ga-hive-back { color: var(--ga-hive-ink); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; opacity: var(--ga-hive-back-a); }
+/* Los juegos nacen en el lugar de los géneros que se apagaron, uno tras otro. */
+.ga-hive-game { transform-box: fill-box; transform-origin: center; animation: ga-hive-game-in var(--ga-hive-away-time) ease-out both; animation-delay: calc(var(--ga-hive-i) * var(--ga-hive-game-step) + var(--ga-hive-game-wait)); }
+@keyframes ga-hive-game-in { from { opacity: 0; transform: scale(var(--ga-hive-away-scale)); } }
+
+/* El fondo de la pantalla entera: un degradé circular verde oscuro, un poco más claro en el centro y casi negro en las esquinas. */
+/* The table of the play screens is the page's own background (--ga-play-table): behind the hive it is black, and the light is drawn in the board. */
+body.ga-hive-on { --ga-play-table: var(--ga-shade); }
+.ga-hive-light { pointer-events: none; }
+.ga-hive-light-centre { stop-color: var(--ga-hive-light-centre); }
+.ga-hive-light-mid { stop-color: var(--ga-hive-light-mid); }
+.ga-hive-light-edge { stop-color: var(--ga-hive-light-edge); }
+/* The empty hexagons fade out as they get away from the active one. */
+.ga-hive-empty { transition: opacity .8s ease; }
+
+/* Edit mode (the pencil): the games' hexagons look touchable, and the one the pencil window shows is lit. */
+.ga-hive[data-editing] .ga-hive-game ga-hive-hex { --ga-hive-lit: .55; }
+.ga-hive[data-editing] .ga-hive-game[data-picked] ga-hive-hex { --ga-hive-lit: 1; }
+
+/* The watermark: the hero image of the game, seen through the free hexagons at the side of the games. */
+.ga-hive-mark, .ga-hive-mark-bg { pointer-events: none; }
+.ga-hive-mark image, .ga-hive-mark-bg image, .ga-hive-mark-ext { filter: var(--ga-hive-mark-filter); }
+/* Towards the far edge the picture gets its colour back: this layer is the same picture, fading in with a ramp. */
+.ga-hive-mark image.ga-hive-mark-colour { filter: var(--ga-hive-mark-filter-colour); }
+.ga-hive-mark-bg { opacity: var(--ga-hive-mark-bg-a); animation: ga-hive-mark-in var(--ga-hive-mark-in) ease both; }
+.ga-hive-mark { opacity: var(--ga-hive-mark-a); animation: ga-hive-mark-in var(--ga-hive-mark-in) ease both; }
+.ga-hive-glass { pointer-events: none; }
+.ga-hive-free { opacity: var(--ga-hive-free-a); }
+@keyframes ga-hive-mark-in { from { opacity: 0; } }

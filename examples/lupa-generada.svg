@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  La lupa del tercer nivel, tal como la genera hoy la aplicación (Game Access, 2026-11-19).
+
+  Exportado desde la vista previa: son los mismos caminos que dibuja `apps/desktop/src/navigation/SceneNavigation.tsx`
+  en el espacio de coordenadas del panel del menú (524 x 309 px; la lupa se sale de esa caja a propósito).
+
+  Para editar: cambiá el camino de «lupa» —y, si hace falta, el del panel— con la forma que quieras, guardá y
+  devolvémelo. Yo lo leo y adapto el generador para que salga así.
+
+  Las capas, en el orden en que se pintan:
+    1. panel  — el cuerpo del menú (el degradé rosa).
+    2. gota   — lo que se recorta del panel para marcar la fila elegida (va en color oscuro).
+    3. lupa   — el mango y el bulbo. ESTA es la que queremos que se funda con la gota, sin borde por dentro.
+-->
+
+<svg
+   viewBox="-20 -20 700 480"
+   width="700"
+   height="480"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="lupa-generada.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.01"
+     inkscape:cx="50000"
+     inkscape:cy="84850"
+     inkscape:window-width="5160"
+     inkscape:window-height="2054"
+     inkscape:window-x="-11"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <defs
+     id="defs3">
+    <linearGradient
+       id="linearGradient5"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#1a1a1a;stop-opacity:1;"
+         offset="0"
+         id="stop5" />
+      <stop
+         style="stop-color:#1a1a1a;stop-opacity:0;"
+         offset="1"
+         id="stop6" />
+    </linearGradient>
+    <linearGradient
+       id="panel"
+       gradientUnits="userSpaceOnUse"
+       x1="79"
+       y1="130"
+       x2="419"
+       y2="309">
+      <stop
+         offset="0%"
+         stop-color="#961903"
+         id="stop1" />
+      <stop
+         offset="50%"
+         stop-color="#bc2d49"
+         id="stop2" />
+      <stop
+         offset="100%"
+         stop-color="#e1418f"
+         id="stop3" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient5"
+       id="linearGradient6"
+       x1="518.71075"
+       y1="228.06612"
+       x2="663.37189"
+       y2="228.33058"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <rect
+     x="-91.404961"
+     y="-3.0743802"
+     width="819.80164"
+     height="480"
+     fill="#0c0d11"
+     id="rect3"
+     style="stroke-width:1.08219" />
+  <path
+     id="panel-cuerpo"
+     d="m 0,276.25 c 0,28.99167 -1.4508515,39.37892 5.267562,47.98337 13.344301,17.09039 18.54902,6.74229 32.492246,-6.3011 16.201625,-15.15604 52.708751,-8.54142 59.392562,6.01301 4.28045,9.32096 15.99529,11.32373 22.92914,11.39553 14.97735,0.15507 15.98777,-16.66116 27.54153,-15.60331 10.49529,0.96094 16.28854,12.30001 9.52892,20.38593 -29.54205,35.33848 -4.41527,89.09407 41.64491,89.09407 46.06019,0 71.18697,-53.75559 41.64492,-89.09407 -6.75962,-8.08592 0.96052,-21.85201 9.52892,-20.38593 l 10.33593,1.76851 5.02469,10.9257 c 8.25991,17.96039 8.41533,2.75914 25.22535,-14.49944 15.76502,-16.18569 47.04233,-13.49828 69.26164,0 16.19439,25.93413 40.41027,24.96746 50.69612,1.80523 0.92302,-2.0785 4.50481,-0.62444 6.44849,-1.80523 10.43828,-6.34128 22.41732,-9.69477 34.63082,-9.69477 12.2135,0 24.19254,3.35349 34.63082,9.69477 11.329,12.50461 22.99763,26.59186 21.40043,1.80523 C 506.92301,308.84342 524,305.24167 524,276.25 v 5.23906 c 0,-14.3 -22,-22 -66,-22 H 176.19062 c -64.97187,0 -72.61562,8.44844 -103.19062,8.44844 -21.107647,0 -38.218733,-17.11112 -38.218733,-38.21875 C 34.781267,208.61112 51.892353,191.5 73,191.5 c 30.575,0 38.21875,8.44844 103.19062,8.44844 H 458 c 44,0 66,-7.7 66,-22 V 40 C 524,13.333333 510.66667,0 484,0 H 40 C 13.333333,0 0,13.333333 0,40 Z"
+     fill="url(#panel)"
+     sodipodi:nodetypes="sssssssssscssssssssccsssssssssssss" />
+  <path
+     id="gota"
+     style="fill:url(#linearGradient6);fill-opacity:1;stroke:none;stroke-width:1.05194"
+     d="m 644.31027,92.819037 c -0.88573,0.04415 -47.0248,3.435898 -48.89473,3.789753 -13.41178,2.537972 -48.69027,12.05458 -56.37182,14.38562 -63.75029,19.34555 -113.96587,84.60458 -227.92883,89.21927 -70.88884,2.87049 -120.38015,-0.26446 -120.38015,-0.26446 -71.89693,0 -80.35626,-8.44922 -114.190105,-8.44922 -23.357415,0 -42.292294,17.11112 -42.292294,38.21875 0,21.10763 18.934879,38.21875 42.292294,38.21875 33.833845,0 42.294975,-8.90963 114.190105,-8.44922 0,0 78.8969,-1.73612 123.89196,0.79339 125.36127,7.04751 167.60017,55.28831 226.05595,72.96958 10.30153,3.11593 37.43586,9.01256 52.2109,10.96241 3.07827,0.40624 50.84321,1.96347 52.58454,1.96624"
+     sodipodi:nodetypes="csssssssssssc" />
+  <path
+     id="path3"
+     style="fill:#aca793;stroke:#d40000"
+     d="m 957.79991,321.05043 c -54.1855,2.98869 -160.8902,95.87731 -227.7324,93.90704 -64.09061,-1.88916 -108.78518,-0.26446 -108.78518,-0.26446 -64.97188,0 -72.61641,-8.44922 -103.19141,-8.44922 -21.10765,0 -38.21873,17.11112 -38.21873,38.21875 0,21.10763 17.11108,38.21875 38.21873,38.21875 30.575,0 38.22116,-8.90963 103.19141,-8.44922 0,0 71.29406,-1.66514 111.95878,0.79339 93.6381,5.66122 167.4148,85.27798 219.4003,85.3693 m 0,0 c 208.99909,0.36709 152.53969,-247.47358 5.1585,-239.34433"
+     sodipodi:nodetypes="csssssssccc" />
+  <path
+     id="path6"
+     style="fill:none;stroke:#ececec;stroke-width:1.26497;paint-order:markers fill stroke"
+     d="m 578.11575,333.47106 c -97.8315,-30.41322 -88.06099,-203.7645 1.02573,-224.56419"
+     sodipodi:nodetypes="cc" />
+  <circle
+     style="fill:none;stroke:#ececec;stroke-width:1.6;paint-order:markers fill stroke"
+     id="path7"
+     cx="431.57025"
+     cy="412.26447"
+     r="48.528927" />
+</svg>

@@ -1,0 +1,20 @@
+# Game Access (gameaccess.site). Every page is public, and AI assistants are welcome:
+# https://gameaccess.site/MCP/ explains how an AI connects to the player's Game Access.
+
+User-agent: *
+Allow: /
+
+# AI assistants and their search crawlers, named so no default rule can shut them out.
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: GPTBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://gameaccess.site/sitemap.xml

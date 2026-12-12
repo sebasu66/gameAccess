@@ -1,0 +1,17 @@
+/* The companion's plates: the two answers (YesNo.tsx) and its close mark (BotClose.tsx). They belong to the companion, not to the app: chamfered plates, "yes" in its light blue and
+   "no" in silver. Colours = the flavor's `--ga-bot-*`. */
+.ga-yes-no { display: flex; gap: var(--ga-space-1); filter: var(--ga-answer-glow); }
+:is(.ga-yes-no button.ga-answer, button.ga-answer.ga-bot-close) {
+  --ga-answer-shape: polygon(var(--ga-answer-cut) 0, calc(100% - var(--ga-answer-cut)) 0, 100% var(--ga-answer-cut), 100% calc(100% - var(--ga-answer-cut)), calc(100% - var(--ga-answer-cut)) 100%, var(--ga-answer-cut) 100%, 0 calc(100% - var(--ga-answer-cut)), 0 var(--ga-answer-cut));
+  --ga-answer-face: var(--ga-bot-sky);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--ga-space-1) * .5);
+  min-width: var(--ga-answer-w); height: var(--ga-answer-h); min-height: 0; margin: 0; padding: 0 var(--ga-space-2); border: 0; border-radius: 0; background: var(--ga-bot-edge); box-shadow: none;
+  color: var(--ga-bot-ink); font: var(--ga-answer-font); letter-spacing: var(--ga-answer-track); text-transform: uppercase; clip-path: var(--ga-answer-shape); cursor: pointer;
+}
+:is(.ga-yes-no button.ga-answer, button.ga-answer.ga-bot-close).is-no { --ga-answer-face: var(--ga-bot-silver); }
+/* The close mark is only its symbol: a square plate, wherever the companion puts it. */
+button.ga-answer.ga-bot-close { width: var(--ga-answer-h); min-width: 0; padding: 0; }
+/* The plate inside its edge. */
+:is(.ga-yes-no button.ga-answer, button.ga-answer.ga-bot-close)::before { content: ""; position: absolute; z-index: -1; inset: 1px; background: var(--ga-answer-face); clip-path: var(--ga-answer-shape); }
+:is(.ga-yes-no button.ga-answer, button.ga-answer.ga-bot-close):is(:hover, :focus-visible) { background: var(--ga-bot-light); filter: brightness(1.12); }
+:is(.ga-yes-no button.ga-answer, button.ga-answer.ga-bot-close):focus-visible::before { inset: 2px; }

@@ -1,0 +1,2 @@
+/* El diálogo de PLUS (PlusGate.tsx): solo su ancho. El resto es de la tarjeta sobre el humo. */
+.ga-plus-gate { --ga-smoke-w: var(--ga-plus-gate-w); }

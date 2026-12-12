@@ -1,0 +1,22 @@
+/*
+ * El escenario (Stage.tsx): solo distribución. El ancho de la imagen y su fundido, de `templates/base.css`.
+ */
+
+.ga-stage { position: relative; height: 100%; min-height: 0; width: 100%; overflow: hidden; }
+.ga-stage-art {
+  position: absolute; top: 0; right: 0; bottom: 0; width: var(--ga-stage-art-w); height: 100%;
+  object-fit: cover; object-position: right center; pointer-events: none;
+  -webkit-mask-image: var(--ga-stage-fade); mask-image: var(--ga-stage-fade);
+}
+.ga-stage-content { position: relative; z-index: 1; height: 100%; overflow: auto; }
+/* Con imagen, el contenido no se mete debajo de su parte importante. */
+.ga-stage[data-art] .ga-stage-content { width: var(--ga-stage-content-w); }
+
+@media (max-width: 1300px) {
+  .ga-stage[data-art] .ga-stage-content { width: 100%; }
+  .ga-stage-art { opacity: var(--ga-stage-art-faint); }
+}
+/* El escenario ocupa todo el alto de la pantalla que lo contiene. */
+.ga-home-content:has(> .ga-stage), .ga-kid-content:has(> .ga-stage) { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.ga-screen-body:has(> .ga-stage) { overflow: hidden; }
+.ga-screen-body > .ga-stage { flex: 1 1 auto; }

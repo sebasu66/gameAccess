@@ -1,0 +1,20 @@
+/* <ga-affinity-chart> (AffinityChart.ts): the fit between a game and the player, one box with a title and a radar. Layout only; sizes --ga-affinity-* in
+   templates/base.css, colours and type from the roles of the page it is put in (custom properties cross the shadow edge). */
+/* A widget with a box of its own: the title and the fit on top, the radar under them taking the room left (Seba, 2026-12-12). */
+/* It fills the space it is given and adds nothing to the height of its neighbours (contain: size), so a panel keeps its proportions. */
+:host { contain: size; position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; box-sizing: border-box;
+  border: var(--ga-sheet-line-w) solid var(--ga-affinity-edge); border-radius: var(--ga-sheet-radius); background: radial-gradient(circle at 100% 0, var(--ga-affinity-badge-bg) 0, transparent var(--ga-affinity-badge)), var(--ga-sheet-panel-bg); }
+.group { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; row-gap: var(--ga-affinity-gap); min-height: 0; padding-block-end: var(--ga-affinity-pad); }
+:host([hidden]) { display: none; }
+svg.radar { display: block; width: calc(100% * var(--ga-affinity-scale)); height: 100%; min-height: 0; }
+.ring, .spoke { fill: none; stroke: var(--ga-sheet-edge); stroke-width: var(--ga-frame-line); }
+/* Solid shapes, and a third colour where they meet (the fit): two see-through ones could not be told apart (Seba). */
+.user { fill: var(--ga-affinity-user); }
+.game { fill: var(--ga-affinity-game); }
+.match { fill: var(--ga-affinity-match); }
+/* Every genre keeps its colour: a greyed one reads as something else (Seba). */
+.icon { color: var(--ga-sheet-ink); }
+.icon svg { stroke-width: var(--ga-affinity-icon-stroke); }
+.head { display: flex; gap: var(--ga-affinity-gap); align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; min-height: var(--ga-affinity-head-h); padding-inline: var(--ga-affinity-pad); background: var(--ga-affinity-head-bg); border-block-end: var(--ga-sheet-line-w) solid var(--ga-affinity-edge); }
+.title { min-width: 0; overflow-wrap: anywhere; font: var(--ga-frame-tab-font); font-size: min(var(--ga-affinity-title-size), var(--ga-affinity-head-h) * .34); letter-spacing: var(--ga-frame-tab-track); font-synthesis: style; text-transform: uppercase; color: var(--ga-sheet-ink); }
+.fit { flex: none; color: var(--ga-affinity-game); font: var(--ga-sheet-genre-font); font-size: min(var(--ga-affinity-score-size), var(--ga-affinity-head-h) * .62); line-height: 1; text-shadow: var(--ga-detail-wide-text-shadow); }

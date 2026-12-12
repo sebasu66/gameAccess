@@ -66,3 +66,14 @@ export function removeFailedDetailImage(state: DetailMediaSequenceState, failedU
     imageIndex: Math.min(state.imageIndex, images.length - 1),
   };
 }
+
+/**
+ * One step of the slider: the player moves the screenshots by hand with the arrows at each side of the picture
+ * (Seba 2026-11-24). It stays on the images (the trailer is only reached with its own button) and wraps around.
+ */
+export function stepDetailImage(state: DetailMediaSequenceState, delta: number): DetailMediaSequenceState {
+  const total = state.images.length;
+  if (!total) return state;
+  const index = ((state.imageIndex + delta) % total + total) % total;
+  return { ...state, phase: "image", imageIndex: index };
+}

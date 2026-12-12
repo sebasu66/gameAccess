@@ -1,0 +1,74 @@
+/*
+ * El adorno animado (AdornStage.tsx) y su panel (AdornEditor.tsx): solo distribución y movimiento. Las medidas salen de
+ * `templates/base.css`; el color, la letra y el humo, del sabor. La posición y los efectos de cada elemento son datos
+ * del jugador y llegan en su `style`.
+ */
+
+.ga-adorn { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.ga-adorn-canvas { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 -50%; container-type: size; }
+.ga-adorn-layer {
+  position: absolute; width: calc(var(--ga-adorn-size) * 1cqw);
+  /* El parallax: lo cercano corre más que lo lejano, y al revés del puntero. */
+  translate: calc(-50% + var(--ga-adorn-mx, 0) * var(--ga-adorn-pull) * var(--ga-adorn-reach) * var(--ga-adorn-strength, 1))
+    calc(-50% + var(--ga-adorn-my, 0) * var(--ga-adorn-pull) * var(--ga-adorn-reach) * var(--ga-adorn-strength, 1));
+  transition: translate var(--ga-adorn-follow) ease-out, filter var(--ga-adorn-follow) ease-out;
+}
+.ga-adorn-layer[data-kind="text"] { width: max-content; }
+.ga-adorn.is-editing .ga-adorn-layer { cursor: move; touch-action: none; }
+
+.ga-adorn-motion { animation-duration: var(--ga-adorn-time); animation-delay: var(--ga-adorn-delay); animation-iteration-count: infinite; }
+.ga-adorn-motion[data-motion="float"] { animation-name: ga-adorn-float; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.ga-adorn-motion[data-motion="sway"] { animation-name: ga-adorn-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.ga-adorn-motion[data-motion="spin"] { animation-name: ga-adorn-spin; animation-timing-function: linear; }
+.ga-adorn-motion[data-motion="spin-back"] { animation-name: ga-adorn-spin; animation-timing-function: linear; animation-direction: reverse; }
+@keyframes ga-adorn-float { from { translate: 0 calc(-1 * var(--ga-adorn-drift)); } to { translate: 0 var(--ga-adorn-drift); } }
+@keyframes ga-adorn-sway { from { translate: calc(-1 * var(--ga-adorn-drift)) 0; rotate: -1.2deg; } to { translate: var(--ga-adorn-drift) 0; rotate: 1.2deg; } }
+@keyframes ga-adorn-spin { to { rotate: 360deg; } }
+
+.ga-adorn-picture { position: relative; display: block; }
+.ga-adorn-body { display: block; }
+.ga-adorn-picture img { display: block; width: 100%; height: auto; }
+.ga-adorn-tint { position: absolute; inset: 0; mask-size: 100% 100%; }
+
+.ga-adorn-text { display: block; white-space: pre; font-size: calc(var(--ga-adorn-size) * 1cqh); }
+.ga-adorn-text[data-font="display"] { font-family: var(--ga-adorn-font-display); }
+.ga-adorn-text[data-font="text"] { font-family: var(--ga-adorn-font-text); }
+.ga-adorn-text[data-font="mono"] { font-family: var(--ga-adorn-font-mono); }
+.ga-adorn-text[data-font="scene"] { font-family: var(--ga-adorn-font-scene); }
+.ga-adorn-text[data-font="round"] { font-family: var(--ga-adorn-font-round); }
+.ga-adorn-text[data-font="tech"] { font-family: var(--ga-adorn-font-tech); }
+.ga-adorn-text[data-font="condensed"] { font-family: var(--ga-adorn-font-condensed); }
+.ga-adorn-text[data-font="narrow"] { font-family: var(--ga-adorn-font-narrow); }
+.ga-adorn-text[data-font="slab"] { font-family: var(--ga-adorn-font-slab); }
+.ga-adorn-text[data-font="sport"] { font-family: var(--ga-adorn-font-sport); }
+.ga-adorn-text[data-font="retro"] { font-family: var(--ga-adorn-font-retro); }
+.ga-adorn-text[data-font="ui"] { font-family: var(--ga-adorn-font-ui); }
+.ga-adorn-text[data-font="serif"] { font-family: var(--ga-adorn-font-serif); }
+.ga-adorn-text[data-font="script"] { font-family: var(--ga-adorn-font-script); }
+.ga-adorn-ink { position: relative; display: block; }
+.ga-adorn-ink[data-text]::after { content: attr(data-text); position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0; background-image: var(--ga-adorn-grad); -webkit-background-clip: text; background-clip: text; }
+/* The mirrored column: pictures come out inverted, texts stay readable. */
+.ga-adorn-canvas[data-mirror] { scale: -1 1; }
+.ga-adorn-canvas[data-mirror] .ga-adorn-text { scale: -1 1; }
+
+.ga-adorn-icon { display: block; color: var(--ga-adorn-color); }
+.ga-adorn-icon > svg { display: block; width: 100%; height: auto; }
+.ga-adorn-icon[data-fill] > svg { fill: currentColor; }
+
+.ga-adorn-smoke { position: relative; display: block; aspect-ratio: 2; overflow: hidden; }
+.ga-adorn-smoke i, .ga-adorn-smoke b {
+  position: absolute; inset: calc(-1 * var(--ga-adorn-smoke-travel));
+  animation: ga-adorn-smoke var(--ga-adorn-time) linear var(--ga-adorn-delay) infinite alternate;
+}
+.ga-adorn-smoke b { animation-duration: calc(var(--ga-adorn-time) * 1.6); animation-direction: alternate-reverse; }
+@keyframes ga-adorn-smoke { to { translate: var(--ga-adorn-smoke-travel) calc(-.4 * var(--ga-adorn-smoke-travel)); } }
+
+/* El panel: la lista de elementos y los controles del elegido, cada uno con su nombre arriba. */
+.ga-adorn-list { display: flex; flex-direction: column; gap: var(--ga-space-1); margin: 0; padding: 0; list-style: none; }
+.ga-adorn-list .ga-col-edit-choice { width: 100%; }
+.ga-adorn-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ga-space-2); }
+.ga-adorn-wide { grid-column: 1 / -1; }
+
+/* A picture still without a file: a marked hole with its icon, only while the page is being built. */
+.ga-adorn-empty { display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--ga-adorn-empty-line); border-radius: var(--ga-radius-s); background: var(--ga-adorn-empty-fill); color: var(--ga-adorn-empty-line); }
+.ga-adorn-empty > svg { width: 40%; height: auto; }

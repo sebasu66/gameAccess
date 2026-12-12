@@ -1,0 +1,7 @@
+/* El registro de cambios (Changelog.tsx): solo distribución; las medidas salen de `templates/base.css`. */
+.ga-release { display: flex; flex-direction: column; gap: var(--ga-space-3); min-width: 0; padding-block: var(--ga-space-4); container-type: inline-size; }
+.ga-release:first-child { padding-top: 0; }
+.ga-release-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ga-space-2); }
+.ga-release-group { display: grid; grid-template-columns: var(--ga-release-label-w) minmax(0, 1fr); gap: var(--ga-space-3); align-items: baseline; }
+.ga-release-group > ul { display: grid; gap: var(--ga-space-2); margin: 0; padding-left: var(--ga-space-3); }
+@container (max-width: 560px) { .ga-release-group { grid-template-columns: minmax(0, 1fr); gap: var(--ga-space-2); } }

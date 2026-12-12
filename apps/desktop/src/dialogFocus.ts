@@ -1,9 +1,14 @@
 import { useEffect, useRef } from "react";
+import { isManagedBySmoke, isTopSmokeSurface } from "./components/ga/smokeStage";
 
 export function focusableDialogElements(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(
-    "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])",
-  )).filter((element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true");
+    "summary, button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])",
+  )).filter((element) => {
+    const closed = element.closest("details:not([open])");
+    return !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true"
+      && (!closed || (element.tagName === "SUMMARY" && element.parentElement === closed));
+  });
 }
 
 export function nextDialogFocusIndex(current: number, count: number, backwards: boolean): number {
@@ -14,6 +19,11 @@ export function nextDialogFocusIndex(current: number, count: number, backwards: 
 
 export function useDialogFocus(onEscape: () => void) {
   const dialogRef = useRef<HTMLElement>(null);
+  // The focus goes back to where it was when the dialog closes (once, not on every re-render).
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    return () => { if (before && before.isConnected) before.focus?.({ preventScroll: true }); };
+  }, []);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -37,8 +47,22 @@ export function useDialogFocus(onEscape: () => void) {
       event.preventDefault();
       elements[next]?.focus({ preventScroll: true });
     };
+    // Esc must also work after clicking an empty part of the screen (focus left the dialog).
+    const onOutsideEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat || event.defaultPrevented) return;
+      if (event.target instanceof Node && dialog.contains(event.target)) return;
+      const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      // Only the dialog on top of the smoke closes: the stack knows who that is, the page order is the fallback.
+      if (isManagedBySmoke(dialog) ? !isTopSmokeSurface(dialog) : open[open.length - 1] !== dialog) return;
+      event.preventDefault();
+      onEscape();
+    };
     dialog.addEventListener("keydown", onKeyDown, true);
-    return () => dialog.removeEventListener("keydown", onKeyDown, true);
+    document.addEventListener("keydown", onOutsideEscape);
+    return () => {
+      dialog.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("keydown", onOutsideEscape);
+    };
   }, [onEscape]);
   return dialogRef;
 }

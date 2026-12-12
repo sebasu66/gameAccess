@@ -1,0 +1,16 @@
+/* GaSearchField (docs/GUI_DESIGN.md §4.68): measures and times in templates/base.css, colours in the flavor. */
+.ga-search { --ga-search-h: var(--ga-nav-head-field-h); position: relative; display: flex; align-items: center; gap: var(--ga-space-1); flex: 1 1 auto; width: 100%; min-width: 0; height: var(--ga-search-h); box-sizing: border-box; margin: 0; padding: 0 var(--ga-space-2) 0 0; overflow: hidden;
+  border: var(--ga-search-line-w) solid var(--ga-accent); border-radius: var(--ga-search-radius); background: var(--ga-search-bg); color: var(--ga-search-ink); transition: box-shadow var(--ga-nav-hover-time); }
+.ga-search.is-compact { --ga-search-h: var(--ga-search-compact-h); }
+.ga-search:focus-within { box-shadow: 0 0 var(--ga-search-glow) color-mix(in srgb, var(--ga-accent) 55%, transparent); }
+/* The magnifier's end of the field is filled, the glass cut out of it. */
+.ga-search-lead { display: grid; place-items: center; align-self: stretch; flex: none; width: var(--ga-search-h); background: var(--ga-accent); color: var(--ga-search-lead-ink); }
+.ga-search-lead[data-pressable] { cursor: pointer; }
+.ga-search .ga-search-lead svg { width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); color: inherit; }
+.ga-search-text { position: relative; display: flex; align-items: center; align-self: stretch; flex: 1 1 auto; min-width: 0; }
+.ga-search .ga-search-text > input:not(#_) { width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: none; color: inherit; font: 600 var(--ga-nav-head-text)/1 var(--ga-text-family); }
+.ga-search .ga-search-text > input::placeholder { color: transparent; }
+/* The hint: white, with a band of the accent running along it from left to right. */
+.ga-search-hint { position: absolute; inset-inline-start: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; font: 600 var(--ga-nav-head-text)/1.4 var(--ga-text-family); color: transparent; background: var(--ga-search-wave) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: ga-search-wave var(--ga-search-wave-time) linear infinite; }
+@keyframes ga-search-wave { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.ga-search > button { display: grid; place-items: center; flex: none; width: var(--ga-nav-head-icon); height: var(--ga-nav-head-icon); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }

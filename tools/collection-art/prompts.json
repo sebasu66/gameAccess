@@ -1,0 +1,198 @@
+{
+  "rpg": {
+    "nombre": "RPG",
+    "piezas": {
+      "heroe": "Full body digital paint of an RPG game old battle mage with long white beard, facing right, side view, casting a fireball, shouting, epic, isolated on white background, Elden Ring",
+      "heroe-2": "Full body digital paint of an RPG game paladin in shining plate armor, facing right, side view, attack position with a greatsword, shouting, dramatic fury, isolated on white background, Elden Ring",
+      "antagonista": "Full body digital paint of an RPG game horned demon lord boss, facing right, side view, lunging to attack with huge claws, roaring, isolated on white background, Elden Ring",
+      "antagonista-2": "Full body digital paint of a brutal orc warchief with a huge axe, facing right, side view, charging, roaring, isolated on white background, Elden Ring",
+      "banner": "Epic wide panoramic digital paint of a dark fantasy kingdom, castle on a cliff, misty valley, sunset sky, dark medieval fantasy environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a ruined gothic tower with torches and drifting embers, atmospheric background, soft depth, dark medieval fantasy environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of an ancient stone dungeon wall with faint torchlight, low detail, dark medieval fantasy environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Ornate heraldic shield emblem with crossed swords and a dragon, gold and silver metal, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"RPG\" in big ornate golden medieval fantasy lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "scifi": {
+    "nombre": "Ciencia ficción",
+    "piezas": {
+      "heroe": "Full body digital paint of a sci-fi space marine in power armor with glowing visor, facing right, side view, firing a plasma rifle, epic action pose, isolated on white background, Mass Effect",
+      "heroe-2": "Full body digital paint of a female starship pilot in a sleek exosuit, facing right, side view, drawing an energy pistol, dynamic pose, isolated on white background, Mass Effect",
+      "antagonista": "Full body digital paint of a giant alien warrior with biomechanical armor, facing right, side view, charging to attack, roaring, isolated on white background, Mass Effect",
+      "antagonista-2": "Full body digital paint of a menacing combat robot with red optics, facing right, side view, aiming an arm cannon, isolated on white background, Mass Effect",
+      "banner": "Epic wide panoramic digital paint of a futuristic city on an alien planet, giant ringed planet in the sky, spaceships, cinematic science fiction environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a towering space station interior with blue neon lights, atmospheric background, soft depth, cinematic science fiction environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of a spaceship corridor with faint blue lights, low detail, cinematic science fiction environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Futuristic military insignia emblem, metallic chevrons and wings, glowing blue core, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"SCI-FI\" in big chrome futuristic glowing blue lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "terror": {
+    "nombre": "Terror",
+    "piezas": {
+      "heroe": "Full body digital paint of a survivor holding a flashlight and a pistol, facing right, side view, tense aiming pose, isolated on white background, Resident Evil",
+      "heroe-2": "Full body digital paint of a wounded young woman survivor with a fire axe, facing right, side view, defensive stance, isolated on white background, Resident Evil",
+      "antagonista": "Full body digital paint of a grotesque zombie monster, facing right, side view, lunging with arms forward, screaming, isolated on white background, Resident Evil",
+      "antagonista-2": "Full body digital paint of a tall faceless nightmare creature with long claws, facing right, side view, creeping forward, isolated on white background, Resident Evil",
+      "banner": "Epic wide panoramic digital paint of an abandoned foggy town at night, broken street lights, grim survival horror environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a haunted mansion staircase with moonlight and fog, atmospheric background, soft depth, grim survival horror environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of a dirty hospital wall with stains, low detail, grim survival horror environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Creepy biohazard emblem with cracked metal and dripping blood, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"TERROR\" in big distressed bloody horror lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "shooter": {
+    "nombre": "Shooter",
+    "piezas": {
+      "heroe": "Full body digital paint of a modern special forces soldier with tactical gear, facing right, side view, running and aiming an assault rifle, isolated on white background, Call of Duty",
+      "heroe-2": "Full body digital paint of a female sniper in a ghillie hood, facing right, side view, kneeling and aiming a sniper rifle, isolated on white background, Call of Duty",
+      "antagonista": "Full body digital paint of an armored heavy enemy soldier with gas mask and minigun, facing right, side view, firing, isolated on white background, Call of Duty",
+      "antagonista-2": "Full body digital paint of an enemy mercenary with balaclava and shotgun, facing right, side view, advancing aggressively, isolated on white background, Call of Duty",
+      "banner": "Epic wide panoramic digital paint of a war-torn city battlefield, helicopters, smoke, explosions, gritty modern war environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a bombed skyscraper with smoke and orange fire glow, atmospheric background, soft depth, gritty modern war environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of a sandbag and concrete bunker wall, low detail, gritty modern war environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Military squad emblem with skull, crossed rifles and laurel, metal, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"SHOOTER\" in big heavy stencil military brushed steel, bright lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "tactico": {
+    "nombre": "Táctico",
+    "piezas": {
+      "heroe": "Full body digital paint of an original counter terrorist operator with helmet and vest, facing right, side view, aiming a carbine, focused, isolated on white background, Counter-Strike 2",
+      "heroe-2": "Full body digital paint of an original police tactical officer with a ballistic shield, facing right, side view, advancing with a pistol, isolated on white background, Counter-Strike 2",
+      "antagonista": "Full body digital paint of an original masked insurgent with a rifle, facing right, side view, aiming, aggressive stance, isolated on white background, Counter-Strike 2",
+      "antagonista-2": "Full body digital paint of an original masked demolition expert holding an explosive device, facing right, side view, sneaking forward, isolated on white background, Counter-Strike 2",
+      "banner": "Epic wide panoramic digital paint of a sunlit desert town street with sandstone buildings and crates, realistic tactical shooter environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a narrow sandstone alley with doorways, warm light and dust, atmospheric background, soft depth, realistic tactical shooter environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of a metal warehouse wall with crates in shadow, low detail, realistic tactical shooter environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Crest emblem with crosshair and wolf head, orange and dark steel, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"TÁCTICO\" in big sharp angular tactical orange lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "moba": {
+    "nombre": "MOBA / eSports",
+    "piezas": {
+      "heroe": "Full body digital paint of an original arcane champion sorceress with glowing orbs, facing right, side view, casting a spell, dynamic, isolated on white background, League of Legends splash art",
+      "heroe-2": "Full body digital paint of an original champion knight with an enormous hammer, facing right, side view, leaping to strike, isolated on white background, League of Legends splash art",
+      "antagonista": "Full body digital paint of an original void monster with glowing purple eyes, facing right, side view, attacking with claws, isolated on white background, League of Legends splash art",
+      "antagonista-2": "Full body digital paint of an original dark assassin with twin blades, facing right, side view, dashing to strike, isolated on white background, League of Legends splash art",
+      "banner": "Epic wide panoramic digital paint of a magical arena with a glowing crystal nexus, jungle and stone towers, vivid stylized magical fantasy environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of an ancient magic tower with a glowing blue crystal, atmospheric background, soft depth, vivid stylized magical fantasy environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of mossy arena stone floor with faint magic runes, low detail, vivid stylized magical fantasy environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Heraldic crest with a big faceted crystal, wings and laurel, gold and teal, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"MOBA\" in big epic gold and teal magical lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "supervivencia": {
+    "nombre": "Supervivencia",
+    "piezas": {
+      "heroe": "Full body digital paint of an original bald bearded older survivor in a patched raincoat with backpack and crafted bow, facing right, side view, drawing the bow, isolated on white background, post apocalyptic survival game art",
+      "heroe-2": "Full body digital paint of an original middle aged scavenger woman with grey braids, goggles and poncho, with a hatchet and torch, facing right, side view, cautious walking pose, isolated on white background, post apocalyptic survival game art",
+      "antagonista": "Full body digital paint of a huge feral mutated bear, facing right, side view, charging, roaring, isolated on white background, post apocalyptic survival game art",
+      "antagonista-2": "Full body digital paint of a raider with scrap armor and spiked bat, facing right, side view, swinging to attack, isolated on white background, post apocalyptic survival game art",
+      "banner": "Epic wide panoramic digital paint of a post apocalyptic city overgrown by nature, distant mountains, post apocalyptic realistic environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a tall dead pine forest with a campfire glow and mist, atmospheric background, soft depth, post apocalyptic realistic environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of weathered wooden planks and rope, low detail, post apocalyptic realistic environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Survival emblem with campfire, crossed axes and pine trees, worn metal, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"SUPERVIVENCIA\" in big rough weathered wood and rusty metal lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "carreras": {
+    "nombre": "Carreras",
+    "piezas": {
+      "heroe": "Full body digital paint of a racing driver in suit and helmet holding a trophy, facing right, side view, celebrating, isolated on white background, Gran Turismo",
+      "heroe-2": "Full body digital paint of a female racing driver in a red race suit holding her helmet, facing right, side view, confident walking pose, isolated on white background, Gran Turismo",
+      "antagonista": "Full body digital paint of a sleek black sports car with neon lights, facing right, side view, speeding, isolated on white background, Gran Turismo",
+      "antagonista-2": "Full body digital paint of a rally car covered in mud, facing right, side view, drifting with dust, isolated on white background, Gran Turismo",
+      "banner": "Epic wide panoramic digital paint of a race track at sunset with motion blur, photorealistic motorsport environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of city street light trails at night, wet asphalt, atmospheric background, soft depth, photorealistic motorsport environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of carbon fiber texture with faint red lights, low detail, photorealistic motorsport environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Racing emblem with checkered flag, wings and steering wheel, chrome, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"CARRERAS\" in big italic chrome speed racing red lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "deportes": {
+    "nombre": "Deportes",
+    "piezas": {
+      "heroe": "Full body digital paint of a soccer player in an unbranded kit kicking a ball, facing right, side view, dynamic action, isolated on white background, EA Sports FC",
+      "heroe-2": "Full body digital paint of a female tennis player in an unbranded outfit swinging a racket, facing right, side view, powerful action, isolated on white background, EA Sports FC",
+      "antagonista": "Full body digital paint of a basketball player in an unbranded jersey jumping to dunk, facing right, side view, explosive action, isolated on white background, EA Sports FC",
+      "antagonista-2": "Full body digital paint of an american football player in an unbranded uniform, facing right, side view, charging forward, isolated on white background, EA Sports FC",
+      "banner": "Epic wide panoramic digital paint of a packed stadium at night with floodlights, photorealistic sports broadcast environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of stadium floodlights beams and confetti, atmospheric background, soft depth, photorealistic sports broadcast environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of stadium grass texture with faint lines, low detail, photorealistic sports broadcast environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Golden crest with a ball, a star and laurel leaves, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"DEPORTES\" in big bold dynamic gold and white athletic lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "plataformas": {
+    "nombre": "Plataformas",
+    "piezas": {
+      "heroe": "Full body digital paint of a cute original cartoon adventurer, facing right, side view, jumping happily, vibrant colors, isolated on white background, Rayman Legends",
+      "heroe-2": "Full body digital paint of a cute original cartoon fox girl with goggles, facing right, side view, running, vibrant colors, isolated on white background, Rayman Legends",
+      "antagonista": "Full body digital paint of a funny original evil mad scientist villain, facing right, side view, laughing with raised fists, isolated on white background, Rayman Legends",
+      "antagonista-2": "Full body digital paint of a grumpy original cartoon spiky monster, facing right, side view, stomping forward, isolated on white background, Rayman Legends",
+      "banner": "Epic wide panoramic digital paint of a colorful cartoon jungle world with floating platforms, colorful hand painted cartoon environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a tall cartoon waterfall with giant mushrooms, atmospheric background, soft depth, colorful hand painted cartoon environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of a cartoon dark blue sky with faint stars, low detail, colorful hand painted cartoon environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Cartoon emblem with a golden star and wings, glossy, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"PLATAFORMAS\" in big chunky colorful cartoon bubble lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "arcade": {
+    "nombre": "Arcade",
+    "piezas": {
+      "heroe": "Full body digital paint of an original retro arcade cartoon boxer hero, facing right, side view, throwing a punch, isolated on white background, vibrant 90s arcade cartoon art",
+      "heroe-2": "Full body digital paint of an original cartoon space cadet with a ray gun, facing right, side view, jumping and shooting, isolated on white background, vibrant 90s arcade cartoon art",
+      "antagonista": "Full body digital paint of an original cartoon evil clown boss, facing right, side view, cackling and lunging, isolated on white background, vibrant 90s arcade cartoon art",
+      "antagonista-2": "Full body digital paint of an original cartoon angry alien invader, facing right, side view, attacking with tentacles, isolated on white background, vibrant 90s arcade cartoon art",
+      "banner": "Epic wide panoramic digital paint of a neon arcade hall with glowing cabinets, neon eighties arcade environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a neon synthwave skyline with grid floor and big sun, atmospheric background, soft depth, neon eighties arcade environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of an arcade carpet pattern with faint neon shapes, low detail, neon eighties arcade environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Glossy neon symbol of a joystick, a lightning bolt and a star, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"ARCADE\" in big neon glowing eighties lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "estrategia": {
+    "nombre": "Estrategia",
+    "piezas": {
+      "heroe": "Full body digital paint of a medieval king commander with banner and sword, facing right, side view, pointing forward commanding troops, isolated on white background, Age of Empires",
+      "heroe-2": "Full body digital paint of a roman legion general in red cape, facing right, side view, raising a sword, isolated on white background, Age of Empires",
+      "antagonista": "Full body digital paint of a viking warlord with shield and axe, facing right, side view, shouting a war cry, isolated on white background, Age of Empires",
+      "antagonista-2": "Full body digital paint of a mongol horse archer on horseback, facing right, side view, drawing a bow, isolated on white background, Age of Empires",
+      "banner": "Epic wide panoramic digital paint of a medieval battlefield seen from above with armies and castles, historical oil painting environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a stone castle keep with banners at dawn, atmospheric background, soft depth, historical oil painting environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of an old parchment war map, low detail, historical oil painting environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Strategy emblem with crown, crossed swords and castle tower, bronze, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"ESTRATEGIA\" in big engraved bronze classical serif lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "retro": {
+    "nombre": "Retro",
+    "piezas": {
+      "heroe": "Full body digital paint of a pixel art hero swordsman, facing right, side view, attack pose, 32-bit style, isolated on white background, Dead Cells",
+      "heroe-2": "Full body digital paint of a pixel art archer girl, facing right, side view, shooting an arrow, 32-bit style, isolated on white background, Dead Cells",
+      "antagonista": "Full body digital paint of a pixel art giant monster boss, facing right, side view, attacking, 32-bit style, isolated on white background, Dead Cells",
+      "antagonista-2": "Full body digital paint of a pixel art skeleton warrior, facing right, side view, swinging a rusty sword, 32-bit style, isolated on white background, Dead Cells",
+      "banner": "Epic wide panoramic digital paint of a pixel art landscape with mountains and sunset, parallax layers, 32-bit pixel art environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of a pixel art tall castle under a purple moon, atmospheric background, soft depth, 32-bit pixel art environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of a pixel art night sky with faint stars, low detail, 32-bit pixel art environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Pixel art emblem with a sword and a heart, 32-bit style, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"RETRO\" in big 32-bit pixel art lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  },
+  "anime": {
+    "nombre": "Anime",
+    "piezas": {
+      "heroe": "Full body digital paint of an original anime young swordswoman with flowing hair, facing right, side view, slashing attack pose, isolated on white background, Genshin Impact",
+      "heroe-2": "Full body digital paint of an original anime young adult mage boy with a staff, facing right, side view, casting wind magic, isolated on white background, Genshin Impact",
+      "antagonista": "Full body digital paint of an original anime dark armored knight villain with a huge sword, facing right, side view, attacking, isolated on white background, Genshin Impact",
+      "antagonista-2": "Full body digital paint of an original anime giant ice dragon, facing right, side view, roaring, isolated on white background, Genshin Impact",
+      "banner": "Epic wide panoramic digital paint of an anime fantasy sky island world with floating castles, cel shaded anime environment concept art, empty scenery, plain image without any writing",
+      "columna": "Tall vertical digital paint of an anime cherry blossom shrine stairway at dusk, atmospheric background, soft depth, cel shaded anime environment concept art, empty scenery, plain image without any writing",
+      "grilla": "Dark moody digital paint of an anime night sky with cherry blossom petals, low detail, cel shaded anime environment concept art, empty scenery, plain image without any writing",
+      "emblema": "Anime fantasy emblem with crystal, wings and stars, glowing, pure symbol without any letters or words, isolated on white background",
+      "titulo": "Video game title logo with the single word \"ANIME\" in big clean bold anime pink and white, perfectly legible lettering, only that one word, no subtitle, centered, isolated on white background"
+    }
+  }
+}

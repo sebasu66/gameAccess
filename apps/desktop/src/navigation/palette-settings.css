@@ -1,0 +1,12 @@
+/* Tercer nivel: solo reparte el espacio de la paleta. Medidas y colores salen de `templates/`. */
+.ga-palette { display: flex; flex-direction: column; gap: var(--ga-nav-section-gap); }
+.ga-palette-pair { display: flex; align-items: center; gap: var(--ga-nav-status-item-gap); }
+.ga-palette-pair input[type="color"] { flex: none; width: var(--ga-palette-swatch); height: var(--ga-palette-swatch); padding: 0; border: 0; background: none; cursor: pointer; }
+.ga-palette-sample { flex: 1; height: var(--ga-palette-swatch); border-radius: var(--ga-radius-s); }
+.ga-palette-ready { display: flex; flex-wrap: wrap; gap: var(--ga-nav-status-item-gap); }
+.ga-palette-chip { display: flex; width: var(--ga-palette-chip-w); height: var(--ga-palette-swatch); padding: 0; border: 0; border-radius: var(--ga-radius-s); overflow: hidden; cursor: pointer; }
+.ga-palette-chip > span { flex: 1; }
+.ga-palette-actions { display: flex; flex-wrap: wrap; gap: var(--ga-nav-status-item-gap); }
+.ga-palette-nav { display: flex; flex-wrap: wrap; gap: var(--ga-nav-action-gap); }
+.ga-palette-nav-item { display: flex; align-items: center; gap: var(--ga-nav-status-item-gap); }
+.ga-palette-nav-item input[type="color"] { width: var(--ga-palette-swatch); height: var(--ga-palette-swatch); padding: 0; border: 0; background: none; cursor: pointer; }

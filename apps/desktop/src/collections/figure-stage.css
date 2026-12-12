@@ -1,0 +1,88 @@
+/*
+ * El escenario del personaje: el humo, el cartel y la figura que hasta ahora vivían adentro de la navegación vieja
+ * (`navigation/SceneNavigation.tsx`, §3d de vault/Navegación por tiras.md). Acá quedan solos, sin nada de navegar,
+ * para que las colecciones los usen como plantilla.
+ *
+ * Nada de valores a mano: todo sale de los tokens de `templates/base.css` (medidas) y `templates/flavor-terminal.css`
+ * (color, humo, anillo). Este archivo es el tercer nivel y solo reparte el espacio.
+ */
+.ga-figure-stage {
+  position: relative; display: grid; min-height: 0; isolation: isolate;
+  /* Dónde queda el personaje: lo elige quien use el escenario, y de no elegir nada queda como vino. */
+  --ga-figure-scale: 1; --ga-figure-x: 0px; --ga-figure-y: 0px;
+}
+/* Recorta a la izquierda y por arriba y abajo, pero deja que el arte se derrame hacia la derecha, como venía. */
+.ga-figure-art { position: absolute; inset: 0; pointer-events: none; overflow: visible; clip-path: inset(0 -100vw 0 0); }
+.ga-figure-glow {
+  position: absolute; left: var(--ga-scene-glow-left); top: 2%; width: 78%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--ga-mode); filter: blur(var(--ga-scene-glow-blur)); opacity: var(--ga-scene-glow-opacity);
+  animation: ga-figure-glow var(--ga-scene-glow-time) ease-in-out infinite;
+  translate: calc(var(--ga-figure-pointer-x, 0) * var(--ga-scene-parallax-glow-x)) calc(var(--ga-figure-pointer-y, 0) * var(--ga-scene-parallax-glow-y));
+  transition: translate .5s ease-out;
+}
+.ga-figure-number {
+  position: absolute; right: var(--ga-scene-number-right); top: var(--ga-scene-number-top); color: transparent;
+  -webkit-text-stroke: var(--ga-scene-number-stroke) var(--ga-scene-number-ink);
+  font: 400 var(--ga-scene-number-size)/.8 var(--ga-scene-display-family); user-select: none;
+}
+.ga-figure-word {
+  position: absolute; top: var(--ga-scene-art-top); left: var(--ga-scene-inner); writing-mode: vertical-rl;
+  transform: rotate(180deg); white-space: nowrap; text-transform: uppercase; color: var(--ga-scene-word-ink);
+  font: 400 var(--ga-scene-word-size)/.8 var(--ga-scene-word-family);
+  translate: calc(var(--ga-figure-pointer-x, 0) * var(--ga-scene-parallax-word-x)) calc(var(--ga-figure-pointer-y, 0) * var(--ga-scene-parallax-word-y));
+  transition: translate .45s ease-out;
+}
+.ga-figure-word > span { display: inline-block; }
+/* La figura pasa por delante de algunas letras: las de atrás se ocultan en la copia de adelante. */
+.ga-figure-word-front > span[data-under] { visibility: hidden; }
+.ga-figure-ring {
+  position: absolute; top: var(--ga-scene-ring-top); right: var(--ga-scene-inner); width: var(--ga-scene-ring-size); aspect-ratio: 1;
+  translate: calc(var(--ga-figure-pointer-x, 0) * var(--ga-scene-parallax-ring-x)) calc(var(--ga-figure-pointer-y, 0) * var(--ga-scene-parallax-ring-y));
+  transition: translate .4s ease-out;
+}
+.ga-figure-ring svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; }
+.ga-figure-ring-main { stroke: var(--ga-mode); stroke-width: 2.5; stroke-dasharray: 100; }
+.ga-figure-ring-orbit { transform-origin: center; animation: ga-figure-orbit var(--ga-scene-ring-time) linear infinite; }
+.ga-figure-ring-orbit circle { stroke: var(--ga-scene-ring-orbit-ink); stroke-width: 1; stroke-dasharray: 2 9; }
+.ga-figure-ring-orbit path { stroke: var(--ga-scene-ring-arc-ink); stroke-width: 2.5; stroke-linecap: round; }
+.ga-figure-art img {
+  position: absolute;
+  height: calc(var(--ga-scene-art-height) * var(--ga-figure-scale));
+  top: calc(var(--ga-scene-art-top) + var(--ga-figure-y) + (1 - var(--ga-figure-scale)) * var(--ga-scene-art-height) * .8);
+  right: calc(var(--ga-figure-x) * -1 + (1 - var(--ga-figure-scale)) * var(--ga-scene-art-height) / 3);
+  translate: calc(var(--ga-figure-pointer-x, 0) * var(--ga-scene-parallax-figure-x)) calc(var(--ga-figure-pointer-y, 0) * var(--ga-scene-parallax-figure-y));
+  transition: translate .3s ease-out;
+}
+/* Las figuras de fábrica vienen con aire alrededor: se agrandan para ocupar lo mismo que una recortada. */
+.ga-figure-art img.ga-figure-default { height: calc(var(--ga-scene-art-height) * 1.6 * var(--ga-figure-scale)); }
+.ga-figure-particles { position: absolute; top: 0; bottom: 0; left: 0; right: calc(-1 * var(--ga-scene-particle-overhang)); pointer-events: none !important; }
+.ga-figure-particles i {
+  position: absolute; border-radius: 50%; background: var(--ga-particle-color); opacity: var(--ga-particle-opacity);
+  filter: blur(var(--ga-particle-blur));
+  animation: ga-figure-particle var(--ga-particle-duration) ease-in-out var(--ga-particle-delay) infinite alternate;
+}
+.ga-figure-particles .is-near { translate: calc(var(--ga-figure-pointer-x, 0) * var(--ga-scene-parallax-near-x)) calc(var(--ga-figure-pointer-y, 0) * var(--ga-scene-parallax-near-y)); transition: translate .25s ease-out; }
+.ga-figure-particles .is-far { translate: calc(var(--ga-figure-pointer-x, 0) * var(--ga-scene-parallax-far-x)) calc(var(--ga-figure-pointer-y, 0) * var(--ga-scene-parallax-far-y)); transition: translate .45s ease-out; }
+/* El cartel: lo que va encima del escenario. El humo sale de atrás suyo y sube. */
+.ga-figure-panel { position: relative; z-index: 1; min-height: 0; align-self: end; }
+.ga-figure-smoke {
+  position: absolute; z-index: -1; left: 0; right: 0; top: calc(-1 * var(--ga-scene-smoke-rise));
+  height: var(--ga-scene-smoke-height); overflow: hidden; pointer-events: none;
+  mask-image: radial-gradient(75% 78% at 50% 100%, var(--ga-scene-ink) 30%, transparent 100%);
+}
+.ga-figure-smoke i, .ga-figure-smoke b {
+  position: absolute; inset: calc(-1 * var(--ga-scene-smoke-bleed));
+  background: var(--ga-scene-smoke-image) 0 0 / 600px 600px; filter: blur(var(--ga-scene-smoke-blur));
+  opacity: var(--ga-scene-smoke-opacity);
+  animation: ga-figure-smoke var(--ga-scene-smoke-time) ease-in-out infinite alternate;
+}
+.ga-figure-smoke b {
+  background: var(--ga-mode); mask: var(--ga-scene-smoke-image) 0 0 / 760px 760px;
+  animation-duration: var(--ga-scene-smoke-color-time); animation-direction: alternate-reverse;
+}
+
+/* Vienen con el escenario: vivían en `navigation/scene-frame.css`, que se va con la navegación vieja. */
+@keyframes ga-figure-glow { 50% { opacity: var(--ga-scene-glow-low-opacity); transform: scale(1.12); } }
+@keyframes ga-figure-particle { from { transform: translateY(var(--ga-scene-particle-from-y)); } to { transform: translate(var(--ga-scene-particle-x), var(--ga-scene-particle-to-y)); } }
+@keyframes ga-figure-orbit { to { transform: rotate(360deg); } }
+@keyframes ga-figure-smoke { to { transform: translate3d(var(--ga-scene-smoke-bleed), calc(-1 * var(--ga-scene-smoke-bleed)), 0); } }

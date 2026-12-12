@@ -1,0 +1,63 @@
+/*
+ * El panel vertical de una colección (CollectionScene.tsx): solo distribución. El humo, el resplandor y la letra son
+ * los de la escena y salen de sus tokens; las medidas, de `templates/base.css`.
+ */
+
+/*
+ * El panel **ocupa su propio lugar** adentro del cuerpo del contenido, pegado a la izquierda, y corre todo lo demás
+ * hacia la derecha (Seba, 2026-11-27): antes flotaba encima con posición absoluta y le pasaba por arriba a la
+ * primera columna de juegos. Para eso la página es de dos columnas —el panel y el resto— mientras está puesto.
+ */
+.library-room-catalog[data-col-panel] {
+  display: grid;
+  grid-template-columns: var(--ga-col-scene-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--ga-col-scene-gap);
+}
+.library-room-catalog[data-col-panel] > .ga-col-scene { grid-column: 1; grid-row: 1 / -1; }
+.library-room-catalog[data-col-panel] > :not(.ga-col-scene) { grid-column: 2; }
+
+.ga-col-scene {
+  position: relative; min-width: 0; overflow: hidden; pointer-events: none;
+  border-radius: var(--ga-scene-radius);
+}
+.ga-col-scene[data-adorned] { pointer-events: auto; }
+.ga-col-scene[data-adorned] .ga-col-scene-word { z-index: 101; pointer-events: none; }
+/* El resplandor del color del modo, detrás de todo. */
+.ga-col-scene-glow {
+  position: absolute; left: var(--ga-scene-glow-left); top: 4%; width: 86%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--ga-mode); filter: blur(var(--ga-scene-glow-blur)); opacity: var(--ga-scene-glow-opacity);
+}
+/* El personaje: apoyado abajo, se desvanece contra el borde inferior como la figura de la escena. */
+.ga-col-scene-art {
+  position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+  width: 100%; height: var(--ga-col-scene-art-h); object-fit: contain; object-position: center bottom;
+  mask-image: linear-gradient(to bottom, currentColor 86%, transparent 99%);
+}
+/* El humo, igual que en la escena: una capa gris desenfocada y otra del color del modo, las dos en movimiento. */
+.ga-col-scene-smoke {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--ga-scene-smoke-height); overflow: hidden;
+  mask-image: radial-gradient(75% 78% at 50% 100%, var(--ga-scene-ink) 30%, transparent 100%);
+}
+.ga-col-scene-smoke i, .ga-col-scene-smoke b {
+  position: absolute; inset: calc(-1 * var(--ga-scene-smoke-bleed));
+  background: var(--ga-scene-smoke-image) 0 0 / 600px 600px; filter: blur(var(--ga-scene-smoke-blur));
+  opacity: var(--ga-scene-smoke-opacity);
+  animation: ga-scene-smoke var(--ga-scene-smoke-time) ease-in-out infinite alternate;
+}
+.ga-col-scene-smoke b {
+  background: var(--ga-mode); mask: var(--ga-scene-smoke-image) 0 0 / 760px 760px;
+  animation-duration: var(--ga-scene-smoke-color-time); animation-direction: alternate-reverse;
+}
+/* El nombre, de abajo hacia arriba contra el borde izquierdo. */
+.ga-col-scene-word {
+  position: absolute; left: var(--ga-scene-inner); top: var(--ga-scene-art-top);
+  writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-transform: uppercase;
+  color: var(--ga-scene-word-ink); font: 400 var(--ga-col-scene-word-size)/.8 var(--ga-scene-word-family);
+}
+
+/* La barra de una colección: la lupa sola, y el campo cuando la tocan. Ocupa lo mínimo porque esta página es del
+   jugador (Seba, 2026-11-27). */
+.ga-grid-toolbar.is-collection { justify-content: flex-start; gap: var(--ga-space-2); }
+.ga-col-search { display: flex; align-items: center; gap: var(--ga-space-1); }
+.ga-col-search .ga-nav-grid-search { width: var(--ga-col-search-w); }

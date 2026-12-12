@@ -1,0 +1,12 @@
+/*
+ * El contenedor maestro del contenido (Content.tsx). El aire es uno solo para toda la aplicación y sale de
+ * `templates/base.css` (`--ga-content-air`): acá no hay ni un valor a mano ni un color.
+ */
+.ga-content {
+  box-sizing: border-box; min-width: 0;
+  padding-inline: var(--ga-content-air);
+  /* Lo que se apoya encima del fondo del modo va por delante de su luz y su grano. */
+  position: relative; z-index: 1;
+}
+/* Cuando el contenido es más alto que la pantalla, se desplaza él y no la página entera. */
+.ga-content.is-scroll { min-height: 0; overflow-y: auto; }

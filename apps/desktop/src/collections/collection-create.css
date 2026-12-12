@@ -1,0 +1,22 @@
+/* Nueva colección (CollectionCreate.tsx): solo distribución. El aspecto es del sabor y las medidas de base.css. */
+.ga-col-create { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--ga-space-3); height: 100%; min-height: 0; padding: 0 var(--ga-content-air) var(--ga-space-3); box-sizing: border-box; }
+/* The plan reaches the top and the sides, behind the breadcrumb, like the real page does (Seba, 2026-12-05). */
+.ga-col-create-stage { min-height: 0; margin-inline: calc(var(--ga-content-air) * -1); }
+.ga-col-create-stage .ga-mosaic[data-blueprint="true"] { padding-block-start: 0; }
+.ga-col-create-stage .ga-mp[data-part="banner"] { border-block-start: 0; border-radius: 0; }
+.ga-col-create-tray { position: relative; isolation: isolate; align-content: start; gap: var(--ga-space-2); padding: var(--ga-col-create-fade) var(--ga-space-3) var(--ga-space-3); margin-top: calc(var(--ga-col-create-fade) * -1); }
+/* The tray is glass that fades out going up, so it hides as little as possible of the screen being edited. */
+.ga-col-create-tray::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--ga-surface-2), var(--ga-surface-2)), var(--ga-shade);
+  -webkit-mask-image: linear-gradient(to top, var(--ga-orange) var(--ga-col-create-solid), transparent); mask-image: linear-gradient(to top, var(--ga-orange) var(--ga-col-create-solid), transparent); }
+.ga-col-create-head { display: flex; align-items: baseline; gap: var(--ga-space-3); }
+.ga-col-create-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--ga-space-3); flex-wrap: wrap; }
+.ga-col-create-name { flex: 0 1 var(--ga-col-create-name-w); min-width: 0; }
+.ga-col-create-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-3); flex-wrap: wrap; }
+.ga-col-create-foot > .ga-col-create-about { flex: 1 1 var(--ga-col-create-about-w); min-width: 0; }
+.ga-col-create-layouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ga-col-create-cell-w), var(--ga-col-create-cell-max))); gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
+.ga-col-create-layout { display: grid; gap: var(--ga-space-1); justify-items: start; width: 100%; padding: var(--ga-space-1); text-align: start; cursor: pointer; color: var(--ga-text-ink); border: 1px solid var(--ga-line); border-radius: var(--ga-radius-m); background: var(--ga-surface); }
+.ga-col-create-layout:is(:hover, :focus-visible) { border-color: var(--ga-orange-line); }
+.ga-col-create-layout[aria-checked="true"] { border-color: var(--ga-orange); background: var(--ga-orange-tint); }
+.ga-col-create-thumb { display: block; width: 100%; aspect-ratio: var(--ga-col-create-thumb-ratio); }
+.ga-col-create-about { margin: 0; }
+@media (max-width: 1000px) { .ga-col-create-head { flex-direction: column; gap: 0; } }

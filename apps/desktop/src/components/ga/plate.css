@@ -1,0 +1,13 @@
+/* La placa (Plate.tsx): forma y distribución; las medidas salen de `templates/base.css` y los colores, del sabor. Las dos
+   capas de atrás son la línea grabada: una del color de la línea y, un hilo más adentro, otra del color del cuerpo. */
+.ga-plate { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--ga-space-2); min-width: 0; min-height: 0; box-sizing: border-box; padding: var(--ga-space-3); }
+.ga-plate, .ga-plate::before, .ga-plate::after {
+  clip-path: polygon(var(--ga-plate-cut) 0, calc(100% - var(--ga-plate-cut)) 0, 100% var(--ga-plate-cut), 100% calc(100% - var(--ga-plate-cut)), calc(100% - var(--ga-plate-cut)) 100%, var(--ga-plate-cut) 100%, 0 calc(100% - var(--ga-plate-cut)), 0 var(--ga-plate-cut)); }
+.ga-plate::before, .ga-plate::after { content: ""; position: absolute; z-index: 0; pointer-events: none; }
+/* El contenido va por encima de las dos capas. Con ellas por detrás (z-index negativo), una placa dentro de una columna
+   que se desplaza se quedaba sin pintar el cuerpo. */
+.ga-plate > * { position: relative; z-index: 1; }
+.ga-plate::before { inset: var(--ga-plate-inset); }
+.ga-plate::after { inset: calc(var(--ga-plate-inset) + var(--ga-plate-line)); }
+.ga-plate-head { position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--ga-space-2) var(--ga-space-3); padding: var(--ga-space-1) 0 var(--ga-space-2); }
+.ga-plate-title { margin: 0; }

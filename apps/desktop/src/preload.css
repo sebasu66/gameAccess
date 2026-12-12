@@ -1,0 +1,3 @@
+/* La barra de la precarga de imágenes (uiPreload.ts): una raya fina abajo al medio de la apertura. Solo se ve si las imágenes tardan más que la animación. */
+.ga-preload { position: fixed; z-index: var(--ga-preload-layer); left: 50%; bottom: var(--ga-space-4); translate: -50% 0; width: min(40vw, var(--ga-article-w-narrow)); height: var(--ga-space-1); overflow: hidden; border-radius: var(--ga-space-1); background: var(--ga-line); pointer-events: none; }
+.ga-preload-fill { display: block; height: 100%; width: calc(var(--ga-preload) * 100%); background: var(--ga-accent); transition: width var(--ga-slant-time) ease-out; }

@@ -1,0 +1,203 @@
+/*
+ * La portada de franjas diagonales (SlantIndex.tsx): solo distribución y movimiento. Las medidas salen de
+ * `templates/base.css`; los colores y las letras, del sabor. Todo se mide contra la propia portada.
+ *
+ * La primera franja arranca abajo en `start` y sube `lean` hacia la derecha; cada una ocupa `w` de ancho. Con una
+ * abierta, las demás quedan de `tab` de ancho, la diagonal se endereza y la elegida se lleva el resto. Cada capa pisa
+ * apenas (`over`) a la que sigue y le deja su sombra. Los rótulos son parte de su capa y entran en la parte que se ve
+ * de ella; el contenido de la abierta va por encima de todas.
+ */
+.ga-slant {
+  position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; container-type: size;
+}
+.ga-slant-intro, .ga-slant-item, .ga-slant-editbar, .ga-slant-trim, .ga-slant-badge, .ga-slant-grid, .ga-slant::before {
+  --ga-slant-cell: min(16cqh, calc((var(--ga-slant-end) + var(--ga-slant-lean)) / 3));
+  --ga-slant-lean: min(var(--ga-slant-rise), var(--ga-slant-run));
+  /* Todas del mismo ancho y la última entera: el espacio es el de la portada menos lo que sube la diagonal. */
+  --ga-slant-w: calc((100cqw - var(--ga-slant-start) - var(--ga-slant-lean) - var(--ga-slant-over) - var(--ga-slant-end)) / var(--ga-slant-count));
+}
+.ga-slant-intro { /* debajo del renglón fijo del lápiz de editar (EditToggle.tsx), que cae arriba a la izquierda */
+  position: absolute; z-index: 3; top: calc(var(--ga-space-4) + var(--ga-crumb-h) + var(--ga-space-3)); left: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-3);
+  width: calc(var(--ga-slant-start) + .35 * var(--ga-slant-lean) - 2 * var(--ga-space-4)); pointer-events: none;
+  transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time);
+}
+.ga-slant[data-open] :is(.ga-slant-intro, .ga-slant-badge, .ga-slant-grid) { opacity: 0; visibility: hidden; }
+/* A paragraph that follows the diagonal: an empty float with the shape of what the first strip takes from it (width, shape and letter size are measured in SlantIndex.tsx). */
+.ga-slant-intro > [data-slant-wrap]::before { content: ""; float: right; width: 100%; height: var(--ga-slant-wrap-h, 0px); shape-outside: var(--ga-slant-wrap-shape, none); }
+/* Its letter may go under the screens' usual minimum so the text keeps the shape (content.css reads `--ga-text-min`). */
+.ga-slant-intro > [data-slant-wrap] { --ga-text-min: var(--ga-slant-wrap-min); }
+/* El logo suelto, en la esquina de abajo a la derecha. */
+.ga-slant-badge { position: absolute; z-index: 3; right: var(--ga-space-3); bottom: var(--ga-space-3); display: grid; place-items: center; pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
+.ga-slant-list { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ga-slant-item {
+  --ga-slant-first: calc((1 - min(var(--ga-slant-i), 1)) * var(--ga-slant-over));
+  /* Entre una franja y la otra queda `gap`: se ve el fondo. Cada una deja la mitad a cada lado (y la mitad de lo que pisa a la siguiente). */
+  --ga-slant-xl: calc(var(--ga-slant-over) - var(--ga-slant-first) + var(--ga-slant-gap) / 2); --ga-slant-xr: calc(var(--ga-slant-gap) / 2);
+  position: absolute; top: 0; bottom: 0; left: calc(var(--ga-slant-start) + var(--ga-slant-i) * var(--ga-slant-w) + var(--ga-slant-first));
+  width: calc(var(--ga-slant-w) + var(--ga-slant-lean) + var(--ga-slant-over) - var(--ga-slant-first)); pointer-events: none;
+  transition: left var(--ga-slant-grow-time) ease-in-out, width var(--ga-slant-grow-time) ease-in-out;
+}
+.ga-slant-layer { position: absolute; inset: 0; z-index: calc(var(--ga-slant-count) - var(--ga-slant-i)); pointer-events: none; }
+.ga-slant-shape {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; cursor: pointer; pointer-events: auto;
+  /* Recta arriba (hasta `top`) y abajo (desde `bottom`), diagonal en el medio; con 0 y 100cqh es la diagonal entera. */
+  clip-path: polygon(calc(var(--ga-slant-lean) + var(--ga-slant-xl)) 0, calc(100% - var(--ga-slant-xr)) 0, calc(100% - var(--ga-slant-xr)) var(--ga-slant-top), calc(100% - var(--ga-slant-lean) - var(--ga-slant-xr)) var(--ga-slant-bottom), calc(100% - var(--ga-slant-lean) - var(--ga-slant-xr)) 100%, var(--ga-slant-xl) 100%, var(--ga-slant-xl) var(--ga-slant-bottom), calc(var(--ga-slant-lean) + var(--ga-slant-xl)) var(--ga-slant-top));
+  transition: clip-path var(--ga-slant-grow-time) ease-in-out;
+}
+.ga-slant-shade::before, .ga-slant-shade::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.ga-slant-art, .ga-slant-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Cerrada, la franja encuadra al personaje (`--ga-slant-art-x`); abierta, la foto se ancla al borde derecho. */
+/* La foto y su vidrio rayado van juntos en una caja: lo que se mueve o se agranda con el lápiz lo hace con su textura. */
+.ga-slant-art {
+  translate: var(--ga-slant-art-dx) var(--ga-slant-art-dy); transform: scale(calc(var(--ga-slant-art-scale) * var(--ga-slant-art-zoom))); transform-origin: 50% 100%;
+  transition: filter var(--ga-slant-time), transform var(--ga-slant-time) ease-out, opacity var(--ga-slant-time);
+}
+.ga-slant-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.ga-slant-pic { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--ga-slant-art-x); transition: object-position var(--ga-slant-grow-time) ease-in-out; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-art { translate: none; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-pic { object-position: 100% 50%; }
+/* El borde: un marco que sigue la diagonal (un recorte no deja usar `border`). Es el contorno de la capa menos ese
+   mismo contorno corrido hacia adentro. */
+.ga-slant-edge {
+  position: absolute; inset: 0; pointer-events: none;
+  clip-path: polygon(evenodd,
+    calc(var(--ga-slant-lean) + var(--ga-slant-xl)) 0, calc(100% - var(--ga-slant-xr)) 0, calc(100% - var(--ga-slant-xr)) var(--ga-slant-top), calc(100% - var(--ga-slant-lean) - var(--ga-slant-xr)) var(--ga-slant-bottom), calc(100% - var(--ga-slant-lean) - var(--ga-slant-xr)) 100%, var(--ga-slant-xl) 100%, var(--ga-slant-xl) var(--ga-slant-bottom), calc(var(--ga-slant-lean) + var(--ga-slant-xl)) var(--ga-slant-top), calc(var(--ga-slant-lean) + var(--ga-slant-xl)) 0,
+    calc(var(--ga-slant-lean) + var(--ga-slant-xl) + var(--ga-slant-edge-w)) var(--ga-slant-edge-w),
+    calc(var(--ga-slant-lean) + var(--ga-slant-xl) + var(--ga-slant-edge-w)) var(--ga-slant-top),
+    calc(var(--ga-slant-xl) + var(--ga-slant-edge-w)) var(--ga-slant-bottom),
+    calc(var(--ga-slant-xl) + var(--ga-slant-edge-w)) calc(100% - var(--ga-slant-edge-w)),
+    calc(100% - var(--ga-slant-lean) - var(--ga-slant-xr) - var(--ga-slant-edge-w)) calc(100% - var(--ga-slant-edge-w)),
+    calc(100% - var(--ga-slant-lean) - var(--ga-slant-xr) - var(--ga-slant-edge-w)) var(--ga-slant-bottom),
+    calc(100% - var(--ga-slant-xr) - var(--ga-slant-edge-w)) var(--ga-slant-top),
+    calc(100% - var(--ga-slant-xr) - var(--ga-slant-edge-w)) var(--ga-slant-edge-w),
+    calc(var(--ga-slant-lean) + var(--ga-slant-xl) + var(--ga-slant-edge-w)) var(--ga-slant-edge-w));
+  transition: clip-path var(--ga-slant-grow-time) ease-in-out, background var(--ga-slant-time);
+}
+/* El dibujo, grande y al medio de la franja. */
+.ga-slant-ghost { position: absolute; top: 34%; left: 50%; display: grid; place-items: center; translate: -50% -50%; transition: transform var(--ga-slant-time) ease-out; }
+/* Con foto, el dibujo va arriba, sobre la viñeta, y el texto abajo. */
+/* A esa altura (fracción `f`) la franja inclinada está corrida `lean * (.5 - f)` de su centro: el dibujo la sigue. */
+.ga-slant-shape[data-art] .ga-slant-ghost { top: calc(var(--ga-slant-ghost-f) * 100%); left: calc(50% + var(--ga-slant-lean) * (.5 - var(--ga-slant-ghost-f))); }
+.ga-slant-ghost svg { width: calc(var(--ga-slant-icon-k) * 100cqw); height: calc(var(--ga-slant-icon-k) * 100cqw); }
+/*
+ * Los rótulos, adentro de la capa, **todos centrados sobre el eje de la franja**. La franja sube en diagonal: a la
+ * altura del medio de cada rótulo (`at`, en fracción del alto) su filo izquierdo está en `lean * (1 - at)`; de ahí se
+ * corre lo que pisa la capa anterior y el rótulo toma el ancho de la franja. El número es una marca de agua grande
+ * detrás del nombre.
+ */
+.ga-slant-label { position: absolute; z-index: 1; inset: 0; pointer-events: none; text-align: center; }
+/* Cerrada: el icono y el nombre, un bloque en grilla de filas con medida fija al pie de la franja, en una columna recta
+   centrada en el eje de la franja a la altura de su medio (la diagonal se corre `lean` por cada alto). La descripción va
+   arriba, centrada en el eje a su propia altura. Abierta, el bloque se disuelve y cada rótulo vuelve a su lugar. */
+.ga-slant-card {
+  --ga-slant-head-h: calc(var(--ga-slant-icon-size) + var(--ga-slant-card-gap) + var(--ga-slant-title-row));
+  position: absolute; bottom: var(--ga-slant-card-bottom); width: var(--ga-slant-w);
+  left: calc(var(--ga-slant-over) - var(--ga-slant-first));
+  display: grid; grid-template-rows: var(--ga-slant-icon-size) var(--ga-slant-title-row); row-gap: var(--ga-slant-card-gap); justify-items: center; align-items: center;
+}
+.ga-slant:not([data-open]) .ga-slant-card > :is(.ga-slant-number, .ga-slant-title) { position: static; width: auto; max-width: calc(var(--ga-slant-w) - 2 * var(--ga-space-3)); }
+.ga-slant[data-open] .ga-slant-card { display: contents; }
+.ga-slant-number, .ga-slant-title, .ga-slant-note {
+  position: absolute; display: block; width: var(--ga-slant-w);
+  transition: left var(--ga-slant-grow-time) ease-in-out, top var(--ga-slant-grow-time) ease-in-out, width var(--ga-slant-grow-time) ease-in-out,
+    color var(--ga-slant-time), opacity var(--ga-slant-time), translate var(--ga-slant-time);
+}
+.ga-slant-number { top: var(--ga-slant-number-top); left: calc(var(--ga-slant-lean) * (1 - var(--ga-slant-number-at)) + var(--ga-slant-over)); white-space: nowrap; }
+.ga-slant-title { z-index: 1; top: var(--ga-slant-title-top); left: calc(var(--ga-slant-lean) * (1 - var(--ga-slant-title-at)) + var(--ga-slant-over)); }
+.ga-slant-note {
+  top: var(--ga-slant-note-top); left: calc(var(--ga-slant-lean) * (1 - var(--ga-slant-note-at)) + var(--ga-slant-over) - var(--ga-slant-first) + var(--ga-space-3));
+  width: calc(var(--ga-slant-w) - 2 * var(--ga-space-3));
+}
+.ga-slant:not([data-open]) .ga-slant-shape:is(:hover, :focus-visible) .ga-slant-note { opacity: 1; }
+
+/* Con una franja abierta. */
+.ga-slant[data-open] .ga-slant-item {
+  --ga-slant-lean: var(--ga-slant-open-lean); --ga-slant-top: 0px; --ga-slant-bottom: 100cqh; --ga-slant-xl: 0px; --ga-slant-xr: 0px;
+  --ga-slant-open-w: calc(100cqw - (var(--ga-slant-count) - 1) * var(--ga-slant-tab) - var(--ga-slant-lean));
+  left: calc(var(--ga-slant-i) * var(--ga-slant-tab) + var(--ga-slant-after) * (var(--ga-slant-open-w) - var(--ga-slant-tab)));
+  width: calc(var(--ga-slant-tab) + var(--ga-slant-lean) + var(--ga-slant-over));
+}
+.ga-slant[data-open] .ga-slant-item[data-open] { width: calc(var(--ga-slant-open-w) + var(--ga-slant-lean) + var(--ga-slant-over)); }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-shape { cursor: default; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-ghost { top: 62%; left: 76%; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-ghost svg { width: var(--ga-slant-mark-w); height: var(--ga-slant-mark-w); }
+/* Las angostas: el número al pie y el nombre subiendo sobre él, los dos centrados en la franja. El nombre se inclina
+   lo mismo que la diagonal, así la sigue en todo su largo. */
+.ga-slant[data-open] .ga-slant-number {
+  top: calc(100cqh - var(--ga-slant-tab-foot)); left: calc(var(--ga-slant-lean) * (1 - var(--ga-slant-tab-number-at)) + var(--ga-slant-over)); width: var(--ga-slant-tab);
+}
+.ga-slant[data-open] .ga-slant-title {
+  top: var(--ga-slant-tab-title-top); left: calc(var(--ga-slant-lean) * (1 - var(--ga-slant-tab-title-at)) + var(--ga-slant-over));
+  display: flex; align-items: center; width: var(--ga-slant-tab); height: calc(100cqh - var(--ga-slant-tab-title-top) - var(--ga-slant-tab-foot) - var(--ga-space-1));
+  writing-mode: vertical-rl; rotate: calc(180deg + var(--ga-slant-open-tilt)); white-space: nowrap;
+}
+.ga-slant[data-open] .ga-slant-note { opacity: 0; }
+/* La abierta: número y nombre abajo a la derecha, dejando la sección entera a la vista. */
+.ga-slant[data-open] .ga-slant-item[data-open] :is(.ga-slant-number, .ga-slant-title) {
+  left: calc(var(--ga-slant-open-w) - var(--ga-slant-sign-w) - var(--ga-space-3)); width: var(--ga-slant-sign-w); height: auto;
+  display: block; writing-mode: horizontal-tb; rotate: 0deg; text-align: right; white-space: normal;
+}
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-number { top: var(--ga-slant-sign-number-top); }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-title { top: var(--ga-slant-sign-title-top); }
+
+/* El contenido de la abierta: un rectángulo entero adentro de la franja, que se desplaza por su cuenta. Abajo queda
+   libre la banda del rótulo. */
+.ga-slant-panel {
+  position: absolute; z-index: calc(var(--ga-slant-count) + 2); top: 0; bottom: 0; left: var(--ga-slant-lean); width: calc(var(--ga-slant-open-w) - var(--ga-slant-lean));
+  display: flex; flex-direction: column; gap: var(--ga-space-3); box-sizing: border-box; padding: var(--ga-space-3) var(--ga-space-3) var(--ga-space-2);
+  pointer-events: auto; outline: none; animation: ga-slant-arrive var(--ga-slant-time) ease-out var(--ga-slant-grow-time) both;
+}
+@keyframes ga-slant-arrive { from { opacity: 0; translate: 0 var(--ga-space-3); } }
+.ga-slant-content { width: 100%; max-width: var(--ga-slant-read); margin-inline: auto; }
+.ga-slant-panel[data-size="narrow"] .ga-slant-content { max-width: var(--ga-slant-read-narrow); }
+.ga-slant-panel[data-size="wide"] .ga-slant-content { max-width: var(--ga-slant-read-wide); }
+/* El contenido baja hasta el borde de la franja y pasa por encima de la banda del rótulo, en vez de cortarse arriba de
+   ella; al final del scroll queda ese mismo espacio libre, así lo último (un botón) no queda debajo del número. */
+/* «Volver» al costado, a media altura: no gasta un renglón de ancho completo arriba del contenido. */
+.ga-slant-back { position: absolute; z-index: 1; left: var(--ga-space-2); top: 50%; translate: 0 -50%; }
+.ga-slant-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-left: var(--ga-slant-back-gutter); scroll-padding-bottom: var(--ga-slant-foot); }
+.ga-slant-content { padding-bottom: var(--ga-slant-foot); }
+
+/* El lápiz y la edición de las fotos: el lápiz abajo a la izquierda; las herramientas, en la ventana del lápiz (Inspector.tsx). */
+.ga-slant-editbar {
+  position: absolute; z-index: calc(var(--ga-slant-count) + 3); left: var(--ga-space-4); bottom: var(--ga-space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2);
+  width: calc(var(--ga-slant-start) + .6 * var(--ga-slant-lean) - 2 * var(--ga-space-4));
+}
+.ga-slant-save { display: flex; flex-wrap: wrap; gap: var(--ga-space-2); }
+.ga-slant-paper { display: flex; align-items: center; gap: var(--ga-space-2); }
+.ga-slant-paper input[type="color"] { flex: none; width: var(--ga-palette-swatch); height: var(--ga-palette-swatch); padding: 0; border: 0; background: none; cursor: pointer; }
+.ga-slant-paper-sample { width: var(--ga-palette-chip-w); height: var(--ga-palette-swatch); background: linear-gradient(150deg, var(--ga-slant-bg-from, var(--ga-slant-paper)), var(--ga-slant-bg-to, var(--ga-slant-paper-deep))); }
+.ga-slant[data-editing] .ga-slant-shape { cursor: grab; touch-action: none; }
+.ga-slant[data-editing] .ga-slant-shape:active { cursor: grabbing; }
+
+
+/* Sin los dibujos de línea (no gustaron): una franja con foto no los lleva, y la abierta tampoco. Sin foto, el dibujo queda
+   como marca de lugar. Y la abierta no muestra su número: ya se sabe en cuál se está. */
+.ga-slant-shape[data-art] .ga-slant-ghost, .ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-ghost { display: none; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-number { display: none; }
+
+/* El icono ocupa el lugar del número: tan alto como su letra, centrado en la franja. */
+/* El icono: un círculo del tamaño del dibujo con el humo atrás y las líneas, pintadas con el color del lugar, encima. */
+.ga-slant-icon { position: relative; display: block; width: var(--ga-slant-icon-size); height: var(--ga-slant-icon-size); margin-inline: auto; pointer-events: none; user-select: none; }
+.ga-slant-icon > * { position: absolute; inset: 0; border-radius: 50%; }
+.ga-slant[data-open] .ga-slant-icon { --ga-slant-icon-size: calc(var(--ga-slant-tab) * .62); }
+.ga-slant-icon-line { -webkit-mask: var(--ga-slant-icon-src) center / contain no-repeat; mask: var(--ga-slant-icon-src) center / contain no-repeat; }
+
+/*
+ * Las molduras (Seba, 2026-12-02): contornos finos paralelos al borde de la primera y de la última franja, a `--d` de
+ * distancia, y un rayado. Siguen la misma quebrada de las franjas (recta arriba, diagonal, recta abajo). Cerrada la
+ * portada se ven; con una franja abierta se van.
+ */
+.ga-slant-trim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; pointer-events: none; transition: opacity var(--ga-slant-time); }
+.ga-slant[data-open] .ga-slant-trim { opacity: 0; }
+.ga-slant-trim path, .ga-slant-trim line { fill: none; stroke-linejoin: miter; }
+
+/* La grilla del rincón: nace en la esquina de abajo a la derecha y se evapora hacia adentro, antes de llegar a las franjas. */
+.ga-slant-grid { position: absolute; z-index: 1; right: 0; bottom: 0; width: calc(var(--ga-slant-cell) * 3); height: calc(var(--ga-slant-cell) * 5); pointer-events: none; transition: opacity var(--ga-slant-time), visibility var(--ga-slant-time); }
+
+
+/* La franja por la que conviene empezar (`beat`): su borde y su foto laten suave (el aviso en palabras lo da el compañero, integration/SetupCompanion.tsx). Solo en la portada. */
+.ga-slant:not([data-open]) .ga-slant-item[data-beat] .ga-slant-edge { background: var(--ga-slant-beat-ink); animation: ga-slant-beat var(--ga-slant-beat-time) ease-in-out infinite; }
+.ga-slant:not([data-open]) .ga-slant-item[data-beat] .ga-slant-shape { animation: ga-slant-glow var(--ga-slant-beat-time) ease-in-out infinite; }
+@keyframes ga-slant-beat { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ga-slant-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }

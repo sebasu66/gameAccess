@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matriz LED · Game Access</title>
+<style>
+*{box-sizing:border-box}body{min-height:100vh;margin:0;background:#101818;color:#e6eee9;font:16px/1.5 system-ui;display:grid;place-items:center;padding:24px}
+main{width:min(100%,780px)}h1{font:600 2rem/1.1 system-ui;margin:0 0 20px}
+section{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr);gap:28px;align-items:center}
+icono-led{display:block;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden}label{display:grid;gap:6px;margin:0 0 16px}
+select,input{min-width:0;width:100%;color:inherit;font:inherit;accent-color:#81efaf;color-scheme:dark}select{background:#213130;padding:7px;border:1px solid #58716b;border-radius:4px}input[type=color]{height:36px}
+#pulse{display:block;width:100%;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#pulse span{display:block;margin-top:.4rem} [hidden]{display:none!important}
+#controls{max-height:78vh;overflow:auto;padding:0 12px 4px 0}#pulse{max-width:100%}
+@media(max-width:620px){#controls{max-height:none;overflow:visible}}
+#message{color:#ffc979} @media(max-width:620px){section{grid-template-columns:1fr}main{max-width:430px}}
+</style>
+<main><h1>Matriz LED</h1><section>
+<button type="button" id="pulse"><icono-led id="display" alt="Ajustes" text="Explorar juegos" reveal-ms="1600" reveal-mode="scatter" reverse color-mode="mono" color="#6effae" color-transition-ms="800" style="aspect-ratio:2/1"></icono-led><span>Pulsá el ícono para ver el latido</span></button>
+<div id="controls">
+<label>Texto de la marquesina<input id="caption" type="text" value="Explorar juegos"></label>
+<label>Silueta<select id="choice"><option>Ajustes</option><option>Gameplay</option><option>Información</option></select></label>
+<label>Usar mi ícono<input id="file" type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg"></label>
+<label><span>Densidad · <output id="count">48</output> LED por lado</span><input id="density" type="range" min="16" max="120" value="48"></label>
+<label>Modo de color<select id="palette"><option value="multi">Multicolor · colores del ícono</option><option value="mono" selected>Unicolor</option></select></label>
+<div id="singleColor"><label>Color de los LED<input type="color" id="tint" value="#6effae"></label>
+<label><span>Transición de color · <output id="fadeValue">800 ms</output></span><input id="fade" type="range" min="0" max="3000" step="100" value="800"></label>
+<button id="swap" type="button">Alternar verde y naranja</button></div>
+<div hidden id="adjustments">
+<label><span>Saturación · <output id="satValue">100 %</output></span><input type="range" id="sat" min="0" max="200" value="100"></label>
+<label><span>Brillo · <output id="lightValue">100 %</output></span><input type="range" id="light" min="0" max="200" value="100"></label>
+</div>
+<label>Máscara<select id="mask"><option value="auto">Automática</option><option value="alpha">Transparencia</option><option value="dark">Silueta oscura</option><option value="light">Silueta clara</option></select></label>
+<label>Ancho (px)<input type="number" id="width" value="480" min="48" max="1600"></label>
+<label>Alto (px)<input type="number" id="height" value="240" min="48" max="1600"></label>
+<label>Animación<select id="entry"><option value="scatter">Desintegrar</option><option value="assemble" selected>Recomponer (inversa)</option><option value="slide">Desplazamiento lateral</option><option value="gradual">Encendido gradual</option></select></label>
+<label><span>Duración · <output id="durationValue">1,6 s</output></span><input id="duration" type="range" min="0" max="5000" step="100" value="1600"></label>
+<button id="replay" type="button" style="background:#213130;color:inherit;border:1px solid #58716b;border-radius:4px;padding:8px 14px;font:inherit;cursor:pointer">Repetir animación</button>
+<div id="message" role="status"></div>
+</div></section></main>
+<script src="./icono-led.js"></script>
+<script>
+const el = document.querySelector('icono-led');
+const choice = document.querySelector('#choice');
+const file = document.querySelector('#file');
+const message = document.querySelector('#message');
+document.querySelector('#caption').oninput=e=>el.text=e.target.value;
+function setPanelSize(){
+  const width=document.getElementById('width'), height=document.getElementById('height');
+  if(!width.valueAsNumber||!height.valueAsNumber||!width.validity.valid||!height.validity.valid)return;
+  document.querySelector('#pulse').style.width=width.value+'px';
+  el.style.aspectRatio=width.value+'/'+height.value;
+}
+for(const id of ['width','height'])document.getElementById(id).oninput=setPanelSize;
+setPanelSize();
+const icons = [
+  '<path fill-rule="evenodd" d="M26 3h12l2 7 5 3 7-2 6 10-5 6v7l5 6-6 10-7-2-5 3-2 8H26l-2-8-5-3-7 2-6-10 5-6v-7l-5-6 6-10 7 2 5-3z M42 31a10 10 0 1 0-20 0 10 10 0 1 0 20 0z"/>',
+  '<path fill-rule="evenodd" d="M17 14c-7 0-10 5-13 20C0 53 6 57 15 48l7-7h20l7 7c9 9 15 5 11-14-3-15-6-20-13-20-4 0-7 3-15 3s-11-3-15-3z M15 22h4v4h4v4h-4v4h-4v-4h-4v-4h4z M46 22a3 3 0 1 0 .01 0z M51 29a3 3 0 1 0 .01 0z"/>',
+  '<path d="M3 12q14-5 26 4v38Q17 45 3 49zm58 0q-14-5-26 4v38q12-9 26-5z"/>'
+];
+let upload;
+function showExample(){
+  if(choice.selectedIndex >= icons.length) return;
+  if(upload){URL.revokeObjectURL(upload);upload=null}
+  if(choice.options.length>icons.length) choice.remove(icons.length);
+  file.value='';
+  el.setAttribute('alt',choice.value);
+  const ink='<defs><linearGradient id="ink" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#39e49b"/><stop offset=".46" stop-color="#31c6ff"/><stop offset="1" stop-color="#ff983c"/></linearGradient></defs>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+ink+'<g fill="url(#ink)">'+icons[choice.selectedIndex]+'</g></svg>';
+  el.setAttribute('src','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+}
+choice.onchange=showExample;
+file.onchange=()=>{
+  const selected=file.files[0]; if(!selected)return;
+  if(upload)URL.revokeObjectURL(upload);
+  upload=URL.createObjectURL(selected);
+  if(choice.options.length===icons.length)choice.add(new Option('Mi ícono'));
+  choice.selectedIndex=icons.length;
+  el.setAttribute('alt',selected.name);
+  el.setAttribute('src',upload);
+};
+document.querySelector('#density').oninput=e=>{
+  el.setAttribute('density',e.target.value);document.querySelector('#count').value=e.target.value;
+};
+function applyColors(){
+  const tint=document.querySelector('#tint').value;
+  el.setAttribute('color',tint);
+  const multi=document.querySelector('#palette').value==='multi';
+  el.setAttribute('color-mode',multi?'source':'mono');
+  document.querySelector('#singleColor').hidden=multi;
+  document.querySelector('#adjustments').hidden=!multi;
+}
+document.querySelector('#tint').oninput=applyColors;
+document.querySelector('#palette').onchange=applyColors;
+document.querySelector('#fade').oninput=e=>{
+  el.setAttribute('color-transition-ms',e.target.value);
+  document.querySelector('#fadeValue').value=e.target.value+' ms';
+};
+document.querySelector('#swap').onclick=()=>{
+  const tint=document.querySelector('#tint');
+  tint.value=tint.value==='#ff8800'?'#6effae':'#ff8800';
+  applyColors();
+};
+for (const [id,attr] of [['sat','saturation'],['light','brightness']]){
+  document.getElementById(id).oninput=e=>{
+    el.setAttribute(attr,Number(e.target.value)/100);
+    document.getElementById(id+'Value').value=e.target.value+' %';
+  };
+}
+document.querySelector('#pulse').onclick=()=>el.pulse();
+document.querySelector('#mask').onchange=e=>el.setAttribute('mask',e.target.value);
+document.querySelector('#entry').onchange=e=>{
+  const reverse=e.target.value==='assemble';
+  el.toggleAttribute('reverse',reverse);
+  el.setAttribute('reveal-mode',reverse ? 'scatter' : e.target.value);
+};
+document.querySelector('#duration').oninput=e=>{
+  const ms=Number(e.target.value);
+  document.querySelector('#durationValue').value=ms ? (ms/1000).toLocaleString('es-AR')+' s' : 'Instantáneo';
+  el.setAttribute('reveal-ms',ms);
+};
+document.querySelector('#replay').onclick=()=>el.replay();
+el.addEventListener('error',()=>message.textContent='No se pudo leer la imagen. Probá con otro SVG o PNG.');
+el.addEventListener('load',()=>message.textContent='');
+showExample();
+</script></html>
