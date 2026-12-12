@@ -8,6 +8,7 @@
  * What is typed or ticked is applied with "Done" or Enter, not at every key (Seba, 2026-12-10): filtering hundreds of
  * rows while typing got in the way. Escape or a click outside leaves the grid as it was.
  */
+import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
@@ -134,10 +135,7 @@ function ListFields<T>({ column, value, withList, field }: { column: FilterColum
   for (const ticked of value.values) if (!shown.some(option => option.value === ticked)) shown.push({ value: ticked, count: 0 });
   const toggle = (item: string) => set({ ...value, values: value.values.includes(item) ? value.values.filter(other => other !== item) : [...value.values, item] });
   return <>
-    <label className="lm-colfilter-search">
-      <Search aria-hidden="true" />
-      <input ref={field} type="search" value={value.text} placeholder={t("lmFilterSearch")} aria-label={t("lmFilterSearch")} onChange={event => set({ ...value, text: event.target.value })} />
-    </label>
+    <GaSearchField ref={field} compact className="lm-colfilter-search" value={value.text} onChange={text => set({ ...value, text })} hint={t("lmFilterSearch")} />
     {withList ? <div className="lm-colfilter-list" role="group">
       {shown.length ? shown.map(option => <label key={option.value} className="lm-colfilter-option">
         <input type="checkbox" tabIndex={-1} checked={value.values.includes(option.value)} onChange={() => toggle(option.value)} />

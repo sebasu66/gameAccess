@@ -2,6 +2,8 @@ import { AiResults } from "./AiPicks";
 import { rememberTasteGame } from "./tasteProfile";
 import { useCatalogGenreNames } from "./catalogFilterParams";
 import { overviewCoverSizing } from "./overviewSizing";
+import { fitCardWidth } from "./gridFit";
+import { snapPad } from "./motion/rowSnap";
 import "./catalog-dock.css";
 import { useCardHover } from "./motion/cardHover";
 import { setAmbient } from "./motion/ambient";
@@ -236,6 +238,8 @@ interface DownloadCatalogPanelProps {
   /** Marks or unmarks a favorite (the same toggle as the detail screen's). */
   onPreference?: (gameId: number, value: 1 | -1) => void;
   isInstalled?: (game: CatalogGame) => boolean;
+  /** The game is already the player's (in the library or installed): the discovery banner leaves it out. */
+  isInLibrary?: (game: CatalogGame) => boolean;
 }
 
 type OpenContextMenu = ContextMenuRequest | null;
@@ -427,13 +431,33 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const shopGridBefore = useRef<LibraryGridPrefs>(catalogPrefs);
   const startShopGridEdit = () => { shopGridBefore.current = catalogPrefs; setEditingShopGrid(true); };
   const cancelShopGridEdit = () => { catalogGrid.set(shopGridBefore.current); setEditingShopGrid(false); };
-  const shopPerRow = view === "catalog" ? catalogPrefs.perRow : 0;
+  // The shop's room for rows, measured when it changes size: the card size then comes out so whole rows fill it.
+  const [room, setRoom] = useState<{ width: number; height: number; pad: number; rowGap: number; caption: number } | null>(null);
+  useLayoutEffect(() => {
+    const scroller = props.gridRef.current;
+    if (!scroller) return undefined;
+    const measure = () => {
+      const grid = scroller.querySelector<HTMLElement>(".library-section-grid");
+      const card = grid?.querySelector<HTMLElement>(".library-room-card-shell"), art = card?.querySelector<HTMLElement>(".library-room-card-art");
+      if (!grid || !card || !art || !scroller.clientHeight) return;
+      const style = getComputedStyle(grid);
+      const next = { width: grid.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0), height: scroller.clientHeight, pad: snapPad(scroller), rowGap: Number.parseFloat(style.rowGap) || 0, caption: card.offsetHeight - art.offsetHeight };
+      setRoom(now => now && now.width === next.width && now.height === next.height && now.pad === next.pad && now.rowGap === next.rowGap && now.caption === next.caption ? now : next);
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(scroller);
+    const grid = scroller.querySelector(".library-section-grid");
+    if (grid) watch.observe(grid);
+    measure();
+    return () => watch.disconnect();
+  }, [view, displaySection.games.length, props.gridRef]);
+  const shopWidth = view === "catalog" && room ? Math.min(room.width, fitCardWidth({ ...room, size: catalogPrefs.size })) : 0;
   const coverGap = fitted.coverGap;
   // Mosaico de una colección: el tamaño que eligió el jugador cambia cuántas portadas entran por fila.
   const gridSize = shownCollection?.layout === "mosaico" ? (shownCollection.grid?.size ?? "m") : "m";
   const colPerRow = gridSize === "m" ? 0 : Math.max(2, Math.round(fitted.coverColumns * (gridSize === "s" ? 1.4 : .7)));
-  const coverFloor = colPerRow ? Math.min(availableWidth, (availableWidth - coverGap * (colPerRow - 1)) / colPerRow) : shopPerRow ? Math.min(availableWidth, (availableWidth - coverGap * (shopPerRow - 1)) / shopPerRow) : fitted.coverFloor;
-  const coverColumns = colPerRow ? Math.min(Math.max(1, displaySection.games.length), colPerRow) : shopPerRow ? Math.min(Math.max(1, displaySection.games.length), shopPerRow) : fitted.coverColumns;
+  const coverFloor = colPerRow ? Math.min(availableWidth, (availableWidth - coverGap * (colPerRow - 1)) / colPerRow) : shopWidth || fitted.coverFloor;
+  const coverColumns = colPerRow ? Math.min(Math.max(1, displaySection.games.length), colPerRow) : shopWidth ? Math.min(Math.max(1, displaySection.games.length), Math.max(1, Math.floor(((room?.width ?? availableWidth) + coverGap) / (shopWidth + coverGap)))) : fitted.coverColumns;
   setCoverCardWidth(coverFloor);
   // Play orders by its own criteria (last played, A-Z, by genre); the catalog by the catalog's.
   const orderLabels: Record<LibraryOrder, string> = { "last-played": t("navLastPlayed"), name: t("navAlphabetical") };
@@ -611,7 +635,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pageCollection]);
   // La clave por lista descarta también lo que se estaba escribiendo y todavía no se había aplicado.
-  const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch key={`${view}:${pageCollection ?? navigationSelection.play}`} live query={searchQuery} setQuery={onSearchQueryChange} /></div>;
+  const gridSearch = <div className="ga-nav-grid-search"><SteamGlobalSearch key={`${view}:${pageCollection ?? navigationSelection.play}`} live autoFocus query={searchQuery} setQuery={onSearchQueryChange} /></div>;
   const toolbar = (
       <>
       
@@ -662,7 +686,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
       {filtersOpen ? <LibraryFilterDialog games={view === "installed" ? allGames.filter(game => { const status = game.app_id ? props.downloads[game.app_id] : undefined; const state = gameStateManager.resolve(status); return state.installed || state.prepared || props.preferences?.[game.id] === 1; }) : allGames} countFromCatalog={view !== "installed"} query={searchQuery} filters={searchFilters} genres={facets.genres} onApply={next => { onSearchFiltersChange(next); setFiltersOpen(false); setSectionReset(value => value + 1); props.gridRef.current?.scrollTo({ top: 0, behavior: "auto" }); }} /> : null}
       {props.toolbarTarget ? createPortal(toolbar, props.toolbarTarget) : toolbar}
       {props.lead ?? null}
-      {view === "catalog" && !props.lead ? <CatalogSpotlight exclude={props.isInstalled ?? (() => false)} onOpen={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : null}
+      {view === "catalog" && !props.lead ? <CatalogSpotlight exclude={props.isInLibrary ?? props.isInstalled ?? (() => false)} onOpen={game => { const index = indexes.get(game.id); if (index !== undefined) props.onSelect(index, true); else props.onOpenGame?.(game); }} /> : null}
       {/* Filters and sort sit above the grid, where people look for them. */}
       {/* El Manager no lleva buscador: cada columna de su grilla tiene su propio filtro (Seba, 2026-11-19). */}
       {/* En una colección la página es del jugador: no se le encima la barra de siempre (Seba, 2026-11-27). Queda
@@ -708,7 +732,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
         openCollectionStudio(closing ? null : shownCollection.id, "general");
       }} /> : null}
       {view === "catalog" && !showManager && !aiReasons ? <GaEditToggle editing={editingShopGrid} hint={t("gridEdit")} onToggle={() => (editingShopGrid ? cancelShopGridEdit() : startShopGridEdit())} /> : null}
-      {editingShopGrid && view === "catalog" && !showManager && !aiReasons ? <LibraryGridEditor store={catalogGrid} groups={false} autoColumns={fitted.coverColumns} onSave={() => setEditingShopGrid(false)} onCancel={cancelShopGridEdit} /> : null}
+      {editingShopGrid && view === "catalog" && !showManager && !aiReasons ? <LibraryGridEditor sizes store={catalogGrid} groups={false} autoColumns={fitted.coverColumns} onSave={() => setEditingShopGrid(false)} onCancel={cancelShopGridEdit} /> : null}
       {props.actionsTarget && backToTop ? createPortal(backToTop, props.actionsTarget) : null}
       {/* A catalog card: the same glass side menu as the library, with only the catalog's actions. */}
       {contextMenu && view === "catalog" && contextMenu.anchor ? (

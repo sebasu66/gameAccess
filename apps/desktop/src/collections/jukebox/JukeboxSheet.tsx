@@ -218,6 +218,8 @@ export default function JukeboxSheet({ game, genre, options, onOptions, nextName
       {chosen ? <img key={chosen} src={chosen} alt="" draggable={false} /> : null}
     </div>
     {trailer && loaded && !playing ? <button type="button" className="ga-juke-play" aria-label={t("colJukeVideoPlay")} title={t("colJukeVideoPlay")} onClick={play}><Play aria-hidden="true" /><JukeboxPadKey button="X" /></button> : null}
+    {/* Si la tienda no tiene video del juego (o falló), un aviso discreto donde estaría el play. */}
+    {media.ready && !trailer ? <p className="ga-juke-novideo" role="status">{t("colJukeNoVideo")}</p> : null}
     {count !== null && nextName ? <p className="ga-juke-next" role="status"><b key={count}>{count}</b>{t("colJukeNext", { game: nextName })}</p> : null}
     <JukeboxVideoBar video={Boolean(trailer && loaded)} playing={playing} options={options} onOptions={onOptions} onToggle={toggleVideo} />
 

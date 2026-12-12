@@ -3,6 +3,33 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.23.0", "date": "2026-12-12",
+      "summary": {
+        "es": "Sonido a tu gusto, una Tienda con más juegos a la vista y arreglos al instalar.",
+        "en": "Sound your way, a store that shows more games, and install fixes."
+      },
+      "changes": [
+        {"kind": "new", "es": "**Sonido a tu gusto**: desde el parlante del pie elegís todos los sonidos, solo los de navegación o silencio.", "en": "**Sound your way**: the speaker in the footer picks every sound, navigation sounds only, or silence."},
+        {"kind": "new", "es": "**Sonido al abrir una colección**: elegís cuál suena, o ninguno.", "en": "**A sound when a collection opens**: pick which one plays, or none."},
+        {"kind": "new", "es": "**Destacados de la Tienda**: varios juegos recientes en franjas, y una pestaña para ocultarlos.", "en": "**Store highlights**: several recent games side by side in strips, with a tab to hide them."},
+        {"kind": "new", "es": "**Tamaño de las cartas**: chicas, medianas o grandes, siempre con filas completas.", "en": "**Card size**: small, medium or large, always in whole rows."},
+        {"kind": "improved", "es": "**Un mismo buscador** en todas las pantallas.", "en": "**One search box** on every screen."},
+        {"kind": "fixed", "es": "**Buscar por el nombre completo** encuentra el juego aunque tenga puntaje bajo.", "en": "**Searching a game's full name** finds it even if its score is low."},
+        {"kind": "fixed", "es": "**Instalación y arreglo de juegos**: funciona con carpetas cuyo nombre tiene apóstrofos, no deja elegir el instalador como ejecutable, y borrar un juego ya no deja opciones viejas.", "en": "**Installing and fixing games**: folders with apostrophes work, the setup file can no longer be picked as the game, and deleting a game leaves no old options behind."},
+        {"kind": "fixed", "es": "**Garry's Mod**: el idioma elegido también cambia sus menús.", "en": "**Garry's Mod**: the chosen language now applies to its menus too."}
+      ]
+    },
+    {
+      "version": "0.21.0", "date": "2026-12-11",
+      "summary": {
+        "es": "El catálogo de juegos, al día.",
+        "en": "The game catalog, up to date."
+      },
+      "changes": [
+        { "kind": "improved", "es": "**Catálogo actualizado**: Game Access trae de fábrica la lista de juegos más reciente.", "en": "**Updated catalog**: Game Access ships with the latest list of games." }
+      ]
+    },
+    {
       "version": "0.20.0", "date": "2026-12-11",
       "summary": {
         "es": "El doble dial, renovado: más compacto, con el puntaje metido en su borde y manejo completo con joystick.",

@@ -134,7 +134,7 @@ export default function NavigationShell() {
       const { mode: place, section, go } = cycle.current;
       if (place === "settings" || bigPictureActive() || document.querySelector('[role="dialog"][aria-modal="true"], .ga-detail-overlay')) return;
       const target = event.target;
-      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role='textbox'], [role='dialog'], .ga-rail, .ga-float, .ga-pad-keyboard"))) return;
+      if (target instanceof HTMLElement && !target.closest(".ga-nav-grid-search") && (target.isContentEditable || target.closest("input, textarea, select, [role='textbox'], [role='dialog'], .ga-rail, .ga-float, .ga-pad-keyboard"))) return;
       const pages = placeSections(place).filter(item => item.id !== NEW_COLLECTION_SECTION && reachable(place, item.id)).map(item => item.id);
       if (pages.length < 2) return;
       event.preventDefault();

@@ -337,6 +337,11 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
     const state = gameStateManager.resolve(game.app_id ? effectiveDownloads[game.app_id] : effectiveDownloads[game.id]);
     return state.installed || state.prepared;
   }, [effectiveDownloads]);
+  const ownedIds = useMemo(() => new Set(games.map(game => game.app_id ?? game.id)), [games]);
+  const isInLibraryGame = useCallback((game: CatalogGame) => {
+    const id = game.app_id ?? game.id;
+    return libraryIds.has(id) || ownedIds.has(id) || isInstalledGame(game);
+  }, [libraryIds, ownedIds, isInstalledGame]);
   const gameCards = useGameCards();
   // La biblioteca como la ve el jugador —con el nombre que le puso y sin los juegos que escondió—, **sin el filtro
   // del buscador**. La colmena se arma con esto: su panal son los seis géneros de todo lo que tiene, y el buscador
@@ -715,7 +720,11 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
     }
     // Detail controls use native button/scroll keyboard behavior, without moving the grid.
     if (detailOpen) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]"))) return;
+    // The grid's search holds the focus on arrival: the arrows (and Enter, with nothing typed) still pick a game.
+    const search = event.target instanceof HTMLInputElement && event.target.closest(".ga-nav-grid-search") ? event.target : null;
+    const toGrid = search && (["ArrowUp", "ArrowDown"].includes(event.key) || (!search.value && ["ArrowLeft", "ArrowRight", "Enter"].includes(event.key)));
+    if (event.altKey || event.ctrlKey || event.metaKey || (!toGrid && event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable=true]"))) return;
+    if (toGrid && event.key === "Enter") search.blur();
     if (event.target instanceof HTMLElement && event.target.closest(".ga-decks, .library-section-heading button, .library-section-pages button, .library-catalog-toolbar button, .library-catalog-filter-actions, .ga-big-screen-toggle, .ga-pad-keyboard")) return;
     markActivity();
     const letterIndex = findLibraryLetter(displayGames, event.key, selectedIndex);
@@ -844,7 +853,7 @@ export default function LibraryRoom({ externalDetailGame: externalDetailGameProp
             {detailMenu ? <GameDetailMenu request={detailMenu} onClose={() => setDetailMenu(null)} onInstall={onDownload} onPlay={playGame} onDetails={setInfoGame} onLeave={closeGameDetail} /> : null}
           </div>) : null}
           {infoGame ? <GameInfoCard game={infoGame} onClose={() => setInfoGame(null)} /> : null}
-          <RenderProbe id="CatalogPanel"><DownloadCatalogPanel onOpenGame={setOwnDetailGame} isInstalled={isInstalledGame} toolbarTarget={toolbarTarget} actionsTarget={actionsTarget} games={displayGames} allGames={games} libraryGames={playGames} searchQuery={searchValue} onSearchQueryChange={onSearchQueryChange} searchFilters={searchFilters} onSearchFiltersChange={onSearchFiltersChange} section={catalogCollection} view={libraryView} onViewChange={setLibraryView} catalogSort={catalogSort} onCatalogSortChange={setCatalogSort} libraryOrder={libraryOrder} onLibraryOrderChange={setPlayOrder} favoritesOnly={favoritesOnly} onFavoritesOnlyChange={setPlayFavoritesOnly} libraryLayout={libraryLayout} hasInstalled={playGames.length > 0} readingLibrary={readingLibrary} hasFavorites={hasFavoriteGames} catalogUnavailable={catalogUnavailable} catalogTotal={isCatalog ? catalogCollection.total : undefined} catalogLoading={isCatalog ? (aiMode ? Boolean(aiResult?.busy) : catalogQuery.loading) : undefined} lead={aiMode ? <AiSearchAnswer busy={aiResult?.busy ?? false} reply={aiResult?.answer?.reply ?? ""} count={aiResult?.answer?.picks.length ?? 0} error={aiResult?.error ?? null} idle={aiResult?.idle ?? false} connected={aiSearch.connected} /> : undefined} aiReasons={aiReasons} downloads={effectiveDownloads} selectedIndex={selectedIndex} gridRef={gridRef} pinnedAppIds={pinnedAppIds} preferences={preferences} history={history} onSelect={onSelectGame} onInstall={onDownload} onPlay={playGame} onPreference={onPreference} /></RenderProbe>
+          <RenderProbe id="CatalogPanel"><DownloadCatalogPanel onOpenGame={setOwnDetailGame} isInstalled={isInstalledGame} isInLibrary={isInLibraryGame} toolbarTarget={toolbarTarget} actionsTarget={actionsTarget} games={displayGames} allGames={games} libraryGames={playGames} searchQuery={searchValue} onSearchQueryChange={onSearchQueryChange} searchFilters={searchFilters} onSearchFiltersChange={onSearchFiltersChange} section={catalogCollection} view={libraryView} onViewChange={setLibraryView} catalogSort={catalogSort} onCatalogSortChange={setCatalogSort} libraryOrder={libraryOrder} onLibraryOrderChange={setPlayOrder} favoritesOnly={favoritesOnly} onFavoritesOnlyChange={setPlayFavoritesOnly} libraryLayout={libraryLayout} hasInstalled={playGames.length > 0} readingLibrary={readingLibrary} hasFavorites={hasFavoriteGames} catalogUnavailable={catalogUnavailable} catalogTotal={isCatalog ? catalogCollection.total : undefined} catalogLoading={isCatalog ? (aiMode ? Boolean(aiResult?.busy) : catalogQuery.loading) : undefined} lead={aiMode ? <AiSearchAnswer busy={aiResult?.busy ?? false} reply={aiResult?.answer?.reply ?? ""} count={aiResult?.answer?.picks.length ?? 0} error={aiResult?.error ?? null} idle={aiResult?.idle ?? false} connected={aiSearch.connected} /> : undefined} aiReasons={aiReasons} downloads={effectiveDownloads} selectedIndex={selectedIndex} gridRef={gridRef} pinnedAppIds={pinnedAppIds} preferences={preferences} history={history} onSelect={onSelectGame} onInstall={onDownload} onPlay={playGame} onPreference={onPreference} /></RenderProbe>
         </>
       ) : <EmptyLibraryContent gridRef={gridRef} loading={loading} />}
       {/* Cambiar la colección: la segunda columna de la barra, al lado de la grilla donde se eligen los juegos. */}

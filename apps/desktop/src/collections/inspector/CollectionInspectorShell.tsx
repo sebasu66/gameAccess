@@ -2,15 +2,18 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { Folder, Trash2 } from "lucide-react";
 import AppDialog from "../../AppDialog";
 import GaInspector from "../../components/ga/Inspector";
-import { GaPropButton, GaPropButtons, GaPropRow, GaPropToggle } from "../../components/ga/Props";
+import { GaPropButton, GaPropButtons, GaPropRow, GaPropSelect, GaPropToggle } from "../../components/ga/Props";
 import type { GaTreeNode } from "../../components/ga/Tree";
 import { useI18n } from "../../i18n";
 import { selectNavigationSection } from "../../navigation/navigationSelection";
 import { withPageTransition } from "../../navigation/pageTransition";
 import type { CatalogGame } from "../../types";
+import { OPEN_CHOICES, useOpenSound } from "../openSound";
 import { deleteCollection, gameKey, openCollectionEditor, openCollectionStudio, renameCollection, setCollectionHome, type Collection } from "../collections";
 
 type Inspector = ComponentProps<typeof GaInspector>;
+
+const OPEN_NAME = { none: "colOpenSoundNone", chime: "colOpenSoundChime", whoosh: "colOpenSoundWhoosh", boot: "colOpenSoundBoot", engine: "colOpenSoundEngine", arcade: "colOpenSoundArcade" } as const;
 
 /**
  * **La base de todos los ajustes de colección** (Seba, 2026-12-10): lo que toda colección tiene —nombre, abrirla al
@@ -25,6 +28,7 @@ export default function CollectionInspectorShell({ collection, games, parts, roo
     wizard?: { lead: ReactNode; foot: ReactNode }; onClose: () => void;
   }) {
   const { t } = useI18n();
+  const [openSound, chooseOpenSound] = useOpenSound(collection.layout);
   const [asking, setAsking] = useState(false);
   const available = new Set(games.map(gameKey));
   // Lo guardado de un juego que ya no se puede jugar se oculta, no se borra.
@@ -47,6 +51,9 @@ export default function CollectionInspectorShell({ collection, games, parts, roo
           <GaPropToggle label={t("colHome")} checked={collection.home === true} onChange={on => setCollectionHome(collection.id, on)} />
           <p className="ga-hint">{t("colHomeHint")}</p>
           {hidden ? <p className="ga-status is-warn">{t("colGamesHidden", { n: hidden })}</p> : null}
+          <GaPropSelect label={t("colOpenSound")} value={openSound} onChange={chooseOpenSound}
+            options={OPEN_CHOICES.map(value => ({ value, label: t(OPEN_NAME[value]) }))} />
+          <p className="ga-hint">{t("colOpenSoundHint")}</p>
         </div>
         {rootExtra}
         {!wizard ? <div className="ga-insp-section"><GaPropButtons>

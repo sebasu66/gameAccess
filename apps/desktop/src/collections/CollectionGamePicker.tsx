@@ -1,3 +1,4 @@
+import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { queryCatalogCache } from "../catalogCache";
@@ -86,10 +87,10 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
         })}
       </div>
     </div>}
-    <label className="ga-col-edit-field">
+    <div className="ga-col-edit-field">
       <span>{single ? t("colPieceGame") : t("colPickGames", { n: count })}</span>
-      <input type="search" value={query} placeholder={t("colPickSearch")} onChange={event => setQuery(event.target.value)} />
-    </label>
+      <GaSearchField compact value={query} onChange={setQuery} hint={t("colPickSearch")} />
+    </div>
     {single ? null : <>
       <div className="ga-col-edit-choices">
         <button type="button" className="ga-col-edit-choice" disabled={!shown.length} onClick={toggleShown}>{t(allShown ? "colPickNone" : "colPickAll", { n: shown.length })}</button>

@@ -633,6 +633,10 @@ class DigitalGameStorage:
         (self.registry / f"{int(app_id)}.json").unlink(missing_ok=True)
         # Avoid rediscovering an obsolete completed transfer after deletion.
         (self.data / ".cache" / "digital_downloads" / f"{int(app_id)}.json").unlink(missing_ok=True)
+        # Nor does what was said about that copy: its chosen executable and options, and whether it ran. The next
+        # install or import of the game starts clean.
+        for records in ("digital_launch", "run_checks"):
+            (self.data / ".cache" / records / f"{int(app_id)}.json").unlink(missing_ok=True)
         return folders[0]
 
     def present(self, app_id: int, name: str) -> dict:

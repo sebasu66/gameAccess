@@ -13,7 +13,7 @@ import { GaPropButton, GaPropButtons, GaPropGroup, GaPropRow, GaPropSelect, GaPr
 import { usePlus } from "./kidMode";
 import type { CatalogGame } from "./types";
 const copy = {
- es: {cardTab:"Personalización",cardTitle:"Ficha del juego",cardName:"Nombre a mostrar",cardNameHint:"Si queda vacío se usa el de la tienda.",cardCover:"Imágenes",cardCoverHint:"Portada, colmena, apaisada y banner: de esta PC, de una dirección web o de SteamGridDB.",cardCoverPick:"Elegir imagen…",cardVisible:"Mostrar en Jugar",cardVisibleHint:"Un juego oculto sigue en el administrador de biblioteca, donde se puede volver a mostrar.",cardPlus:"Personalizar la ficha es parte de PLUS. En BASE se puede cambiar el idioma y la ejecución del juego.",langLead:"Los juegos traen su idioma en un archivo de ajustes. Game Access puede ponerlo en español, de a un juego por vez y solo cuando se lo pedís.",langSet:"Poner el juego en español",langSetTip:"Game Access busca el archivo de ajustes del juego y lo configura en español. Tené en cuenta que si el juego no admite español esto puede romperlo; se deshace con «Revertir el cambio de idioma».",langRevert:"Revertir el cambio de idioma",langRevertTip:"Devuelve los archivos de ajustes como estaban, desde la copia que se guardó antes de cambiarlos.",langNoSpanish:"Steam no lista el español entre los idiomas de este juego, así que no se lo cambiamos: hacerlo podría impedir que abra.",langReverted:"Los archivos de idioma volvieron a como estaban.",
+ es: {cardTab:"Personalización",cardTitle:"Ficha del juego",cardName:"Nombre a mostrar",cardNameHint:"Si queda vacío se usa el de la tienda.",cardCover:"Imágenes",cardCoverHint:"Portada, colmena, apaisada y banner: de esta PC, de una dirección web o de SteamGridDB.",cardCoverPick:"Elegir imagen…",cardVisible:"Mostrar en Jugar",cardVisibleHint:"Un juego oculto sigue en el administrador de biblioteca, donde se puede volver a mostrar.",cardPlus:"Personalizar la ficha es parte de PLUS. En BASE se puede cambiar el idioma y la ejecución del juego.",langLead:"Los juegos traen su idioma en un archivo de ajustes. Game Access puede ponerlo en español, de a un juego por vez y solo cuando se lo pedís.",langSet:"Poner el juego en español",langSetTip:"Game Access busca el archivo de ajustes del juego y lo configura en español. Tené en cuenta que si el juego no admite español esto puede romperlo; se deshace con «Revertir el cambio de idioma».",langRevert:"Revertir el cambio de idioma",langRevertTip:"Devuelve los archivos de ajustes como estaban, desde la copia que se guardó antes de cambiarlos.",langNoSpanish:"Steam no lista el español entre los idiomas de este juego, así que no se lo cambiamos: hacerlo podría impedir que abra.",langReverted:"Los archivos de idioma volvieron a como estaban.",langWorking:"Cambiando el idioma…",langDone:"Listo, el juego quedó en español. Archivos cambiados:",langFailed:"No se pudo cambiar el idioma.",
   title:"Idioma y ejecución",language:"Idioma del juego",repair:"Buscar y reparar idioma",hint:"Busca ajustes de idioma en archivos INI y conserva una copia original. El juego necesita incluir ese idioma.",tabLanguage:"Idioma",tabLaunch:"Ejecución",keep:"No cambiar el idioma del juego",keepHint:"El juego queda con el idioma que trae. Si GameAccess lo había cambiado, al jugar vuelve al original.",exe:"Archivo ejecutable",automatic:"Detectar automáticamente",args:"Argumentos de lanzamiento",admin:"Ejecutar como administrador",adminHint:"Windows pedirá autorización al jugar.",decompress:"Descomprimir el fix en cada ejecución",decompressHint:"Antes de jugar, el fix o crack se vuelve a descomprimir sobre el juego, por si el antivirus borró archivos.",save:"Guardar opciones",close:"Cerrar",saved:"Opciones guardadas.",repaired:"Archivos corregidos",none:"No se encontraron ajustes de idioma que cambiar.",backup:"La restauración de respaldos y los ajustes automáticos siguen activos.",loading:"Leyendo archivos del juego…",spanish:"Español",english:"Inglés",portuguese:"Portugués",french:"Francés",german:"Alemán",appLanguage:"Idioma de la aplicación",
   linkedTitle:"Ejecución",linkedHint:"Es un juego vinculado: Game Access lo ejecuta desde su carpeta y no cambia sus archivos.",command:"Comando de ejecución",commandHint:"Si queda vacío se usa el de siempre:",commandReset:"Usar el de siempre",
   helpIntro:"Cada línea es un paso y se ejecutan en orden. Con «wait 5» se esperan 5 segundos entre un paso y el siguiente. Las líneas que empiezan con # son notas. ID es el número del juego en Steam.",
@@ -23,7 +23,7 @@ const copy = {
    {title:"3. Ejecutar el juego",lines:[["steam://rungameid/ID","Lo abre Steam, como sus accesos directos. Es el de siempre para los juegos de Steam."],["steam://run/ID//-dx11 -windowed/","Lo abre Steam con argumentos (van entre las dos barras dobles y la final)."],[String.raw`"C:\Program Files (x86)\Steam\steam.exe" -applaunch ID -dx11`,"Steam desde la terminal, con argumentos."],[String.raw`"D:\Juegos\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe"`,"El ejecutable del juego directo, sin Steam: sirve para los juegos cuyo launcher no necesita Steam abierto ni verifica la licencia (Cyberpunk 2077, por ejemplo). En ese caso no hacen falta los pasos 1 y 2."]]},
   ],
   helpNote:"Después de cambiar el comando, usá «Verificar que corre» para probarlo."},
- en: {cardTab:"Personalization",cardTitle:"Game card",cardName:"Display name",cardNameHint:"When empty, the store's name is used.",cardCover:"Pictures",cardCoverHint:"Cover, hive, horizontal and banner: from this PC, a web address or SteamGridDB.",cardCoverPick:"Choose picture…",cardVisible:"Show in Play",cardVisibleHint:"A hidden game stays in the library manager, where it can be shown again.",cardPlus:"Personalizing the card is part of PLUS. On BASE you can still change the game's language and launch.",langLead:"Games keep their language in a settings file. Game Access can set it to Spanish, one game at a time and only when you ask.",langSet:"Put the game in Spanish",langSetTip:"Game Access looks for the game's settings file and sets it to Spanish. Mind that if the game does not support Spanish this can break it; undo it with “Undo the language change”.",langRevert:"Undo the language change",langRevertTip:"Puts the settings files back as they were, from the copy saved before changing them.",langNoSpanish:"Steam does not list Spanish among this game's languages, so we do not change it: doing so could keep it from opening.",langReverted:"The language files are back as they were.",
+ en: {cardTab:"Personalization",cardTitle:"Game card",cardName:"Display name",cardNameHint:"When empty, the store's name is used.",cardCover:"Pictures",cardCoverHint:"Cover, hive, horizontal and banner: from this PC, a web address or SteamGridDB.",cardCoverPick:"Choose picture…",cardVisible:"Show in Play",cardVisibleHint:"A hidden game stays in the library manager, where it can be shown again.",cardPlus:"Personalizing the card is part of PLUS. On BASE you can still change the game's language and launch.",langLead:"Games keep their language in a settings file. Game Access can set it to Spanish, one game at a time and only when you ask.",langSet:"Put the game in Spanish",langSetTip:"Game Access looks for the game's settings file and sets it to Spanish. Mind that if the game does not support Spanish this can break it; undo it with “Undo the language change”.",langRevert:"Undo the language change",langRevertTip:"Puts the settings files back as they were, from the copy saved before changing them.",langNoSpanish:"Steam does not list Spanish among this game's languages, so we do not change it: doing so could keep it from opening.",langReverted:"The language files are back as they were.",langWorking:"Changing the language…",langDone:"Done, the game is now in Spanish. Files changed:",langFailed:"The language could not be changed.",
   title:"Language and launch",language:"Game language",repair:"Find and repair language",hint:"Finds language settings in INI files and keeps an original backup. The game must include that language.",tabLanguage:"Language",tabLaunch:"Launch",keep:"Don't change the game's language",keepHint:"The game keeps the language it ships with. If GameAccess had changed it, it goes back to the original when you play.",exe:"Executable file",automatic:"Detect automatically",args:"Launch arguments",admin:"Run as administrator",adminHint:"Windows will ask for permission when you play.",decompress:"Extract the fix on every launch",decompressHint:"Before playing, the fix or crack is extracted over the game again, in case antivirus deleted files.",save:"Save options",close:"Close",saved:"Options saved.",repaired:"Files repaired",none:"No language settings needed changing.",backup:"Archive restoration and automatic fixes remain active.",loading:"Reading game files…",spanish:"Spanish",english:"English",portuguese:"Portuguese",french:"French",german:"German",appLanguage:"App language",
   linkedTitle:"Launch",linkedHint:"A linked game: Game Access runs it from its folder and does not change its files.",command:"Launch command",commandHint:"When empty, the usual one is used:",commandReset:"Use the usual one",
   helpIntro:"Each line is a step and they run in order. “wait 5” waits 5 seconds between one step and the next. Lines starting with # are notes. ID is the game's number on Steam.",
@@ -52,6 +52,8 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
  const [pictures,setPictures]=useState(false);
  const [loading,setLoading]=useState(!cardOnly); const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState(""); const [error,setError]=useState("");
+ // What happened is said next to the button that was pressed: at the bottom of the panel it was never seen.
+ const [about,setAbout]=useState<"language"|"save">("save"); const [changing,setChanging]=useState(false);
  // A Steam game is started by its launch command (its steps: sign out, sign in, run). A game linked from a folder has
  // the launch options of any game (executable, arguments, administrator) but no language or fix: its files are not changed.
  const [linked,setLinked]=useState<{command:string;usual:string}|null>(null);
@@ -63,7 +65,7 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
    return loadAutomation(game.app_id??game.id).then(found=>{if(live)setAutomation(found);});
  }).catch(error=>{if(live)setError(String(error));}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[game.app_id,game.id,cardOnly]);
  const save=async(repair=false)=>{
-   setBusy(true);setError("");setMessage("");
+   setBusy(true);setError("");setMessage("");setAbout("save");
    try {
      setCard(setGameCard(game,card));
      if(cardOnly){setMessage(c.saved);return;}
@@ -84,31 +86,34 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
  };
  /** Puts this one game's settings files in Spanish, and remembers it so playing it does not undo the change. */
  const setSpanish=async()=>{
-   setBusy(true);setError("");setMessage("");
+   setBusy(true);setChanging(true);setError("");setMessage("");setAbout("language");
    try {
-     const next={...options,language:"spanish"};
-     setOptions(next);
-     const saved=await digitalProcessManager.saveGameOptions(game,next);
+     // Only the language is saved: the other options on screen may be old (a reinstalled game has another executable).
+     const saved=await digitalProcessManager.saveGameOptions(game,{language:"spanish"});
      if(saved.error) throw new Error(saved.error);
+     if(saved.options) setOptions(saved.options);
      const result=await digitalProcessManager.repairLanguage(game);
      // The launcher checks whether the game ships Spanish at all: when it does not, nothing was touched.
      if((result as {supported?:boolean}).supported===false){setMessage("");setError(c.langNoSpanish);return;}
-     setMessage(result.changed?.length ? c.repaired+": "+result.changed.join(", ") : c.none);
+     setMessage(result.changed?.length ? c.langDone+" "+result.changed.join(", ") : c.none);
      if(result.errors?.length) setError(result.errors.map(item=>item.file+": "+item.error).join("\n"));
-   }catch(error){setError(String(error));}finally{setBusy(false);}
+   }catch(error){setError(c.langFailed+" "+(error instanceof Error?error.message:String(error)));}finally{setBusy(false);setChanging(false);}
  };
  /** Puts the files back as they were and leaves the game alone from then on. */
  const revertLanguage=async()=>{
-   setBusy(true);setError("");setMessage("");
+   setBusy(true);setChanging(true);setError("");setMessage("");setAbout("language");
    try {
-     const next={...options,language:"keep"};
-     setOptions(next);
-     const saved=await digitalProcessManager.saveGameOptions(game,next);
+     const saved=await digitalProcessManager.saveGameOptions(game,{language:"keep"});
      if(saved.error) throw new Error(saved.error);
+     if(saved.options) setOptions(saved.options);
      await digitalProcessManager.keepLanguage(game);
      setMessage(c.langReverted);
-   }catch(error){setError(String(error));}finally{setBusy(false);}
+   }catch(error){setError(c.langFailed+" "+(error instanceof Error?error.message:String(error)));}finally{setBusy(false);setChanging(false);}
  };
+ const feedback=<>
+  {changing?<p className="ga-status" role="status">{c.langWorking}</p>:null}
+  {message?<p className="ga-status is-ok" role="status">{message}</p>:null}{error?<p className="ga-settings-error" role="alert">{error}</p>:null}
+ </>;
  const locked=disabled||loading||busy;
  const keep=options.language==="keep";
  // The fix is re-applied unless the options switched it off, or the profile declares an archive and switched it off.
@@ -147,6 +152,7 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
    <GaButton variant="primary" disabled={locked} title={c.langSetTip} onClick={()=>void setSpanish()}>{c.langSet}</GaButton>
    <GaButton disabled={locked} title={c.langRevertTip} onClick={()=>void revertLanguage()}>{c.langRevert}</GaButton>
   </div>
+  {about==="language"?feedback:null}
  </div>;
  const launchStack=<div className="ga-stack">
   {launchFields}
@@ -188,6 +194,7 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
      <GaPropButton tone="primary" disabled={locked} title={c.langSetTip} onClick={()=>void setSpanish()}>{c.langSet}</GaPropButton>
      <GaPropButton disabled={locked} title={c.langRevertTip} onClick={()=>void revertLanguage()}>{c.langRevert}</GaPropButton>
     </GaPropButtons>
+    {about==="language"?feedback:null}
    </>,
    launch:linked?commandStack:folderLink?<>{launchRows}<p className="ga-hint">{c.linkedHint}</p></>
     :<>{launchRows}<div title={c.decompressHint}><GaPropToggle label={c.decompress} checked={decompress} onChange={on=>{if(!locked)setDecompress(on);}}/></div></>,
@@ -202,7 +209,7 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
   return <div className="lm-props" role="group" aria-label={title}>
    {loading?<p className="ga-status" role="status">{c.loading}</p>:null}
    <div className="lm-prop-groups">{tabs.map(tab=><GaPropGroup key={tab.id} title={tab.label} defaultOpen={tab.id!=="card"} locked={"locked" in tab&&tab.locked===true} lockReason={"lockReason" in tab?String(tab.lockReason):undefined}>{panels[tab.id]}</GaPropGroup>)}</div>
-   {message?<p className="ga-status is-ok" role="status">{message}</p>:null}{error?<p className="ga-settings-error" role="alert">{error}</p>:null}
+   {about==="save"?feedback:null}
    <GaPropButtons><GaPropButton tone="primary" disabled={locked} onClick={()=>void save()}>{c.save}</GaPropButton></GaPropButtons>
   </div>;
  }
@@ -212,7 +219,7 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
    <div className="ga-settings-content">
     {loading?<p className="ga-status" role="status">{c.loading}</p>:null}
     {cardOnly?cardTab.content:<GaTabs label={title} initial={openOnCard?"card":undefined} tabs={tabs}/>}
-    {message?<p className="ga-status is-ok" role="status">{message}</p>:null}{error?<p className="ga-settings-error" role="alert">{error}</p>:null}
+    {about==="save"||cardOnly?feedback:null}
    </div>
    <footer><button type="button" disabled={locked} onClick={()=>void save()}>{c.save}</button></footer>
   </section>

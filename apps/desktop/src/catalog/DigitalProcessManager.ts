@@ -151,7 +151,8 @@ export class DigitalProcessManager {
   async saveSettings(values: DigitalStorageSettings) { return this.execute("save-settings", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify(values)); }
   localGames() { return this.execute("local-games", {id:0,name:""} as CatalogGame); }
   gameOptions(game: CatalogGame) { return this.execute("game-options", game); }
-  saveGameOptions(game: CatalogGame, options: DigitalLaunchOptions) { return this.execute("save-game-options", game, undefined, undefined, JSON.stringify(options)); }
+  /** Only what is sent changes; the rest stays as it was saved. */
+  saveGameOptions(game: CatalogGame, options: Partial<DigitalLaunchOptions>) { return this.execute("save-game-options", game, undefined, undefined, JSON.stringify(options)); }
   analyzeGame(game: CatalogGame) { return this.execute("game-analyze", game); }
   repairGame(game: CatalogGame) { return this.execute("game-repair", game); }
   gameLog(game: CatalogGame) { return this.execute("game-log", game); }

@@ -1,0 +1,13 @@
+/*
+ * El formulario del sonido (SoundSwitch.tsx): solo distribución. Flota arriba de la barra de estado, en la columna de la
+ * derecha, donde caen los avisos; el aspecto lo da `ga-panel` y las medidas salen de `templates/base.css`.
+ */
+.ga-panel.ga-sound-panel {
+  position: fixed; z-index: var(--ga-center-layer); box-sizing: border-box;
+  right: calc(var(--ga-frame-right, 0px) + var(--ga-center-edge)); bottom: calc(var(--ga-nav-bottom) + var(--ga-space-2));
+  width: var(--ga-sound-w); max-height: calc(100vh - var(--ga-nav-top) - var(--ga-nav-bottom)); overflow-y: auto;
+  padding: var(--ga-space-4);
+}
+.ga-sound-panel .ga-midsheet-choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ga-sound-modes { display: grid; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
+.ga-sound-panel .ga-midsheet-choice button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--ga-space-2); height: auto; padding-block: var(--ga-space-2); }

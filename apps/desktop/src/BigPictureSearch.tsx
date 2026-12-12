@@ -5,9 +5,10 @@
  * (bigPictureView().input) it brings an on-screen keyboard; with keyboard and mouse it does not. Enter or Done goes
  * back to the games with the search applied; Esc or B closes it too; Clear empties it.
  */
+import { GaSearchField } from "./components/ga/SearchField";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Delete, Search, X } from "lucide-react";
+import { Delete, X } from "lucide-react";
 import { GaButton, GaIconButton } from "./components/ga/Buttons";
 import { useI18n } from "./i18n";
 import { SEARCH_IDLE_MS, searchAppliesNow, setBigPictureQuery, useBigPictureView } from "./bigPicture";
@@ -56,9 +57,8 @@ export default function BigPictureSearch({ onClose }: { onClose: () => void }) {
   };
   return createPortal(<div ref={root} className="ga-big-search" role="search" aria-label={t("bigPictureSearch")}>
     <div className="ga-big-search-bar">
-      <Search className="ga-big-search-icon" size={24} aria-hidden="true" />
-      <input ref={field} className="ga-big-search-field" type="text" enterKeyHint="search" value={text} placeholder={t("bigPictureSearchPlaceholder")} aria-label={t("bigPictureSearch")}
-        data-no-autofocus autoComplete="off" spellCheck={false} onChange={event => change(event.target.value)} onKeyDown={onKeyDown} />
+      <GaSearchField ref={field} value={text} onChange={change} hint={t("bigPictureSearchPlaceholder")} aria-label={t("bigPictureSearch")}
+        data-no-autofocus spellCheck={false} onKeyDown={onKeyDown} />
       <div className="ga-actions">
         {text ? <GaButton onClick={() => { change(""); (pad ? firstKey.current : field.current)?.focus(); }}>{t("bigPictureClearSearch")}</GaButton> : null}
         <GaButton variant="primary" data-primary onClick={done}>{t("bigPictureSearchDone")}</GaButton>

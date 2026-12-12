@@ -10,11 +10,12 @@ import { hasTauriRuntime } from "./native";
 import { enterAsParent, loadAdminKey, needsParentKey, setChildSession, usePlusLapsed } from "./accessRole";
 import { readKidSession } from "./kidMode";
 import AdminKeyField, { useForgotAdminKey } from "./AdminKeyField";
+import { soundsOn } from "./soundPolicy";
 import "./admin-gate.css";
 // The lock is drawn and waits shut. Once access is settled it works as one mechanism (Seba, 2026-10-30): the sound
 // (splash.mp3) and the quarter turn start together, and the gate opens as the turn ends. Never the sound alone.
 const DRAW_MS = 1500, TURN_MS = 950, OPEN_MS = 1300;
-type Props = { stage: OpeningStage; onIntroReady: () => void; onDockStart: () => void; onDocked: () => void };
+type Props = { stage: OpeningStage; onIntroReady: () => void; onDockStart: () => void; onDocked: () => void; /** How long the gate takes to open (the website's copy opens it slower); the app uses the default. */ openMs?: number };
 
 // The maker's emblem, engraved in the lock and filled with coloured glass: a G and an A that together make one circle (outer radius 138, inner 106).
 // The A's leg is a straight band of constant width (32, the ring's own thickness) from the top of the circle to its
@@ -187,7 +188,7 @@ export function Leaf({ side, children }: { side: "left" | "right"; children?: Re
  * app is there. The phases and callbacks are the opening flow's (ActivationGate): intro (the lock drawn, shut), hold
  * (shut while access is settled or the parent's key is asked), dock (sound and turn together, then the gate).
  */
-export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocked }: Props) {
+export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocked, openMs = OPEN_MS }: Props) {
  const { t } = useI18n();
  const [formed, setFormed] = useState(stage !== "intro");
  const [audioState, setAudioState] = useState("idle");
@@ -233,7 +234,7 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
  const play = () => {
   const audio = sound.current;
   // Settings › Appearance can mute it (startupPreferences.ts).
-  if (!audio || reducedRef.current || loadStartup().muteOpening) return;
+  if (!audio || reducedRef.current || loadStartup().muteOpening || !soundsOn()) return;
   audio.currentTime = 0;
   void audio.play().catch(() => setAudioState("blocked"));
  };
@@ -251,7 +252,7 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
  }, []);
  useEffect(() => {
   const src = openingAudio.src as string | null;
-  if (!src) return;
+  if (!src || !soundsOn()) return;
   const audio = new Audio(src); audio.preload = "auto"; sound.current = audio;
   audio.onplaying = () => setAudioState("playing");
   audio.onended = () => setAudioState("ended");
@@ -276,7 +277,7 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
    onDockStart();
    if (reducedRef.current) { finishDock(); return; }
    setOpening(true);
-   later(finishDock, OPEN_MS + 100);
+   later(finishDock, openMs + 100);
   };
   if (reduced || lock === "turning") { open(); return; }
   turn();
@@ -284,7 +285,7 @@ export default function SplashScreen({ stage, onIntroReady, onDockStart, onDocke
  }, [phase, reduced, keyGate, lock, onIntroReady, onDockStart, finishDock]); // eslint-disable-line react-hooks/exhaustive-deps
  const cls = `gameaccess-splash gs-gate phase-${phase}${lock === "sealed" ? " is-sealed" : ""}${keyGate === "asking" && formed ? " is-asking" : ""}${opening ? " is-opening" : ""}${landing ? " is-landing" : ""}${reduced ? " is-still" : ""}`;
  return <div className={cls} data-phase={phase} data-opening-audio={audioState} role="status" aria-label={t("splashStarting")}
-  style={{ "--gs-draw": lock === "turning" ? "0ms" : `${DRAW_MS}ms`, "--gs-turn": `${TURN_MS}ms`, "--gs-open": `${OPEN_MS}ms` } as React.CSSProperties}>
+  style={{ "--gs-draw": lock === "turning" ? "0ms" : `${DRAW_MS}ms`, "--gs-turn": `${TURN_MS}ms`, "--gs-open": `${openMs}ms` } as React.CSSProperties}>
   <Leaf side="left">{keyGate === "asking" && formed ? <AdminKeyField length={keyLength} onSuccess={unlock} onForgot={forgot} /> : null}</Leaf>
   <Leaf side="right" />
  </div>;

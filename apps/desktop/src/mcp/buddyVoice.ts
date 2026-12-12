@@ -5,6 +5,7 @@
  */
 import { getAppLocale, translate } from "../i18n";
 import { watchMcpWork, type McpEvent } from "./activity";
+import { soundsOn } from "../soundPolicy";
 import { getBuddySound } from "./buddy";
 
 let context: AudioContext | null = null;
@@ -73,7 +74,7 @@ export function startBuddyVoice(isOn: () => boolean): void {
   started = true;
   watchMcpWork((event, work) => {
     const mode = getBuddySound();
-    if (mode === "off" || !isOn()) return;
+    if (mode === "off" || !isOn() || !soundsOn()) return;
     if (event === "start") { const now = performance.now(); if (now - lastStart < 150) return; lastStart = now; }
     if (mode === "tones") tone(event); else say(event, work.name);
   });

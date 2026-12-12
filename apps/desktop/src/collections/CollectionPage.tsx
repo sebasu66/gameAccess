@@ -6,6 +6,7 @@ import CollectionDome from "./dome/CollectionDome";
 import CollectionArch from "./arch/CollectionArch";
 import CollectionShelf from "./shelf/CollectionShelf";
 import CollectionJukebox from "./jukebox/CollectionJukebox";
+import { useOpenSoundOnMount } from "./openSound";
 import { CollectionPageServicesProvider, type CollectionPageProps } from "./collectionPageServices";
 import { LAYOUT_RULES, LAYOUT_WIDGETS, isStripeLayout, layoutAllowsPanel, layoutHasGrid, type Collection, type CollectionLayout, type LayoutWidget } from "./collections";
 
@@ -22,6 +23,9 @@ import { LAYOUT_RULES, LAYOUT_WIDGETS, isStripeLayout, layoutAllowsPanel, layout
  * To add a layout: add its id to `COLLECTION_LAYOUTS` and its rules and widgets in collections.ts, write its view reading
  * `useCollectionPage()`, and add a subclass here (the `PAGES` record asks for it: it does not compile without one).
  */
+/** The sound every collection page makes when it opens (openSound.ts); the player chooses it, or none, in the collection's settings. */
+function OpenSound({ layout }: { layout: CollectionLayout }) { useOpenSoundOnMount(layout); return null; }
+
 export abstract class CollectionLayoutPage {
   abstract readonly layout: CollectionLayout;
   /** What this layout draws for the games; it reads `useCollectionPage()` for everything every page shares. */
@@ -40,7 +44,7 @@ export abstract class CollectionLayoutPage {
 
   /** The page, always inside the shared services: the only way a layout is put on screen. */
   render(props: CollectionPageProps): ReactNode {
-    return <CollectionPageServicesProvider onPlay={props.onPlay} onDetails={props.onDetails} isOwned={props.isOwned}>{this.content(props)}</CollectionPageServicesProvider>;
+    return <CollectionPageServicesProvider onPlay={props.onPlay} onDetails={props.onDetails} isOwned={props.isOwned}><OpenSound key={props.collection.id} layout={this.layout} />{this.content(props)}</CollectionPageServicesProvider>;
   }
 }
 

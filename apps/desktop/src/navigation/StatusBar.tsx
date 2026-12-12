@@ -18,6 +18,7 @@ import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
 import { useState } from "react";
 import { loadDrives, useLibraryDrives } from "../library-manager/libraryDrives";
 import { disksInUse, formatSpeed, useAppVersion } from "./statusBarData";
+import SoundSwitch from "./SoundSwitch";
 
 const openNews = () => { showGameAccessCard("news"); setAppScreen("home"); };
 /** Cuántas celdas tiene la barra de progreso del pie. */
@@ -138,6 +139,8 @@ export default function StatusBar() {
       aria-label={`${t("navSumPlan")}: ${planName}`}>
       <b>{planName}</b>
     </button>
+    {/* El sonido, siempre a la vista y a un toque: pasa de siempre a espaciado y a silencio (soundPolicy.ts). */}
+    <SoundSwitch />
     {version && <><span className="ga-nav-status-sep" aria-hidden="true" />
       <button type="button" className="ga-nav-status-item" onClick={openNews}>{t("navVersion")} <b>{version}</b></button></>}
     <span className="ga-nav-status-sep" aria-hidden="true" />

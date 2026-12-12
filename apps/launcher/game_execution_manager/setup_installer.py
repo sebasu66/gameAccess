@@ -79,13 +79,21 @@ def failure_message(setup, code: int, target: Path, log: Path) -> str:
     return " ".join(parts)
 
 
+def elevated_script(command) -> str:
+    """The PowerShell that runs the installer as administrator and ends with its exit code. Everything goes in single
+    quotes, the installer's path too (a folder called "Garry's Mod" broke it); the arguments travel as one command line,
+    so a path with spaces stays whole."""
+    def quoted(text):
+        return "'" + text.replace("'", "''") + "'"
+    return ("$ErrorActionPreference = 'Stop'; "
+            f"$p = Start-Process -FilePath {quoted(command[0])} -ArgumentList {quoted(subprocess.list2cmdline(command[1:]))} "
+            "-Verb RunAs -Wait -PassThru; exit $p.ExitCode")
+
+
 def run_installer(command, as_admin, timeout=TIMEOUT_SECONDS):
     """Return the installer's exit code. Elevates through PowerShell when Windows asks for it."""
     def elevated():
-        quoted = ",".join("'" + part.replace("'", "''") + "'" for part in command[1:])
-        script = (f"$p = Start-Process -FilePath '{command[0]}' -ArgumentList {quoted} -Verb RunAs -Wait -PassThru; "
-                  "exit $p.ExitCode")
-        return subprocess.run(["powershell.exe", "-NoProfile", "-Command", script], timeout=timeout).returncode
+        return subprocess.run(["powershell.exe", "-NoProfile", "-Command", elevated_script(command)], timeout=timeout).returncode
     if as_admin and sys.platform == "win32":
         return elevated()
     try:

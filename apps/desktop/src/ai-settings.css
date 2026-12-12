@@ -10,11 +10,8 @@
 .ga-heading.ga-profile-title { color: var(--ga-white); font: var(--ga-t2-font); letter-spacing: 0; }
 
 /* Fields and choices: one control height, the field and choice looks of the flavor. */
-.ga-profile-search, .ga-settings-select, .ga-settings-choice { box-sizing: border-box; height: var(--ga-control-h); border: 1px solid var(--ga-field-line); border-radius: var(--ga-radius-m); color: var(--ga-field-ink); font: var(--ga-field-font); }
-.ga-profile-search { flex: 1 1 240px; display: flex; align-items: center; gap: var(--ga-space-1); padding: 0 var(--ga-row-gap); background: var(--ga-field-bg); }
-.ga-profile-search svg { flex: none; color: var(--ga-muted); }
-.ga-profile-search:focus-within { border-color: var(--ga-orange); }
-.ga-profile-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+.ga-settings-select, .ga-settings-choice { box-sizing: border-box; height: var(--ga-control-h); border: 1px solid var(--ga-field-line); border-radius: var(--ga-radius-m); color: var(--ga-field-ink); font: var(--ga-field-font); }
+.ga-profile-tools .ga-search { flex: 1 1 240px; width: auto; }
 .ga-settings-select { flex: none; width: min(100%, 280px); padding: 0 var(--ga-row-gap); background: var(--ga-field-bg); color-scheme: dark; }
 .ga-settings-select:focus-visible, .ga-settings-choice:focus-visible { outline: 2px solid var(--ga-orange); outline-offset: 2px; }
 .ga-settings-choices { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }

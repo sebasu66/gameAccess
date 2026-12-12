@@ -19,10 +19,6 @@
 
 /* genre list */
 .ga-wizard .ga-sx-genres { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.ga-wizard .ga-sx-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 38px; border-radius: 999px; border: 1px solid #ffffff2a; background: #0a0f1480; }
-.ga-wizard .ga-sx-search:focus-within { border-color: var(--ga-orange); }
-.ga-wizard .ga-sx-search svg { color: #98a5ad; flex: none; }
-.ga-filter-dialog.ga-wizard .ga-sx-search input { width: 100%; height: auto; flex: 1; background: none; border: 0; outline: 0; color: white; font: 600 14px Manrope, sans-serif; padding: 0; }
 .ga-wizard .ga-sx-genre-list { list-style: none; margin: 0; padding: 0 4px 0 0; max-height: 150px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
 .ga-wizard .ga-sx-genre-list li { display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 8px; color: #d6dde2; font-weight: 700; font-size: 14px; }
 .ga-wizard .ga-sx-genre-list li:hover { background: #ffffff0d; }

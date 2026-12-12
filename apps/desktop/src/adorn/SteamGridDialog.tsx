@@ -1,3 +1,4 @@
+import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useMemo, useState } from "react";
 import GaSheet from "../components/ga/Sheet";
 import { type ArtSlot, ART_SLOTS } from "../gameCard";
@@ -55,8 +56,8 @@ export default function SteamGridDialog({ game, onPick, onClose }: {
   return <GaSheet title={t("colGridPickTitle")} lead={t("colGridPickLead")} onClose={onClose}>
     <div className="ga-stack">
       {gridDemo() ? <p className="ga-hint">{t("artGridDemo")}</p> : null}
-      <label className="ga-path-control"><span>{t("colGridPickSearch")}</span>
-        <input type="search" value={query} onChange={event => { setQuery(event.target.value); setAppId(null); }} /></label>
+      <div className="ga-path-control"><span>{t("colGridPickSearch")}</span>
+        <GaSearchField compact value={query} onChange={text => { setQuery(text); setAppId(null); }} hint={t("colGridPickSearch")} /></div>
       <label className="ga-path-control"><span>{t("colCoversGame")}</span>
         <select value={chosen ?? ""} onChange={event => setAppId(Number(event.target.value))}>
           {game && chosen === game.appId && !found.some(item => item.app_id === game.appId) ? <option value={game.appId}>{game.name}</option> : null}

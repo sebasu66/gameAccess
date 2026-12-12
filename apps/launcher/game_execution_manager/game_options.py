@@ -44,21 +44,26 @@ class DigitalGameOptions:
                 "archives": sorted(archives, key=str.lower), "folder": str(folder)}
 
     def save(self, app_id, name, values):
-        options = self.load(app_id)
-        options.update({key: values[key] for key in options if key in values})
+        saved = self.load(app_id)
+        options = {**saved, **{key: values[key] for key in saved if key in values}}
         if (not isinstance(options["administrator"], bool) or (options["language"] and options["language"] not in LANGUAGES and options["language"] != KEEP_LANGUAGE)
                 or not isinstance(options["backupEnabled"], bool)):
             raise ValueError("Opciones de ejecución no válidas.")
-        options["backupArchive"] = str(options["backupArchive"]).strip()
-        if options["backupArchive"]:
-            folder = self.storage.folder(app_id, name)
-            options["backupArchive"] = str(checked_archive(folder, options["backupArchive"]).relative_to(folder))
-        options["executable"] = str(options["executable"]).strip()
         options["arguments"] = str(options["arguments"]).strip()
         parse_arguments(options["arguments"])
-        if options["executable"]:
+        for key, check in (("backupArchive", checked_archive), ("executable", checked_executable)):
+            options[key] = str(options[key]).strip()
+            if not options[key]:
+                continue
             folder = self.storage.folder(app_id, name)
-            options["executable"] = str(checked_executable(folder, options["executable"]).relative_to(folder))
+            try:
+                options[key] = str(check(folder, options[key]).relative_to(folder))
+            except ValueError:
+                # A file saved before that is gone (the game was reinstalled) goes back to automatic instead of
+                # blocking every other change. One being chosen now is still refused.
+                if options[key] != saved[key]:
+                    raise
+                options[key] = ""
         write_json(self.path(app_id), options)
         return options
 
@@ -151,6 +156,10 @@ def language_value(current, language, filename):
         return short
     return language
 
+# Garry's Mod keeps the language of its menus apart from Steam's, in garrysmod/cfg/config.cfg.
+GMOD_LANGUAGE = re.compile(r'(?m)^(gmod_language[ \t]+")([^"\r\n]*)(")')
+GMOD_CODES = {"spanish": "es-ES", "english": "en", "portuguese": "pt-BR", "french": "fr", "german": "de"}
+
 def repair_language(folder, language, logger, known_only=False):
     if language not in LANGUAGES:
         raise ValueError("Idioma no compatible.")
@@ -159,7 +168,8 @@ def repair_language(folder, language, logger, known_only=False):
     if not folder.is_dir():
         raise ValueError("No existe la carpeta del juego.")
     for path in folder.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in (".ini", ".txt"):
+        gmod = path.name.lower() == "config.cfg" and path.parent.name.lower() == "cfg" and path.parent.parent.name.lower() == "garrysmod"
+        if not path.is_file() or (path.suffix.lower() not in (".ini", ".txt") and not gmod):
             continue
         if known_only and path.suffix.lower() == ".ini" and path.name.lower() not in known:
             continue
@@ -175,7 +185,9 @@ def repair_language(folder, language, logger, known_only=False):
             except UnicodeDecodeError:
                 encoding = "cp1251"
                 text = raw.decode(encoding)
-            if path.suffix.lower() == ".ini":
+            if gmod:
+                updated = GMOD_LANGUAGE.sub(lambda m: m[1] + GMOD_CODES[language] + m[3], text)
+            elif path.suffix.lower() == ".ini":
                 updated = LANGUAGE_KEY.sub(lambda m: m[1] + m[2] + language_value(m[3], language, path.name) + m[4], text)
             else:
                 token = text.strip()

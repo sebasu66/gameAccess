@@ -71,6 +71,9 @@ export default function JukeboxBackdrop({ game, pictureOf, editOf, effect, hold,
     if (backdrop.current === image) setLoaded(from);
   };
   return <>
+  {/* La misma imagen agrandada hasta los bordes de la rocola y difuminada, por detrás: donde la nítida se desvanece
+      (a la izquierda y abajo) se ve su color y no un fondo oscuro. */}
+  {source ? <img key={`glow ${source}`} className="ga-juke-glow" data-ready={ready || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} aria-hidden="true" /> : null}
   <div className="ga-juke-window ga-juke-scene">
     <span ref={probe} className="ga-juke-probe" aria-hidden="true" />
     <span className="ga-juke-wait" aria-hidden="true" />

@@ -653,6 +653,28 @@ La interfaz se diseña como la de un juego, no para cualquier ventana (`src-taur
 - Se usan enteras las proporciones **de 3:2 a 3,8:1**. Una ventana más alta o más ancha deja la interfaz centrada en la más cercana, con el fondo alrededor.
 - Con menos de **1280 × 720** para la interfaz, se achica entera (zoom) en vez de reacomodarse.
 
+### 4.67 Barras de imágenes `GaFoldStrip` (Seba, 2026-12-12)
+
+`components/ga/FoldStrip.tsx`. Barras verticales inclinadas, **todas en el mismo plano y del mismo alto**, como las franjas
+de la portada de Game Access. La activa es ancha, va al centro y se ve entera; las demás son angostas y llenan el espacio de
+los costados. El orden es circular. Un toque en una barra la abre; en la activa, abre lo suyo.
+
+El banner de la Tienda la usa desde 1200 px de ancho, **en el mismo alto y lugar que la imagen única**, con la imagen más
+ancha de Steam (el *hero*, 1920×620) y el logo del juego sobre la activa (sin rótulos ni rayitas). Junta siempre al menos cinco juegos (los más populares entre los
+últimos que salieron, ampliando las fechas hasta alcanzar) y no muestra los que el jugador ya tiene.
+
+Una **pestaña** (`GaFoldTab`, con la forma del botón de editar) sobre la esquina del banner lo oculta y lo vuelve a
+mostrar, sin sumar altura; se recuerda. La grilla de la tienda se elige en **tres tamaños de carta** (`gridFit.ts`): con el
+alto libre se calcula el ancho para que entren filas completas, con su título.
+
+### 4.68 Buscador `GaSearchField` (Seba, 2026-12-12)
+
+`components/ga/SearchField.tsx`. **El único campo de búsqueda de la app**: todas las pantallas y diálogos que buscan usan
+este. Borde del color de resalte, redondeado; el extremo de la lupa va relleno con la lupa calada; el texto de ayuda es
+blanco, con una franja del resalte que lo recorre de izquierda a derecha. `compact` para un panel o un desplegable. Solo
+dibuja: lo escrito y lo que hace quedan en cada pantalla. En las grillas toma el foco al entrar, y las flechas (y Enter, sin
+texto) siguen eligiendo juegos. No crear otro campo de búsqueda.
+
 ## 5. Reglas de uso
 
 1. Un diálogo tiene exactamente un botón de cierre `ga-close` (overlay) o un botón `ga-back` (pantalla completa), y como mucho una acción principal naranja. Escape lo activa en ambos casos.

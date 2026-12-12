@@ -885,7 +885,6 @@ function WideDetail(props: FeaturePanelProps) {
   return <article ref={stageRef} className={`ga-game-detail ga-game-detail-wide is-sheet${ultra ? " is-ultra" : ""}`} onPointerMove={moveParallax} onPointerLeave={resetParallax}>
     <div className="ga-sheet-main">
       <div className="ga-sheet-stage" aria-hidden="true"><SteamHeaderArtwork game={props.game} details={details} /><div className="ga-sheet-shade" /><DetailEditorial /></div>
-      <div className="ga-sheet-top ga-frame is-clear" aria-hidden="true" />
       <PanelMoulding className="ga-sheet-top-lines" animate={false} />
       <div className="ga-sheet-bar">
         <GaBreadcrumb className="ga-sheet-path" label={t("detailSheetPath")}

@@ -11,6 +11,7 @@ import { sourceFingerprint } from "./sourceFingerprint";
 export type { PluginSource, PluginManifest } from "./PluginSources";
 import { applyBundledCatalogArtwork, applyBundledDetails } from "../bundledArtwork";
 import type { ManagedDownloadStatus } from "../downloadTypes";
+import { uiDemo } from "../devDemo/uiDemo";
 import { normalizeSteamStoreMetadata, mergeLocalSteamDetails } from "../steamMetadata";
 import type { CatalogGame, GameDetails } from "../types";
 import defaultCatalog from "./digital_catalog.json";
@@ -182,6 +183,12 @@ export class DigitalCatalog {
       }
     }
     if (!game) throw new Error("Juego no encontrado en el catálogo Digital");
+
+    // The browser mock-up has no Steam to ask: a few real games carry their store data, so a detail looks as it does in the app.
+    if (import.meta.env.DEV && uiDemo() && game.app_id) {
+      const sample = ((await import("../devDemo/steamDetails.json")).default as Record<string, Record<string, unknown>>)[String(game.app_id)];
+      if (sample) return applyBundledDetails(mergeLocalSteamDetails({ ...game, steam: null, metadata_state: "ready", detail_schema_version: 2 }, sample));
+    }
 
     const lang = getSteamStoreLanguage();
     const cached = await readCatalogCachedDetail(game.catalog_cache_id ?? game.id, lang, "ar").catch(() => null);

@@ -14,6 +14,9 @@
 .ga-juke-back, .ga-juke-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ga-juke-back { object-fit: cover; object-position: 50% 20%; }
 .ga-juke-back:not([data-ready]) { opacity: 0; }
+/* La imagen borrosa de atrás: llena toda la rocola, no solo la ventana. */
+.ga-juke-glow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ga-juke-glow:not([data-ready]), .ga-juke-glow[data-leaving] { opacity: 0; }
 /* Lo que se ve mientras llega la imagen de un juego. */
 .ga-juke-wait { position: absolute; inset: 0; pointer-events: none; }
 .ga-juke-probe { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
@@ -115,9 +118,15 @@
 /* El play, en el centro de la ventana. */
 .ga-juke-play { position: absolute; z-index: 4; left: calc(50% + var(--ga-juke-u) * 40); top: calc(50% - var(--ga-juke-bottom) / 2); display: flex; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 16); height: calc(var(--ga-juke-u) * 16); padding: 0; translate: -50% -50%; cursor: pointer; transition: scale .2s; animation: ga-juke-fade .4s both; }
 .ga-juke-play:hover, .ga-juke-play:focus-visible { scale: 1.12; }
+/* «Video no disponible»: en el lugar del play, chico, sin llamar la atención. */
+.ga-juke-novideo { position: absolute; z-index: 4; left: calc(50% + var(--ga-juke-u) * 40); top: calc(50% - var(--ga-juke-bottom) / 2); translate: -50% -50%; margin: 0; padding: var(--ga-space-1) var(--ga-space-3); pointer-events: none; animation: ga-juke-fade .4s both; }
 .ga-juke-play svg { width: 100%; height: 100%; }
 .ga-juke-controls { position: absolute; z-index: 4; right: 0; bottom: var(--ga-juke-bottom); display: flex; align-items: center; gap: var(--ga-space-2); padding: calc(var(--ga-juke-u) * 6) calc(var(--ga-juke-u) * 5) calc(var(--ga-juke-u) * 1.5) calc(var(--ga-juke-u) * 8); }
 .ga-juke-volume { width: calc(var(--ga-juke-u) * 10); }
+/* Los botones están contra el borde derecho: el cartel con el nombre sube por encima, con la flechita hacia abajo. */
+.ga-juke-controls .ga-rail-tip { top: auto; bottom: calc(100% + var(--ga-rail-tip-gap)); left: 50%; transform: translate(-50%, var(--ga-rail-tip-slide)); }
+.ga-juke-controls .ga-cube:is(:hover, :focus-visible) > .ga-rail-tip { transform: translate(-50%, 0); }
+.ga-juke-controls .ga-rail-tip::before { top: 100%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); }
 /* La cuenta atrás de la presentación, arriba de los controles. */
 .ga-juke-next { position: absolute; z-index: 4; right: calc(var(--ga-juke-u) * 5); bottom: calc(var(--ga-juke-bottom) + var(--ga-juke-u) * 10); display: flex; align-items: center; gap: var(--ga-space-3); margin: 0; padding: var(--ga-space-2) var(--ga-space-4) var(--ga-space-2) var(--ga-space-2); }
 .ga-juke-next b { display: flex; align-items: center; justify-content: center; width: calc(var(--ga-juke-u) * 6); height: calc(var(--ga-juke-u) * 6); animation: ga-juke-fade .4s both; }

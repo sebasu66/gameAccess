@@ -1,4 +1,4 @@
-import { Pencil, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n";
@@ -14,6 +14,13 @@ let slot: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 export const editSlotRef = (element: HTMLElement | null) => { slot = element; listeners.forEach(listener => listener()); };
 const useSlot = () => useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => slot, () => null);
+
+/** A tab that folds a part of the screen and brings it back: the pencil's shape, with its words always in sight. */
+export function GaFoldTab({ open, label, onToggle }: { open: boolean; label: string; onToggle: () => void }) {
+  return <button type="button" className="ga-edit-toggle is-labeled" aria-expanded={open} onClick={onToggle}>
+    {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}<span>{label}</span>
+  </button>;
+}
 
 export function GaEditToggle({ editing, onToggle, hint }: { editing: boolean; onToggle: () => void; /** Qué se puede hacer en este modo (el título del botón). */ hint?: ReactNode }) {
   const { t } = useI18n();

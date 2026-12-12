@@ -14,6 +14,7 @@ export interface Toast {
   durationMs: number;
 }
 
+import { extraSoundsOn } from "./soundPolicy";
 const MAX_VISIBLE = 4;
 const NOTICE_TONE: Record<ToastTone, NoticeTone> = { info: "info", success: "ok", warning: "info", error: "error" };
 const DEFAULT_DURATION_MS = 6000;
@@ -27,6 +28,7 @@ function emit(): void {
 }
 
 function playToastBeep(): void {
+  if (!extraSoundsOn()) return;
   try {
     const AudioContextCtor = window.AudioContext
       ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
