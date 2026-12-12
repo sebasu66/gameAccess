@@ -357,6 +357,11 @@ a.ga-sheet-critic:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-
   .ga-sheet-lower > .ga-affinity { block-size: var(--ga-affinity-w); align-self: flex-start; }
   .ga-sheet-tabs, .ga-sheet-tabs .ga-tabs, .ga-sheet-tabs .ga-tabs.is-frame > .ga-tabs-body,
   .ga-sheet-tabs .ga-tabs .ga-tabs-panel { flex: none; }
+  .ga-sheet-lower:has(> .ga-affinity) .ga-sheet-tabs .ga-tabs .ga-tabs-panel {
+    max-block-size: max(var(--ga-sheet-panels-min), var(--ga-sheet-panels-open-h));
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
 }
 @container (min-width: 1700px) {
   .ga-game-detail.is-sheet .ga-sheet-info .ga-wide-actions { column-gap: calc(var(--ga-sheet-gap) / 2); flex-wrap: nowrap; }
