@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, motionOk, useGSAP } from "./motion/gsap";
 import { cachedSpotlight, onSpotlightChanged, prefetchSpotlight, type Slide } from "./spotlightSlides";
 import { useI18n } from "./i18n";
-import { trimmedLogo } from "./DetailSheet";
+import { steamGameLogo } from "./DetailSheet";
 import type { CatalogGame } from "./types";
 
 const ROTATE_MS = 7000;
@@ -108,7 +108,7 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
   useEffect(() => {
     let alive = true;
     setLogo(appId ? null : "none");
-    if (appId) void trimmedLogo(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/logo.png`).then(found => { if (alive) setLogo(found === "none" ? "none" : { id: String(appId), ...found }); });
+    if (appId) void steamGameLogo(appId).then(found => { if (alive) setLogo(found === "none" ? "none" : { id: String(appId), ...found }); });
     return () => { alive = false; };
   }, [appId]);
   // The banner reaches up behind the path (breadcrumb) of the screen while it is shown.
@@ -192,6 +192,7 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
   }, { dependencies: [game?.id], scope: root });
 
   if (!game) return null;
+  const activeLogo = logo && logo !== "none" && logo.id === String(appId) ? logo : null;
   const days = daysSinceRelease(game.release_date);
   const eyebrow = days === null ? t("spotlightNew") : days === 0 ? t("spotlightToday") : days === 1 ? t("spotlightOneDay") : t("spotlightDays", { days });
   return (
@@ -200,9 +201,9 @@ export default function CatalogSpotlight({ exclude, onOpen }: { exclude: (game: 
       <button type="button" className="ga-spotlight-open" aria-label={`${t("spotlightOpen")}: ${game.name}`} onClick={() => onOpen(game)} />
       <div className="ga-spotlight-content">
         <span className="ga-spotlight-eyebrow">{eyebrow}{game.genres?.length ? ` · ${genreLabels(game.genres).slice(0, 2).join(" · ")}` : ""}</span>
-        {logo && logo !== "none"
-          ? <h2 className="ga-spotlight-title has-logo" key={game.id}><img src={logo.src} alt={game.name} draggable={false} style={{ ["--ga-logo-aspect" as string]: logo.aspect.toFixed(3) }} onError={() => setLogo("none")} /></h2>
-          : <h2 className={logo === null ? "ga-spotlight-title is-waiting" : "ga-spotlight-title"} key={game.id} style={{ ["--ga-spotlight-art" as string]: `url("${layers[front]}")` }}>{game.name}</h2>}
+        {activeLogo
+          ? <h2 className="ga-spotlight-title has-logo" key={game.id}><img src={activeLogo.src} alt={game.name} draggable={false} style={{ ["--ga-logo-aspect" as string]: activeLogo.aspect.toFixed(3) }} onError={() => setLogo("none")} /></h2>
+          : <h2 className="ga-spotlight-title" key={game.id} style={{ ["--ga-spotlight-art" as string]: `url("${layers[front]}")` }}>{game.name}</h2>}
       </div>
       {slides.length > 1 ? (
         <div className="ga-spotlight-dots">

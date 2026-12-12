@@ -11,6 +11,7 @@ import { useI18n } from "./i18n";
 import { queryCatalogCache } from "./catalogCache";
 import { aiAsk, aiCompare, aiError, useAiSearch, useTasteSignals, type AiError, type AiPick } from "./aiSuggestions";
 import { AiPickTile, AiSearchAnswer } from "./AiPicks";
+import { forgetLibraryCover, resolveLibraryCover } from "./libraryCoverResolver";
 import type { CatalogGame } from "./types";
 import "./detail-sheet.css";
 
@@ -58,6 +59,19 @@ export function trimmedLogo(url: string): Promise<Logo> {
   return pending;
 }
 
+export async function steamGameLogo(appId: number): Promise<Logo> {
+  const original = await trimmedLogo(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/logo.png`);
+  if (original !== "none") return original;
+  const hashed = await resolveLibraryCover(appId, "logo");
+  if (!hashed) return "none";
+  const logo = await trimmedLogo(hashed);
+  if (logo === "none") {
+    forgetLibraryCover(appId, "logo");
+    logos.delete(hashed);
+  }
+  return logo;
+}
+
 /**
  * The game's logo from Steam as its title, its margin cut off; its name in big type when there is none. Its shape is
  * passed on so the CSS gives every logo about the same area: a wide one is shorter, a tall one narrower.
@@ -67,7 +81,7 @@ export function GameLogo({ appId, name, titleRef }: { appId: number | null | und
   useEffect(() => {
     let alive = true;
     setLogo(appId ? null : "none");
-    if (appId) void trimmedLogo(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/logo.png`).then(found => { if (alive) setLogo(found); });
+    if (appId) void steamGameLogo(appId).then(found => { if (alive) setLogo(found); });
     return () => { alive = false; };
   }, [appId]);
   const shown = logo && logo !== "none" ? logo : null;
