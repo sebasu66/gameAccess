@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { SlantArtEdit } from "../../components/ga/slantArt";
 import type { CatalogGame } from "../../types";
+import { waitForCssAnimations } from "../../motion/cssAnimations";
 import JukeboxCubes from "./JukeboxCubes";
 import { frame } from "./jukeboxFraming";
 import { backdropsOf, corsOf, describe, pictures } from "./jukeboxLoad";
@@ -16,11 +17,14 @@ const READY_MS = 450;
  * encuadra según dónde tiene su motivo, para que quede en la parte despejada de la pantalla. Con el lápiz, el jugador
  * puede correrla, agrandarla o cambiarla por otra (`editOf`).
  */
-export default function JukeboxBackdrop({ game, pictureOf, editOf, effect }: { game: CatalogGame; pictureOf: (game: CatalogGame) => string | undefined; editOf: (game: CatalogGame) => SlantArtEdit | undefined; effect: string }) {
+export default function JukeboxBackdrop({ game, pictureOf, editOf, effect, hold, onOpened }: { game: CatalogGame; pictureOf: (game: CatalogGame) => string | undefined; editOf: (game: CatalogGame) => SlantArtEdit | undefined; effect: string;
+  /** Al abrir la rocola la imagen espera su turno (useJukeboxOpening): llega, pero no se abre todavía. */
+  hold?: boolean; onOpened?: () => void }) {
   const [loaded, setLoaded] = useState("");
   const [waved, setWaved] = useState("");
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const probe = useRef<HTMLSpanElement>(null);
+  const backdrop = useRef<HTMLImageElement>(null);
   useLayoutEffect(() => {
     const box = probe.current;
     if (!box) return;
@@ -43,9 +47,17 @@ export default function JukeboxBackdrop({ game, pictureOf, editOf, effect }: { g
   const leaving = game.id !== shown.id;
   const edit = editOf(shown);
   const source = [edit?.src, pictureOf(shown), ...backdropsOf(shown)].find((item): item is string => Boolean(item) && !failed.includes(item!));
-  const ready = Boolean(source) && loaded === source;
+  const ready = Boolean(source) && loaded === source && !hold;
   const take = `${source} ${effect}`;
   const waving = ready && !leaving && effect === "cubes" && waved !== take;
+  useEffect(() => {
+    if (hold || leaving || !onOpened || (source && (!ready || waving))) return;
+    const image = backdrop.current;
+    let alive = true;
+    const finished = image ? waitForCssAnimations(image) : Promise.resolve();
+    void finished.then(() => { if (alive) onOpened(); });
+    return () => { alive = false; };
+  }, [hold, leaving, onOpened, source, ready, waving, effect]);
   const framing = source ? frame(pictures.get(source), stage.width, stage.height) : undefined;
   // El corrimiento del jugador se suma al encuadre automático.
   const placed: CSSProperties = { ...framing, ...edit ? { translate: `${edit.dx / 100 * stage.width}px ${edit.dy / 100 * stage.height}px`, scale: String(edit.zoom) } : {} };
@@ -56,13 +68,13 @@ export default function JukeboxBackdrop({ game, pictureOf, editOf, effect }: { g
   const circle = { "--ga-juke-cx": `calc(var(--ga-juke-left) * -1 - ${framing?.left ?? 0}px)`, "--ga-juke-reach": `${reach}px` } as CSSProperties;
   const arrived = async (image: HTMLImageElement, from: string) => {
     await describe(image, from);
-    setLoaded(from);
+    if (backdrop.current === image) setLoaded(from);
   };
   return <>
   <div className="ga-juke-window ga-juke-scene">
     <span ref={probe} className="ga-juke-probe" aria-hidden="true" />
     <span className="ga-juke-wait" aria-hidden="true" />
-    {source ? <img key={take} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ ...placed, ...circle }}
+    {source ? <img key={take} ref={backdrop} className="ga-juke-back" data-ready={(ready && !waving) || undefined} data-leaving={leaving || undefined} crossOrigin={corsOf(source)} src={source} alt="" draggable={false} style={{ ...placed, ...circle }}
       onLoad={event => void arrived(event.currentTarget, source)} onError={() => setFailed(was => [...was, source])} /> : null}
     {source && waving ? <JukeboxCubes key={`wave ${take}`} source={source} style={placed} onDone={() => setWaved(take)} /> : null}
   </div>

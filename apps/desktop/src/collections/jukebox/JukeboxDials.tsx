@@ -82,6 +82,8 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
   const gameShape = sector(size.game.from, size.game.to, gameHalf);
   const liftedShape = sector(size.game.from, size.game.lift, gameHalf);
   // La forma va como estilo (`d: path()`), que es lo que permite que el cambio de tamaño se anime.
+  /** El turno de una línea al dibujarse al abrir: en el orden en que se arman los diales (flavor-terminal.css). */
+  const drawn = (turn: number) => ({ "--ga-juke-i": turn }) as CSSProperties;
   const shape = (path: string) => ({ d: `path("${path}")` }) as CSSProperties;
   const ring = ({ from, to }: { from: number; to: number }) => ({ r: `${(from + to) / 2}px`, strokeWidth: to - from }) as CSSProperties;
   const chosen = games[wrap(gameTurn, games.length)];
@@ -114,12 +116,12 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
       <circle className="ga-juke-track ga-juke-morph" data-dial="games" r={(size.game.from + size.game.to) / 2} style={ring(size.game)} />
       <g aria-hidden="true">
         <circle className="ga-juke-molding" r={(MOLDING.from + MOLDING.to) / 2} strokeWidth={MOLDING.to - MOLDING.from} />
-        <circle className="ga-juke-molding-in" r={MOLDING.from} />
-        <circle className="ga-juke-neon" r={MOLDING.to} />
+        <circle className="ga-juke-molding-in" r={MOLDING.from} pathLength={1} style={drawn(0)} />
+        <circle className="ga-juke-neon" r={MOLDING.to} pathLength={1} style={drawn(1)} />
       </g>
       <JukeboxMeter score={score} />
       <g key={current.id} className="ga-juke-spin">
-        {dialOffsets(games.length, GAME.reach, true).map(offset => {
+        {dialOffsets(games.length, GAME.reach, true).map((offset, index) => {
           const game = games[wrap(gameTurn + offset, games.length)];
           const on = offset === 0;
           return <g key={gameTurn + offset} className="ga-juke-slot" style={turnTo(offset, GAME.step)}
@@ -127,7 +129,7 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
             <g clipPath={`url(#${id}-${on ? "lifted" : "game"})`}>
               <SliceArt game={game} own={pictureOf(game)} half={gameHalf} from={size.game.from} to={on ? size.game.lift : size.game.to} />
             </g>
-            <path className="ga-juke-edge ga-juke-morph" d={on ? liftedShape : gameShape} style={shape(on ? liftedShape : gameShape)} />
+            <path className="ga-juke-edge ga-juke-morph" pathLength={1} d={on ? liftedShape : gameShape} style={{ ...shape(on ? liftedShape : gameShape), ...drawn(2 + index) }} />
           </g>;
         })}
       </g>
@@ -136,15 +138,15 @@ export default function JukeboxDials({ focus, steady, genres, genreTurn, onGenre
 
     <g className="ga-juke-genres" role="listbox" aria-label={t("colJukeGenres")} onPointerMove={onGenreHover} onPointerLeave={onGenreLeave}>
       <circle className="ga-juke-track ga-juke-morph" data-dial="genres" r={(size.genre.from + size.genre.to) / 2} style={ring(size.genre)} />
-      <circle className="ga-juke-neon ga-juke-morph" aria-hidden="true" r={size.genre.to + .7} style={{ r: `${size.genre.to + .7}px` } as CSSProperties} />
-      {dialOffsets(genres.length, GENRE.reach).filter(offset => offset >= GENRE.first).map(offset => {
+      <circle className="ga-juke-neon ga-juke-morph" aria-hidden="true" r={size.genre.to + .7} pathLength={1} style={{ r: `${size.genre.to + .7}px`, ...drawn(9) } as CSSProperties} />
+      {dialOffsets(genres.length, GENRE.reach).filter(offset => offset >= GENRE.first).map((offset, index) => {
         const genre = genres[wrap(genreTurn + offset, genres.length)];
         const icon = genreIcon(genre.id);
         const on = offset === 0;
         return <g key={genreTurn + offset} className="ga-juke-slot" style={turnTo(offset, GENRE.step)}
           role="option" aria-selected={on} aria-label={genre.name} data-on={on || undefined} onClick={() => onGenre(offset)}>
           <title>{genre.name}</title>
-          <path className="ga-juke-wedge ga-juke-morph" d={genreShape} style={shape(genreShape)} />
+          <path className="ga-juke-wedge ga-juke-morph" pathLength={1} d={genreShape} style={{ ...shape(genreShape), ...drawn(10 + index) }} />
           {/* El símbolo, parado sobre el centro del dial: su base mira a la esquina, en cualquier posición. */}
           <g className="ga-juke-icon ga-juke-morph" style={{ transform: `translate(${size.icon.at}px, 0) rotate(90deg) scale(${size.icon.scale})` }}>
             {icon ? <image href={icon} x={-3.5} y={-3.5} width={7} height={7} /> : <circle r={2} />}

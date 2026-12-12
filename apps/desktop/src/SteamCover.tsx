@@ -33,7 +33,7 @@ export function flushCoverDiagnostics(): void {
   flushDebugLog();
 }
 
-function CoverBody({ game, tier }: { game: CatalogGame; tier: CoverTier }) {
+function CoverBody({ game, tier, retain }: { game: CatalogGame; tier: CoverTier; retain?: boolean }) {
   const appId = game.app_id ?? null;
   // What loaded last time comes first and needs no resolver; otherwise the resolver's cached answer.
   const [resolved, setResolved] = useState<string | null>(() => rememberedArtwork(appId, "portrait") ?? cachedLibraryCover(appId, tier));
@@ -53,7 +53,7 @@ function CoverBody({ game, tier }: { game: CatalogGame; tier: CoverTier }) {
     debugTrace("COVERS", `app_id=${appId} falló ${url}`);
     // A resolved path that stopped loading (Steam moved the art to a new hash) is asked again next time.
     if (appId && url === resolved) forgetLibraryCover(appId, tier);
-  });
+  }, retain);
   const attempted = useRef(false);
   useEffect(() => {
     coverStats.cards++;
@@ -80,21 +80,21 @@ function CoverBody({ game, tier }: { game: CatalogGame; tier: CoverTier }) {
   if (chain.exhausted) {
     coverStats.noSource++;
     // No portrait anywhere: the wide picture whole, then the title over a background.
-    return <WideInPortrait game={game} />;
+    return <WideInPortrait game={game} retain={retain} />;
   }
   return <img key={chain.source} src={chain.source!} alt="" draggable={false} loading="lazy" style={{ visibility: chain.loaded ? "visible" : "hidden", objectFit: "contain" }}
     onError={chain.onError} onLoad={chain.onLoad} />;
 }
 
 /** Remounts the cover body when the grid zoom moves it to another size tier. */
-function CoverImage({ game }: { game: CatalogGame }) {
+function CoverImage({ game, retain }: { game: CatalogGame; retain?: boolean }) {
   const tier = useCoverTier();
-  return <CoverBody key={tier} game={game} tier={tier} />;
+  return <CoverBody key={tier} game={game} tier={tier} retain={retain} />;
 }
 
 /** The cover the player chose in the game's card; Steam's cover without one, while it loads or when it cannot be read. */
-export default function SteamCover({ game }: { game: CatalogGame }) {
-  return <OwnArt game={game} slot="cover" fallback={<CoverImage key={game.app_id ?? game.id} game={game} />} />;
+export default function SteamCover({ game, retain }: { game: CatalogGame; retain?: boolean }) {
+  return <OwnArt game={game} slot="cover" fallback={<CoverImage key={game.app_id ?? game.id} game={game} retain={retain} />} />;
 }
 
 /** Emits the aggregate cover summary while diagnostics are on. */

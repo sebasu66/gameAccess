@@ -16,6 +16,7 @@ import { cacheMediaImage, useMediaPoster } from "./mediaPosterCache";
 import {translate, useI18n} from "./i18n";
 import { useMagneticButtons } from "./motion/magnetic";
 import { Flip, gsap, motionOk } from "./motion/gsap";
+import { motionLog } from "./motion/motionDebug";
 import { scheduleSelectedMedia } from "./selectedMediaDelay";
 import { useSharedMediaAudio } from "./sharedMediaAudio";
 import { cachedLibraryCover } from "./libraryCoverResolver";
@@ -23,7 +24,7 @@ import { selectSteamTrailer, steamTrailerSource } from "./steamTrailer";
 import { useSteamTrailer } from "./useSteamTrailer";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { Building2, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Code2, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Building2, Check, ChevronLeft, ChevronRight, Clock, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
 import { hasTauriRuntime } from "./native";
 import { gameMatchesLibraryFeature, normalizeSearchText, type LibraryFeatureKey } from "./librarySearch";
 
@@ -749,15 +750,26 @@ function sinceText(iso: string | undefined, localeTag: string): string | null {
   return Math.abs(days) >= 30 ? format.format(Math.round(days / 30), "month") : format.format(days, "day");
 }
 
+let sheetDrawnThisSession = false;
+
 /** The Escena game detail, with optional downloads and AI in the side column. */
 function WideDetail(props: FeaturePanelProps) {
   const { t, localeTag } = useI18n();
-  const detailState = useSelectedGameDetails({ selectedGameId: props.game.id, localSteamAppId: props.game.app_id, knownGame: props.game });
+  const [frameReady, setFrameReady] = useState(() => sheetDrawnThisSession || !motionOk() || Boolean(props.showcaseMode));
+  const finishFrame = () => {
+    sheetDrawnThisSession = true;
+    motionLog("ficha · terminó dibujo, se habilitan los datos");
+    setFrameReady(true);
+  };
+  useEffect(() => {
+    if (!frameReady) motionLog("ficha · espera dibujo del marco inferior");
+  }, [frameReady]);
+  const detailState = useSelectedGameDetails({ selectedGameId: frameReady ? props.game.id : undefined, localSteamAppId: props.game.app_id, knownGame: props.game });
+  const installSize = useInstallSize(frameReady ? props.game.app_id : null);
   const details = detailState.details;
   const steam = details?.steam;
   const about = steam?.about_the_game || steam?.detailed_description || "";
   const description = plainText(steam?.short_description) || plainText(props.game.short_description);
-  const installSize = useInstallSize(props.game.app_id);
   const entry = useLibraryEntry(props.game.app_id ?? undefined);
   const steamOwned = isSteamOwned(entry);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -775,22 +787,22 @@ function WideDetail(props: FeaturePanelProps) {
   useMagneticButtons(actionsRef);
 
   useEffect(() => {
-    if (!pluginReady || playable) { setSources(null); return; }
+    if (!frameReady || !pluginReady || playable) { setSources(null); return; }
     let active = true;
     setSources(null);
     void getPluginSources(props.game).then(value => { if (active) setSources(value); }).catch(() => { if (active) setSources([]); });
     return () => { active = false; };
-  }, [pluginReady, playable, props.game]);
+  }, [frameReady, pluginReady, playable, props.game]);
 
   useEffect(() => {
-    if (props.showcaseMode || !props.game.app_id) { setCoop(null); return; }
+    if (!frameReady || props.showcaseMode || !props.game.app_id) { setCoop(null); return; }
     let active = true;
     setCoop(null);
     void loadCooptimusDetails(props.game.app_id, props.game.name).then(value => {
       if (active) setCoop(value?.state === "ready" ? value : null);
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [props.game.app_id, props.game.name, props.showcaseMode]);
+  }, [frameReady, props.game.app_id, props.game.name, props.showcaseMode]);
 
   const moveParallax = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -833,43 +845,39 @@ function WideDetail(props: FeaturePanelProps) {
   const release = steam?.release_date ?? props.game.release_date ?? "";
   const year = /\d{4}/.exec(release)?.[0] ?? "";
   const since = sinceText(entry?.last_played, localeTag);
-  const shownSize = installSize === t("notReported") && sources?.[0]?.size ? sources[0].size : installSize;
   const genres = genreLabels(steam?.genres ?? props.game.genres);
+  const requirements = ([["uiRequisitosMinimos", steam?.minimum_requirements], ["uiRequisitosRecomendados", steam?.recommended_requirements]] as const).filter(([, html]) => Boolean(html));
+  // Some games describe themselves with pictures alone: then the pictures stay.
+  const worded = Boolean(plainText(about));
+  const requirementsBlock = <div className="ga-sheet-minor">{requirements.map(([name, html]) => <section key={name}><h3 className="ga-label">{t(name)}</h3><SteamRichText html={html!} /></section>)}</div>;
   const categories = (steam?.categories ?? props.game.categories ?? []).map(normalizeSearchText);
   const controller = categories.some(value => value.includes("full controller") || value.includes("total con el control")) ? t("detailSheetControllerFull")
     : categories.some(value => value.includes("partial controller") || value.includes("parcial con el control")) ? t("detailSheetControllerPartial") : "";
   const languages = (plainText(steam?.supported_languages) || "").replace(/\*/g, "").split(/,\s*/).map(value => value.trim()).filter(Boolean);
-  const requirements = steam?.minimum_requirements || steam?.recommended_requirements || "";
-  const tags = props.game.tags ?? [];
-  const sized = shownSize !== t("notReported") && shownSize !== t("sizeChecking") ? ` (${shownSize})` : "";
+  const publisher = (steam?.publishers ?? props.game.publishers ?? []).slice(0, 2).join(" · ");
+  const shownSize = installSize === t("notReported") ? sources?.[0]?.size : installSize;
+  const status = playable ? t("detailEdReady") : t("detailEdNotInstalled");
   const rows = [
     { icon: <Monitor />, label: t("factPlatforms"), value: platforms(details) },
-    { icon: <Download />, label: t("detailSheetState"), value: <><i className={playable ? "ga-sheet-dot is-on" : "ga-sheet-dot"} />{(playable ? t("detailEdReady") : t("detailEdNotInstalled")) + sized}</> },
-    ...(controller ? [{ icon: <Gamepad2 />, label: t("detailSheetController"), value: controller }] : []),
-    ...(steam?.achievement_count ? [{ icon: <Trophy />, label: t("factAchievements"), value: String(steam.achievement_count) }] : []),
-    ...(languages.length ? [{ icon: <Globe />, label: t("factLanguages"), value: languages.length > 3 ? `${languages.slice(0, 3).join(", ")} +${languages.length - 3}` : languages.join(", ") }] : []),
-    ...(props.game.app_id ? [{ icon: <Info />, label: t("infoAppId"), value: String(props.game.app_id) }] : []),
+    { icon: <Download />, label: t("detailSheetState"), value: shownSize && shownSize !== t("sizeChecking") ? `${status} (${shownSize})` : status },
+    { icon: <Gamepad2 />, label: t("detailSheetController"), value: controller },
+    { icon: <Trophy />, label: t("factAchievements"), value: steam?.achievement_count ? String(steam.achievement_count) : "" },
+    { icon: <Globe />, label: t("factLanguages"), value: languages.join(" · ") },
+    { icon: <Building2 />, label: t("factPublisher"), value: publisher },
+    { icon: <Info />, label: t("infoAppId"), value: props.game.app_id ? String(props.game.app_id) : "" },
   ].filter(row => row.value && row.value !== t("notReported"));
-  const publisher = (steam?.publishers ?? props.game.publishers ?? []).slice(0, 2).join(" · ");
-  const facts = [
-    ...(release ? [{ icon: <CalendarDays />, label: t("factRelease"), value: release }] : []),
-    ...(developer ? [{ icon: <Code2 />, label: t("factDeveloper"), value: developer }] : []),
-    ...(publisher ? [{ icon: <Building2 />, label: t("factPublisher"), value: publisher }] : []),
-    ...(languages.length ? [{ icon: <Globe />, label: t("factLanguages"), value: languages.length > 3 ? `${languages.slice(0, 3).join(", ")} +${languages.length - 3}` : languages.join(", ") }] : []),
-  ];
-  const detailsContent = <SheetRows rows={rows} />;
+  const tags = props.game.tags ?? [];
   const tagChips = <div className="ga-detail-modes ga-sheet-tags">{tags.slice(0, 10).map(tag => <span key={tag}>{tag}</span>)}</div>;
   const sheetTabs = [
-    { id: "description", label: t("detailSheetDescription"), content: <div className="ga-sheet-cols">
-      <div className="ga-sheet-col is-text">{about ? <SteamRichText html={about} paragraphs /> : <p className="ga-sheet-copy">{detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable")}</p>}
-        {tags.length ? tagChips : null}</div>
-      <div className="ga-sheet-col is-facts"><SheetRows rows={facts} /></div>
+    { id: "description", label: t("detailSheetDescription"), content: <div className="ga-sheet-cols is-sided">
+      <div className={worded ? "ga-sheet-col is-text is-worded" : "ga-sheet-col is-text"}>{about ? <SteamRichText html={about} paragraphs /> : <p className="ga-sheet-copy">{detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable")}</p>}
+        {tags.length ? tagChips : null}
+        {rows.length ? <section className="ga-stack"><h3 className="ga-label">{t("detailTabDetails")}</h3><SheetRows rows={rows} /></section> : null}
+      </div>
+      {requirements.length ? <div className="ga-sheet-col is-reqs">{requirementsBlock}</div> : null}
     </div> },
-    ...(requirements ? [{ id: "requirements", label: t("detailSheetRequirements"), content: <SteamRichText html={requirements} /> }] : []),
     ...(showDownloads ? [{ id: "downloads", label: sources ? `${t("downloadsTitle")} (${sources.length})` : t("downloadsTitle"), content: <DetailDownloads game={props.game} sources={sources} compact /> }] : []),
-    { id: "details", label: t("detailTabDetails"), content: coop
-      ? <div className="ga-sheet-cols"><div className="ga-sheet-col is-text">{detailsContent}</div><div className="ga-sheet-col is-facts"><CoopFacts data={coop} es={localeTag.startsWith("es")} /></div></div>
-      : detailsContent },
+    ...(coop ? [{ id: "coop", label: t("detailTabCoop"), content: <CoopFacts data={coop} es={localeTag.startsWith("es")} /> }] : []),
     ...(related.length && props.onOpenGame ? [{ id: "related", label: t("detailSheetRelated"), content: <RelatedGames picks={related} onOpenGame={props.onOpenGame} /> }] : []),
   ];
   const downloadsTab = pluginReady && !playable ? { count: sources === null ? null : sources.length, open: () => setTabId("downloads") } : undefined;
@@ -878,7 +886,7 @@ function WideDetail(props: FeaturePanelProps) {
     <div className="ga-sheet-main">
       <div className="ga-sheet-stage" aria-hidden="true"><SteamHeaderArtwork game={props.game} details={details} /><div className="ga-sheet-shade" /><DetailEditorial /></div>
       <div className="ga-sheet-top ga-frame is-clear" aria-hidden="true" />
-      <PanelMoulding className="ga-sheet-top-lines" delay={.2} />
+      <PanelMoulding className="ga-sheet-top-lines" animate={false} />
       <div className="ga-sheet-bar">
         <GaBreadcrumb className="ga-sheet-path" label={t("detailSheetPath")}
           trail={[entry ? t("navModeLibrary") : t("navModeCatalog"), ...(genres[0] ? [genres[0]] : [])]}
@@ -901,7 +909,7 @@ function WideDetail(props: FeaturePanelProps) {
         </header>
         <div className="ga-sheet-summary">
           {genres.length || year ? <p className="ga-sheet-genres">{[...genres.slice(0, 3), year].filter(Boolean).join(" · ")}</p> : null}
-          <p className="ga-sheet-lead">{description || (detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable"))}</p>
+          <p className="ga-sheet-lead">{description || (!frameReady || detailState.loading ? t("descriptionLoading") : t("descriptionUnavailable"))}</p>
         </div>
         <div className="ga-sheet-rating">
           {score != null ? <SheetScore value={score} percent label={rated.steam_review_count ? t("detailSheetSteamScoreCount", { count: new Intl.NumberFormat(localeTag).format(rated.steam_review_count) }) : t("detailSheetSteamScore")} source="steam" />
@@ -917,8 +925,11 @@ function WideDetail(props: FeaturePanelProps) {
         </div>
       </div>
       <section className="ga-sheet-media ga-wide-media" aria-label={t("uiVideosYCapturas")}><DesktopDetailMedia game={props.game} details={details} shots={6} /></section>
-      <TasteAffinity game={props.game} steam={steam} />
-      <div className="ga-sheet-tabs"><GaTabs frame label={t("detailSheetDescription")} tabs={sheetTabs} selectedId={tabId} onSelect={setTabId} /></div>
+      <div className="ga-sheet-lower" data-drawing={!frameReady || undefined}>
+        <div className="ga-sheet-tabs"><GaTabs frame animateFrame={false} label={t("detailSheetDescription")} tabs={sheetTabs} selectedId={tabId} onSelect={setTabId} /></div>
+        <TasteAffinity game={props.game} steam={steam} ready={frameReady} />
+        <PanelMoulding className="ga-sheet-lower-lines" animate={!frameReady} onDrawn={finishFrame} />
+      </div>
 
     </div>
     {ultra && props.step?.previous ? <GamePeek side="prev" game={props.step.previous} label={t("detailPrevious")} onGo={props.step.onPrevious} /> : null}

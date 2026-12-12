@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { CatalogGame } from "../../types";
 import { findFocus, type Picture } from "./jukeboxFraming";
+import { motionLog } from "../../motion/motionDebug";
 
 /**
  * La carga de imágenes de la rocola. Nada de esto traba el dial: todo llega por detrás y lo que todavía no llegó se
@@ -39,8 +40,11 @@ export function loadImage(url: string, signal: AbortSignal): Promise<HTMLImageEl
 
 /** Los fondos que ya llegaron, con su forma y dónde tienen el motivo: se muestran sin esperar. */
 export const pictures = new Map<string, Picture>();
+// Keep loaded collection backgrounds reachable during this session, not only their framing metadata.
+const retainedBackdrops = new Map<string, HTMLImageElement>();
 
 export async function describe(image: HTMLImageElement, url: string): Promise<Picture> {
+  retainedBackdrops.set(url, image);
   const known = pictures.get(url);
   if (known) return known;
   const picture = { ratio: image.naturalWidth / image.naturalHeight || 16 / 9, focus: await findFocus(url) };
@@ -57,17 +61,22 @@ export function usePreloadBackdrops(games: readonly CatalogGame[]) {
   useEffect(() => {
     const control = new AbortController();
     let next = 0;
+    let loaded = 0;
+    if (games.length) motionLog("rocola · empieza precarga de fondos", { juegos: games.length });
     const work = async () => {
       while (!control.signal.aborted && next < games.length) {
         for (const url of backdropsOf(games[next++])) {
           if (pictures.has(url)) break;
           const image = await loadImage(url, control.signal);
-          if (image) await describe(image, url);
+          if (image) { await describe(image, url); loaded++; }
           if (image || control.signal.aborted) break;
         }
       }
     };
-    for (let worker = 0; worker < AT_ONCE; worker++) void work();
+    const workers = Array.from({ length: AT_ONCE }, () => work());
+    void Promise.all(workers).then(() => {
+      if (games.length) motionLog(control.signal.aborted ? "rocola · precarga interrumpida" : "rocola · terminó precarga", { fondos: loaded, juegos: games.length });
+    });
     return () => control.abort();
   }, [order]); // eslint-disable-line react-hooks/exhaustive-deps
 }

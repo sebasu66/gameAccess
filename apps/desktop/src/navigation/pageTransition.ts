@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 import { screenSettled, setInstantScreens } from "../appScreen";
 import { loadShellLook } from "./shellLook";
+import { motionLog } from "../motion/motionDebug";
 
 /**
  * El cambio de página, animado (Seba, 2026-11-28): «la navegación debe ser snappy, pero con transiciones». Con
@@ -24,14 +25,22 @@ let running = false;
 
 export function withPageTransition(change: () => void): void {
   const doc = document as ViewTransitionDocument;
-  if (running || typeof doc.startViewTransition !== "function" || loadShellLook().pageMotion === "none") { change(); return; }
+  if (running || typeof doc.startViewTransition !== "function" || loadShellLook().pageMotion === "none") {
+    motionLog("página · cambio inmediato", { motivo: running ? "transición activa" : typeof doc.startViewTransition !== "function" ? "sin soporte" : "sin animación" });
+    change(); return;
+  }
   running = true;
+  motionLog("página · empieza transición");
   // `flushSync` es lo que hace que React deje el contenido nuevo puesto **antes** de que el navegador saque la
   // segunda foto; sin eso la transición fotografía dos veces lo mismo y no se ve nada.
   // The change of mode is instant meanwhile (appScreen.ts) and the picture of the new page waits until it is drawn.
   const transition = doc.startViewTransition(async () => {
     setInstantScreens(true);
-    try { flushSync(change); await screenSettled(); } finally { setInstantScreens(false); }
+    try { flushSync(change); await screenSettled(); motionLog("página · contenido listo para captura"); } finally { setInstantScreens(false); }
   });
-  void transition.finished.catch(() => undefined).finally(() => { running = false; });
+  settling = transition.finished.catch(() => { motionLog("página · transición interrumpida"); }).finally(() => { running = false; motionLog("página · terminó transición"); });
 }
+
+/** Se cumple cuando termina el cambio de página que esté andando (enseguida, si no hay ninguno). */
+let settling: Promise<void> = Promise.resolve();
+export const whenPageSettled = (): Promise<void> => settling;

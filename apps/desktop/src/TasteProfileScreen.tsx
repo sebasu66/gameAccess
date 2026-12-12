@@ -123,7 +123,7 @@ export default function TasteProfileScreen() {
 
   const item = (row: Row) => <>
     {row.game?.capsule_image || row.game?.header_image ? <img className="ga-taste-thumb" src={row.game.capsule_image ?? row.game.header_image ?? ""} alt="" loading="lazy" draggable={false} /> : <span className="ga-taste-thumb" aria-hidden="true" />}
-    <span className="ga-taste-name">{row.name}</span>
+    <span className="ga-taste-name" title={row.name}>{row.name}</span>
     <GaIconButton className="ga-taste-remove" icon={<X size={14} aria-hidden="true" />} label={t("aiProfileRemove", { name: row.name })} onClick={() => removeRating(row.id)} />
   </>;
 

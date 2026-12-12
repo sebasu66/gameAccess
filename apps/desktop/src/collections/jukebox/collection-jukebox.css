@@ -5,6 +5,8 @@
 .ga-juke { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
 /* La ventana de la imagen del juego (y de su video): deja libre la izquierda, para el dial, y una franja abajo,
    para las miniaturas. Solo ella se achica; todo lo demás se mide sobre la rocola entera. */
+/* Al abrir, las entradas esperan su turno (useJukeboxOpening): quedan quietas en su primer cuadro hasta que la página terminó de entrar. */
+.ga-juke:not([data-entered]) :is(*, *::before, *::after) { animation-play-state: paused; }
 .ga-juke { --ga-juke-left: calc(var(--ga-juke-u) * 18); --ga-juke-bottom: calc(var(--ga-juke-u) * 18); }
 .ga-juke-window { position: absolute; top: 0; right: 0; bottom: var(--ga-juke-bottom); left: var(--ga-juke-left); overflow: hidden; pointer-events: none; }
 /* Con el lápiz, el fondo se arrastra: la zona ocupa el mismo lugar que la imagen. */

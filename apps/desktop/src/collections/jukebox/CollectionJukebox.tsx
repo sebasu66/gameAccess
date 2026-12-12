@@ -24,6 +24,7 @@ import { cornerOf, dialOf, heroOf } from "./jukeboxHeroes";
 import { usePreloadBackdrops } from "./jukeboxLoad";
 import { dialOffsets, wrap } from "./jukeboxMath";
 import { useGenreFocus } from "./useGenreFocus";
+import { useJukeboxOpening } from "./useJukeboxOpening";
 import "./collection-jukebox.css";
 
 /**
@@ -82,7 +83,10 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const turn = group ? turns[group.id] ?? 0 : 0;
   const game = group?.games[wrap(turn, group.games.length)];
   // Los fondos de toda la colección, por detrás: primero los del género que se está mirando.
-  usePreloadBackdrops(useMemo(() => group ? [...group.games, ...groups.filter(item => item !== group).flatMap(item => item.games)] : [], [group, groups]));
+  // En fila (useJukeboxOpening): primero la página, después los diales, después la imagen del fondo y al final, por detrás, las demás.
+  const stage = useRef<HTMLDivElement>(null);
+  const opening = useJukeboxOpening(stage, Boolean(game));
+  usePreloadBackdrops(useMemo(() => group && opening.calm ? [...group.games, ...groups.filter(item => item !== group).flatMap(item => item.games)] : [], [group, groups, opening.calm]));
   const nameOf = (id: string) => id === OTHER ? t("colJukeOther") : genreLabel(id);
   const { focus, use, hover, leave, release } = useGenreFocus();
   const [video, setVideo] = useState<VideoOptions>(VIDEO_OPTIONS);
@@ -108,7 +112,6 @@ export default function CollectionJukebox({ collection, games }: { collection: C
     move();
   };
 
-  const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const element = stage.current;
@@ -158,8 +161,9 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const sizes = sizesOf(shownFocus, steady);
   const hub = fold === "open" || editingArt ? sizes.hub : FOLDED_HUB;
 
-  return <div ref={stage} className="ga-juke ga-full-view" data-genre={colours} data-dial-art={dial ? true : undefined} data-focus={shownFocus} data-fold={fold} data-wide={wide || undefined} data-video={playing || video.show || undefined} data-effect={effect} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} onWheel={dialWheel(fold === "open" ? sizes.genre.to : hub, spinGenres, spinGames)} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": hub } as CSSProperties}>
-    <JukeboxBackdrop game={game} pictureOf={pictureOf} editOf={item => arts[backKey(item)]} effect={effect} />
+  return <div ref={stage} className="ga-juke ga-full-view" data-genre={colours} data-dial-art={dial ? true : undefined} data-focus={shownFocus} data-fold={fold} data-wide={wide || undefined} data-video={playing || video.show || undefined} data-effect={effect} data-entered={opening.entered || undefined} data-drawn={opening.revealed || undefined} tabIndex={0} role="region" aria-label={t("colJukeLabel")} onKeyDown={keys} onWheel={dialWheel(fold === "open" ? sizes.genre.to : hub, spinGenres, spinGames)} style={{ "--ga-juke-u": `${u}px`, "--ga-juke-hub": hub } as CSSProperties}>
+    <JukeboxBackdrop game={game} pictureOf={pictureOf} editOf={item => arts[backKey(item)]} effect={effect} hold={!opening.revealed}
+      onOpened={opening.calm ? undefined : opening.backdropDone} />
     <div className="ga-juke-shade" />
     {/* El paisaje del género, en la esquina opuesta al dial: enmarca a todos sus juegos. */}
     {corner ? <div key={corner} className="ga-juke-corner" aria-hidden="true"><span><img src={corner} alt="" draggable={false} /></span></div> : null}

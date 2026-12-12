@@ -13,7 +13,7 @@ export interface GaTab { id: string; label: string; content: ReactNode;
  * time. Look and colours live in tabs.css (`.ga-tabs`); every selector gets its own muted colour.
  */
 /** `frame`: slanted selectors over one panel drawn as a blueprint (components/ga/tab-frame.css). */
-export default function GaTabs({ tabs, initial, label, frame, selectedId, onSelect }: { tabs: GaTab[]; initial?: string; label: string; frame?: boolean;
+export default function GaTabs({ tabs, initial, label, frame, animateFrame = true, selectedId, onSelect }: { tabs: GaTab[]; initial?: string; label: string; frame?: boolean; animateFrame?: boolean;
   /** Controlled use: the parent owns which tab is open (to open one from outside, like the downloads button). */ selectedId?: string; onSelect?: (id: string) => void }) {
   const base = useId();
   const open = tabs.filter(tab => !tab.locked);
@@ -37,8 +37,8 @@ export default function GaTabs({ tabs, initial, label, frame, selectedId, onSele
       {tabs.map((tab, index) => <button key={tab.id} ref={node => { buttons.current[tab.id] = node; }} type="button" role="tab"
         id={`${base}-tab-${tab.id}`} aria-controls={tab.locked ? undefined : `${base}-panel-${tab.id}`} aria-selected={!tab.locked && tab.id === current.id}
         tabIndex={tab.id === current.id ? 0 : -1} className="ga-tab" data-locked={tab.locked || undefined} data-tab-index={index % 6}
-        onClick={() => tab.locked ? openPlusScreen() : setSelected(tab.id)} onKeyDown={event => move(event, index)}>{frame ? <TabShape delay={.45 + index * .12} /> : null}{tab.label}{tab.locked ? <PlusLock reason={tab.lockReason} /> : null}</button>)}
+        onClick={() => tab.locked ? openPlusScreen() : setSelected(tab.id)} onKeyDown={event => move(event, index)}>{frame ? <TabShape animate={animateFrame} delay={.45 + index * .12} /> : null}{tab.label}{tab.locked ? <PlusLock reason={tab.lockReason} /> : null}</button>)}
     </div>
-    {frame ? <div className="ga-tabs-body">{panel}<PanelMoulding delay={.7} /></div> : panel}
+    {frame ? <div className="ga-tabs-body">{panel}<PanelMoulding animate={animateFrame} delay={.7} /></div> : panel}
   </div>;
 }

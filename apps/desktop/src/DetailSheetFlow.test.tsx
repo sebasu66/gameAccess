@@ -9,6 +9,12 @@ vi.mock("./usePluginReady", () => ({ usePluginReady: () => false }));
 vi.mock("./navigation/navigationSelection", () => ({ navigationShellEnabled: () => true }));
 vi.mock("./useSelectedGameDetails", () => ({ useSelectedGameDetails: () => ({ details: null, loading: false }) }));
 vi.mock("./motion/magnetic", () => ({ useMagneticButtons: () => {} }));
+vi.mock("./components/ga/FrameShape", () => ({
+  TabShape: () => null,
+  PanelMoulding: ({ onDrawn }: { onDrawn?: () => void }) => onDrawn
+    ? <button onClick={onDrawn}>Finish drawing</button>
+    : null,
+}));
 vi.mock("./CooptimusDetails", () => ({
   default: () => null,
   loadCooptimusDetails: async () => ({ state: "ready", online_players_max: 4 }),
@@ -40,9 +46,13 @@ it("keeps the sidebar optional, routes co-op and related games to tabs, with no 
     expect(Number(sheet.style.getPropertyValue("--ga-detail-pointer-x"))).toBeCloseTo(0.4);
     expect(Number(sheet.style.getPropertyValue("--ga-detail-pointer-y"))).toBeCloseTo(-0.3);
     expect(host.querySelector(".ga-sheet-extras")).toBeNull();
-    expect(host.querySelector("[role=tabpanel]")?.textContent).toContain("Release");
-    await act(async () => findButton(/^Detalles$|^Details$/i)!.click());
-    expect(host.querySelector("[role=tabpanel] .ga-sheet-rows")?.textContent).toContain("App ID");
+    expect(host.querySelector("[role=tabpanel] .ga-sheet-cols")).toBeTruthy();
+    expect(host.querySelector("[role=tabpanel] .ga-sheet-rows")?.textContent).toContain(String(demoCatalog[0].app_id));
+    expect(host.querySelector(".ga-sheet-lower")?.hasAttribute("data-drawing")).toBe(true);
+    expect(findButton(/^Co-Optimus$/i)).toBeUndefined();
+    await act(async () => findButton(/^Finish drawing$/)!.click());
+    expect(host.querySelector(".ga-sheet-lower")?.hasAttribute("data-drawing")).toBe(false);
+    await act(async () => findButton(/^Co-Optimus$/i)!.click());
     expect(host.querySelector("[role=tabpanel]")?.textContent).toContain("4 jugadores");
     await act(async () => findButton(/Relacionados|Related games/i)!.click());
     await act(async () => host.querySelector<HTMLButtonElement>(".ga-sheet-tabs .ga-ai-pick")!.click());
