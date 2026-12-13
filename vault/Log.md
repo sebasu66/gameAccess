@@ -1127,3 +1127,4 @@ elease` cuando la copia de la raíz tiene la etiqueta. Probado: la app abre. Pen
 - Ajuste final `f1413f5`: con afinidad disponible, la ficha angosta mantiene el radar cerca de las pestañas aunque Descripción sea larga. En la demo de ELDEN RING a 1024 × 576, el panel de lectura bajó de 1982 a 334 px y se comprobó el desplazamiento interno. Aparecieron juntos Detalles, Requisitos mínimos y Requisitos recomendados. Control CSS aprobado.
 
 2026-12-13 Codex · Radar circular compartido, seis SVG, nube y cuatro fuentes. MCP agrega genre_groups. Vista local del componente con datos de ejemplo, controles CSS/i18n y 24 pruebas correctas. La instalación conectada sigue en la versión anterior.
+Commit 450e426. Compilación final correcta en el checkout compartido.
