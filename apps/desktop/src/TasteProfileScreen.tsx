@@ -1,3 +1,6 @@
+import TasteAffinity from "./TasteAffinity";
+import { AXES, playerRadar, affinityOf } from "./tasteRadar";
+import { mostPlayed } from "./steamPlaytime";
 import { ago } from "./relativeTime";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ThumbsDown, ThumbsUp, X } from "lucide-react";
@@ -119,6 +122,10 @@ export default function TasteProfileScreen() {
   const update = (patch: Partial<AiProfile>) => setProfile({ ...profile, ...patch });
   const save = () => { saveAiProfile(profile); setSaved(profile); };
   const rows = useRatedGames();
+  const [source, setSource] = useState(-1);
+  const [selected, select] = useState<Row | null>(null);
+  const radar = playerRadar();
+  const names = loadTasteNames();
   const art = featureArt("perfil-gustos");
 
   const item = (row: Row) => <>
@@ -143,7 +150,10 @@ export default function TasteProfileScreen() {
     const shown = games.slice(0, AROUND);
     return <div className="ga-taste-around" data-side={liked ? "liked" : "disliked"}>
       <ul aria-label={t(liked ? "aiProfileLiked" : "aiProfileDisliked")}>
-        {shown.map((row, index) => <li key={row.id} style={arc(index, shown.length)}>{item(row)}</li>)}
+        {shown.map((row, index) => <li key={row.id} style={arc(index, shown.length)}>
+          <button type="button" className="ga-cloud-cover" title={row.name} onClick={() => row.game && affinityOf(row.game) ? select(row) : setAll(value)}>
+            {row.game?.capsule_image || row.game?.header_image ? <img src={row.game.capsule_image || row.game.header_image || ""} alt={row.name}/> : row.name}
+          </button></li>)}
       </ul>
       {games.length > shown.length ? <GaButton className="ga-taste-more" onClick={() => setAll(value)}>{t("tasteMore", { n: games.length - shown.length })}</GaButton> : null}
     </div>;
@@ -166,13 +176,13 @@ export default function TasteProfileScreen() {
   }, [taste]);
   const context = useMemo(() => describeForAi(tasteSignals(readRatings(), undefined, undefined, undefined, saved)), [saved, rows]);
   // What was really started from Game Access: how many times and when last (the hours are not measured).
-  const played = useMemo(() => scan.games.filter(game => (game.plays ?? 0) > 0).sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0)).slice(0, 5), [scan.games]);
-  const owned = scan.games.filter(game => game.installed).length;
+  const played = useMemo(() => scan.games.filter(game => (game.plays ?? 0) > 0).sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0)), [scan.games]);
+  const owned = scan.games.length;
   const mostPlays = Math.max(1, ...played.map(game => game.plays ?? 0));
   return <div className="ga-taste">
     <header className="ga-taste-head">
       <div className="ga-taste-head-text">
-        <h1 className="ga-taste-page-title">{t("tasteTitle")}</h1>
+        <h1 className="ga-taste-page-title">{art && <img className="ga-profile-avatar" src={art} alt="" />} {t("tasteTitle")}</h1>
       </div>
       <p className="ga-taste-lead">{t("tasteLead")}</p>
       <dl className="ga-taste-vitals">
@@ -180,8 +190,54 @@ export default function TasteProfileScreen() {
         <div><dt>{t("tasteInLibrary")}</dt><dd>{owned}</dd></div>
       </dl>
     </header>
-    <div className="ga-taste-body">
-      <div className="ga-taste-col">
+    <div className="ga-stack">
+        <div className="ga-taste-ringrow"><div className="ga-taste-ringgrid">
+          {around(1)}
+          <figure className="ga-taste-center">
+            <TasteAffinity />
+            <figcaption className="ga-taste-caption"><span data-side="liked"><ThumbsUp aria-hidden="true" />{liked}</span><span data-side="disliked"><ThumbsDown aria-hidden="true" />{disliked}</span></figcaption>
+          </figure>
+          {around(-1)}
+        </div></div>
+      <p className="ga-hint">{t("tasteBalance")}</p>
+      <div className="ga-actions ga-profile-legend">{AXES.map((axis,i) => <span key={axis.id}>
+        <img src={"/ga/generos/group-" + axis.id + ".svg"} alt="" /> {t(axis.label)} · {radar.known[i] ? Math.round(radar.userValues[i]*100)+"%" : t("tasteNoData")}
+      </span>)}</div>
+      <h2 className="ga-heading">{t("tasteHelpTitle")}</h2>
+      <div className="ga-actions ga-profile-tabs">{([ "tasteMarked", "tasteInLibrary", "tasteHistory", "tasteWords" ] as const).map((key,i) =>
+        <GaButton key={key} aria-expanded={source === i} onClick={() => setSource(source === i ? -1 : i)}>{t(key)} {source === i ? "⌃" : "⌄"}</GaButton>)}</div>
+      {source === 0 && <div className="ga-taste-fields">{([1,-1] as const).map(side => <div key={side}>
+        <h3 className="ga-heading">{t(side === 1 ? "tasteLikes" : "tasteDislikes")}</h3>
+        <ul className="ga-taste-all">{rows.filter(row => row.rating === side).map(row => <li key={row.id}>{item(row)}</li>)}</ul>
+      </div>)}</div>}
+      {source === 1 && <ul>{scan.games.map((g,i) => <li key={i}>{g.name} · {t(g.installed ? "tasteInstalled" : "tasteMissing")}</li>)}</ul>}
+      {source === 2 && <div className="ga-taste-fields">
+        <Section no="05" title={t("tasteActivity")}>
+          <p className="ga-hint">{t("tasteActivityNote")}</p>
+          {played.length ? <ul className="ga-taste-played">
+            {played.map(game => <li key={game.folder || game.name} style={{ "--ga-taste-bar": ((game.plays ?? 0) / mostPlays).toFixed(3) } as CSSProperties}>
+              <span>{game.name}</span><i aria-hidden="true" /><b>{t("tastePlays", { n: game.plays ?? 0 })}</b><small>{ago(game.last_played, locale) ?? ""}</small>
+            </li>)}
+          </ul> : <p className="ga-hint">{t("tasteActivityEmpty")}</p>}
+        </Section>
+        <Section no="" title="Steam"><ul>{mostPlayed(Infinity).map(g => <li key={g.app_id}>{names[g.app_id] || scan.games.find(row => row.app_id === g.app_id)?.name || g.app_id} · {g.hours} h</li>)}</ul></Section>
+      </div>}
+      {source === 3 && <>
+        <div className="ga-taste-fields">
+          {words(1)}
+          {words(-1)}
+        </div>
+        <div className="ga-taste-save">
+          <GaButton variant="primary" onClick={save} disabled={!dirty}>{t("tasteSave")}</GaButton>
+          <span className="ga-hint" role="status">{dirty ? t("tasteUnsaved") : t("tasteSaved")}</span>
+        </div>
+      </>}
+        <details className="ga-disclosure ga-taste-context">
+          <summary>{t("tasteContext")}</summary>
+          <p className="ga-hint">{t("tasteContextNote")}</p>
+          <pre className="ga-taste-context-text">{context || t("tasteContextEmpty")}</pre>
+        </details>
+      <details className="ga-disclosure"><summary>{t("tasteTraits")}</summary>
         <Section no="01" title={t("tasteHelpTitle")}>
           <p className="ga-hint">{t("tasteHow")}</p>
           <ol className="ga-taste-steps">
@@ -195,42 +251,10 @@ export default function TasteProfileScreen() {
           {traits.length ? <ul className="ga-taste-traits">{traits.map(trait => <li key={trait.key} data-side={trait.weight > 0 ? "liked" : "disliked"} title={trait.kinds.map(kind => t(KIND_LABEL[kind as keyof typeof KIND_LABEL])).join(" · ")}>{trait.label}<small>{trait.kinds.map(kind => t(KIND_LABEL[kind as keyof typeof KIND_LABEL])).join(" · ")}</small></li>)}</ul> : <p className="ga-hint">{t("tasteTraitsEmpty")}</p>}
         </Section>
         <Section no="03" title={t("tasteGenresLiked")} side="liked"><Bars bars={genres.liked} top={genres.top} empty={t("tasteNoData")} /></Section>
-      </div>
-      <div className="ga-taste-file">
-        <div className="ga-taste-ringrow"><div className="ga-taste-ringgrid">
-          {around(1)}
-          <figure className="ga-taste-center">
-            {art ? <img className="ga-taste-art" src={art} alt="" draggable={false} /> : null}
-            <figcaption className="ga-taste-caption"><span data-side="liked"><ThumbsUp aria-hidden="true" />{liked}</span><span data-side="disliked"><ThumbsDown aria-hidden="true" />{disliked}</span></figcaption>
-          </figure>
-          {around(-1)}
-        </div></div>
-        <div className="ga-taste-fields">
-          {words(1)}
-          {words(-1)}
-        </div>
-        <div className="ga-taste-save">
-          <GaButton variant="primary" onClick={save} disabled={!dirty}>{t("tasteSave")}</GaButton>
-          <span className="ga-hint" role="status">{dirty ? t("tasteUnsaved") : t("tasteSaved")}</span>
-        </div>
-        <details className="ga-disclosure ga-taste-context">
-          <summary>{t("tasteContext")}</summary>
-          <p className="ga-hint">{t("tasteContextNote")}</p>
-          <pre className="ga-taste-context-text">{context || t("tasteContextEmpty")}</pre>
-        </details>
-      </div>
-      <div className="ga-taste-col">
         <Section no="04" title={t("tasteGenresAvoided")} side="disliked"><Bars bars={genres.avoided} top={genres.top} empty={t("tasteNoData")} /></Section>
-        <Section no="05" title={t("tasteActivity")}>
-          <p className="ga-hint">{t("tasteActivityNote")}</p>
-          {played.length ? <ul className="ga-taste-played">
-            {played.map(game => <li key={game.folder || game.name} style={{ "--ga-taste-bar": ((game.plays ?? 0) / mostPlays).toFixed(3) } as CSSProperties}>
-              <span>{game.name}</span><i aria-hidden="true" /><b>{t("tastePlays", { n: game.plays ?? 0 })}</b><small>{ago(game.last_played, locale) ?? ""}</small>
-            </li>)}
-          </ul> : <p className="ga-hint">{t("tasteActivityEmpty")}</p>}
-        </Section>
-      </div>
+      </details>
     </div>
+    {selected?.game && <GaArticle title={selected.name} onClose={() => select(null)}><div className="ga-profile-preview"><TasteAffinity game={selected.game}/></div></GaArticle>}
     {all ? <GaArticle title={t(all === 1 ? "tasteLikes" : "tasteDislikes")} onClose={() => setAll(null)}>
       <ul className="ga-taste-all">{rows.filter(row => row.rating === all).map(row => <li key={row.id}>{item(row)}</li>)}</ul>
     </GaArticle> : null}
