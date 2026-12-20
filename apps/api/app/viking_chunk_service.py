@@ -6,6 +6,7 @@ two on disk at a time), is hashed on the way in, and is deleted as soon as ViKiN
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import logging
@@ -455,11 +456,11 @@ async def _transfer(
 async def _import_remote(
     engine: Engine, job_id: str, pending: list[PlannedPiece], importer: RemoteImporter,
     name_for: Callable[[PlannedPiece], str], folder: str = "", imports: int | None = None,
-    note: Callable[..., None] | None = None,
+    note: Callable[..., None] | None = None, shared: asyncio.Semaphore | None = None,
 ) -> None:
     """Have ViKiNG import up to `imports` files at once; each one is ready for players as soon as ViKiNG has it."""
     workers = max(1, imports if imports is not None else int(os.getenv("GAMEACCESS_CHUNK_IMPORTS") or IMPORTS_IN_PARALLEL))
-    slots = asyncio.Semaphore(workers)
+    slots = shared if shared is not None else asyncio.Semaphore(workers)  # shared: one limit for every job
     total, finished, every = len(pending), 0, max(1, len(pending) // 10)
     loop = asyncio.get_running_loop()
 
@@ -498,6 +499,7 @@ async def run_chunk_job(
     prepare: Callable[[], Awaitable[tuple[PieceSource, list[dict[str, Any]]]]],
     sink: PieceSink, work_dir: Path, installation_id: str = "", skip: Iterable[int] = (),
     importer: Callable[[PieceSource], RemoteImporter] | None = None, maps: MapStore | None = None,
+    import_slots: asyncio.Semaphore | None = None,
 ) -> None:
     """Prepare the source, plan the pieces and move every missing one to ViKiNG.
 
@@ -545,7 +547,7 @@ async def run_chunk_job(
         if remote is not None:
             _torbox_sources[job_id] = source  # players start from TorBox while ViKiNG imports
             try:
-                await _import_remote(engine, job_id, pending, remote, name_for, folder, note=note)
+                await _import_remote(engine, job_id, pending, remote, name_for, folder, note=note, shared=import_slots)
             finally:
                 _torbox_sources.pop(job_id, None)
         else:
@@ -666,6 +668,7 @@ class VikingFileSink:
 
 _running: dict[str, asyncio.Task] = {}
 _slots: asyncio.Semaphore | None = None
+_import_slots: asyncio.Semaphore | None = None
 
 
 def default_work_dir() -> Path:
@@ -681,11 +684,19 @@ def start_job(
     fingerprint: str, installation_id: str, provider: TorBoxVikingProvider | None = None, work_dir: Path | None = None,
     skip: Iterable[int] = (),
 ) -> asyncio.Task:
-    """Run the job in the background. Only a few jobs move data at once; the rest wait as "preparing"."""
-    global _slots
+    """Run the job in the background.
+
+    Relay mode: the bytes go through this server, so only a few jobs run at once and the rest wait as "preparing".
+    Remote mode: ViKiNG does the copying, so no job waits for another one to finish (players start from TorBox
+    at once); only the number of files ViKiNG imports at the same time is limited, across all jobs."""
+    global _slots, _import_slots
     if _slots is None:
         _slots = asyncio.Semaphore(max(1, int(os.getenv("GAMEACCESS_CHUNK_MAX_JOBS", "2"))))
-    slots = _slots
+    mode = (os.getenv("GAMEACCESS_CHUNK_MODE") or DEFAULT_MODE).strip().lower()
+    if _import_slots is None:
+        _import_slots = asyncio.Semaphore(max(1, int(os.getenv("GAMEACCESS_CHUNK_IMPORTS") or IMPORTS_IN_PARALLEL)))
+    slots = contextlib.nullcontext() if mode == "remote" else _slots
+    import_slots = _import_slots
 
     async def runner() -> None:
         async with slots:
@@ -713,11 +724,10 @@ def start_job(
                     )
                     return TorboxRangeSource(worker, api_client, item, files), files
 
-                mode = (os.getenv("GAMEACCESS_CHUNK_MODE") or DEFAULT_MODE).strip().lower()
                 importer = (lambda source: VikingRemoteImport(worker, source)) if mode == "remote" else None
                 await run_chunk_job(engine, job_id, prepare=prepare, sink=VikingFileSink(worker), work_dir=work_dir or default_work_dir(),
                                     installation_id=installation_id, skip=skip, importer=importer,
-                                    maps=VikingMapStore(worker))
+                                    maps=VikingMapStore(worker), import_slots=import_slots)
 
     task = asyncio.create_task(runner())
     _running[job_id] = task
