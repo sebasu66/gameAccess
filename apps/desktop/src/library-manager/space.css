@@ -30,6 +30,11 @@
 .lm-space-grid .lm-name { font: var(--ga-space-name-font); }
 /* El tamaño: el número a un lado y las celdas al otro. Sin ancho para las dos cosas, quedan el número solo. */
 .lm-space-size { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
+.lm-space-size-pair { display: inline-flex; align-items: baseline; gap: var(--ga-space-1); white-space: nowrap; }
+.lm-space-size-pair > :is(.lm-frozen-size, .lm-unfrozen-size) { display: inline-block; font: inherit; line-height: 1.2; }
+.lm-space-size-pair > .lm-frozen-size svg { margin-inline-end: 4px; vertical-align: middle; }
+.lm-space-size-pair > .lm-unfrozen-size { position: relative; color: #e6ba78; opacity: 1; text-decoration: none; }
+.lm-space-size-pair .lm-space-size-strike { position: absolute; inset: 0; width: 100%; height: 100%; display: block; stroke: #f0c889; stroke-width: 1.25px; pointer-events: none; }
 .lm-space-size > .ga-meter { display: none; }
 @container (min-width: 880px) { .lm-space-size > .ga-meter { display: inline-flex; } .lm-space-size { min-width: var(--ga-space-size-w); } }
 /* Compressing a game: one button at the end of the row, with its word (Seba, 2026-11-28: the icon alone did not

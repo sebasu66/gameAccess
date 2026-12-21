@@ -11,7 +11,7 @@
 
 .lm-rack { position: relative; display: grid; gap: var(--ga-rack-gap); align-content: start; min-width: 0; }
 /* With empty bays at the foot, the rack fades out downwards instead of ending in a cut. */
-.lm-rack:has(.is-ghost) { mask-image: linear-gradient(to bottom, black calc(100% - var(--ga-rack-fade)), transparent); }
+.lm-bay.is-ghost:last-of-type { mask-image: linear-gradient(to bottom, black, transparent); }
 
 /* One bay: the piece, with nothing on top of it, so they stack into one rack. */
 .lm-bay { position: relative; min-width: 0; container: lm-bay / size; aspect-ratio: var(--ga-rack-aspect);
