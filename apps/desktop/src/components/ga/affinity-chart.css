@@ -18,3 +18,14 @@ svg.radar { display: block; width: calc(100% * var(--ga-affinity-scale)); height
 .head { display: flex; gap: var(--ga-affinity-gap); align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; min-height: var(--ga-affinity-head-h); padding-inline: var(--ga-affinity-pad); background: var(--ga-affinity-head-bg); border-block-end: var(--ga-sheet-line-w) solid var(--ga-affinity-edge); }
 .title { min-width: 0; overflow-wrap: anywhere; font: var(--ga-frame-tab-font); font-size: min(var(--ga-affinity-title-size), var(--ga-affinity-head-h) * .34); letter-spacing: var(--ga-frame-tab-track); font-synthesis: style; text-transform: uppercase; color: var(--ga-sheet-ink); }
 .fit { flex: none; color: var(--ga-affinity-game); font: var(--ga-sheet-genre-font); font-size: min(var(--ga-affinity-score-size), var(--ga-affinity-head-h) * .62); line-height: 1; text-shadow: var(--ga-detail-wide-text-shadow); }
+
+.ring.neutral { stroke: var(--ga-affinity-game); stroke-dasharray: 3 3; }
+.ring.rim { stroke-dasharray: 1 4; stroke-width: 3; }
+.user, .vertex { fill: var(--ga-radar-profile); stroke: var(--ga-radar-profile); }
+.user { fill-opacity: .46; stroke-width: 2; }
+.game { fill-opacity: .22; stroke: var(--ga-affinity-game); stroke-width: 2; }
+:host(.ga-profile-chart) { background: transparent; border: none; }
+:host(.ga-profile-chart) .head { display: none; }
+:host(.ga-profile-chart) .group { grid-template-rows: minmax(0,1fr); }
+
+.ring,.spoke { stroke: var(--ga-radar-grid); }

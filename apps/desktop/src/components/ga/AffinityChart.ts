@@ -15,7 +15,7 @@ import { adoptStyles, ElementBase } from "./shadowStyles";
  */
 export interface AffinityAxis { id: string; label: string; art?: string; svg?: string }
 
-const ICON = 41, GAP = 32, SIZE = 288, CENTER = SIZE / 2;
+const ICON = 30, GAP = 23, SIZE = 288, CENTER = SIZE / 2;
 const esc = (text: string) => text.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] as string);
 
 export class GaAffinityChart extends ElementBase {
@@ -50,33 +50,39 @@ export class GaAffinityChart extends ElementBase {
 
   private render() {
     const { heading, label, percent, axes, game, user } = this.state, root = this.shadowRoot;
-    if (!root || !this.isConnected || !axes.length || game.length !== axes.length || user.length !== axes.length) return;
+    if (!root || !this.isConnected || !axes.length || (game.length !== 0 && game.length !== axes.length) || user.length !== axes.length) return;
     this.setAttribute("role", "img");
     this.setAttribute("aria-label", label);
     const key = JSON.stringify(this.state);
     if (key === this.drawn) return;
     const first = !this.drawn;
     this.drawn = key;
-    const iconAt = CENTER - ICON / 2 - 1, radius = iconAt - GAP;
-    const rings = [.34, .67, 1].map(level => `<polygon class="ring" points="${this.shape(axes.map(() => level), radius)}"/>`).join("");
+    const iconAt = CENTER - ICON / 2 - 8, radius = iconAt - GAP;
+    const rings = [.25, .5, .75, 1].map(level =>
+      '<circle class="ring ' + (level === .5 ? 'neutral' : '') + '" cx="144" cy="144" r="' + radius * level + '"/>'
+    ).join("");
+    const nodes = user.map((value,index) => {
+      const [x,y] = this.point(index,value,radius);
+      return '<circle class="vertex" cx="' + x + '" cy="' + y + '" r="3"/>';
+    }).join("");
     const spokes = axes.map((_, index) => { const [x, y] = this.point(index, 1, radius); return `<line class="spoke" x1="${CENTER}" y1="${CENTER}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join("");
     const icons = axes.map((axis, index) => {
       const [x, y] = this.point(index, 1, iconAt), at = `x="${(x - ICON / 2).toFixed(1)}" y="${(y - ICON / 2).toFixed(1)}" width="${ICON}" height="${ICON}"`;
       const body = axis.art ? `<image href="${esc(axis.art)}" ${at}/>` : (axis.svg ?? "").replace(/\swidth="[^"]*"\sheight="[^"]*"/, ` ${at}`);
-      return `<g class="icon" data-name="${esc(axis.label)}">${body}</g>`;
+      return `<g class="icon" data-name="${esc(axis.label)}"><title>${esc(axis.label)}</title>${body}</g>`;
     }).join("");
     const fit = Math.round(percent);
     const head = `<div class="head"><span class="title">${esc(heading)}</span>${percent >= 0 ? `<b class="fit">${fit}%</b>` : ""}</div>`;
     root.innerHTML = `<div class="group">${head}`
-      + `<svg class="radar" viewBox="0 0 ${SIZE} ${SIZE}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true"><defs><clipPath id="taste"><polygon class="user" points="${this.shape(user, radius)}"/></clipPath></defs>${rings}${spokes}`
-      + `<polygon class="user" points="${this.shape(user, radius)}"/><polygon class="game" points="${this.shape(game, radius)}"/><polygon class="match" clip-path="url(#taste)" points="${this.shape(game, radius)}"/>${icons}</svg></div>`;
+      + `<svg class="radar" viewBox="0 0 ${SIZE} ${SIZE}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true"><circle class="ring rim" cx="144" cy="144" r="141"/>${rings}${spokes}`
+      + `<polygon class="user" points="${this.shape(user, radius)}"/>` + (game.length ? `<polygon class="game" points="${this.shape(game, radius)}"/>` : "") + `${nodes}${icons}</svg></div>`;
     // Over a genre's icon, the title says its name.
     const line = root.querySelector(".title");
     if (line) root.querySelectorAll<SVGGElement>(".icon").forEach(icon => {
       icon.addEventListener("pointerenter", () => { line.textContent = icon.dataset.name ?? ""; });
       icon.addEventListener("pointerleave", () => { line.textContent = heading; });
     });
-    if (first && motionOk()) gsap.from([...root.querySelectorAll(".game, .user, .match")], { scale: 0, svgOrigin: `${CENTER} ${CENTER}`, duration: .9, ease: "back.out(1.4)", delay: .5 });
+    if (first && motionOk()) gsap.from([...root.querySelectorAll(".game, .user, .match")], { opacity: .55, svgOrigin: `${CENTER} ${CENTER}`, duration: .9, ease: "back.out(1.4)", delay: .5 });
   }
 }
 

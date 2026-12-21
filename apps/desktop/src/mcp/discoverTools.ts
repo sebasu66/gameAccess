@@ -1,3 +1,4 @@
+import { AXES, playerRadar } from "../tasteRadar";
 /**
  * Discover: the catalog and the player's taste, for "suggest me new games" and "something co-op like X". The search
  * builds its query exactly as the catalog screen does (catalogParamsFromFilters) and the parental policy applies to it
@@ -320,7 +321,9 @@ export const discoverTools: McpTool[] = [
       const played = libraryScanState().games.filter(game => game.installed && (game.plays ?? 0) > 0)
         .sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0)).slice(0, 15)
         .map(game => ({ app_id: game.app_id, name: game.name, plays: game.plays ?? 0, last_played: game.last_played ?? null }));
+      const radar = playerRadar();
       return {
+        genre_groups: AXES.map((axis, i) => ({ id: axis.id, genres: axis.genres, affinity: radar.known[i] ? radar.userValues[i] : null, neutral: 0.5 })),
         profile: describeProfile(loadAiProfile()),
         liked_games: rated(1),
         disliked_games: rated(-1),

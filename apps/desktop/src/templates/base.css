@@ -441,3 +441,5 @@
   --ga-race-info-top: calc(var(--ga-race-h) * .09); --ga-race-logo-indent: calc(var(--ga-race-h) * .12);
   --ga-race-text-indent: calc(var(--ga-race-h) * .06); --ga-race-logo-h: calc(var(--ga-race-h) * .3);
 }
+
+:root { --ga-profile-size: clamp(320px, 52vh, 680px); --ga-cloud-cap: 231px; }

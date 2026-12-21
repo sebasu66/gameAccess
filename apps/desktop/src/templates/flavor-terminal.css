@@ -1095,3 +1095,10 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-juke .ga-juke-art-button.ga-cube:hover, .ga-juke .ga-juke-art-button.ga-cube:focus-visible, .ga-juke .ga-juke-art-button.ga-cube[aria-pressed="true"] { opacity: 1; }
 .ga-juke-art-drag { border: 2px dashed var(--ga-juke-ink); border-radius: 0 100% 0 0; }
 .ga-juke-note { font-size: 13px; text-shadow: 0 0 6px #000; }
+
+.ga-taste-ringgrid { background: linear-gradient(90deg, color-mix(in srgb, var(--ga-taste-liked) 32%, transparent), transparent 50%, color-mix(in srgb, var(--ga-taste-disliked) 32%, transparent)); }
+.ga-taste .ga-taste-around li { background: transparent; border: none; }
+.ga-cloud-cover { background: var(--ga-sheet-panel-bg); color: var(--ga-sheet-ink); border: var(--ga-taste-line-w) solid var(--ga-taste-side); box-shadow: 0 0 var(--ga-space-2) color-mix(in srgb,var(--ga-taste-side) 38%, transparent); }
+.ga-taste-around li::before { background: var(--ga-taste-side); }
+
+:root { --ga-radar-profile: #ffad47; --ga-radar-grid: #856140; }

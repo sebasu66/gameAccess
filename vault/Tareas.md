@@ -407,3 +407,6 @@ Más adelante (no ahora): plantillas propias por colección en Librería › Jug
 - [x] **Caché de la sesión:** conservar carátulas vistas en Grilla y Mazos, arte propio, fondos cargados de Rocola, imágenes precargadas de interfaz y sonidos de navegación.
 - [ ] **Imágenes y animaciones:** medir descargas, decodificación y memoria en la app instalada al navegar con una biblioteca real. Ver [[Inventario visual 2026-12-12]].
 - [ ] **Sincronización y diagnóstico:** verificar interrupciones, cambios rápidos y casos restantes en la app instalada. Las trazas de la ficha y de la Rocola ya registran el final efectivo de sus animaciones de entrada.
+
+- [x] Integrar radar por seis familias con iconos en perfil, ficha y player_taste (dev).
+- [ ] Validar pantalla completa y MCP en el escritorio actualizado.
