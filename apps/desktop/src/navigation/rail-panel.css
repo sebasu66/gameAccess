@@ -1,0 +1,26 @@
+/* La segunda columna de la barra (RailPanel.tsx): las subsecciones de una categoría como miniaturas. Tercer nivel de
+   estilo: solo distribución; el fondo es el mismo de la barra. */
+.ga-rail-panel {
+  position: absolute; top: var(--ga-rail-bleed); bottom: 0; left: calc(100% + var(--ga-rail-air));
+  width: var(--ga-rail-panel-w); max-width: calc(100vw - var(--ga-nav-content-left) - var(--ga-space-4));
+  box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ga-space-3); padding: var(--ga-space-3);
+  background: var(--ga-rail-bg); border: var(--ga-nav-line-w) solid var(--ga-rail-line);
+  border-radius: var(--ga-rail-radius); box-shadow: var(--ga-rail-shadow);
+}
+.ga-rail-panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-3); }
+.ga-rail-panel-head > .ga-heading { margin: 0; }
+.ga-rail-panel-body { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--ga-space-3); }
+.ga-rail-panel-body > * { flex: none; }
+.ga-rail-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ga-space-2); }
+/* Keep the preview and text fixed while the highlighted clip plays. */
+.ga-rail-card { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--ga-space-3); row-gap: var(--ga-space-1); width: 100%; padding: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.ga-rail-card:disabled { cursor: default; opacity: .45; }
+.ga-rail-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ga-space-1); }
+.ga-rail-text > .ga-hint { font-size: .875em; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: var(--ga-rail-hint-lines); -webkit-box-orient: vertical; overflow: hidden; }
+.ga-rail-preview { order: -1; flex: none; display: grid; place-items: center; width: min(calc(var(--ga-rail-thumb-w) + 20px), 46%); aspect-ratio: 16 / 9; overflow: hidden; box-sizing: border-box; border: var(--ga-nav-line-w) solid var(--ga-rail-line); border-radius: 2px; transition: border-color var(--ga-nav-hover-time); }
+.ga-rail-card:is(:hover, :focus-visible, [aria-current="page"]):not(:disabled) > .ga-rail-preview { border-color: var(--ga-mode-acc); }
+.ga-rail-preview > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ga-rail-preview > svg { width: 30%; height: 50%; }
+/* Abierta, la columna pasa por encima del contenido y los globos con el nombre sobran. */
+.ga-rail[data-panel] { z-index: calc(var(--ga-edit-layer) + 1); }
+.ga-rail[data-panel] .ga-rail-tip { display: none; }

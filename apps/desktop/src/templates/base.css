@@ -316,6 +316,8 @@
   /* La barra de navegación (NavRail): dos anchos, uno por estado. El resto son las medidas de sus filas. */
   /* El ancho abierto lo mide la barra misma, por el nombre más largo (NavRail.tsx); esto es el piso y el techo. */
   /* Medidas fijas, las del diseño original (Seba, 2026-11-26): nada de fracciones ni de clamp, los números que son. */
+  --ga-rail-panel-w: clamp(300px, 41.65vh, 392px);
+  --ga-rail-thumb-w: 104px; --ga-rail-hint-lines: 2; --ga-rail-grow-time: .24s;
   --ga-rail-w: 132px; --ga-rail-w-max: 300px; --ga-rail-narrow-w: 56px;
   /* Lo que separa a Jugar de la tecla de abajo. */
   --ga-rail-apart: 16px;
