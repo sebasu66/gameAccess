@@ -1411,3 +1411,4 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-slides-genre[data-genre="point_and_click"] { --ga-juke-accent: #f2937a; --ga-juke-deep: #170b07; }
 .ga-slides-genre[data-genre="music"] { --ga-juke-accent: #c45cff; --ga-juke-deep: #12051b; }
 .ga-slides-genre[data-genre="mystery"] { --ga-juke-accent: #7183d6; --ga-juke-deep: #070a1a; }
+:root { --ga-radar-disc: #19171b; }

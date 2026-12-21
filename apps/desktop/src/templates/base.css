@@ -477,3 +477,5 @@
 }
 
 :root { --ga-profile-size: clamp(320px, 52vh, 680px); --ga-cloud-cap: 231px; }
+
+:root { --ga-radar-type: 8px; }
