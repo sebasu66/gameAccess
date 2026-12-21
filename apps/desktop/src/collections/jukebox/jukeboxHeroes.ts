@@ -3,14 +3,15 @@ const files = import.meta.glob<string>("../../assets/rocola/personaje-*.webp", {
 /** El personaje sin fondo de un género, si tiene uno: va sobre un fondo animado (JukeboxAmbience). */
 export const heroOf = (art: string): string | undefined => files[`../../assets/rocola/personaje-${art}.webp`];
 
-const dials = import.meta.glob<string>("../../assets/rocola/dial-*/*.webp", { eager: true, query: "?url", import: "default" });
+const dials = import.meta.glob<string>("../../assets/rocola/dial/*.webp", { eager: true, query: "?url", import: "default" });
 
 /**
- * El dial ilustrado de un género, con su título dibujado: hay uno por idioma (`assets/rocola/dial-es`, `dial-en`…),
- * con el id del género por nombre. La imagen llena un cuadrado y el círculo de la esquina la recorta. Un género o un
- * idioma sin imagen usa su personaje y el nombre que escribe la aplicación.
+ * El dial ilustrado de un género, SIN texto (`assets/rocola/dial`, con el id del género por nombre): el título lo
+ * escribe la aplicación encima, en el idioma del jugador. La imagen llena un cuadrado y el círculo de la esquina la
+ * recorta. Un género sin imagen usa su personaje.
  */
-export const dialOf = (genre: string, locale: string): string | undefined => dials[`../../assets/rocola/dial-${locale}/${genre}.webp`];
+const localizedDials = import.meta.glob<string>("../../assets/rocola/dial-*/*.webp", { eager: true, query: "?url", import: "default" });
+export const dialOf = (genre: string, locale?: string): string | undefined => (locale ? localizedDials[`../../assets/rocola/dial-${locale}/${genre}.webp`] : undefined) ?? dials[`../../assets/rocola/dial/${genre}.webp`];
 
 const corners = import.meta.glob<string>("../../assets/rocola/esquina/*.webp", { eager: true, query: "?url", import: "default" });
 

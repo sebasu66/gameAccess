@@ -11,6 +11,34 @@
   /* Las barras diagonales de una colección (collections/collection-race.css): el escenario oscuro y los tonos. */
   --ga-race-stage: #08080b; --ga-race-hot: #ff9a1f; --ga-race-signal: #d5231f; --ga-race-ink: #f4f4f2;
   --ga-race-floor: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--ga-race-hot) 22%, transparent), transparent 70%);
+  /* La presentación de slides (components/ga/slide-deck.css), con el aspecto de la presentación de gameaccess.site:
+     el panel de vidrio oscuro de esquinas cortadas, la letra Outfit fina y espaciada, el naranja de la línea chica, los
+     botones casi transparentes; y la captura desenfocada que extiende su color, el piso que la refleja. */
+  --ga-slides-stage: #060709; --ga-slides-ink: #f7f7f5; --ga-slides-body-ink: #f1f3f4; --ga-slides-muted: #b9c0c6; --ga-slides-accent: #ff8230; --ga-slides-family: var(--ga-scene-text-family);
+  --ga-slides-good: var(--ga-taste-liked); --ga-slides-bad: var(--ga-taste-disliked);
+  --ga-slides-wash-filter: blur(56px) saturate(1.4) brightness(.4);
+  --ga-slides-veil-start: linear-gradient(90deg, color-mix(in srgb, var(--ga-slides-stage) 60%, transparent) 0, transparent 40%);
+  --ga-slides-veil-end: linear-gradient(270deg, color-mix(in srgb, var(--ga-slides-stage) 60%, transparent) 0, transparent 40%);
+  --ga-slides-reflect: linear-gradient(transparent 62%, #00000080);
+  --ga-slides-floor: linear-gradient(transparent, color-mix(in srgb, var(--ga-slides-stage) 55%, transparent) 60%, var(--ga-slides-stage));
+  /* La pared, oscura, con la misma grilla dorada de las páginas; el piso, oscuro y pulido, con apenas las juntas de las baldosas. */
+  --ga-slides-floor-lines: linear-gradient(90deg, color-mix(in srgb, var(--ga-plus-gold-line) 40%, transparent) 0 1px, transparent 1px), linear-gradient(0deg, color-mix(in srgb, var(--ga-plus-gold-line) 40%, transparent) 0 1px, transparent 1px);
+  --ga-slides-wall-lines: linear-gradient(90deg, var(--ga-plus-gold-line) 0 1px, transparent 1px), linear-gradient(0deg, var(--ga-plus-gold-line) 0 1px, transparent 1px);
+  --ga-slides-horizon: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ga-slides-accent) 75%, transparent) 50%, transparent);
+  --ga-slides-shot-frame: 0 0 0 1px #ffffff1f, 0 30px 80px #000000b3;
+  --ga-slides-card-bg: linear-gradient(135deg, #ffffff1f, #ffffff08 55%, #ffffff10), #0c1014a6; --ga-slides-card-edge: #ffffff12; --ga-slides-card-blur: blur(26px) saturate(1.5);
+  --ga-slides-edge-light: linear-gradient(135deg, #eef2f6 0%, #eef2f6aa 10%, transparent 34%);
+  --ga-slides-cut: 16px; --ga-slides-card-cut: polygon(var(--ga-slides-cut) 0, calc(100% - var(--ga-slides-cut)) 0, 100% var(--ga-slides-cut), 100% calc(100% - var(--ga-slides-cut)), calc(100% - var(--ga-slides-cut)) 100%, var(--ga-slides-cut) 100%, 0 calc(100% - var(--ga-slides-cut)), 0 var(--ga-slides-cut));
+  --ga-slides-card-shadow: drop-shadow(-6px 9px 7px #000000ad) drop-shadow(-18px 26px 26px #000000a8);
+  --ga-slides-chip-bg: linear-gradient(135deg, #ffffff1f, #ffffff08 55%, #ffffff10), #0c101466; --ga-slides-chip-edge: #ffffff1f;
+  --ga-slides-chip-cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --ga-slides-title-font: 200 var(--ga-slides-title-size)/var(--ga-slides-title-leading) var(--ga-slides-family);
+  --ga-slides-kicker-font: 500 var(--ga-slides-kicker-size)/1 var(--ga-slides-family);
+  --ga-slides-sub-font: 600 var(--ga-slides-kicker-size)/1.4 var(--ga-slides-family);
+  /* Las citas de reseñas, a mano: la letra manuscrita de Windows (Game Access corre en Windows). */
+  --ga-slides-quote-font: italic 300 var(--ga-slides-quote-size)/1.35 var(--ga-slides-family);
+  --ga-slides-caption-font: 600 16px/1.2 var(--ga-slides-family);
+  --ga-slides-shadow: 0 2px 10px #000000d9; --ga-slides-rule: #ffffff14;
   --ga-race-red: #d93442; --ga-race-blue: #2f83c9; --ga-race-amber: #f0a021; --ga-race-graphite: #8b97a8; --ga-race-green: #5f9e4c; --ga-race-violet: #9b45c4;
   --ga-nav-shell-bg: #090e12; --ga-nav-shell-surface: #10191f; --ga-nav-shell-surface-raised: #16232b;
   --ga-scene-frame-fade: 20%; --ga-scene-frame-end: 40%; --ga-scene-status-tint: 11%; --ga-scene-status-line: 40%;
@@ -269,6 +297,11 @@
   --ga-sheet-active-glow: 0 0 26px color-mix(in srgb, var(--ga-sheet-ink) 40%, transparent); --ga-sheet-logo-shadow: 0 8px 26px #000c;
   --ga-crumb-ink: var(--ga-sheet-ink); --ga-crumb-dim: .6; --ga-crumb-here: var(--ga-detail-wide-ink);
   --ga-crumb-line: color-mix(in srgb, var(--ga-crumb-ink) 40%, transparent); --ga-crumb-fill: color-mix(in srgb, var(--ga-crumb-ink) 6%, transparent);
+  /* The report's magazine page: paper, ink and the type of print. */
+  --ga-mag-paper: #f4efe4; --ga-mag-box: #e9e1cf; --ga-mag-ink: #1c1713; --ga-mag-muted: #6d6256; --ga-mag-rule: #cdc3ae; --ga-mag-accent: #b4461c; --ga-mag-good: #3f7a4a; --ga-mag-scrim: #100c0ae6;
+  --ga-mag-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --ga-mag-headline-font: 400 clamp(56px, 7vw, 128px)/.92 var(--ga-scene-display-family); --ga-mag-heading-font: 400 34px/1.05 var(--ga-scene-display-family);
+  --ga-mag-dropcap-font: 400 76px/.82 var(--ga-scene-display-family); --ga-mag-quote-font: italic 700 26px/1.3 var(--ga-mag-serif);
   --ga-crumb-font: 700 14px/1 var(--ga-scene-text-family); --ga-crumb-track: .08em;
   --ga-sheet-crumb-ink: var(--ga-crumb-ink); --ga-sheet-crumb-dim: var(--ga-crumb-dim); --ga-sheet-stripes-opacity: .85;
   --ga-sheet-crumb-font: var(--ga-crumb-font); --ga-sheet-crumb-track: var(--ga-crumb-track);
@@ -421,6 +454,246 @@ html[data-ga-nav-mode="play"][data-ga-nav-section="decks"] {
 .ga-race-name { font: var(--ga-nav-display-style) 400 var(--ga-race-name-size)/1 var(--ga-nav-display-family); text-transform: var(--ga-nav-display-case); text-shadow: var(--ga-hive-name-shadow); }
 .ga-race-text { color: color-mix(in srgb, var(--ga-race-ink) 86%, transparent); text-shadow: var(--ga-hive-name-shadow); }
 .ga-race-swatch { background: var(--ga-race-tone); }
+/* La presentación de slides: la captura con su marco y su reflejo en el piso, el panel de vidrio con sus esquinas
+   cortadas, la letra fina y espaciada, los botones casi transparentes y los puntos de página. */
+.ga-slides { background: var(--ga-slides-stage); color: var(--ga-slides-ink);
+  --ga-btn2-bg: #ffffff0d; --ga-btn2-bg-hover: #ffffff21; --ga-btn2-border: #ffffff2e; --ga-btn2-ink: var(--ga-slides-ink); }
+.ga-slides-wash img { filter: var(--ga-slides-wash-filter); }
+.ga-slides-slide[data-side="start"] .ga-slides-wash::after { background: var(--ga-slides-veil-start); }
+.ga-slides-slide[data-side="end"] .ga-slides-wash::after { background: var(--ga-slides-veil-end); }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) {
+  --ga-report-wall-burgundy: color-mix(in srgb, var(--ga-slides-bad) 20%, #221721);
+  --ga-slides-horizon-h: 1px;
+  --ga-slides-horizon: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ga-slides-accent) 32%, transparent) 50%, transparent);
+}
+.ga-reports-page .ga-slides-slide[data-side="start"] { --ga-report-wall-veil: var(--ga-slides-veil-start); }
+.ga-reports-page .ga-slides-slide[data-side="end"] { --ga-report-wall-veil: var(--ga-slides-veil-end); }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-slide[data-side] .ga-slides-wash::after {
+  background: var(--ga-report-wall-veil), linear-gradient(180deg, color-mix(in srgb, var(--ga-report-wall-burgundy) 82%, transparent), color-mix(in srgb, var(--ga-report-wall-burgundy) 60%, transparent));
+  background-size: 100% 100%, 100% calc(100% - var(--ga-slides-floor-h));
+  background-repeat: no-repeat;
+}
+.ga-slides-shot { -webkit-box-reflect: below 3px var(--ga-slides-reflect); }
+.ga-slides-shot img { box-shadow: var(--ga-slides-shot-frame); filter: saturate(1.15) contrast(1.06); }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-shot > img {
+  box-shadow: none;
+  filter: saturate(1.15) contrast(1.06) drop-shadow(0 23px 30px #00000090);
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-shot[style*="--ga-report-shot-ratio"] > img {
+  --ga-shot-ink-w: var(--ga-report-shot-image-width);
+  --ga-shot-ink-t: var(--ga-report-shot-image-top);
+  --ga-shot-cut: min(var(--ga-slides-cut), 4%);
+  clip-path: polygon(
+    var(--ga-shot-cut) var(--ga-shot-ink-t),
+    calc(var(--ga-shot-ink-w) - var(--ga-shot-cut)) var(--ga-shot-ink-t),
+    var(--ga-shot-ink-w) calc(var(--ga-shot-ink-t) + var(--ga-shot-cut)),
+    var(--ga-shot-ink-w) calc(100% - var(--ga-shot-cut)),
+    calc(var(--ga-shot-ink-w) - var(--ga-shot-cut)) 100%,
+    var(--ga-shot-cut) 100%,
+    0 calc(100% - var(--ga-shot-cut)),
+    0 calc(var(--ga-shot-ink-t) + var(--ga-shot-cut))
+  );
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-shot[style*="--ga-report-shot-ratio"]::after {
+  content: ""; position: absolute; pointer-events: none;
+  inset-inline-start: var(--ga-slides-cut); inset-block-end: 0;
+  block-size: 1px; inline-size: max(0px, calc(var(--ga-report-shot-image-width) - 2 * var(--ga-slides-cut)));
+  background: color-mix(in srgb, var(--ga-sheet-ink) 62%, transparent);
+}
+.ga-slides-floor { background: var(--ga-slides-floor); }
+.ga-slides-card-slot { filter: var(--ga-slides-card-shadow); }
+/* El contorno que se dibuja cuando la página se arma en vivo (slideBuild.ts). */
+.ga-slides-outline path { fill: none; stroke: var(--ga-slides-accent); stroke-width: 2; }
+.ga-slides-card {
+  --ga-slides-card-gold: color-mix(in srgb, var(--ga-sheet-ink) 78%, var(--ga-white));
+  --ga-slides-card-edge: color-mix(in srgb, var(--ga-slides-card-gold) 7.06%, transparent);
+}
+.ga-slides-card::after { --ga-slides-edge-light: linear-gradient(135deg, var(--ga-slides-card-gold) 0%, color-mix(in srgb, var(--ga-slides-card-gold) 66.67%, transparent) 10%, transparent 34%); }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-column {
+  margin-block-start: 12px;
+  padding-block-start: max(0px, calc(var(--ga-slides-card-pad) - 12px));
+  margin-block-end: 16px;
+  padding-block-end: max(0px, calc(var(--ga-slides-card-pad) - 16px));
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card { position: relative; }
+/* Two complementary crops from the genre art used in Collections. */
+.ga-slides-card-watermark { position: absolute; inset: 0; pointer-events: none; }
+.ga-slides-card-watermark > img, .ga-slides-card-watermark > .ga-slides-watermark-emblem { position: absolute; display: block; block-size: auto; mix-blend-mode: screen; }
+.ga-slides-card-watermark > .ga-slides-watermark-emblem {
+  inset-inline-start: 12px; inset-block-end: -8px;
+  inline-size: min(88%, clamp(185px, 22cqw, 365px)); opacity: .65;
+  mask-image: linear-gradient(215deg, transparent 0%, #000 34%);
+}
+/* Align the campfire itself rather than the dark padding baked into the art. */
+.ga-slides-card-watermark > .ga-slides-watermark-emblem[data-genre="survival"] {
+  mix-blend-mode: soft-light;
+  inset-inline-start: 0; inset-block-end: 12px; translate: 0 17%; overflow: hidden;
+  clip-path: circle(87% at 12px bottom);
+}
+.ga-slides-watermark-emblem > img { display: block; inline-size: 100%; block-size: auto; }
+.ga-slides-watermark-emblem[data-genre="survival"] > img { translate: -5px 10px; }
+.ga-slides-card-watermark > .ga-slides-watermark-landscape {
+  inset-inline-end: 0; inset-block-start: 0;
+  inline-size: min(94%, clamp(185px, 25cqw, 405px)); opacity: .37;
+  mask-image: radial-gradient(ellipse at top right, #000 12%, transparent 73%);
+}
+.ga-slides-card-watermark + .ga-slides-column { position: relative; --ga-slides-body-ink: #fff; }
+.ga-slides-card-watermark + .ga-slides-column :is(p, h2) { text-shadow: 0 1px 2px rgb(0 0 0 / 45%); }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card[data-more-below]::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  inset-inline-start: 50%; bottom: 8px; inline-size: 7px; block-size: 7px;
+  translate: -50% 0; rotate: 45deg;
+  border: solid var(--ga-sheet-ink); border-width: 0 1.5px 1.5px 0;
+}
+.ga-slides-card { background: var(--ga-slides-card-bg); border: 1px solid var(--ga-slides-card-edge); clip-path: var(--ga-slides-card-cut); backdrop-filter: var(--ga-slides-card-blur); font-family: var(--ga-slides-family); }
+.ga-slides-kicker { font: var(--ga-slides-kicker-font); letter-spacing: .3em; text-transform: uppercase; color: var(--ga-slides-accent); }
+/* El número: en la letra de los carteles, del alto de las mayúsculas del título y en su mismo renglón, en el color de
+   acento que se apaga hacia abajo, con una raya muy fina al costado. */
+.ga-slides-count {
+  font: 400 calc(var(--ga-slides-number-size) * 1.18)/1 var(--ga-scene-display-family);
+  letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  color: transparent; white-space: nowrap;
+  background: linear-gradient(180deg, var(--ga-sheet-ink) 30%, color-mix(in srgb, var(--ga-sheet-ink) 72%, var(--ga-slides-stage)));
+  background-clip: text;
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-footer > .ga-slides-nav {
+  position: absolute; grid-area: auto; isolation: isolate; z-index: 2;
+  inset-inline-start: 0; bottom: -13px; margin-inline-start: 0;
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-count {
+  display: grid; place-items: center;
+  block-size: var(--ga-btn-h);
+  font-size: calc(var(--ga-btn-h) * .57);
+}
+@container (min-width: 901px) {
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-footer {
+    max-width: none;
+    bottom: max(0px, calc(var(--ga-space-3) - 13px));
+    grid-template: "navigation actions" auto / max-content max-content;
+    justify-content: start;
+    column-gap: clamp(16px, 2cqw, 36px);
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-footer > .ga-slides-nav {
+    position: static;
+    grid-area: navigation;
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-footer > .ga-slides-controls {
+    position: static; grid-area: actions;
+    justify-self: start; margin-inline-start: 0;
+    --ga-pad-size: calc(var(--ga-btn-h) * .82);
+    transform: none; translate: none;
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) > .ga-slides-note-fixed {
+    rotate: none;
+    transform: perspective(var(--ga-slides-perspective)) rotateY(calc(-1 * var(--ga-slides-turn)));
+    transform-origin: right top;
+    transition: none;
+    right: calc(var(--ga-slides-padx) + var(--ga-report-frame-right-shift, 0px) + 14px);
+    bottom: auto; top: max(calc(100% - var(--ga-slides-floor-h) + 26px), calc(var(--ga-report-far-bottom, 0px) + 10px));
+    max-width: var(--ga-report-quote-max);
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-note .ga-slides-voice {
+    --ga-report-citation-size: clamp(16px, 1.1cqw, 20px);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px;
+    padding: 8px 12px;
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-note blockquote {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    inline-size: var(--ga-quote-fitted-width, auto); max-inline-size: 100%;
+    overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: none; text-wrap: balance;
+    font-size: var(--ga-report-citation-size); line-height: 1.25;
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-note figcaption {
+    contain: inline-size;
+    min-inline-size: 0;
+    font-size: calc(var(--ga-report-citation-size) * .5); color: var(--ga-white); opacity: 1;
+    text-align: end; overflow-wrap: anywhere;
+  }
+}
+@container (max-width: 900px) {
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-footer:has(> .ga-slides-nav) {
+    padding-block-end: calc(var(--ga-slides-nav-h) + 18px);
+  }
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]):has(.ga-slides-nav) .ga-slides-card-slot {
+    bottom: max(var(--ga-slides-floor-h), calc(2 * var(--ga-slides-nav-h) + 32px));
+  }
+}
+@media (forced-colors: active) { .ga-slides-count { background: none; color: CanvasText; } }
+.ga-slides-title { font: var(--ga-slides-title-font); letter-spacing: .18em; text-transform: uppercase; color: var(--ga-slides-ink); }
+.ga-slides-copy { --ga-text-family: var(--ga-slides-family); --ga-text-ink: var(--ga-slides-body-ink); }
+.ga-slides-sub { font: var(--ga-slides-sub-font); letter-spacing: .14em; text-transform: uppercase; color: var(--ga-slides-accent); }
+.ga-slides-tile { font: var(--ga-slides-sub-font); letter-spacing: .14em; text-transform: uppercase; color: var(--ga-slides-ink); background: var(--ga-slides-chip-bg); border: 1px solid var(--ga-slides-chip-edge); clip-path: var(--ga-slides-chip-cut); backdrop-filter: var(--ga-slides-card-blur); }
+.ga-slides-base > .ga-sheet-score { background: var(--ga-slides-chip-bg); border: 1px solid var(--ga-slides-chip-edge); backdrop-filter: var(--ga-slides-card-blur); padding: var(--ga-space-2); }
+.ga-slides-logo img { filter: drop-shadow(0 8px 22px #000000f0); }
+.ga-slides-logo span { font: var(--ga-slides-title-font); font-size: calc(var(--ga-slides-title-size) * 1.6); letter-spacing: .18em; text-transform: uppercase; text-shadow: var(--ga-slides-shadow); }
+.ga-slides-base, .ga-slides-aside { filter: drop-shadow(0 18px 24px #000000b3); }
+.ga-slides-radar { --ga-radar-disc: color-mix(in srgb, var(--ga-slides-stage) 55%, transparent); --ga-radar-compare-fill: .5; }
+.ga-slides-controls { border-left: 1px solid var(--ga-slides-chip-edge); }
+/* La bajada va con el título, no con el texto: más chica que él, en gris claro, alineada a la izquierda y sin sangría. */
+.ga-slides-lead { --ga-p-size: var(--ga-slides-body-size); --ga-p-align: start; --ga-text-leading: 1.35; --ga-text-ink: var(--ga-slides-muted); --ga-text-family: var(--ga-slides-family); font-weight: 300; letter-spacing: .02em; }
+/* Las piezas de vidrio que van sobre la imagen comparten el vidrio, el borde y las esquinas cortadas del panel. */
+:is(.ga-slides-table, .ga-slides-scores li, .ga-slides-age) {
+  background: var(--ga-slides-chip-bg); border: 1px solid var(--ga-slides-chip-edge); backdrop-filter: var(--ga-slides-card-blur);
+  clip-path: var(--ga-slides-chip-cut); font-family: var(--ga-slides-family); color: var(--ga-slides-ink);
+}
+.ga-slides-extra > .ga-slides-table { background: transparent; border: 0; border-top: 1px solid var(--ga-slides-chip-edge); backdrop-filter: none; clip-path: none; padding: var(--ga-space-2) 0 0; }
+/* La cita: todo el panel teñido del verde o el rojo de Me gusta / No me gusta, lleno en la esquina de abajo a la derecha
+   (la del pulgar de marca de agua) y transparente hacia la de arriba a la izquierda. */
+.ga-slides-voice { --ga-slides-tone: var(--ga-slides-good); color: var(--ga-slides-ink); clip-path: var(--ga-slides-chip-cut);
+  background: linear-gradient(to top left, color-mix(in srgb, var(--ga-slides-tone) 72%, transparent), color-mix(in srgb, var(--ga-slides-tone) 30%, transparent) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ga-slides-tone) 50%, transparent); backdrop-filter: var(--ga-slides-card-blur); text-shadow: var(--ga-slides-shadow); }
+.ga-slides-voice[data-tone="bad"] { --ga-slides-tone: var(--ga-slides-bad); }
+/* Los pulgares de la presentación, en su color: verde el Me gusta, rojo el No me gusta (Seba, 2026-12-15). */
+:is(.ga-slides-controls, .ga-wide-actions) .ga-answer-like .ga-pad-icon { color: var(--ga-slides-good); }
+:is(.ga-slides-controls, .ga-wide-actions) .ga-answer-dislike .ga-pad-icon { color: var(--ga-slides-bad); }
+.ga-slides-voice blockquote { font: var(--ga-slides-quote-font); quotes: "“" "”"; }
+.ga-slides-voice blockquote::before { content: open-quote; }
+.ga-slides-voice blockquote::after { content: close-quote; }
+/* Quién lo dijo: mucho menos que la cita, chico, fino y tenue. */
+.ga-slides-voice figcaption { font: 500 var(--ga-text-min)/1.2 var(--ga-slides-family); letter-spacing: .1em; text-transform: uppercase; color: var(--ga-slides-muted); opacity: .8; }
+.ga-slides-quote-ruler {
+  position: absolute; visibility: hidden; pointer-events: none;
+  inset-block-start: 0; inset-inline-start: 0;
+  inline-size: var(--ga-report-quote-max);
+  display: block; white-space: normal; overflow-wrap: normal; word-break: normal;
+}
+.ga-slides-voice-mark { color: var(--ga-slides-ink); opacity: .22; }
+.ga-slides-voice-mark svg { stroke-width: 1.4; }
+.ga-slides-age { border: 2px solid var(--ga-slides-ink); }
+.ga-slides-age small { font: var(--ga-slides-sub-font); letter-spacing: .18em; }
+.ga-slides-age b { font: 200 44px/1 var(--ga-slides-family); }
+.ga-slides-tile svg, .ga-slides-hours svg { color: var(--ga-slides-accent); stroke-width: 1.5; }
+.ga-slides-heading { text-shadow: var(--ga-slides-shadow); }
+.ga-slides-masthead { border-bottom: 1px solid var(--ga-slides-rule); }
+.ga-slides-extra { border-top: 1px solid var(--ga-slides-rule); }
+.ga-slides-masthead .ga-slides-logo span { font-size: var(--ga-slides-title-size); }
+/* Dentro del panel, las placas de géneros y notas no llevan caja: son celdas de una grilla. */
+.ga-slides-extra :is(.ga-slides-tile, .ga-slides-scores li, .ga-sheet-score) { background: none; border: 0; clip-path: none; backdrop-filter: none; box-shadow: none; }
+.ga-slides-extra :is(.ga-slides-tile, .ga-slides-scores li)::after { content: none; }
+.ga-slides-nav { --ga-btn-font: 600 var(--ga-slides-nav-font-size)/1 var(--ga-slides-family); }
+.ga-slides-scores b { font: 200 34px/1 var(--ga-slides-family); color: var(--ga-slides-ink); }
+.ga-slides[data-layout="report"] .ga-slides-extra:has(> .ga-slides-ratings) { padding-top: 9px; }
+.ga-slides[data-layout="report"] .ga-slides-ratings { gap: 14px; }
+.ga-slides[data-layout="report"] .ga-slides-ratings .ga-slides-scores li { gap: 2px; padding-block: 0; }
+.ga-slides[data-layout="report"] .ga-slides-ratings .ga-slides-scores b { font-size: 27px; }
+.ga-slides-scores span { font: var(--ga-slides-caption-font); letter-spacing: .12em; text-transform: uppercase; color: var(--ga-slides-muted); }
+.ga-slides-table li { border-top: 1px solid var(--ga-slides-chip-edge); font: 400 16px/1.35 var(--ga-slides-family); text-shadow: var(--ga-slides-shadow); }
+.ga-slides-table li:first-child { border-top: 0; }
+.ga-slides-game-icon { border-radius: var(--ga-radius-s); background: var(--ga-slides-chip-bg); box-shadow: 0 0 0 1px var(--ga-slides-chip-edge); }
+:is(.ga-slides-card, .ga-slides-table, .ga-slides-tile, .ga-slides-scores li, .ga-slides-base > .ga-sheet-score)::after {
+  background: var(--ga-slides-edge-light); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .ga-slides-extra > .ga-slides-table::after { content: none; }
+.ga-slides-table li > b, .ga-slides-hours { font-weight: 600; }
+.ga-slides-hours { color: var(--ga-slides-accent); }
+.ga-slides-shares { color: var(--ga-slides-muted); font-size: 16px; }
+/* El historial de informes y la nota de la pantalla vacía: vidrio oscuro sobre la presentación. */
+.ga-reports-notice { background: color-mix(in srgb, var(--ga-slides-stage) 72%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--ga-slides-hud-line); border-radius: var(--ga-radius-m); color: var(--ga-slides-ink); }
+.ga-report-mini { color: var(--ga-slides-ink); border: 1px solid transparent; border-radius: var(--ga-radius-s); background: none; }
+.ga-report-mini[aria-current] { border-color: var(--ga-slides-accent); background: var(--ga-orange-tint); }
+.ga-report-mini:is(:hover, :focus-visible) { border-color: var(--ga-orange-line); }
+.ga-report-mini-art { border-radius: var(--ga-radius-s); }
+.ga-report-mini small { color: var(--ga-muted); }
+.ga-report-mini i { color: var(--ga-ok); }
 /* El entorno de la colección entera queda oscuro, no solo el escenario. */
 .library-room-catalog:has(.ga-race) { background: var(--ga-race-stage); border-radius: var(--ga-radius-l); }
 /* La muestra se ve de su color aunque esté elegida; la elegida lleva un aro. */
@@ -1102,3 +1375,39 @@ select option, select optgroup { background-color: var(--ga-field-bg); color: va
 .ga-taste-around li::before { background: var(--ga-taste-side); }
 
 :root { --ga-radar-profile: #ffad47; --ga-radar-grid: #856140; }
+
+.ga-slides-genre[data-genre="moba"] { --ga-juke-accent: #e0405a; --ga-juke-deep: #160509; }
+.ga-slides-genre[data-genre="sci_fi"] { --ga-juke-accent: #5b7cfa; --ga-juke-deep: #050a1e; }
+.ga-slides-genre[data-genre="shooter"] { --ga-juke-accent: #4f8fd6; --ga-juke-deep: #06101c; }
+.ga-slides-genre[data-genre="racing"] { --ga-juke-accent: #4a86d4; --ga-juke-deep: #060d1a; }
+.ga-slides-genre[data-genre="rpg"] { --ga-juke-accent: #9a76c4; --ga-juke-deep: #120b1f; }
+.ga-slides-genre[data-genre="action"] { --ga-juke-accent: #d8683a; --ga-juke-deep: #150805; }
+.ga-slides-genre[data-genre="adventure"] { --ga-juke-accent: #cc9448; --ga-juke-deep: #130d05; }
+.ga-slides-genre[data-genre="strategy"] { --ga-juke-accent: #44aeb8; --ga-juke-deep: #051315; }
+.ga-slides-genre[data-genre="simulation"] { --ga-juke-accent: #6ba855; --ga-juke-deep: #08130a; }
+.ga-slides-genre[data-genre="puzzle"] { --ga-juke-accent: #d1a041; --ga-juke-deep: #140e04; }
+.ga-slides-genre[data-genre="horror"] { --ga-juke-accent: #c2424a; --ga-juke-deep: #0e0506; }
+.ga-slides-genre[data-genre="sports"] { --ga-juke-accent: #7ed321; --ga-juke-deep: #091303; }
+.ga-slides-genre[data-genre="survival"] { --ga-juke-accent: #4fa9a8; --ga-juke-deep: #061312; }
+.ga-slides-genre[data-genre="sandbox"] { --ga-juke-accent: #c4b04a; --ga-juke-deep: #131105; }
+.ga-slides-genre[data-genre="indie"] { --ga-juke-accent: #d4508e; --ga-juke-deep: #17060f; }
+.ga-slides-genre[data-genre="massively_multiplayer"] { --ga-juke-accent: #8a6fd8; --ga-juke-deep: #0c0820; }
+.ga-slides-genre[data-genre="platformer"] { --ga-juke-accent: #c94fb8; --ga-juke-deep: #170616; }
+.ga-slides-genre[data-genre="roguelike"] { --ga-juke-accent: #9467d6; --ga-juke-deep: #0f0820; }
+.ga-slides-genre[data-genre="open_world"] { --ga-juke-accent: #46a8cc; --ga-juke-deep: #05121a; }
+.ga-slides-genre[data-genre="visual_novel"] { --ga-juke-accent: #cf6d93; --ga-juke-deep: #160a10; }
+.ga-slides-genre[data-genre="fantasy"] { --ga-juke-accent: #34c98a; --ga-juke-deep: #04140d; }
+.ga-slides-genre[data-genre="casual"] { --ga-juke-accent: #6fc4e8; --ga-juke-deep: #05131c; }
+.ga-slides-genre[data-genre="arcade"] { --ga-juke-accent: #ee8426; --ga-juke-deep: #160b03; }
+.ga-slides-genre[data-genre="stealth"] { --ga-juke-accent: #8a9bb8; --ga-juke-deep: #0a0e17; }
+.ga-slides-genre[data-genre="other"] { --ga-juke-accent: #aab2c4; --ga-juke-deep: #0b0e15; }
+.ga-slides-genre[data-genre="turn_based_strategy"] { --ga-juke-accent: #2fbfaf; --ga-juke-deep: #031413; }
+.ga-slides-genre[data-genre="real_time_strategy"] { --ga-juke-accent: #94c93a; --ga-juke-deep: #0b1303; }
+.ga-slides-genre[data-genre="tactical"] { --ga-juke-accent: #9aa850; --ga-juke-deep: #0e1006; }
+.ga-slides-genre[data-genre="card_and_board"] { --ga-juke-accent: #c0426e; --ga-juke-deep: #17050d; }
+.ga-slides-genre[data-genre="hack_and_slash"] { --ga-juke-accent: #e85a38; --ga-juke-deep: #170704; }
+.ga-slides-genre[data-genre="fighting"] { --ga-juke-accent: #f28c28; --ga-juke-deep: #170c03; }
+.ga-slides-genre[data-genre="metroidvania"] { --ga-juke-accent: #6c5ce7; --ga-juke-deep: #0b081f; }
+.ga-slides-genre[data-genre="point_and_click"] { --ga-juke-accent: #f2937a; --ga-juke-deep: #170b07; }
+.ga-slides-genre[data-genre="music"] { --ga-juke-accent: #c45cff; --ga-juke-deep: #12051b; }
+.ga-slides-genre[data-genre="mystery"] { --ga-juke-accent: #7183d6; --ga-juke-deep: #070a1a; }

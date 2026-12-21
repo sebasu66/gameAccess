@@ -255,6 +255,40 @@
   --ga-race-logo-w: 42%; --ga-race-logo-h: calc(var(--ga-race-h) * .3);
   --ga-race-stripes-w: 110px; --ga-race-stripes-h: 26px; --ga-race-slash-w: clamp(18px, 2.4vw, 40px);
   --ga-race-flag-w: clamp(48px, 4.6vw, 84px); --ga-race-swatch: 30px;
+  /* La presentación de slides (components/ga/slide-deck.css): la captura grande en profundidad, la banda del piso que la
+     refleja, el panel de vidrio montado sobre su borde, lo de primer plano a caballo del borde de abajo y cuánto se corre
+     cada plano con el puntero (parallax: el panel y las piezas más que la captura, porque están más cerca). */
+  --ga-slides-pad: clamp(32px, 4.6cqw, 96px); --ga-slides-pad-top: var(--ga-slides-pad); --ga-slides-gap: clamp(16px, 2.2cqw, 44px);
+  --ga-slides-floor-h: 24cqh; --ga-slides-max-ratio: 1.78;
+  /* El lugar: una pared al fondo y un piso que se aleja con perspectiva; la captura se apoya en la línea donde se juntan
+     (el horizonte). Cuánto se inclina el piso, a qué distancia está el punto de fuga y el tamaño de las baldosas y de los paneles de la pared. */
+  --ga-slides-room-tilt: 66deg; --ga-slides-room-depth: 460px; --ga-slides-tile: 7cqw; --ga-slides-wall-tile: 9cqw; --ga-slides-horizon-h: 2px;
+  /* La pared queda atrás de la captura: se aleja esto y se agranda lo que la perspectiva la achica (1 + lo que se aleja / --ga-slides-perspective). */
+  --ga-slides-wall-back: -700px; --ga-slides-wall-scale: 1.5;
+  --ga-slides-floor-fade: linear-gradient(transparent, var(--ga-bg) 18%, var(--ga-bg) 70%, transparent); --ga-slides-wall-fade: linear-gradient(transparent, var(--ga-bg) 85%);
+  /* Lo que se monta sobre el borde de abajo baja hasta la mitad de su alto, pero nunca hasta la navegación. */
+  --ga-slides-straddle: min(50%, calc(var(--ga-slides-floor-h) - var(--ga-slides-nav-h) - 2 * var(--ga-space-3)));
+  --ga-slides-card-w: clamp(300px, min(26cqw, 56cqh), 440px); --ga-slides-card-over: calc(-1 * var(--ga-slides-gap)); --ga-slides-card-pad: clamp(20px, 1.8cqw, 30px);
+  --ga-slides-perspective: 1400px; --ga-slides-depth: -50px; --ga-slides-away: -520px; --ga-slides-turn: 12deg; --ga-slides-card-turn: 4deg; --ga-slides-slide-x: 9cqw;
+  --ga-slides-time: .7s; --ga-slides-follow-time: .35s;
+  --ga-slides-parallax-shot: -16px; --ga-slides-parallax-wash: -6px; --ga-slides-parallax-card: 14px; --ga-slides-parallax-base: 26px; --ga-slides-wash-zoom: 1.25;
+  --ga-slides-title-size: clamp(20px, 1.5cqw, 24px); --ga-slides-kicker-size: 16px; --ga-slides-number-size: calc(var(--ga-slides-title-size) * 1.05); --ga-slides-title-leading: 1.15; --ga-slides-body-size: clamp(14px, .9cqw, 15px);
+  --ga-slides-leading: 1.6; --ga-slides-para-gap: var(--ga-space-2); --ga-slides-indent: 1.6em;
+  --ga-slides-logo-w: clamp(200px, 22cqw, 380px); --ga-slides-logo-h: 12cqh; --ga-slides-tile-icon: clamp(44px, 7.5cqh, 72px);
+  --ga-slides-aside-w: clamp(200px, 30cqh, 320px); --ga-slides-card-min-h: 44%; --ga-slides-card-max-h: 92%; --ga-slides-aside-h: clamp(200px, 30cqh, 270px); --ga-slides-quote-w: clamp(320px, 44cqw, 720px); --ga-slides-radar-w: clamp(200px, 34cqh, 320px); --ga-slides-radar-grow: .1; --ga-slides-count-w: clamp(72px, 6cqw, 96px);
+  --ga-slides-parallax-note: 20px;
+  --ga-slides-mark: 32px; --ga-slides-age-w: clamp(88px, 12cqh, 120px); --ga-slides-mode-icon: 22px; --ga-slides-score-w: 96px;
+  --ga-slides-table-w: clamp(280px, 24cqw, 360px); --ga-slides-edge-w: 1px; --ga-slides-game-icon: 40px; --ga-slides-voice-mark: clamp(72px, 11cqh, 120px); --ga-slides-voice-room: clamp(40px, 6cqh, 56px); --ga-slides-quote-size: clamp(16px, 2.3cqh, 22px);
+  /* Lo que ocupa una cita de dos líneas en el piso (texto, firma y relleno). */
+  --ga-slides-note-room: calc(var(--ga-slides-quote-size) * 4.4 + var(--ga-space-3));
+  /* Arriba del panel, el logo del juego; al pie, el radar del veredicto. */
+  --ga-slides-card-logo-h: clamp(40px, 7cqh, 72px); --ga-slides-card-radar-w: clamp(200px, 32cqh, 340px);
+  /* La navegación de abajo (flechas, Me gusta, No me gusta, Ver ficha): un 30 % más que un botón alto, según la ventana. */
+  --ga-slides-nav-h: clamp(50px, 6.8cqh, 64px); --ga-slides-nav-icon: clamp(22px, 3.3cqh, 30px); --ga-slides-nav-font-size: clamp(16px, 2.4cqh, 20px);
+  /* El collage de la portada: placas grandes, cada una se monta un poco sobre la anterior y sube o baja un escalón. */
+  --ga-slides-collage-overlap: clamp(8px, 1cqw, 16px); --ga-slides-collage-step: clamp(10px, 2.2cqh, 26px);
+  /* La nota de la pantalla vacía de Sugerencias IA (ai-reports.css). */
+  --ga-report-notice-w: 600px;
   /* The slider of games of a mosaic page (collections/collection-slider.css). */
   --ga-slider-pad: var(--ga-space-1); --ga-slider-time: .42s; --ga-slider-dim: .78; --ga-slider-overscan: 1.08; --ga-slider-ease: ease-out; --ga-slider-ease-spring: cubic-bezier(.34, 1.45, .64, 1); --ga-slider-fade-time: .5s; --ga-slider-icon: 56px; --ga-slider-texture-size: 18px;
   --ga-slider-parallax: -22px; --ga-slider-follow-time: .3s; --ga-slider-number-size: clamp(30px, 8cqmin, 70px); --ga-slider-label-size: clamp(13px, 2.4cqmin, 22px);

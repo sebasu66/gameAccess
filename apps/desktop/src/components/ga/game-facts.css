@@ -1,0 +1,4 @@
+/* GameFacts.tsx: the lines of what is known about a game. Finish = the flavor's roles; sizes = base variables. */
+.ga-facts-why { --ga-p-size: 16px; margin: 0; color: var(--ga-white); }
+.ga-facts-critics { margin: 0; color: var(--ga-muted); font: var(--ga-hint-font); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ga-facts-similar { display: flex; align-items: center; gap: var(--ga-space-1); margin: 0; color: var(--ga-orange-ink); font: var(--ga-hint-font); }

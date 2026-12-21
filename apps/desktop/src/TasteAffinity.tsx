@@ -7,7 +7,9 @@ import { AXES, playerRadar, affinityOf } from "./tasteRadar";
 import type { CatalogGame, SteamMetadata } from "./types";
 export { affinityOf } from "./tasteRadar";
 
-export default function TasteAffinity({ game, steam, ready = true }: { game?: CatalogGame; steam?: SteamMetadata | null; ready?: boolean }) {
+const SAMPLE = { userValues: [.8, .5, .7, .35, .6, .45], gameValues: [.9, .3, .6, .2, .5, .25], percent: 70 };
+
+export default function TasteAffinity({ game, steam, ready = true, plain, sample }: { game?: CatalogGame; steam?: SteamMetadata | null; ready?: boolean; plain?: boolean; sample?: boolean }) {
   const { t } = useI18n();
   const chart = useRef<GaAffinityChart>(null);
   const [, refresh] = useReducer(n => n + 1, 0);
@@ -16,7 +18,7 @@ export default function TasteAffinity({ game, steam, ready = true }: { game?: Ca
     events.forEach(event => window.addEventListener(event, refresh));
     return () => events.forEach(event => window.removeEventListener(event, refresh));
   }, []);
-  const data = game ? affinityOf({ ...game, steam }) : null;
+  const data = sample ? SAMPLE : game ? affinityOf({ ...game, steam }) : null;
   const profile = game ? null : playerRadar();
   useEffect(() => {
     const element = chart.current;
@@ -29,5 +31,5 @@ export default function TasteAffinity({ game, steam, ready = true }: { game?: Ca
     element.game = data?.gameValues ?? [];
   });
   if (game && !data) return null;
-  return <ga-affinity-chart ref={chart} class={game ? "ga-affinity" : "ga-profile-chart"} />;
+  return <ga-affinity-chart ref={chart} class={plain ? "ga-profile-chart ga-compare-chart ga-icon-chart" : game ? "ga-affinity" : "ga-profile-chart"} />;
 }

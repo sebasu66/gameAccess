@@ -1,0 +1,411 @@
+/* Presentación de slides `GaSlideDeck` (SlideDeck.tsx): solo distribución y movimiento. Las medidas salen de
+   `templates/base.css` (--ga-slides-*); el vidrio, el reflejo y la letra, del sabor.
+   Como la presentación de gameaccess.site: la captura ocupa casi toda la página y un panel de vidrio compacto se monta
+   sobre su borde, del lado que toque; las dos cosas quedan centradas en el mismo alto. */
+.ga-slides { position: relative; height: 100%; min-height: 0; overflow: hidden; container-type: size; outline: none; --ga-slides-shot-top: var(--ga-slides-pad-top);
+  /* En una pantalla más ancha que la razón máxima (--ga-slides-max-ratio) la composición queda centrada y el sobrante se llena con el fondo, a los dos costados. */
+  --ga-slides-side: max(0px, calc((100cqw - 100cqh * var(--ga-slides-max-ratio)) / 2)); --ga-slides-padx: calc(var(--ga-slides-pad) + var(--ga-slides-side)); }
+/* Con la cabecera de la página (debajo del camino), la captura y el panel empiezan debajo de ella. */
+/* On wide desktop windows, reserve about 30% for the text and 70% for the image. */
+@media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) {
+    --ga-slides-max-ratio: 2.02;
+    --ga-slides-card-w: max(285px, calc((100cqw - 2 * var(--ga-slides-padx) + var(--ga-slides-card-over)) * .27));
+    --ga-report-media-height: min(calc(100cqh - var(--ga-slides-shot-top) - var(--ga-slides-floor-h) + var(--ga-report-floor-comp, 0px)), calc((100cqw - 2 * var(--ga-slides-padx) - var(--ga-report-image-start)) * 9 / 16));
+    --ga-slides-card-max-h: 100%;
+    --ga-slides-floor-h: max(19cqh, calc(var(--ga-slides-nav-h) + 2 * var(--ga-space-3)));
+  }
+}
+.ga-slides:has(> .ga-slides-heading) { --ga-slides-shot-top: calc(var(--ga-slides-pad-top) + var(--ga-page-art-w) + var(--ga-space-3)); }
+
+/* Una página. Dónde queda la captura, de cada lado: el panel y lo de primer plano se acomodan contra ella. */
+.ga-slides-slide {
+  position: absolute; inset: 0; perspective: var(--ga-slides-perspective);
+  --ga-slides-shot-l: calc(var(--ga-slides-padx) + var(--ga-slides-card-w) - var(--ga-slides-card-over)); --ga-slides-shot-r: var(--ga-slides-padx);
+  --ga-slides-card-l: var(--ga-slides-padx); --ga-slides-card-r: auto;
+  --ga-slides-base-l: calc(var(--ga-slides-padx) + var(--ga-slides-card-w) + var(--ga-slides-gap)); --ga-slides-base-r: calc(var(--ga-slides-padx) + var(--ga-slides-gap));
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--ga-slides-time) ease, visibility 0s linear var(--ga-slides-time);
+}
+.ga-slides-slide[data-side="end"] {
+  --ga-slides-shot-l: var(--ga-slides-padx); --ga-slides-shot-r: calc(var(--ga-slides-padx) + var(--ga-slides-card-w) - var(--ga-slides-card-over));
+  --ga-slides-card-l: auto; --ga-slides-card-r: var(--ga-slides-padx);
+  --ga-slides-base-l: calc(var(--ga-slides-padx) + var(--ga-slides-gap)); --ga-slides-base-r: calc(var(--ga-slides-padx) + var(--ga-slides-card-w) + var(--ga-slides-gap));
+}
+.ga-slides-slide[data-on] { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--ga-slides-time) ease, visibility 0s; }
+
+/* La misma captura estirada y desenfocada: su color se extiende por toda la página. */
+.ga-slides-wash { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ga-slides-wash img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform: translate(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-wash)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-wash))) scale(var(--ga-slides-wash-zoom));
+  transition: transform var(--ga-slides-follow-time) ease-out;
+}
+.ga-slides-wash::after { content: ""; position: absolute; inset: 0; }
+
+/* La captura, grande y en profundidad, apenas girada hacia el panel; abajo, la banda del piso con su reflejo. */
+.ga-slides-world { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.ga-slides-shot {
+  position: absolute; z-index: 1; margin: 0; top: var(--ga-slides-shot-top); bottom: var(--ga-slides-floor-h);
+  left: var(--ga-slides-shot-l); right: var(--ga-slides-shot-r);
+  transform: translate3d(var(--ga-slides-slide-x), 0, var(--ga-slides-away)) rotateY(calc(-1 * var(--ga-slides-turn)));
+  transition: transform var(--ga-slides-time) cubic-bezier(.2, .7, .2, 1);
+}
+.ga-slides-slide[data-side="end"] .ga-slides-shot { transform: translate3d(calc(-1 * var(--ga-slides-slide-x)), 0, var(--ga-slides-away)) rotateY(var(--ga-slides-turn)); }
+.ga-slides-slide[data-past] .ga-slides-shot { transform: translate3d(calc(-1 * var(--ga-slides-slide-x)), 0, var(--ga-slides-away)) rotateY(var(--ga-slides-turn)); }
+.ga-slides-slide[data-on] .ga-slides-shot {
+  transform: translate3d(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-shot)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-shot)), var(--ga-slides-depth)) rotateY(calc(-1 * var(--ga-slides-turn)));
+}
+.ga-slides-slide[data-on][data-side="end"] .ga-slides-shot {
+  transform: translate3d(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-shot)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-shot)), var(--ga-slides-depth)) rotateY(var(--ga-slides-turn));
+}
+/* Entera, nunca recortada: se apoya en el piso (abajo), pegada al lado del texto, y se achica lo que haga falta para entrar en su lugar;
+   el marco y el reflejo son los de la imagen, no los de un recuadro más grande. */
+.ga-slides-shot { display: flex; align-items: flex-end; justify-content: var(--ga-slides-shot-align, flex-start); }
+.ga-slides-slide[data-side="end"] .ga-slides-shot { --ga-slides-shot-align: flex-end; }
+.ga-slides-shot img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.ga-slides-floor { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ga-slides-floor-h); z-index: 2; overflow: hidden; }
+/* El piso es un plano inclinado hacia atrás: sus líneas convergen en el punto de fuga, centrado, y se desvanecen con la distancia.
+   Arriba, el horizonte; la pared del fondo lleva paneles verticales que se apagan hacia arriba. */
+.ga-slides-floor::before {
+  content: ""; position: absolute; left: -70%; right: -70%; top: 0; height: 320%; transform-origin: 50% 0;
+  transform: perspective(var(--ga-slides-room-depth)) rotateX(var(--ga-slides-room-tilt));
+  background: var(--ga-slides-floor-lines); background-size: var(--ga-slides-tile) var(--ga-slides-tile); background-position: 50% 0;
+  -webkit-mask-image: var(--ga-slides-floor-fade); mask-image: var(--ga-slides-floor-fade);
+}
+.ga-slides-floor::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--ga-slides-horizon-h); background: var(--ga-slides-horizon); }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-floor::after { content: none; }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-wash { isolation: isolate; }
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-wash::before {
+  content: ""; position: absolute; z-index: 1; inset-inline: 0;
+  top: calc(100% - var(--ga-slides-floor-h)); height: var(--ga-slides-horizon-h);
+  background: var(--ga-slides-horizon); pointer-events: none;
+}
+.ga-slides-world::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: var(--ga-slides-floor-h);
+  transform-origin: 50% 100%; transform: translateZ(var(--ga-slides-wall-back)) scale(var(--ga-slides-wall-scale));
+  background: var(--ga-slides-wall-lines); background-size: var(--ga-slides-wall-tile) var(--ga-slides-wall-tile);
+  -webkit-mask-image: var(--ga-slides-wall-fade); mask-image: var(--ga-slides-wall-fade);
+}
+
+/* El panel de vidrio: a la misma altura que la captura, centrado con ella en lo alto, montado sobre su borde. Es lo más
+   cercano. Crece con lo que lleva sin pasar nunca la captura por arriba ni por abajo. */
+.ga-slides-card-slot {
+  position: absolute; z-index: 5; top: var(--ga-slides-shot-top); bottom: var(--ga-slides-floor-h); left: var(--ga-slides-card-l); right: var(--ga-slides-card-r);
+  width: var(--ga-slides-card-w); display: flex; flex-direction: column; pointer-events: none;
+  transform: translate(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-card)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-card))) perspective(var(--ga-slides-perspective)) rotateY(var(--ga-slides-card-turn));
+  transform-origin: 100% 50%;
+  transition: transform var(--ga-slides-follow-time) ease-out;
+}
+/* El panel también está en perspectiva, pero girado al revés que la captura y apenas: las dos cosas se miran de frente al lugar. */
+.ga-slides-slide[data-side="end"] .ga-slides-card-slot { transform-origin: 0 50%; transform: translate(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-card)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-card))) perspective(var(--ga-slides-perspective)) rotateY(calc(-1 * var(--ga-slides-card-turn))); }
+.ga-slides-card-slot::before, .ga-slides-card-slot::after { content: ""; flex: 1 1 0; }
+/* El contorno de la página que se arma en vivo (slideBuild.ts): encima del panel, en su mismo lugar. */
+.ga-slides-outline { position: absolute; overflow: visible; pointer-events: none; }
+/* El panel toma primero el alto de la captura (o lo que queda sobre el cuadro de abajo) y después se ve el ancho: con poco texto sobra vidrio, no queda bajo y ancho; con mucho, se desplaza. */
+.ga-slides-card { flex: 0 1 auto; display: flex; width: 100%; max-height: var(--ga-slides-card-max-h); min-height: min(100%, var(--ga-slides-card-min-h)); pointer-events: auto; }
+.ga-slides-card-slot[data-expanded] { bottom: calc(var(--ga-slides-nav-h) + 2 * var(--ga-space-3)); }
+.ga-slides-card-slot[data-expanded] .ga-slides-card { max-height: 100%; }
+
+/* Report pages inherit their frame and slots from the deck, not their content. */
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) {
+  --ga-report-image-start: calc(var(--ga-slides-card-w) - var(--ga-slides-card-over) - clamp(12px, 2.1cqw, 36px));
+  --ga-report-action-drop: 8px;
+  --ga-report-quote-max: clamp(240px, 28cqw, 510px);
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card-slot {
+  justify-content: center;
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card-slot::before,
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card-slot::after {
+  content: none;
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card {
+  flex: 1 1 0;
+}
+@container (min-width: 901px) {
+  .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-slide[data-side="start"] {
+    --ga-slides-shot-l: calc(var(--ga-slides-padx) + var(--ga-report-image-start));
+  }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
+  @container (min-width: 901px) {
+    .ga-slides[data-layout="report"]:not([data-look="editorial"]) {
+      --ga-slides-parallax-shot: 0px;
+      --ga-slides-parallax-card: 0px;
+    }
+    .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-shot {
+      top: auto;
+      bottom: calc(var(--ga-slides-floor-h) - var(--ga-report-floor-comp, 0px));
+      height: var(--ga-report-media-height);
+    }
+    .ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-card-slot:not([data-expanded]) {
+      top: calc(var(--ga-report-inner-top, var(--ga-slides-shot-top)) - 9px);
+      bottom: calc(var(--ga-report-inner-bottom, var(--ga-slides-floor-h)) + 8px);
+    }
+  }
+}
+.ga-slides[data-layout="report"]:not([data-look="editorial"]) .ga-slides-shot > img {
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: left bottom;
+}
+/* Todo el panel es una columna que se desplaza entera si no entra en el alto de la captura. */
+.ga-slides-column { display: flex; flex-direction: column; gap: var(--ga-space-2); width: 100%; min-height: 0; padding: var(--ga-slides-card-pad); overflow-y: auto; outline: none; }
+.ga-slides-column > * { flex: none; }
+/* Una sola columna: arriba el logo centrado y la línea de qué es y cuándo se hizo; al pie, lo que acompaña al texto.
+   Cada parte, separada por una línea apenas visible y con el mismo margen que el panel a los costados. */
+.ga-slides-masthead { flex: none; display: grid; justify-items: center; padding-bottom: var(--ga-space-2); text-align: center; }
+.ga-slides-masthead .ga-slides-logo { justify-content: center; width: 100%; height: var(--ga-slides-card-logo-h); }
+.ga-slides-masthead:has(.ga-slides-game-heading) .ga-slides-logo { height: auto; min-height: var(--ga-slides-card-logo-h); }
+.ga-slides-game-heading { position: relative; display: grid; place-items: center; width: 100%; min-width: 0; min-height: var(--ga-slides-card-logo-h); }
+.ga-slides-game-logo-budget { position: absolute; inset: 0 0 auto; height: var(--ga-slides-card-logo-h); visibility: hidden; pointer-events: none; }
+.ga-slides-masthead .ga-slides-game-heading > img { display: block; width: auto; height: auto; max-height: var(--ga-slides-card-logo-h); }
+.ga-slides .ga-slides-logo .ga-slides-game-name {
+  min-width: 0; max-width: 100%; padding-block: var(--ga-space-1); white-space: normal;
+  font: 400 clamp(1.65rem, 2.8cqw, 2.85rem)/1.06 var(--ga-scene-display-family); letter-spacing: .055em;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.ga-slides .ga-slides-masthead > .ga-detail-modes[data-compact] > span { padding-inline: 7px; }
+.ga-slides .ga-slides-masthead > .ga-detail-modes[data-compact] { margin-block-start: 6px; }
+.ga-slides-masthead > .ga-detail-modes[data-compact] {
+  --ga-detail-wide-chip-h: 27px;
+  --ga-detail-wide-chip-icon: 14px;
+  --ga-detail-wide-small-font: 600 12px/1 var(--ga-scene-text-family);
+  --ga-detail-wide-tab-gap: var(--ga-space-1);
+  max-width: 100%;
+}
+.ga-slides-extra { flex: none; display: grid; justify-items: center; padding-top: var(--ga-slides-card-pad); }
+/* Los géneros y las notas, en una grilla de celdas iguales y sin bordes: márgenes y separaciones parejos. La valoración
+   de Steam ocupa la primera fila entera; las notas de la crítica van debajo, una por columna. */
+.ga-slides-shot-overlay { position: absolute; inset: clamp(56px, 8.2cqh, 88px) clamp(14px, 2cqw, 32px) auto; z-index: 3; pointer-events: none; }
+.ga-slides-genres { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ga-slides-genre { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; }
+.ga-slides-genre-icon { flex: none; position: relative; z-index: 1; width: clamp(51px, 6.75cqh, 78px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgb(255 255 255 / .32); background: rgb(13 17 21 / .68); box-shadow: 0 0 12px 3px rgb(5 8 12 / .52); }
+.ga-slides-genre-glyph { position: absolute; inset: 0; background-color: var(--ga-juke-accent, #fff); mask-position: center; mask-repeat: no-repeat; mask-size: 74%; }
+.ga-slides-genre-label { margin-inline-start: -12px; padding: 6px 21px 6px 24px; background: rgb(13 17 21 / .42); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); color: rgb(255 255 255 / .65); font: 400 clamp(27px, 3.12cqh, 39px)/1.05 "Teko", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .045em; overflow-wrap: anywhere; text-shadow: 0 1px 2px #111; }
+.ga-slides-extra .ga-slides-genres { justify-self: start; }
+.ga-slides-cover-modes { gap: 8px; }
+.ga-slides-cover-modes .ga-slides-genre-icon { display: grid; place-items: center; width: clamp(34px, 4.25cqh, 46px); color: var(--ga-slides-accent, #ff8230); }
+.ga-slides-cover-modes .ga-slides-genre-icon svg { width: 58%; height: 58%; }
+.ga-slides-cover-modes .ga-slides-genre-icon b { font: 500 clamp(16px, 2.4cqh, 26px)/1 "Teko", "Arial Narrow", sans-serif; }
+.ga-slides-cover-modes .ga-slides-genre-label { margin-inline-start: -8px; padding: 4px 14px 4px 16px; font-size: clamp(17px, 2.2cqh, 26px); }
+.ga-slides-extra .ga-slides-ratings { display: grid; justify-items: center; gap: var(--ga-space-3); width: 100%; }
+.ga-slides-extra .ga-slides-scores { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ga-space-2); width: 100%; }
+.ga-slides-extra :is(.ga-slides-tile, .ga-slides-scores li) { min-width: 0; min-height: 0; padding: var(--ga-space-1); text-align: center; }
+/* El radar con su título arriba, centrados: el gráfico sigue cuadrado debajo. */
+.ga-slides-extra .ga-slides-radar { width: min(100%, var(--ga-slides-card-radar-w)); aspect-ratio: auto; justify-items: center; gap: var(--ga-space-2); text-align: center; }
+.ga-slides-extra .ga-slides-radar > :not(.ga-slides-sub) { width: 100%; aspect-ratio: 1; }
+/* El número y el título en una línea: el número a la izquierda, en el renglón de la primera línea del título aunque
+   este ocupe varias, y una raya fina entre los dos con el mismo espacio a cada lado. */
+.ga-slides-headline { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; column-gap: var(--ga-space-2); }
+.ga-slides-heads { display: grid; gap: var(--ga-space-2); }
+.ga-slides-headline[data-title-badge] { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.ga-slides-headline .ga-slides-genre-seal { display: block; width: clamp(46px, 4.1cqw, 74px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ga-juke-accent, #d1d1d1) 60%, transparent); box-shadow: 0 3px 12px rgb(0 0 0 / .48); }
+.ga-slides-genre-seal img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ga-slides-title { margin: 0; text-wrap: balance; }
+/* El texto, justificado y con cortes de palabra para que las líneas no queden con huecos. */
+.ga-slides-copy { display: grid; gap: var(--ga-slides-para-gap); --ga-p-align: justify; hyphens: none; --ga-text-leading: var(--ga-slides-leading); --ga-p-size: var(--ga-slides-body-size); }
+/* Párrafos aireados: más interlineado, aire entre uno y otro y la primera línea con sangría. */
+.ga-slides-copy p { text-indent: var(--ga-slides-indent); }
+.ga-slides-copy .ga-slides-sub { padding-top: var(--ga-space-1); }
+.ga-slides-actions { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); }
+
+/* Lo de primer plano, montado sobre el borde de abajo de la captura (mitad sobre la imagen, mitad sobre el piso) y más
+   cerca que ella: con el puntero se corre más. Junto al panel, el logo, los géneros, la valoración; en la otra punta, el radar. */
+.ga-slides-base, .ga-slides-aside {
+  position: absolute; z-index: 4; bottom: var(--ga-slides-floor-h); translate: 0 var(--ga-slides-straddle);
+  transform: translate(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-base)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-base)));
+  transition: transform var(--ga-slides-follow-time) ease-out;
+}
+.ga-slides-base { left: var(--ga-slides-base-l); right: var(--ga-slides-base-r); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--ga-space-3); }
+.ga-slides-slide[data-side="end"] .ga-slides-base { justify-content: flex-end; }
+/* El cuadro de juegos parecidos va debajo del panel, en la misma columna: no tapa la imagen. El panel le deja su alto. */
+.ga-slides-aside { left: var(--ga-slides-card-l); right: var(--ga-slides-card-r); width: var(--ga-slides-card-w); display: grid; translate: none; }
+.ga-slides-slide:has(.ga-slides-aside .ga-slides-table) .ga-slides-card-slot { bottom: calc(var(--ga-slides-floor-h) + var(--ga-slides-aside-h) + var(--ga-slides-gap)); }
+.ga-slides-aside > * { min-width: 0; min-height: 0; }
+.ga-slides-slide:has(.ga-slides-radar) .ga-slides-base { right: calc(var(--ga-slides-base-r) + var(--ga-slides-radar-w) + var(--ga-slides-gap)); }
+.ga-slides-radar { display: grid; width: var(--ga-slides-radar-w); aspect-ratio: 1; }
+.ga-slides-aside .ga-slides-radar { aspect-ratio: auto; grid-template-rows: auto 1fr; justify-items: center; gap: var(--ga-space-2); text-align: center; }
+.ga-slides-aside .ga-slides-radar > :not(.ga-slides-sub) { width: 100%; aspect-ratio: 1; }
+/* El radar flota sobre la imagen, del lado contrario al panel, y no le quita alto: con el puntero crece o se achica un poco. */
+.ga-slides-aside:has(.ga-slides-radar) { left: var(--ga-slides-base-l); right: auto; width: auto; }
+.ga-slides-slide:not([data-side="end"]) .ga-slides-aside:has(.ga-slides-radar) { left: auto; right: var(--ga-slides-padx); }
+.ga-slides-slide:has(.ga-slides-radar) .ga-slides-card-slot { bottom: var(--ga-slides-floor-h); }
+.ga-slides-radar { scale: calc(1 + var(--ga-slides-radar-grow) * var(--ga-slides-mx, 0)); }
+.ga-slides-slide[data-side="end"] .ga-slides-radar { scale: calc(1 - var(--ga-slides-radar-grow) * var(--ga-slides-mx, 0)); }
+.ga-slides-radar > * { min-width: 0; min-height: 0; }
+
+/* The quote follows the screenshot, independently of the flat controls. */
+.ga-slides-note {
+  position: absolute; z-index: 3; width: max-content; max-width: var(--ga-slides-quote-w);
+  bottom: var(--ga-space-3); right: calc(var(--ga-slides-shot-r) + var(--ga-review-edge-offset, 0px));
+  rotate: y calc(-1 * var(--ga-slides-turn)); transform-origin: right center;
+  transform: translate(calc(var(--ga-slides-mx, 0) * var(--ga-slides-parallax-note)), calc(var(--ga-slides-my, 0) * var(--ga-slides-parallax-note)));
+  transition: transform var(--ga-slides-follow-time) ease-out;
+}
+.ga-slides-slide[data-side="end"] .ga-slides-note { bottom: calc(var(--ga-slides-nav-h) + 2 * var(--ga-space-3)); rotate: y var(--ga-slides-turn); }
+.ga-slides-slide:has(.ga-slides-note) { --ga-slides-straddle: min(50%, calc(var(--ga-slides-floor-h) - var(--ga-slides-note-room) - var(--ga-space-3) - var(--ga-space-2))); }
+.ga-slides-note > * { transform: skewY(calc(var(--ga-slides-turn) * .20)); transform-origin: right center; }
+.ga-slides-slide[data-side="end"] .ga-slides-note > * { transform: skewY(calc(var(--ga-slides-turn) * -.20)); }
+.ga-slides-voice { position: relative; overflow: hidden; display: grid; gap: var(--ga-space-1); margin: 0; padding: var(--ga-space-1) var(--ga-slides-voice-room) var(--ga-space-1) var(--ga-space-2); }
+.ga-slides-voice blockquote { position: relative; margin: 0; }
+.ga-slides-voice figcaption { position: relative; }
+.ga-slides-voice-mark { position: absolute; right: calc(var(--ga-slides-voice-mark) * -.18); bottom: calc(var(--ga-slides-voice-mark) * -.22); width: var(--ga-slides-voice-mark); height: var(--ga-slides-voice-mark); pointer-events: none; }
+.ga-slides-voice-mark svg { width: 100%; height: 100%; }
+
+/* Las piezas de primer plano que trae la plantilla. */
+.ga-slides-logo { display: flex; align-items: center; width: var(--ga-slides-logo-w); height: var(--ga-slides-logo-h); }
+.ga-slides-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* Las placas de primer plano con un ícono grande y su nombre: los géneros (página 3) y cómo se juega (portada). */
+.ga-slides-tiles { display: flex; flex-wrap: nowrap; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
+.ga-slides-tile { display: grid; justify-items: center; align-content: center; gap: var(--ga-space-1); min-width: var(--ga-slides-age-w); min-height: var(--ga-slides-age-w); padding: var(--ga-space-2); }
+.ga-slides-tile :is(img, svg) { width: var(--ga-slides-tile-icon); height: var(--ga-slides-tile-icon); object-fit: contain; }
+.ga-slides-scores { display: flex; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; }
+.ga-slides-scores li { display: grid; justify-items: center; align-content: center; gap: var(--ga-space-1); min-width: var(--ga-slides-score-w); padding: var(--ga-space-2); }
+
+/* La portada: la placa de la edad y cómo se juega, en collage sobre el borde de la captura. Cada placa se monta un poco
+   sobre la anterior y las pares suben un escalón; todas quedan derechas, con el mismo ángulo. */
+.ga-slides-age { display: grid; justify-items: center; align-content: center; width: var(--ga-slides-age-w); aspect-ratio: 1; }
+.ga-slides-collage { gap: 0; align-items: flex-end; }
+.ga-slides-collage > * + * { margin-left: calc(-1 * var(--ga-slides-collage-overlap)); }
+.ga-slides-collage > :nth-child(even) { translate: 0 calc(-1 * var(--ga-slides-collage-step)); }
+
+/* Las tablas de primer plano: tus juegos (página 2) y la afinidad por aspecto (página 6). */
+.ga-slides-table { display: grid; gap: var(--ga-space-1); width: 100%; padding: var(--ga-space-2); }
+.ga-slides-table ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ga-slides-table li { display: grid; grid-template-columns: var(--ga-slides-game-icon) 1fr auto; column-gap: var(--ga-space-2); align-items: center; padding-block: var(--ga-space-1); }
+.ga-slides-game-icon { grid-row: span 2; width: var(--ga-slides-game-icon); height: var(--ga-slides-game-icon); object-fit: cover; }
+.ga-slides-shares { grid-column: 2 / -1; }
+.ga-slides-hours { display: flex; align-items: center; }
+.ga-slides-hours svg { width: var(--ga-slides-mode-icon); height: var(--ga-slides-mode-icon); }
+
+/* Fijo en todas las páginas: arriba a la izquierda, debajo del camino, la cabecera de la página; arriba a la derecha lo
+   de toda la presentación; abajo a la izquierda el avance (flecha, número de página, flecha) y la respuesta (Me gusta,
+   No me gusta, Ver ficha). */
+.ga-slides-heading { position: absolute; z-index: 7; top: var(--ga-slides-pad-top); left: var(--ga-slides-padx); right: var(--ga-slides-padx); pointer-events: none; }
+.ga-slides-tools { position: absolute; z-index: 6; top: var(--ga-space-2); right: var(--ga-slides-padx); display: flex; align-items: center; gap: var(--ga-space-3); }
+.ga-slides-tools > .ga-pad { --ga-pad-size: var(--ga-btn-h); }
+.ga-slides-tools > :is(.ga-pad, .ga-btn-secondary) { zoom: 1.5; }
+.ga-slides-footer {
+  --ga-btn-h: var(--ga-slides-nav-h);
+  position: absolute; z-index: 6; bottom: var(--ga-space-3); inset-inline: var(--ga-slides-padx);
+  max-width: 1440px; margin-inline: auto;
+  display: grid; grid-template: "navigation actions ." auto / minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: clamp(16px, 2cqw, 32px);
+}
+.ga-slides-nav { grid-area: navigation; justify-self: start; display: flex; align-items: center; gap: var(--ga-space-2); }
+.ga-slides-nav > button { min-width: var(--ga-btn-h); justify-content: center; }
+.ga-slides-nav > button svg { width: var(--ga-slides-nav-icon); height: var(--ga-slides-nav-icon); }
+.ga-slides-nav > .ga-slides-page-arrow { display: inline-grid; place-items: center; width: var(--ga-btn-h); height: var(--ga-btn-h); padding: 0; background: transparent; border: 0; cursor: pointer; }
+.ga-slides-nav > .ga-slides-page-arrow svg { width: var(--ga-btn-h); height: var(--ga-btn-h); }
+.ga-slides-page-arrow .ga-tri.is-left { rotate: -90deg; }
+.ga-slides-page-arrow .ga-tri.is-right { rotate: 90deg; }
+.ga-slides-page-arrow:not(:disabled):hover .ga-tri-face { fill: var(--ga-detail-wide-ink); }
+.ga-slides-page-arrow:focus-visible { outline: var(--ga-nav-focus-w) solid var(--ga-detail-wide-accent); outline-offset: var(--ga-space-1); }
+.ga-slides-page-arrow:disabled { opacity: .35; cursor: default; }
+.ga-slides-count { min-width: var(--ga-slides-count-w); text-align: center; }
+.ga-slides-footer > .ga-slides-controls { grid-area: actions; justify-self: center; --ga-pad-size: var(--ga-btn-h); display: flex; align-items: center; gap: var(--ga-space-1); border-left: 0; }
+
+@container (min-width: 901px) {
+  .ga-slides-footer[style*="--ga-picture-actions-left"] > .ga-slides-controls { grid-area: 1 / 1 / 2 / -1; justify-self: start; }
+  .ga-slides-footer > .ga-slides-nav { z-index: 1; }
+  .ga-slides-footer[style*="--ga-card-nav-left"] > .ga-slides-nav { grid-area: 1 / 1 / 2 / -1; margin-inline-start: var(--ga-card-nav-left); }
+  .ga-slides-footer[style*="--ga-picture-actions-left"] > .ga-slides-controls { margin-inline-start: var(--ga-picture-actions-left, 0px); }
+}
+@container (min-width: 901px) {
+  .ga-slides-footer > .ga-slides-controls {
+    --ga-actions-plane-turn: var(--ga-slides-turn);
+    transform-origin: left center;
+    translate: 0 var(--ga-picture-actions-y, 0px);
+    transform: perspective(var(--ga-slides-perspective)) skewY(calc(var(--ga-actions-plane-turn) * .20)) rotateY(calc(var(--ga-actions-plane-turn) * -.65));
+  }
+  .ga-slides:has(> .ga-slides-slide[data-on][data-side="end"]) .ga-slides-controls { --ga-actions-plane-turn: calc(-1 * var(--ga-slides-turn)); }
+}
+@container (max-width: 900px) {
+  .ga-slides-slide, .ga-slides-slide[data-side="end"] { --ga-slides-shot-l: var(--ga-slides-padx); --ga-slides-shot-r: var(--ga-slides-padx); --ga-slides-card-l: var(--ga-slides-padx); --ga-slides-card-r: var(--ga-slides-padx); }
+  .ga-slides-card-slot { width: auto; align-items: flex-end; }
+  .ga-slides-base, .ga-slides-aside, .ga-slides-note { display: none; }
+  .ga-slides .ga-slides-footer { grid-template: "navigation actions" auto / auto minmax(0, 1fr); }
+  .ga-slides-footer > .ga-slides-controls { justify-self: end; }
+}
+
+/* El borde de luz de gameaccess.site: una línea clara que nace en la esquina de arriba a la izquierda y se apaga. */
+:is(.ga-slides-card, .ga-slides-table, .ga-slides-tile, .ga-slides-scores li, .ga-slides-base > .ga-sheet-score) { position: relative; }
+:is(.ga-slides-card, .ga-slides-table, .ga-slides-tile, .ga-slides-scores li, .ga-slides-base > .ga-sheet-score)::after {
+  content: ""; position: absolute; inset: 0; padding: var(--ga-slides-edge-w); pointer-events: none; }
+
+/* Otra mirada del mismo lugar (copia del estilo de arriba, sin tocarlo): la captura de frente, sin giro, y el panel con algo más de perspectiva.
+   Se activa con data-look="front" en la presentación. */
+.ga-slides[data-look="front"] { --ga-slides-turn: 0deg; --ga-slides-card-turn: 9deg; }
+
+/* Tercera mirada, editorial (data-look="editorial"): una página de revista, plana. La captura va anclada a la izquierda, lo más grande que
+   entre en el alto, con una máscara de diagonal; el título y el subtítulo van sobre ella y el texto corre a la derecha, sin vidrio. */
+.ga-slides[data-look="editorial"] {
+  --ga-slides-turn: 0deg; --ga-slides-card-turn: 0deg; --ga-slides-away: 0px; --ga-slides-straddle: 0px;
+  --ga-slides-title-big: clamp(44px, 6.2cqw, 112px); --ga-slides-motif-cut: 9%;
+  --ga-slides-shot-w: calc(100cqw - 2 * var(--ga-slides-padx) - var(--ga-slides-card-w) - var(--ga-slides-gap));
+}
+.ga-slides[data-look="editorial"] .ga-slides-slide {
+  perspective: none;
+  --ga-slides-shot-l: var(--ga-slides-padx); --ga-slides-shot-r: calc(var(--ga-slides-padx) + var(--ga-slides-card-w) + var(--ga-slides-gap));
+  --ga-slides-card-l: auto; --ga-slides-card-r: var(--ga-slides-padx);
+}
+.ga-slides[data-look="editorial"] .ga-slides-floor, .ga-slides[data-look="editorial"] .ga-slides-world::before { display: none; }
+.ga-slides[data-look="editorial"] .ga-slides-shot { bottom: var(--ga-slides-pad); align-items: flex-start; justify-content: flex-start; }
+/* El borde derecho es un papel quemado real (assets/slides/burn-edge-mask.png, de la textura de Pocket DM): su canal alfa recorta la captura y la oscurece hacia la quemadura. */
+.ga-slides[data-look="editorial"] .ga-slides-shot img { mask: url("../../assets/slides/burn-edge-mask.png") 0 0 / 100% 100% no-repeat; }
+.ga-slides[data-look="editorial"] .ga-slides-card { background: none; border: 0; clip-path: none; backdrop-filter: none; box-shadow: none; }
+.ga-slides[data-look="editorial"] .ga-slides-card::after { display: none; }
+.ga-slides[data-look="editorial"] .ga-slides-card-slot { filter: none; }
+.ga-slides[data-look="editorial"] .ga-slides-column { overflow: visible; }
+/* Título y subtítulo: se apoyan sobre la captura, en su esquina de arriba a la izquierda. */
+.ga-slides[data-look="editorial"] .ga-slides-masthead, .ga-slides[data-look="editorial"] .ga-slides-headline {
+  position: absolute; z-index: 6; right: calc(100% + var(--ga-slides-gap)); width: var(--ga-slides-shot-w); text-align: left; padding-inline: var(--ga-space-4);
+}
+.ga-slides[data-look="editorial"] .ga-slides-masthead { top: 0; }
+.ga-slides[data-look="editorial"] .ga-slides-headline { top: calc(var(--ga-slides-title-big) * 1.15); }
+.ga-slides[data-look="editorial"] .ga-slides-logo span { font-size: var(--ga-slides-title-big); line-height: 1; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+/* Todo lo que va sobre la captura se ancla a la izquierda, no al centro. */
+.ga-slides[data-look="editorial"] .ga-slides-masthead { justify-items: start; text-align: left; border-bottom: 0; padding-bottom: 0; }
+.ga-slides[data-look="editorial"] .ga-slides-masthead .ga-slides-logo { justify-content: flex-start; width: auto; height: auto; }
+.ga-slides[data-look="editorial"] .ga-slides-heads, .ga-slides[data-look="editorial"] .ga-slides-headline > * { text-align: left; justify-items: start; }
+/* La sombra que integra el texto con la captura: un degradado oscuro y suave desde la esquina donde van el título y el subtítulo, y una sombra difusa detrás de las letras. */
+.ga-slides[data-look="editorial"] .ga-slides-shot { position: absolute; }
+.ga-slides[data-look="editorial"] .ga-slides-shot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--ga-bg) 88%, transparent), color-mix(in srgb, var(--ga-bg) 45%, transparent) 45%, transparent 75%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--ga-slides-motif-cut)) 100%, 0 100%);
+}
+.ga-slides[data-look="editorial"] .ga-slides-masthead, .ga-slides[data-look="editorial"] .ga-slides-headline, .ga-slides[data-look="editorial"] .ga-slides-lead {
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--ga-bg) 95%, transparent), 0 0 42px color-mix(in srgb, var(--ga-bg) 85%, transparent);
+}
+/* En la revista el texto es protagonista: más cuerpo y una columna algo más ancha que en el vidrio. */
+.ga-slides[data-look="editorial"] { --ga-slides-body-size: clamp(18px, 1.15vw, 23px); --ga-slides-card-w: clamp(340px, 32cqw, 580px); }
+/* La quemadura se mezcla con la captura (multiplicar), como en Pocket DM: la banda oscura del borde se funde con la foto en vez de pisarla. */
+.ga-slides[data-look="editorial"] .ga-slides-shot { container-type: size; }
+.ga-slides[data-look="editorial"] .ga-slides-shot::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+  width: min(100cqw, calc(100cqh * 16 / 9)); height: min(100cqh, calc(100cqw * 9 / 16));
+  background: url("../../assets/slides/burn-edge-overlay.png") 0 0 / 100% 100% no-repeat; mix-blend-mode: multiply; opacity: var(--ga-slides-burn, .85);
+}
+/* Sin difuminado alrededor: la página de revista es plana. Se quita el color estirado de la captura y la sombra del título queda solo dentro de la imagen. */
+.ga-slides[data-look="editorial"] .ga-slides-wash { display: none; }
+.ga-slides[data-look="editorial"] .ga-slides-shot::after { inset: auto; left: 0; top: 0; width: min(100cqw, calc(100cqh * 16 / 9)); height: min(100cqh, calc(100cqw * 9 / 16)); }
+/* Revista: abajo se reserva la franja de los controles (atrás, adelante, me gusta, no me gusta) y toda la altura que queda arriba es de la imagen. */
+.ga-slides[data-look="editorial"] { --ga-slides-controls-h: calc(var(--ga-slides-nav-h) + 2 * var(--ga-space-3)); }
+.ga-slides[data-look="editorial"] .ga-slides-shot { bottom: var(--ga-slides-controls-h); }
+.ga-slides[data-look="editorial"] .ga-slides-shot img { height: 100%; width: auto; max-width: 100%; max-height: none; object-fit: contain; }
+.ga-slides[data-look="editorial"] .ga-slides-card-slot { bottom: var(--ga-slides-controls-h); }
+.ga-slides[data-look="editorial"] .ga-slides-base, .ga-slides[data-look="editorial"] .ga-slides-note { bottom: var(--ga-space-3); }
+/* La propia figura es la caja 16:9 de la imagen: ocupa todo el alto libre y de ahí salen la imagen, la quemadura y la sombra. */
+.ga-slides[data-look="editorial"] .ga-slides-shot {
+  container-type: normal; display: block; right: auto;
+  width: min(var(--ga-slides-shot-w), calc((100cqh - var(--ga-slides-shot-top) - var(--ga-slides-controls-h)) * 16 / 9));
+}
+.ga-slides[data-look="editorial"] .ga-slides-shot img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.ga-slides[data-look="editorial"] .ga-slides-shot::before, .ga-slides[data-look="editorial"] .ga-slides-shot::after { inset: 0; width: auto; height: auto; }
+/* Los datos (PEGI, jugadores, co-op) van en la columna del texto, al pie de la imagen, y no sobre los controles. */
+.ga-slides[data-look="editorial"] .ga-slides-base { left: auto; right: var(--ga-slides-padx); width: var(--ga-slides-card-w); bottom: var(--ga-slides-controls-h); justify-content: flex-start; }
+/* La imagen nunca es más alta que 16:9: el espacio es más bajo y ancho, y la captura lo cubre entero. Lo que sobra abajo es de los datos. */
+.ga-slides[data-look="editorial"] .ga-slides-shot { bottom: auto; height: auto; aspect-ratio: 16 / 9; }
+.ga-slides[data-look="editorial"] .ga-slides-base { left: var(--ga-slides-padx); right: auto; width: var(--ga-slides-shot-w); }
