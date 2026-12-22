@@ -1,11 +1,13 @@
 """Signs Steam in to the account that owns a game, then runs it.
 
-Only the accounts Steam already remembers: Game Access sets Steam's own auto-login account (`AutoLoginUser` under
-`HKCU\\Software\\Valve\\Steam`) and restarts Steam, which signs in with the token it saved when "Remember me" was
+Only the accounts Steam already remembers. Every time, Game Access signs out (closes Steam), marks the owner as the
+auto-login account (`AutoLoginUser` under `HKCU\\Software\\Valve\\Steam` and the flags in `config/loginusers.vdf`,
+which newer Steam clients follow) and starts Steam, which signs in with the token it saved when "Remember me" was
 ticked. No password is read, stored or typed. When Steam needs the password or a Steam Guard code anyway, its own
 login window opens with the account already chosen and the switch waits for the user to finish there."""
 from __future__ import annotations
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -54,8 +56,63 @@ def steam_running() -> bool:
     return b"steam.exe" in out.lower()
 
 
-def set_auto_login(account_name: str) -> None:
+def choose_login_user(text: str, account_name: str) -> str:
+    """loginusers.vdf with `account_name` as the only account Steam signs in to on start; nothing else changes."""
+    lines = text.splitlines(keepends=True)
+    newline = "\r\n" if "\r\n" in text else "\n"
+    out, block = [], None
+    for line in lines:
+        mark = line.strip()
+        if block is None:
+            out.append(line)
+            if mark == "{" and len(out) > 1 and out[-2].strip().strip('"').isdigit():
+                block = []
+        elif mark != "}":
+            block.append(line)
+        else:
+            out.extend(_login_block(block, account_name, newline))
+            out.append(line)
+            block = None
+    return "".join(out + (block or []))
+
+
+def _login_block(block: list[str], account_name: str, newline: str) -> list[str]:
+    pairs = [re.match(r'(\s*)"([^"]+)"(\s+)"(.*)"\s*$', line) for line in block]
+    target = any(p and p[2].lower() == "accountname" and p[4].lower() == account_name.lower() for p in pairs)
+    result, seen = [], False
+    for line, pair in zip(block, pairs):
+        key = pair[2].lower() if pair else ""
+        if key in ("autologin", "allowautologin", "mostrecent"):
+            seen = seen or key != "mostrecent"
+            line = f'{pair[1]}"{pair[2]}"{pair[3]}"{int(target)}"{newline}'
+        result.append(line)
+    if target and not seen and pairs and pairs[0]:
+        result.append(f'{pairs[0][1]}"AutoLogin"{pairs[0][3]}"1"{newline}')
+    return result
+
+
+def forget_active() -> None:
+    """Steam can leave the last account written after it closes; cleared so the wait only sees a new sign-in."""
+    if os.name != "nt":
+        return
     import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, STEAM_KEY + r"\ActiveProcess", 0, winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key, "ActiveUser", 0, winreg.REG_DWORD, 0)
+    except OSError:
+        pass
+
+
+def set_auto_login(account_name: str, steam_root: Path) -> None:
+    import winreg
+    path = Path(steam_root) / "config" / "loginusers.vdf"
+    if path.is_file():
+        with open(path, encoding="utf-8", errors="surrogateescape", newline="") as handle:
+            text = handle.read()
+        temporary = path.with_suffix(".vdf.gameaccess-tmp")
+        with open(temporary, "w", encoding="utf-8", errors="surrogateescape", newline="") as handle:
+            handle.write(choose_login_user(text, account_name))
+        temporary.replace(path)
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, STEAM_KEY, 0, winreg.KEY_SET_VALUE) as key:
         winreg.SetValueEx(key, "AutoLoginUser", 0, winreg.REG_SZ, account_name)
         winreg.SetValueEx(key, "RememberPassword", 0, winreg.REG_DWORD, 1)
@@ -114,11 +171,12 @@ def release_guide(steam_root: Path) -> int:
 class SteamSwitcher:
     """The steps are injectable so the order (close, choose account, start, wait) is tested without a real Steam."""
 
-    def __init__(self, steam_exe: Path, logger, active=active_account_id, running=steam_running, auto_login=set_auto_login,
-                 start=None, sleep=time.sleep, clock=time.monotonic, release=release_guide):
+    def __init__(self, steam_exe: Path, logger, active=active_account_id, running=steam_running, auto_login=None,
+                 start=None, sleep=time.sleep, clock=time.monotonic, release=release_guide, forget=forget_active):
         self.steam_exe = Path(steam_exe)
         self.log = logger
-        self.active, self.running, self.auto_login = active, running, auto_login
+        self.active, self.running, self.forget = active, running, forget
+        self.auto_login = auto_login or (lambda name: set_auto_login(name, self.steam_exe.parent))
         self.start = start or (lambda *args: subprocess.Popen([str(self.steam_exe), *args], close_fds=True, creationflags=_flags()))
         self.sleep, self.clock, self.release = sleep, clock, release
 
@@ -132,14 +190,13 @@ class SteamSwitcher:
         return True
 
     def ensure_account(self, account_id: int, account_name: str, login_timeout: float = LOGIN_TIMEOUT) -> dict:
-        """Steam signed in to `account_id`, switching only when another account (or none) is active."""
-        current = self.active()
-        if current == account_id:
-            return {"switched": False, "account": account_name}
-        self.log.info("Steam: switching from account %s to %s", current or "none", account_name)
+        """Signs Steam out and in to `account_id`, also when it looks already signed in: what Steam reports as active
+        can be left over from a session that is closed."""
+        self.log.info("Steam: signing out, then in to %s", account_name)
         self.close("Steam no se cerró a tiempo para cambiar de cuenta. Cerralo y volvé a intentar.")
         self.release(self.steam_exe.parent)
         self.auto_login(account_name)
+        self.forget()
         self.start(*_start_flags())
         if not _wait(lambda: self.active() == account_id, login_timeout, step=1.0, sleep=self.sleep, clock=self.clock):
             raise RuntimeError(f"Steam no inició sesión con {account_name}. Si te pidió la contraseña, ingresala en Steam y volvé a jugar.")

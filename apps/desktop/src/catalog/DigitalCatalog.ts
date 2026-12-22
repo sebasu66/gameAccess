@@ -303,7 +303,10 @@ export class DigitalCatalog {
   private async downloadFromSteam(game: CatalogGame, source: string): Promise<void> {
     const appId = Number(source.slice(STEAM_DEPOT_PREFIX.length)) || (game.app_id ?? game.id);
     void narrate(`AppID ${appId} · handed to Steam's install window`, { area: "DOWNLOAD" });
-    await openSteamClientInstall(appId);
+    // A linked account's game goes through the launcher, which signs Steam in to its owner first.
+    const owned = libraryScanState().games.some(entry => entry.app_id === appId && entry.link_kind === "steam" && entry.state === "steam_owned");
+    if (owned) await digitalProcessManager.steamInstall(appId, game.name);
+    else await openSteamClientInstall(appId);
   }
 
   /**

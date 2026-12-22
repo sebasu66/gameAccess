@@ -192,7 +192,11 @@ class FakeSteam:
     def switcher(self):
         clock = iter(range(0, 100000))
         return SteamSwitcher(Path("steam.exe"), Log(), active=lambda: self.active_id, running=lambda: self.is_running,
-                             auto_login=self.auto_login, start=self.start, sleep=lambda s: None, clock=lambda: next(clock))
+                             auto_login=self.auto_login, start=self.start, sleep=lambda s: None, clock=lambda: next(clock),
+                             release=lambda root: 0, forget=self.forget)
+
+    def forget(self):
+        self.active_id = 0
 
     def auto_login(self, name):
         self.calls.append(("auto_login", name))
@@ -208,10 +212,10 @@ class FakeSteam:
                 self.active_id = {"owner_acc": 39734273, "other_acc": 39734274}[self.chosen]
 
 
-def test_no_switch_when_the_owner_is_signed_in():
+def test_signs_out_and_in_even_when_the_owner_looks_signed_in():
     steam = FakeSteam(active=39734273)
-    assert steam.switcher().ensure_account(39734273, "owner_acc") == {"switched": False, "account": "owner_acc"}
-    assert steam.calls == []
+    assert steam.switcher().ensure_account(39734273, "owner_acc") == {"switched": True, "account": "owner_acc"}
+    assert steam.calls == [("start", "-shutdown"), ("auto_login", "owner_acc"), ("start",)]
 
 
 def test_switch_closes_steam_chooses_the_account_and_waits_for_the_login():

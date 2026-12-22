@@ -27,7 +27,6 @@ import { ArtworkFallback, GameThumb } from "./GameArt";
 import DownloadWizard, { type WizardFigure } from "./navigation/DownloadWizard";
 import DownloadActions, { type DownloadAction } from "./navigation/DownloadActions";
 import { STEAM_DEPOT_PREFIX } from "./freeSteamGames";
-import { openSteamClientInstall } from "./native";
 import type { WizardStage } from "./downloadWizard";
 
 const phaseKeys = {
@@ -166,7 +165,7 @@ export default function DigitalDownloadsScreen({ onClose: onClosed, service = di
       const actions = <DownloadActions main={main} disabled={busy.includes(gameId) || phase === "cancelling"}
         others={[
           // Steam would not give it through DepotDownloader: Steam's own install, beside the retry.
-          ...(fromSteam && stopped && snapshot.errorCode === "steam_install" ? [act("steam", t("dlDepotInstallWithSteam"), <Download size={16} aria-hidden="true" />, () => openSteamClientInstall(Number(record?.id ?? game.app_id ?? gameId)))] : []),
+          ...(fromSteam && stopped && snapshot.errorCode === "steam_install" ? [act("steam", t("dlDepotInstallWithSteam"), <Download size={16} aria-hidden="true" />, async () => { await digitalProcessManager.steamInstall(Number(record?.id ?? game.app_id ?? gameId), game.name); })] : []),
           ...(stopped && installStopped && !fromSteam ? [act("exe", t("downloadsManualSetup"), <FileCheck size={16} aria-hidden="true" />, pickExecutable, undefined, t("downloadsManualSetupHint"))] : []),
           ...(stopped && viaServer && !installStopped ? [act("normal", t("downloadsRetryNormal"), <Download size={16} aria-hidden="true" />, () => service.retry(game, { directOnly: true }), undefined, t("downloadsRetryNormalHint"))] : []),
           ...(stopped && !fromSteam && !installStopped && snapshot.errorCode !== "no_space" ? [act("source", t("rescueTry"), <Search size={16} aria-hidden="true" />, () => findAnotherSource(currentGame), undefined, t("rescueTryHint"))] : []),

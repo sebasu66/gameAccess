@@ -471,12 +471,15 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   };
   // The Steam accounts' libraries come in whole from Manager › Accounts (AccountLibraries.tsx), never game by game.
   // A game opened from Activity shows its row open: the download's or the process's detail (Seba, 2026-11-03).
+  // The game asked for, until its row is listed: the automatic pick of the first one must not replace it.
+  const asked = useRef<number | null>(null);
   useEffect(() => {
+    asked.current = focusAppId ?? null;
     if (focusAppId == null) return;
     const noFiles = !games.some(game => game.app_id === focusAppId) && members.some(member => (member.app_id ?? member.id) === focusAppId);
     setFilter(noFiles ? "nofolder" : "all");
     setPicked(focusAppId);
-  }, [focusAppId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusAppId, games.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   // Every word of the search in the name, without accents or case, as in the catalog; the game "Manage" opened stays.
   const terms = useMemo(() => normalizeSearchText(query.trim()).split(/\s+/).filter(Boolean), [query]);
   const matches = (name: string, appId?: number | null) => !terms.length || (focusAppId != null && appId === focusAppId) || terms.every(term => normalizeSearchText(name).includes(term));
@@ -686,10 +689,15 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
    * (Seba, 2026-11-19). También vuelve a elegir si el que estaba se fue de la lista (un filtro, una desinstalación).
    */
   useEffect(() => {
+    if (asked.current != null && gridRows.some(row => rowId(row) === asked.current)) {
+      setPicked(asked.current);
+      asked.current = null;
+      return;
+    }
     if (pickedRow) return;
     const first = gridRows.map(rowId).find(id => id != null);
     if (first != null) setPicked(first);
-  }, [pickedRow, gridRows]);
+  }, [pickedRow, gridRows, focusAppId]);
   // One block per library: Game Access's own first, then each account's (apps/launcher/account_registry.py).
   const groups = new Map<string, { title: string; hint: string; rows: GridRow[] }>([["gameaccess", { title: c.groupGameAccess, hint: c.groupHint, rows: [] }]]);
   for (const row of gridRows) {

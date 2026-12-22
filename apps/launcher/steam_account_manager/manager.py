@@ -301,13 +301,18 @@ class SteamAccountManager:
         user set for it, else rungameid)."""
         info = self.owner_of(app_id)
         outcome = {"steam_owner": info.get("owner_name", ""), "switched": False}
-        # Only an account Steam remembers can be switched to without a password; for another one Steam asks to sign in.
-        if self.root and self.settings()["switch_accounts"] and info.get("remembered") and info.get("owner_name"):
-            switcher = self.switcher or SteamSwitcher(Path(self.root) / "steam.exe", self.log)
-            outcome.update(switcher.ensure_account(client.id32(info["owner_id64"]), info["owner_name"]))
+        outcome.update(self._switch_to(info))
         command = command or f"steam://rungameid/{int(app_id)}"
         os.startfile(command)
         return {**outcome, "command": command}
+
+    def _switch_to(self, info: dict) -> dict:
+        """Steam signed in to a game's owner (`info`, from the ownership table), when the player left switching on."""
+        # Only an account Steam remembers can be switched to without a password; for another one Steam asks to sign in.
+        if not (self.root and self.settings()["switch_accounts"] and info.get("remembered") and info.get("owner_name")):
+            return {}
+        switcher = self.switcher or SteamSwitcher(Path(self.root) / "steam.exe", self.log)
+        return switcher.ensure_account(client.id32(info["owner_id64"]), info["owner_name"])
 
     def uninstall(self, app_id: int, linked=None) -> dict:
         """Delete an installed Steam game from disk, as Steam's own "Uninstall" does: its folder under
@@ -361,8 +366,15 @@ class SteamAccountManager:
         """Every game with a manifest in Steam's libraries, whoever owns it (tools and unfinished ones too)."""
         return client.installed_games(self.libraries())
 
-    @staticmethod
-    def install(app_id: int) -> dict:
-        """Steam installs it: it asks which library folder and checks the space itself."""
+    def install(self, app_id: int) -> dict:
+        """Steam installs it: it asks which library folder and checks the space itself. A game of a registered account
+        is installed with that account (Steam ignores an install asked from an account that does not own it)."""
+        info = self.owner_of(app_id)
+        if (self.root and info and not info.get("installed") and not info.get("remembered") and self.settings()["switch_accounts"]
+                and info.get("owner_id64") != active_id64()):
+            name = info.get("owner_persona") or info.get("owner_name") or info.get("owner_id64")
+            raise RuntimeError(f"El juego es de la cuenta de Steam {name}. Iniciá sesión con ella en Steam (marcando "
+                               "\"Recordarme\") y volvé a intentar.")
+        switched = self._switch_to(info)
         os.startfile(f"steam://install/{int(app_id)}")
-        return {"command": f"steam://install/{int(app_id)}"}
+        return {**switched, "command": f"steam://install/{int(app_id)}"}
