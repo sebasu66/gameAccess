@@ -37,6 +37,8 @@ export interface DigitalGameRecord {
   id: number;
   downloadSource: string;
   sourceDelivery?: "browser" | "download";
+  /** What the file host asks for with a link a source plugin resolved. */
+  sourceHeaders?: Record<string, string>;
   /** The chosen download as its source names it ("Game v1.2 - Repack") and the source's name. */
   sourceTitle?: string;
   sourceProvider?: string;
@@ -288,7 +290,7 @@ export class DigitalCatalog {
     else await ensureExecutionProfile(appId);
     const record = this.ensureRecord(game);
     const effectiveRecord: DigitalGameRecord = {
-      name: game.name, id: appId, downloadSource: prepared.url, sourceDelivery: prepared.delivery,
+      name: game.name, id: appId, downloadSource: prepared.url, sourceDelivery: prepared.delivery, sourceHeaders: prepared.headers,
       sourceTitle: selected.title, sourceProvider: selected.sourceName || selected.pluginName,
       sourceFingerprint: selected.fingerprint ?? await sourceFingerprint(selected.url) ?? undefined,
       installProcess: "", playProcess: record.playProcess ?? "", uninstallProcess: "", auto_installed: false,

@@ -265,6 +265,9 @@ pub struct CatalogSourcesApplyResult {
     pub work_ms: u64,
 }
 
+#[path = "source_index_lists.rs"]
+pub mod lists;
+
 pub fn ensure_source_tables(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS download_sources (

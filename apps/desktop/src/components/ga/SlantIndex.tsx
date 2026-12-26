@@ -5,6 +5,7 @@ import { Check, Image as ImageIcon, ImagePlus, PanelsTopLeft, RotateCcw } from "
 import { GaEditToggle } from "./EditToggle";
 import "@fontsource/archivo-black/400.css";
 import { useI18n } from "../../i18n";
+import { pickPicture } from "../../collections/pickPicture";
 import { GaButton } from "./Buttons";
 import { inkFor } from "../../navigation/sceneLook";
 import { ArrowLeft } from "lucide-react";
@@ -273,7 +274,7 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
           <GaPropSlider label={t("slantZoom")} min={30} max={400} step={5} value={Math.round((placed(pickedKey)?.zoom ?? 1) * 100)} onChange={zoom => place(pickedKey, { zoom: zoom / 100 })} />
           <GaPropSlider label={t("slantMoveX")} min={-100} max={100} step={1} value={Math.round(placed(pickedKey)?.dx ?? 0)} onChange={dx => place(pickedKey, { dx })} />
           <GaPropSlider label={t("slantMoveY")} min={-100} max={100} step={1} value={Math.round(placed(pickedKey)?.dy ?? 0)} onChange={dy => place(pickedKey, { dy })} />
-          <GaButton icon={<ImagePlus size={16} aria-hidden="true" />} onClick={() => { target.current = pickedKey; picker.current?.click(); }}>{t("slantChangeImage")}</GaButton>
+          <GaButton icon={<ImagePlus size={16} aria-hidden="true" />} onClick={() => { target.current = pickedKey; void pickPicture(picker.current, t("artImagesFilter"), file => replace(target.current, file)); }}>{t("slantChangeImage")}</GaButton>
           {edits[pickedKey] ? <GaButton icon={<RotateCcw size={16} aria-hidden="true" />} onClick={() => resetSlantArt(pickedKey)}>{t("slantResetImage")}</GaButton> : null}
           <p className="ga-hint">{t("slantEditHint")}</p>
         </GaPropGroup> : <GaPropGroup key="root" title={t("slantBackground")}>

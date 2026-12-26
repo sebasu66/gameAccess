@@ -544,7 +544,8 @@ class DownloadPipeline:
                         output_path=out_filepath,
                         app_id=app_id,
                         game_name=game_name,
-                        connections=args.connections
+                        connections=args.connections,
+                        **({"extra_headers": args.source_headers} if getattr(args, "source_headers", None) else {})
                     )
 
                     if ok:

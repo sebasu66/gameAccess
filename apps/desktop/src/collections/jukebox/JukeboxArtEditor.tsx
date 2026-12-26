@@ -8,6 +8,7 @@ import { useRemoveBackground } from "../../adorn/useRemoveBackground";
 import { ADORN_BLENDS } from "../../adorn/adorn";
 import { BLEND } from "../../adorn/AdornLayers";
 import { useI18n } from "../../i18n";
+import { pickPicture } from "../pickPicture";
 
 const clampZoom = (zoom: number) => Math.min(4, Math.max(.3, zoom));
 
@@ -33,6 +34,7 @@ export default function JukeboxArtEditor({ artKey, panel, title, hint, dragClass
   const [grid, setGrid] = useState(false);
   const use = (src: string) => setSlantArt(artKey, { src, dx: 0, dy: 0, zoom: 1 });
   const picker = useRef<HTMLInputElement>(null);
+  const takeFile = (file: File | undefined) => { if (file?.type.startsWith("image/")) void imageToDataUrl(file, maxWidth).then(use).catch(() => undefined); };
   const drag = useRef<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const cutout = useRemoveBackground();
   const now = { dx: edit?.dx ?? 0, dy: edit?.dy ?? 0, zoom: edit?.zoom ?? 1, rotate: edit?.rotate ?? 0, saturate: edit?.saturate ?? 100, blend: edit?.blend ?? "normal" };
@@ -65,7 +67,7 @@ export default function JukeboxArtEditor({ artKey, panel, title, hint, dragClass
         <GaPropButtons>
           {edit?.src ? <GaPropButton icon={<Eraser size={14} aria-hidden="true" />} onClick={() => cutout.run(edit.src!, src => place({ src }))}>{t("bgRemoveAction")}</GaPropButton> : null}
           {game ? <GaPropButton icon={<Images size={14} aria-hidden="true" />} onClick={() => setGrid(true)}>{t("colGridPickButton")}</GaPropButton> : null}
-          <GaPropButton icon={<ImagePlus size={14} aria-hidden="true" />} onClick={() => picker.current?.click()}>{t("slantChangeImage")}</GaPropButton>
+          <GaPropButton icon={<ImagePlus size={14} aria-hidden="true" />} onClick={() => void pickPicture(picker.current, t("artImagesFilter"), takeFile)}>{t("slantChangeImage")}</GaPropButton>
           {edit ? <GaPropButton icon={<RotateCcw size={14} aria-hidden="true" />} onClick={() => resetSlantArt(artKey)}>{t("slantResetImage")}</GaPropButton> : null}
           <GaPropButton tone="primary" icon={<Check size={14} aria-hidden="true" />} onClick={onClose}>{t("editDone")}</GaPropButton>
         </GaPropButtons>
@@ -73,8 +75,7 @@ export default function JukeboxArtEditor({ artKey, panel, title, hint, dragClass
       </GaPropGroup>
     </GaFloat>
     <input ref={picker} type="file" accept="image/*" hidden onChange={event => {
-      const file = event.target.files?.[0];
-      if (file?.type.startsWith("image/")) void imageToDataUrl(file, maxWidth).then(use).catch(() => undefined);
+      takeFile(event.target.files?.[0]);
       event.target.value = "";
     }} />
     {cutout.dialog}

@@ -495,12 +495,11 @@
     $('#advance').disabled = true;
     handle.open(withSound);
   };
-  $('#rotateSkip').addEventListener('click', () => document.documentElement.classList.add('rotate-skipped'));
   $('#openGate').addEventListener('click', enter);
   $('#advance').addEventListener('click', enter);
   // Con el portón cerrado, un toque en casi cualquier parte de la pantalla lo abre (en el celular el botón es chico); los controles propios siguen funcionando.
   document.addEventListener('click', (e) => {
-    if (!gateReady || entered || open || e.target.closest('button, a, .lang-switch, .sound-toggle, #rotate')) return;
+    if (!gateReady || entered || open || e.target.closest('button, a, .lang-switch, .sound-toggle')) return;
     enter();
   });
 
@@ -608,7 +607,7 @@
     const id = section.dataset.clip, suffix = lang === 'en' && CLIPS_EN.has(id) ? '-en' : '';
     // Los videos de Seba de «Descubrir» están grabados en los dos idiomas y no llevan póster (se vería el fondo magenta).
     const own = id === 'descubrir' || id === 'ia' || id === 'manager' || id === 'jugar' || id === 'personalizar' || id === 'proteger';
-    const src = ['manager', 'jugar', 'personalizar', 'proteger'].includes(id) ? `clips/${id}.mp4?v=4` : own ? `clips/${id}-${lang}.mp4?v=8` : `clips/${id}${suffix}.mp4?v=13`;
+    const src = ['manager', 'jugar', 'personalizar', 'proteger'].includes(id) ? `clips/${id}.mp4?v=4` : own ? `clips/${id}-${lang}.mp4?v=9` : `clips/${id}${suffix}.mp4?v=13`;
     if (v.getAttribute('src') === src) return;
     const resume = v.getAttribute('src') ? v.currentTime : 0, playing = v.getAttribute('src') && !v.paused;
     // En español la grabación trae antes del portón un cuadro suelto y negro: se arranca ya en el portón, sin tocar el archivo.

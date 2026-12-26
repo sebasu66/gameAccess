@@ -1,3 +1,5 @@
+import { showNotice } from "./notice/notice";
+import { translate } from "./i18n";
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import type { CatalogGame } from "./types";
 import { applySourceAvailability, SOURCES_CHANGED_EVENT } from "./catalog/PluginSources";
@@ -36,7 +38,11 @@ export function useCatalogSources(games: CatalogGame[], setGames: Dispatch<SetSt
     void runPluginSourcesTask();
     // A plugin installed while the app is open is started by the app and synced at once (no restart needed).
     const stopInstalled = hasTauriRuntime()
-      ? listen("gameaccess:plugin-installed", () => void runPluginSourcesTask({ waitForPlugin: true })).catch(() => () => undefined)
+      ? listen<{ name?: string; script?: boolean }>("gameaccess:plugin-installed", ({ payload }) => {
+        // A script plugin runs no program to wait for: it updates by itself and its downloads appear when it ends.
+        if (payload?.script) showNotice({ title: translate("pluginInstalled", { name: payload.name ?? "" }), text: translate("pluginInstalledHint"), tone: "ok" });
+        else void runPluginSourcesTask({ waitForPlugin: true });
+      }).catch(() => () => undefined)
       : Promise.resolve(() => undefined);
 
     return () => {

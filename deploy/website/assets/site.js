@@ -119,16 +119,16 @@ document.documentElement.addEventListener('mouseleave', rest);
 document.documentElement.addEventListener('mouseenter', wake);
 })();
 
-// Pantalla completa en el móvil: se pregunta una vez; si el usuario acepta, se activa y se pide la pantalla horizontal.
+// Pantalla completa en el móvil: se pregunta una vez; si el usuario acepta, se activa.
 (() => {
   const ask = document.getElementById('fsAsk'); if (!ask) return;
   const touch = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   if (!touch || !document.fullscreenEnabled || document.fullscreenElement || sessionStorage.getItem('gaFsNo')) return;
-  setTimeout(() => { ask.hidden = false; }, 1500);
+  setTimeout(() => { ask.hidden = false; setTimeout(() => { ask.hidden = true; }, 9000); }, 1500);
   document.getElementById('fsNo').addEventListener('click', () => { sessionStorage.setItem('gaFsNo', '1'); ask.hidden = true; });
   document.getElementById('fsYes').addEventListener('click', async () => {
     ask.hidden = true;
-    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch (e) { /* el navegador no lo permite: se queda como está */ }
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* el navegador no lo permite: se queda como está */ }
   });
 })();
 

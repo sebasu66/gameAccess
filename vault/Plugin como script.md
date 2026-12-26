@@ -29,6 +29,9 @@ El plugin pasa a ser **una carpeta con datos y un script**, sin ejecutable:
 - **Instalar** es copiar unos KB, verificados con SHA-256 (el enlace `gameaccess://install-plugin` ya lo hace), sin permisos de administrador. **Desinstalar** es borrar la carpeta. No hay procesos ni puertos.
 - **Carpeta**: `%LOCALAPPDATA%\gameAccess\plugins`, junto a los datos del launcher (`%LOCALAPPDATA%\gameAccess\launcher`). Es por usuario porque Program Files no se puede escribir sin administrador. Hoy los plugins van a `%APPDATA%\GameAccess\plugins` (`plugin_install.rs`, `plugin_registry.rs`).
 
+## Formato (PS.1, 2026-12-26)
+Definido en `docs/PLUGIN_SCRIPT_FORMAT.md`. Cambia dos puntos de abajo: el resultado incluye links y tamaños (van a la base, así el plugin no queda en memoria) y el script no tiene red propia, baja todo por Game Access.
+
 ## Qué pasa con cada función del plugin actual
 Revisado en el `app.asar` del plugin instalado (2026-10-19).
 

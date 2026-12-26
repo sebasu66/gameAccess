@@ -3,6 +3,18 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.35.0", "date": "2026-12-26",
+      "summary": {
+        "es": "Los plugins de fuentes pueden funcionar dentro de Game Access.",
+        "en": "Source plugins can now run inside Game Access."
+      },
+      "changes": [
+        {"kind": "new", "es": "**Plugins sin programa aparte**: Game Access puede instalar y correr plugins de fuentes propios, y guarda sus listas para no tenerlos siempre activos.", "en": "**Plugins without a separate program**: Game Access can install and run its own source plugins, and keeps their lists so they don't have to stay running."},
+        {"kind": "new", "es": "**Imágenes para colecciones**: el instalador trae más gráficos para armar colecciones nuevas.", "en": "**Collection pictures**: the installer brings more artwork for building new collections."},
+        {"kind": "improved", "es": "**Menos procesos de Game Access**: el botón Guía del mando y la conexión con tu IA pasan a programas aparte, así con la app cerrada no parece que sigue abierta.", "en": "**Fewer Game Access processes**: the controller's Guide button and your AI connection are now separate programs, so a closed app no longer looks open."}
+      ]
+    },
+    {
       "version": "0.34.0", "date": "2026-12-22",
       "summary": {
         "es": "Menos pedidos de permiso al usar tu IA.",

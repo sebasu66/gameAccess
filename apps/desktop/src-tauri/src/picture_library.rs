@@ -80,3 +80,11 @@ pub async fn collection_library() -> Result<Library, String> {
     }
     Ok(Library { pictures: scan(&folder), folder: folder.to_string_lossy().to_string() })
 }
+
+/// The bytes of a picture the player chose in the open dialog, for the editors that keep a copy of it.
+#[tauri::command]
+pub async fn read_picture(path: String) -> Result<tauri::ipc::Response, String> {
+    let ext = Path::new(&path).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    if !EXTENSIONS.contains(&ext.as_str()) && ext != "gif" { return Err("Not a picture".into()); }
+    fs::read(&path).map(tauri::ipc::Response::new).map_err(|error| error.to_string())
+}

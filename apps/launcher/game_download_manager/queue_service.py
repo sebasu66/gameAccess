@@ -70,6 +70,8 @@ class ProcessWorkers:
             command += ["--source-title", job.source_title]
         if job.source_provider:
             command += ["--source-provider", job.source_provider]
+        if job.headers:
+            command += ["--source-headers", json.dumps(job.headers)]
         race_file = self.status_dir / f"{job.app_id}.race.json"
         race_file.unlink(missing_ok=True)
         if job.race:
@@ -178,7 +180,8 @@ def make_handler(queue: DownloadQueue, token: str, on_shutdown):
                                   str(body.get("delivery") or "download"), bool(body.get("autoInstalled")),
                                   bool(body.get("keepArchive")), str(body.get("sourceTitle") or ""),
                                   str(body.get("sourceProvider") or ""),
-                                  body.get("race") if isinstance(body.get("race"), dict) else None)
+                                  body.get("race") if isinstance(body.get("race"), dict) else None,
+                                  headers=body.get("headers"))
                 elif self.path == "/suspend":
                     queue.suspend()
                 elif self.path == "/shutdown":

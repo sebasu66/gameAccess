@@ -48,6 +48,8 @@ class Job:
     race: dict | None = None
     # The player asked for the normal download (the torrent with this PC's own client), without the server's help.
     direct_only: bool = False
+    # What the file host asks for with the link (a source plugin resolved it): cookie, referer...
+    headers: dict | None = None
     # waiting: queued for a place; active: a worker is moving data (the only state that takes a place);
     # paused: the player paused it; cancelling: its worker is winding down; done: finished
     state: str = "waiting"
@@ -118,7 +120,8 @@ class DownloadQueue:
     # ------------------------------------------------------------------ orders
     def enqueue(self, app_id: int, name: str, source: str, delivery: str = "download",
                 auto_installed: bool = False, keep_archive: bool = False, source_title: str = "",
-                source_provider: str = "", race: dict | None = None, direct_only: bool = False) -> Job:
+                source_provider: str = "", race: dict | None = None, direct_only: bool = False,
+                headers: dict | None = None) -> Job:
         with self.lock:
             source = (source or "").strip()
             if not source:
@@ -131,7 +134,8 @@ class DownloadQueue:
             job = Job(app_id=app_id, name=name, source=source, delivery=delivery or "download",
                       auto_installed=auto_installed, keep_archive=keep_archive,
                       source_title=source_title or "", source_provider=source_provider or "",
-                      race=race if isinstance(race, dict) else None, direct_only=direct_only)
+                      race=race if isinstance(race, dict) else None, direct_only=direct_only,
+                      headers=headers if isinstance(headers, dict) and headers else None)
             self.jobs[app_id] = job
             self.order.append(app_id)
             self.pump()

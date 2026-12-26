@@ -20,12 +20,26 @@
   heroScale(); addEventListener('resize', heroScale);
   // Al recargar, empieza siempre arriba: el navegador, si no, devuelve la página a donde estabas (el portón).
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') history.replaceState(null, '', location.pathname + location.search);
   if (!location.hash) scrollTo(0, 0);
   const stage = document.getElementById('recorrido'), title = document.querySelector('.chapter-stop');
   // Si se cambia el tamaño de la ventana con el recorrido en marcha, lo de arriba cambia de alto y el recorrido se corre: se vuelve a centrar en la ventana.
   let realign = 0;
   addEventListener('resize', () => { if (!stage.classList.contains('is-live')) return; clearTimeout(realign); realign = setTimeout(() => stage.scrollIntoView({ behavior: 'auto' }), 120); });
   if (!stage || !('IntersectionObserver' in window)) return;
+  // Girar el teléfono cambia el alto de todo lo que hay arriba: si se estaba en la demo, se la vuelve a poner en pantalla hasta que
+  // el navegador termine de acomodarse, y mientras tanto no se la da por abandonada (ni se reinicia ni salta de pantalla).
+  let inTour = false, turning = false, width = innerWidth, turned = [];
+  addEventListener('scroll', () => { if (!turning && innerWidth === width) inTour = Math.abs(stage.getBoundingClientRect().top) < innerHeight * .5; }, { passive: true });
+  addEventListener('resize', () => {
+    if (innerWidth === width) return; // la barra del navegador que aparece o se esconde no es girar
+    width = innerWidth;
+    if (!inTour) return;
+    turning = true;
+    turned.forEach(clearTimeout);
+    turned = [0, 120, 400, 900].map((ms) => setTimeout(() => stage.scrollIntoView({ behavior: 'instant' }), ms));
+    turned.push(setTimeout(() => { turning = false; stage.classList.add('is-live'); }, 1100));
+  });
   const frame = stage.querySelector('iframe'), html = document.documentElement;
   const say = (msg) => { try { frame.contentWindow.postMessage(msg, location.origin); } catch (e) { /* el recorrido todavía carga */ } };
   const lang = () => (html.lang === 'en' ? 'en' : 'es');
@@ -123,6 +137,7 @@
   };
   addEventListener('pageshow', (e) => { if (e.persisted) resetTour(); }); // volver con «atrás» no retoma el video
   new IntersectionObserver((entries) => {
+    if (turning) return;
     const ratio = entries[0].intersectionRatio;
     stage.classList.toggle('is-near', ratio > .5); // en pantallas táctiles el recorrido ya recibe toques cuando está casi a la vista
     if (ratio < .4) { armed = true; fromAbove = entries[0].boundingClientRect.top > 0; stage.classList.remove('is-live'); if (Date.now() - resizedAt > 600) resetTour(); }

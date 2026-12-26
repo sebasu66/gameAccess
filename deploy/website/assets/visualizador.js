@@ -8,7 +8,7 @@ const cv = document.createElement('canvas'); cv.id = 'viz'; cv.setAttribute('ari
 document.body.prepend(cv); const ctx = cv.getContext('2d');
 let W = 1, H = 1, dpr = 1; const spec = new Float32Array(RINGS * POINTS), smooth = new Float32Array(RINGS * POINTS);
 let alive = 0, last = 0, t = 0, level = 0, rx = 0, ry = 0, rz = 0, lastMsg = 0;
-const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
+const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
 size(); addEventListener('resize', size);
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.ga !== 'spec' || !e.data.s) return;
@@ -43,7 +43,11 @@ function frame(now) {
   level += (sum / spec.length - level) * .15; t += dt;
   cv.style.opacity = String(Math.min(1, alive) * .9);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .25, lv = Math.min(1, level * 2.2);
+  // Con la demo en pantalla, el centro es el de la demo (donde van la palabra y el video): la barra del navegador del celular la corre respecto de la ventana.
+  if (cv.clientWidth && (cv.clientWidth !== W || cv.clientHeight !== H)) size();
+  const demo = document.getElementById('recorrido')?.getBoundingClientRect(), mine = cv.getBoundingClientRect();
+  const near = demo && Math.abs(demo.top) < demo.height * .5;
+  const cx = near ? demo.left + demo.width / 2 - mine.left : W / 2, cy = near ? demo.top + demo.height / 2 - mine.top : H / 2, R = Math.min(W, H) * .25, lv = Math.min(1, level * 2.2);
   // Resplandor
   ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(cx, cy, R * .5, cx, cy, R * (1.5 + lv * .6)); g.addColorStop(0, rgba(ORANGE, .05 + lv * .22)); g.addColorStop(1, rgba(ORANGE, 0));

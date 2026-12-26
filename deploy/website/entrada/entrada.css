@@ -342,16 +342,6 @@ body.is-opening::before { transition: opacity 2.4s linear; } /* el velo del port
 html.beat-sync .is-active.is-done .next { animation: none; scale: calc(1 + var(--pulse, 0) * .14); box-shadow: 0 0 0 calc(var(--pulse, 0) * 16px) #ffffff2e, 0 0 calc(var(--pulse, 0) * 26px) #ffffff40; }
 html.beat-sync .is-active.is-done .next .wheel, html.beat-sync .is-active.is-done .next .arrow { animation: none; }
 
-/* En vertical, en el celular, se pide girarlo: la animación es de pantalla ancha. */
-#rotate { position: fixed; inset: 0; z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; text-align: center; background: #05060af2; color: #fff; }
-#rotate svg { width: 84px; height: 84px; animation: rotate-hint 2.4s ease-in-out infinite; }
-#rotate p { margin: 0; font-size: 20px; font-weight: 700; }
-#rotate small { opacity: .7; font-size: 14px; }
-#rotate button { margin-top: 10px; padding: 12px 22px; border-radius: 999px; border: 1px solid #ffffff55; background: transparent; color: inherit; font: inherit; font-size: 14px; }
-@keyframes rotate-hint { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-@media (orientation: portrait) and (max-width: 700px) { html:not(.rotate-skipped) #rotate { display: flex; } }
-@media (prefers-reduced-motion: reduce) { #rotate svg { animation: none; } }
-
 /* Video de inicio con fondo transparente: sin la sombra del rectángulo */
 #inicio .shot { box-shadow: none; }
 #tienda-ga1 .shot { box-shadow: none; }
@@ -410,4 +400,26 @@ html.beat-sync .is-active.is-done .next .wheel, html.beat-sync .is-active.is-don
   #tour section.is-clean { --stage-w: min(calc(100vw - var(--card-out) - 2 * var(--edge)), calc((100dvh - 176px) * var(--ratio))); --stage-h: calc(var(--stage-w) / var(--ratio)); }
   #tour section.is-clean .shot { top: calc(var(--stage-y, 50%) - 30px); }
   #tour section.is-clean .next { left: 50%; right: auto; top: calc(100% + 8px); bottom: auto; translate: -50% 0; }
+}
+
+/* Teléfono en vertical, videos limpios: de arriba abajo, el nombre de la sección, el video de borde a borde, el texto del robot y el botón. */
+@media (max-aspect-ratio: 1/1) {
+  :root { --clean-y: 50dvh; }
+  #tour section.is-clean { --stage-w: 100vw; --stage-h: calc(100vw / var(--ratio)); }
+  #tour section.is-clean .shot, html.has-dialog #tour section.is-clean.is-active .shot { left: 50vw; top: var(--clean-y); }
+  #tour section.is-clean .shot :is(video, .key) { scale: 1.2; }
+  #tour section.is-clean:not(.is-chapter)::before { position: absolute; left: 0; right: 0; bottom: calc(100% - var(--clean-y) + var(--stage-h) * .62 + 12px); text-align: center; font: 400 clamp(36px, 12vw, 64px)/1.1 var(--e-display); text-transform: uppercase; color: var(--ga-white); }
+  #tour section.is-clean .shot .next { top: calc(91dvh - var(--clean-y) + var(--stage-h) / 2 - 34px); width: 68px; height: 68px; translate: -50% 0; }
+  #descubrir::before, #ia::before { content: "Descubrir"; } #manager::before { content: "Administrar"; } #jugar::before { content: "Jugar"; }
+  #personalizar::before { content: "Personalizar"; } #proteger::before { content: "Proteger"; }
+  html[lang="en"] :is(#descubrir, #ia)::before { content: "Discover"; } html[lang="en"] #manager::before { content: "Manage"; } html[lang="en"] #jugar::before { content: "Play"; }
+  html[lang="en"] #personalizar::before { content: "Customize"; } html[lang="en"] #proteger::before { content: "Protect"; }
+}
+/* Teléfono acostado: el video toma todo el alto que puede, con un botón chico debajo. */
+@media (min-aspect-ratio: 1001/1000) and (max-height: 520px) {
+  #tour section.is-clean { --stage-w: min(calc(100vw - 16px), calc((100dvh - 92px) * var(--ratio))); --stage-h: calc(var(--stage-w) / var(--ratio)); }
+  #tour section.is-clean .shot { left: 50vw; top: calc(var(--stage-y, 50%) - 2px); }
+  #tour section.is-clean .shot :is(video, .key) { scale: 1.1; }
+  #tour section.is-clean .shot .next { top: calc(100% + 2px); width: 40px; height: 40px; }
+  #tour section.is-clean .shot .next svg { width: 16px; height: 27px; }
 }

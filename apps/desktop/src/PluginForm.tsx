@@ -16,7 +16,15 @@ import { RowMenu } from "./library-manager/RowExpand";
 export const titleQuery = (title: string) => title.replace(/[[(].*?[\])]/g, " ").replace(/\b(?:v|build|update)\s*\d[\w.]*.*$/i, " ").replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim();
 const text = (failure: unknown) => String(failure instanceof Error ? failure.message : failure);
 
-function ListSection({ plugin, section }: { plugin: PluginStatus; section: PluginListSection }) {
+/** Where a list's entries live: a plugin's own address (HTTP plugins) or the app (script plugins, their settings). */
+export interface ListActions {
+  load(): Promise<PluginListData>;
+  add(value: string): Promise<PluginListData>;
+  addFile?(name: string, content: string): Promise<PluginListData>;
+  remove(item: string): Promise<PluginListData>;
+}
+
+export function ListSection({ source, section, actions }: { source: string; section: Omit<PluginListSection, "path">; actions: ListActions }) {
   const { t } = useI18n();
   const [data, setData] = useState<PluginListData | null>(null);
   const [value, setValue] = useState("");
@@ -25,15 +33,15 @@ function ListSection({ plugin, section }: { plugin: PluginStatus; section: Plugi
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     let live = true;
-    void pluginList(plugin, section).then(found => { if (live) setData(found); }).catch(failure => { if (live) setError(text(failure)); });
+    void actions.load().then(found => { if (live) setData(found); }).catch(failure => { if (live) setError(text(failure)); });
     return () => { live = false; };
-  }, [plugin.id, plugin.endpoint, section.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [source, section.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const run = async (work: () => Promise<PluginListData>) => {
     setBusy(true); setError("");
     try { setData(await work()); return true; } catch (failure) { setError(text(failure)); return false; } finally { setBusy(false); }
   };
   const allowed = (() => { try { return !section.add?.pattern || new RegExp(section.add.pattern, "i").test(value.trim()); } catch { return true; } })();
-  const load = async (chosen?: File) => { if (chosen) { const content = await chosen.text(); await run(() => pluginListAddFile(plugin, section, chosen.name, content)); } };
+  const load = async (chosen?: File) => { if (chosen) { const content = await chosen.text(); await run(() => actions.addFile!(chosen.name, content)); } };
   const removeLabel = section.removeLabel ?? t("pluginRemove");
   return <fieldset className="ga-group ga-settings-group">
     <legend className="ga-label">{section.title}</legend>
@@ -44,10 +52,10 @@ function ListSection({ plugin, section }: { plugin: PluginStatus; section: Plugi
       {(data?.items ?? []).map(item => <li key={item}>
         <code title={item}>{item}</code>
         <button type="button" className="ga-plugin-icon" aria-label={`${removeLabel}: ${item}`} title={removeLabel} disabled={busy}
-          onClick={() => void run(() => pluginListRemove(plugin, section, item))}><X size={16} aria-hidden="true" /></button>
+          onClick={() => void run(() => actions.remove(item))}><X size={16} aria-hidden="true" /></button>
       </li>)}
     </ul>
-    {section.add || section.addFile ? <form className="ga-plugin-row" onSubmit={event => { event.preventDefault(); void run(() => pluginListAdd(plugin, section, value.trim())).then(ok => { if (ok) setValue(""); }); }}>
+    {section.add || section.addFile ? <form className="ga-plugin-row" onSubmit={event => { event.preventDefault(); void run(() => actions.add(value.trim())).then(ok => { if (ok) setValue(""); }); }}>
       {section.add ? <>
         <input aria-label={section.add.placeholder} placeholder={section.add.placeholder} value={value} disabled={busy} spellCheck={false} onChange={event => setValue(event.target.value)} />
         <GaButton type="submit" icon={<Plus size={16} />} disabled={busy || !value.trim() || !allowed}>{section.add.label}</GaButton>
@@ -141,6 +149,8 @@ function SearchSection({ plugin, section }: { plugin: PluginStatus; section: Plu
 /** The form a plugin shares (catalog/PluginManage.ts), drawn with the app's own controls. */
 export default function PluginForm({ plugin, ui }: { plugin: PluginStatus; ui: PluginUi }) {
   return <>{ui.sections.map(section => section.type === "list"
-    ? <ListSection key={section.id} plugin={plugin} section={section} />
+    ? <ListSection key={section.id} source={`${plugin.id} ${plugin.endpoint}`} section={section} actions={{
+      load: () => pluginList(plugin, section), add: value => pluginListAdd(plugin, section, value),
+      addFile: (name, content) => pluginListAddFile(plugin, section, name, content), remove: item => pluginListRemove(plugin, section, item) }} />
     : <SearchSection key={section.id} plugin={plugin} section={section} />)}</>;
 }

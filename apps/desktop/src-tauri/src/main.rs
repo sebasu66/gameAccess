@@ -31,6 +31,7 @@ mod digital_commands;
 mod execution_profiles;
 mod plugin_registry;
 mod plugin_install;
+mod script_plugins;
 mod app_update;
 mod download_queue;
 mod game_controllers;
@@ -136,6 +137,7 @@ fn main() {
             // A child's account cannot install updates or plugins: the adult's Game Access does.
             if kid_mode::kid_account().is_none() {
                 plugin_registry::start_registered_plugins();
+                script_plugins::start(app.handle().clone());
                 if !test_instance { app_update::start_watchdog(app.handle().clone()); }
             }
             Ok(())
@@ -148,6 +150,11 @@ fn main() {
             plugin_registry::get_registered_plugins,
             plugin_registry::uninstall_plugin,
             plugin_registry::set_plugin_enabled,
+            script_plugins::script_sources,
+            script_plugins::script_resolve,
+            script_plugins::script_plugin_forms,
+            script_plugins::script_plugin_set,
+            script_plugins::script_plugin_refresh,
             app_update::app_frontend_alive,
             game_controllers::game_controllers_connected,
             steam_guide::steam_guide_state,
@@ -254,6 +261,7 @@ fn main() {
             collection_designs::collection_asset_read,
             collection_designs::collection_asset_delete,
             picture_library::collection_library,
+            picture_library::read_picture,
             report_videos::report_video_import,
             report_videos::report_videos_prune,
             steam_commands::machine_profile,

@@ -375,7 +375,7 @@ FunctionEnd
 
 ; Uninstalling Game Access also removes the source plugins it installed. Plugins live in each user's
 ; %APPDATA%\GameAccess\plugins (see plugin_install.rs) and keep running as their own process, so they are
-; stopped first. Skipped when the uninstaller runs as part of an update (/UPDATE).
+; stopped first. Script plugins live in %LOCALAPPDATA%\gameAccess\plugins. Skipped when the uninstaller runs as part of an update (/UPDATE).
 !define GA_PROFILES "SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList"
 
 !macro NSIS_HOOK_POSTUNINSTALL
@@ -386,6 +386,7 @@ FunctionEnd
     SetShellVarContext current
     RMDir /r "$APPDATA\GameAccess\plugins"
     RMDir "$APPDATA\GameAccess"
+    RMDir /r "$LOCALAPPDATA\gameAccess\plugins"
     DeleteRegKey HKCU "Software\Classes\gameaccess"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "GameAccessGuideButton"
     !insertmacro SetContext
@@ -400,6 +401,10 @@ FunctionEnd
       ${AndIf} ${FileExists} "$3\AppData\Roaming\GameAccess\plugins\*.*"
         RMDir /r "$3\AppData\Roaming\GameAccess\plugins"
         RMDir "$3\AppData\Roaming\GameAccess"
+      ${EndIf}
+      ${If} $3 != ""
+      ${AndIf} ${FileExists} "$3\AppData\Local\gameAccess\plugins\*.*"
+        RMDir /r "$3\AppData\Local\gameAccess\plugins"
       ${EndIf}
       IntOp $1 $1 + 1
       Goto ga_profiles_loop

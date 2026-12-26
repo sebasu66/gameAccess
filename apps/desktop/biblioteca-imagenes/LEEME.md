@@ -26,3 +26,8 @@ library/
 
 14 estilos con las mismas 9 piezas cada uno. `catalogo.json` dice qué referencias tiene cada estilo y a qué géneros sirve.
 Se generan con `tools/collection-art/` (ver `docs/COLLECTION_ART_PACK.md`).
+
+## Gráficos de las vistas de colecciones
+
+Además de los estilos, van copias del arte que usa (o se generó para) cada vista, aunque hoy no se use en una colección:
+`generos/` (íconos y fondos por género), `rocola/`, `arco/`, `estante/` y `portadas/` (tapas inventadas y escenas).
