@@ -14,7 +14,8 @@ import time
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Field as SQLField
 from sqlmodel import Session, SQLModel, select
@@ -22,6 +23,8 @@ from sqlmodel import Session, SQLModel, select
 from .access_keys import AccessKey, canonical_installation_id, digest, utc
 from .accounts import Account, check_password, create_account, link_key, normalize_email, now_utc, plus_active
 from .api_dependencies import get_session
+from .password_link import send_password_link
+from .steam_link_routes import public_base
 from .trials import TrialGrant, seconds_left
 
 router = APIRouter()
@@ -125,7 +128,7 @@ def current_account(request: Request, session: Session = Depends(get_session)) -
 
 
 @router.post("/accounts/register")
-def register(req: RegisterRequest, request: Request, session: Session = Depends(get_session)) -> dict:
+def register(req: RegisterRequest, request: Request, background: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
     installation_id = _installation(request)
     if not _allow([f"register:{_address(request)}"], REGISTER_TRIES, REGISTER_WINDOW, time.time()):
         raise HTTPException(429, "too_many")
@@ -133,7 +136,14 @@ def register(req: RegisterRequest, request: Request, session: Session = Depends(
         account = create_account(session, email=req.email, name=req.name, password=req.password,
                                  language=req.language if req.language in ("es", "en") else "es")
     except ValueError as exc:
-        raise HTTPException(409 if str(exc) == "email_taken" else 422, str(exc)) from exc
+        if str(exc) != "email_taken":
+            raise HTTPException(422, str(exc)) from exc
+        # An account made by a payment has no password: its owner gets the link to create one, by mail.
+        owner = session.exec(select(Account).where(Account.email == normalize_email(req.email))).first()
+        if owner is not None and owner.password_hash is None:
+            background.add_task(send_password_link, owner.id, public_base(request))
+        # Returned, not raised: a raised error would drop the background task.
+        return JSONResponse({"detail": "email_taken"}, status_code=409, background=background)
     attach_installation_keys(session, account, installation_id)
     token = _open_session(session, account, installation_id)
     session.refresh(account)

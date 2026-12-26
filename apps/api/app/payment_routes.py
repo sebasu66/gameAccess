@@ -10,13 +10,15 @@ from datetime import datetime
 from typing import Optional
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from .access_service import _admin_activation_access
 from .api_dependencies import get_session
+from .password_link import send_password_link
 from .payments import KINDS, PROVIDERS, Event, PaymentEvent, apply, mercadopago_event, mercadopago_signature_ok, mercadopago_subscription_event, patreon_event, patreon_signature_ok, provider_secret
+from .steam_link_routes import public_base
 
 router = APIRouter()
 MERCADOPAGO_API = "https://api.mercadopago.com"
@@ -38,8 +40,16 @@ def _need_secret(provider: str) -> str:
     return secret
 
 
+def _apply(session: Session, event: Event, request: Request, background: BackgroundTasks) -> dict:
+    """Applies the event; a payer whose account has no password yet is mailed the link to create one."""
+    result = apply(session, event)
+    if result["applied"] and result["kind"] == "paid":
+        background.add_task(send_password_link, result["account_id"], public_base(request))
+    return result
+
+
 @router.post("/payments/patreon/webhook")
-async def patreon_webhook(request: Request, session: Session = Depends(get_session)) -> dict:
+async def patreon_webhook(request: Request, background: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
     body = await request.body()
     if not patreon_signature_ok(body, request.headers.get("X-Patreon-Signature", ""), _need_secret("patreon")):
         raise HTTPException(403, "bad_signature")
@@ -47,7 +57,7 @@ async def patreon_webhook(request: Request, session: Session = Depends(get_sessi
         event = patreon_event(request.headers.get("X-Patreon-Event", ""), json.loads(body))
     except (ValueError, KeyError) as exc:
         raise HTTPException(422, "bad_payload") from exc
-    return apply(session, event) if event else {"applied": False, "reason": "not_about_money"}
+    return _apply(session, event, request, background) if event else {"applied": False, "reason": "not_about_money"}
 
 
 async def _mp_get(client: httpx.AsyncClient, token: str, path: str) -> dict:
@@ -57,7 +67,7 @@ async def _mp_get(client: httpx.AsyncClient, token: str, path: str) -> dict:
 
 
 @router.post("/payments/mercadopago/webhook")
-async def mercadopago_webhook(request: Request, session: Session = Depends(get_session)) -> dict:
+async def mercadopago_webhook(request: Request, background: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
     """The notice names a resource (`data.id`); it is checked against the signature and read back from Mercado Pago.
 
     Topics (docs "Webhooks"): `payment` (includes subscriptions' charges), `subscription_authorized_payment` (a recurring
@@ -88,7 +98,7 @@ async def mercadopago_webhook(request: Request, session: Session = Depends(get_s
                 return {"applied": False, "reason": "not_about_money"}
     except httpx.HTTPError as exc:
         raise HTTPException(502, "mercadopago_unreachable") from exc
-    return apply(session, event) if event else {"applied": False, "reason": "not_final"}
+    return _apply(session, event, request, background) if event else {"applied": False, "reason": "not_final"}
 
 
 @router.get("/admin/payments")
@@ -99,7 +109,7 @@ def list_payments(request: Request, session: Session = Depends(get_session)) -> 
 
 
 @router.post("/admin/payments/simulate")
-def simulate_payment(req: SimulatedPayment, request: Request, session: Session = Depends(get_session)) -> dict:
+def simulate_payment(req: SimulatedPayment, request: Request, background: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
     """A payment as a provider would report it, without one: the same path, for trying the flow."""
     _admin_activation_access(request)
     if req.provider not in PROVIDERS or req.kind not in KINDS:
@@ -108,4 +118,4 @@ def simulate_payment(req: SimulatedPayment, request: Request, session: Session =
         event = Event(req.provider, req.event_id or f"sim-{datetime.now().timestamp()}", req.email, req.kind, name=req.name, covers_until=req.covers_until)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    return apply(session, event)
+    return _apply(session, event, request, background)
