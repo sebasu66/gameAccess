@@ -101,6 +101,8 @@ jobs:
 
           $required = @(
             "gameaccess-desktop.exe",
+            "gameaccess-mando.exe",
+            "gameaccess-mcp.exe",
             "runtime/python/python.exe",
             "runtime/launcher/digital_downloader.py",
             "runtime/launcher/digital_process_runner.py",

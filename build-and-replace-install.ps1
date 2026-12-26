@@ -8,7 +8,7 @@ param(
 # Same build as build-and-run.ps1 (it is called with -NoRun, so both stay in step), then the new executable replaces
 # the one in the installed Game Access. The install folder comes from the uninstall entry the installer writes;
 # without one it is the installer's default, C:\Program Files\gameAccess.
-# Only the executable changes: runtime\ and biblioteca-imagenes\ stay as the installer left them, and Windows keeps
+# Only the executable, the controller's watcher (gameaccess-mando.exe) and the AI apps' bridge (gameaccess-mcp.exe) change: runtime\ and biblioteca-imagenes\ stay as the installer left them, and Windows keeps
 # showing the installed version. The previous executable is kept next to it as gameaccess-desktop.exe.bak.
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +16,10 @@ $projectRoot = $PSScriptRoot
 $buildScript = Join-Path $projectRoot 'build-and-run.ps1'
 $sourceExe = Join-Path $projectRoot 'apps\desktop\src-tauri\target\release\gameaccess-desktop.exe'
 $exeName = 'gameaccess-desktop.exe'
+$watcherName = 'gameaccess-mando.exe'
+$sourceWatcher = Join-Path (Split-Path -Parent $sourceExe) $watcherName
+$bridgeName = 'gameaccess-mcp.exe'
+$sourceBridge = Join-Path (Split-Path -Parent $sourceExe) $bridgeName
 
 function Get-GameAccessInstallDir {
     $keys = @(
@@ -68,7 +72,9 @@ try {
     # The elevated window is hidden, so a failure is written to a file and shown here.
     $errorFile = Join-Path $env:TEMP 'gameaccess-replace-error.txt'
     Remove-Item -LiteralPath $errorFile -ErrorAction SilentlyContinue
-    $replace = "`$ErrorActionPreference='Stop'; try { Copy-Item -LiteralPath '$installedExe' -Destination '$installedExe.bak' -Force; Copy-Item -LiteralPath '$sourceExe' -Destination '$installedExe' -Force } catch { `$_ | Out-File -LiteralPath '$errorFile'; exit 1 }"
+    $installedWatcher = Join-Path $installDir $watcherName
+    $installedBridge = Join-Path $installDir $bridgeName
+    $replace = "`$ErrorActionPreference='Stop'; try { Copy-Item -LiteralPath '$installedExe' -Destination '$installedExe.bak' -Force; Copy-Item -LiteralPath '$sourceExe' -Destination '$installedExe' -Force; Get-Process -Name 'gameaccess-mando' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500; Copy-Item -LiteralPath '$sourceWatcher' -Destination '$installedWatcher' -Force; Get-Process -Name 'gameaccess-mcp' -ErrorAction SilentlyContinue | Where-Object { `$_.Path -eq '$installedBridge' } | Stop-Process -Force; Start-Sleep -Milliseconds 500; Copy-Item -LiteralPath '$sourceBridge' -Destination '$installedBridge' -Force } catch { `$_ | Out-File -LiteralPath '$errorFile'; exit 1 }"
     if (Test-IsAdmin) {
         Invoke-Expression $replace
     } else {

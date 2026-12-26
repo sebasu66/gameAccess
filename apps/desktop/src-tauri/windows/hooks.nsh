@@ -318,6 +318,14 @@ FunctionEnd
 ; mode's service and its folder, Windows' password for administrator tasks where Game Access turned it on, and a
 ; family file whose children's accounts are gone. Every install and update, kid mode set up or not.
 !macro NSIS_HOOK_POSTINSTALL
+  ; Who already had the button working with the app closed: the sign-in entry now starts the watcher's own program
+  ; (earlier: the app with --guide-watch), and it starts now instead of at the next sign-in.
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "GameAccessGuideButton"
+  ${If} $0 != ""
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "GameAccessGuideButton" "$\"$INSTDIR\gameaccess-mando.exe$\""
+    nsis_tauri_utils::RunAsUser "$INSTDIR\gameaccess-mando.exe" ""
+    Pop $0
+  ${EndIf}
   ; The plugin page installs through gameaccess:// links (plugin_install.rs). The app registers the protocol when it
   ; starts, but the test installer opens that page right after installing, before Game Access was ever opened, and
   ; Windows then asked for a missing app (bugs.txt). Same keys as register_protocol; uninstalling deletes them.
@@ -400,11 +408,18 @@ FunctionEnd
   ${EndIf}
 !macroend
 
-; The controller's watcher is this same program with no window (steam_guide.rs): it goes first, or the check below
-; would ask the player to close an app that is not open, and the program could not be replaced.
+; The controller's watcher (gameaccess-mando.exe, steam_guide.rs) and the AI apps' bridge (gameaccess-mcp.exe,
+; mcp_bridge.rs) go first, or they could not be replaced or deleted.
+; Earlier versions ran both as this same program (--guide-watch, --mcp-stdio): those go too, or the check below would
+; ask the player to close an app that is not open.
 !macro GAMEACCESS_STOP_GUIDE_WATCH
-  nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \"Name='${MAINBINARYNAME}.exe'\" | Where-Object { $$_.CommandLine -like '*--guide-watch*' } | Invoke-CimMethod -MethodName Terminate"`
+  nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \"Name='${MAINBINARYNAME}.exe'\" | Where-Object { $$_.CommandLine -like '*--guide-watch*' -or $$_.CommandLine -like '*--mcp-stdio*' } | Invoke-CimMethod -MethodName Terminate"`
   Pop $0
+  nsExec::Exec `"$SYSDIR\taskkill.exe" /F /IM gameaccess-mando.exe`
+  Pop $0
+  nsExec::Exec `"$SYSDIR\taskkill.exe" /F /IM gameaccess-mcp.exe`
+  Pop $0
+  Sleep 500
 !macroend
 
 ; Steam has to be installed before Game Access: the library brings in the Steam games and plays them signed in to

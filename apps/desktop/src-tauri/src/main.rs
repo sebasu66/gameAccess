@@ -44,6 +44,8 @@ mod windows_account;
 mod app_shortcuts;
 mod antivirus;
 mod steam_guide;
+mod guide_button;
+mod mcp_bridge;
 mod mcp_server;
 mod mcp_clients;
 
@@ -62,11 +64,11 @@ fn window_trace<R: tauri::Runtime>(window: &tauri::Window<R>, what: &str) {
 }
 
 fn main() {
-    // An AI app (Claude Desktop, Codex...) talking to the open Game Access (mcp_clients.rs): this process only relays.
-    if env::args().any(|arg| arg == "--mcp-stdio") { mcp_clients::run_stdio_bridge(); return; }
+    // An AI app set up before gameaccess-mcp.exe existed, or a manual that says so (mcp_bridge.rs): only relays.
+    if env::args().any(|arg| arg == "--mcp-stdio") { mcp_bridge::run_stdio_bridge(); return; }
     // The child's desktop (kid_mode.rs): this process only watches the real app.
     if kid_mode::run_shell_if_requested() { return; }
-    // The controller's button with the app closed (steam_guide.rs): this process only reads it.
+    // An earlier version's sign-in entry for the controller's button: hands over to gameaccess-mando.exe.
     if steam_guide::run_watcher_if_requested() { return; }
     launcher_runtime::configure_launcher_data();
     // Opened from a game's desktop link (it shows the game's icon), the taskbar took that icon for Game Access. With its
@@ -80,6 +82,7 @@ fn main() {
     // A test instance (tools/gameaccess-mcp, debug builds only) runs beside the installed app with its own data,
     // so it must not take over what belongs to the installed one: the single instance, gameaccess:// and updates.
     let test_instance = cfg!(debug_assertions) && env::var_os("GAMEACCESS_TEST_INSTANCE").is_some();
+    if !test_instance { steam_guide::mark_app_open(); }
     let builder = tauri::Builder::default();
     let builder = if test_instance { builder } else {
         builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -123,6 +126,8 @@ fn main() {
             // The player's own AI, when they turned it on in Settings (mcp_server.rs). Never a test instance's.
             if !test_instance { mcp_server::attach(app.handle().clone()); }
             if !test_instance { plugin_install::register_protocol(); }
+            // The AI apps set up before start the bridge's own program from now on (mcp_clients.rs).
+            if !test_instance && kid_mode::kid_account().is_none() { std::thread::spawn(mcp_clients::point_at_bridge); }
             plugin_install::receive(&launch_args);
             mcp_server::receive_link(&launch_args);
             access_commands::start_access_watchdog(app.handle().clone());
