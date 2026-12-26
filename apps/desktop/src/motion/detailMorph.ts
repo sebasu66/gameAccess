@@ -8,6 +8,8 @@
 import { gsap, motionOk } from "./gsap";
 import "./detail-morph.css";
 
+const motionAvailable = () => motionOk() && !document.documentElement.classList.contains("ga-game-running");
+
 const clipFor = (r: { x: number; y: number; w: number; h: number }, W: number, H: number, radius = 8) =>
   `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px round ${radius}px)`;
 
@@ -21,30 +23,44 @@ export function coverImage(source: HTMLElement): HTMLImageElement | null {
   return [...source.querySelectorAll("img")].find(img => getComputedStyle(img).opacity !== "0" && img.naturalWidth > 0) ?? null;
 }
 
-function parts(dialog: HTMLElement): Element[] {
-  return [...dialog.querySelectorAll(".ga-game-detail > *, .ga-detail-close, .ga-detail-more")];
+function parts(dialog: HTMLElement): HTMLElement[] {
+  return [...dialog.querySelectorAll<HTMLElement>(".ga-game-detail > *, .ga-detail-close, .ga-detail-more")];
 }
 
 /** Grows the dialog out of the card. Returns a cleanup that stops the animation. */
 export function morphOpen(dialog: HTMLElement, source: HTMLElement): () => void {
-  if (!motionOk()) return () => undefined;
+  if (!motionAvailable()) return () => undefined;
   const r = relativeRect(source, dialog);
+  if (!r.W || !r.H) return () => undefined;
   const strip = Math.min(230, r.H * .3);
   const image = coverImage(source);
   const ghost = image ? Object.assign(document.createElement("img"), { src: image.currentSrc || image.src, alt: "", className: "ga-detail-ghost" }) : null;
   if (ghost) dialog.append(ghost);
-  gsap.set(source, { opacity: 0 });
-  const tl = gsap.timeline({ onComplete: () => { ghost?.remove(); gsap.set(dialog, { clearProps: "clipPath" }); } })
+  source.style.opacity = "0";
+  const panels = parts(dialog);
+  const reveal = () => {
+    ghost?.remove();
+    dialog.style.removeProperty("clip-path");
+    for (const panel of panels) {
+      panel.style.removeProperty("opacity");
+      panel.style.removeProperty("transform");
+    }
+  };
+  let fallback = 0;
+  const tl = gsap.timeline({ onComplete: () => { window.clearTimeout(fallback); reveal(); } })
     .fromTo(dialog, { clipPath: clipFor(r, r.W, r.H) }, { clipPath: `inset(0px 0px 0px 0px round 12px)`, duration: .8, ease: "expo.inOut" }, 0)
-    .fromTo(parts(dialog), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .55, stagger: .05, ease: "expo.out" }, .4);
+    .fromTo(panels, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .55, stagger: .05, ease: "expo.out" }, .4);
   if (ghost) tl.fromTo(ghost, { left: r.x, top: r.y, width: r.w, height: r.h, opacity: 1, "--m": "100%" }, { left: 0, top: 0, width: r.W, height: strip, "--m": "25%", duration: .8, ease: "expo.inOut" }, 0)
     .to(ghost, { opacity: 0, duration: .45, ease: "power1.out" }, .55);
-  return () => { tl.kill(); ghost?.remove(); gsap.set(dialog, { clearProps: "clipPath" }); gsap.set(parts(dialog), { clearProps: "opacity,transform" }); };
+  // A paused or interrupted timeline must not leave a clipped modal blocking the whole window.
+  const stop = () => { window.clearTimeout(fallback); tl.kill(); reveal(); };
+  fallback = window.setTimeout(stop, Math.max(1400, tl.duration() * 1000 + 250));
+  return stop;
 }
 
 /** The visible cards around the opened one move outward a little, as if pushed by the growing detail. */
 export function pushCards(source: HTMLElement): void {
-  if (!motionOk()) return;
+  if (!motionAvailable()) return;
   const card = source.closest<HTMLElement>("[data-library-game-id]") ?? source;
   const s = card.getBoundingClientRect(), cx = s.left + s.width / 2, cy = s.top + s.height / 2;
   const reach = Math.hypot(window.innerWidth, window.innerHeight) / 2;
@@ -62,26 +78,35 @@ export function pushCards(source: HTMLElement): void {
 export function releaseCards(source?: HTMLElement | null): void {
   const own = source?.closest<HTMLElement>("[data-library-game-id]") ?? source;
   const cards = [...document.querySelectorAll<HTMLElement>("[data-library-game-id]")].filter(card => card !== own);
-  if (!motionOk()) { gsap.set(cards, { clearProps: "transform,opacity" }); return; }
+  if (!motionAvailable()) { gsap.set(cards, { clearProps: "transform,opacity" }); return; }
   gsap.to(cards, { x: 0, y: 0, scale: 1, opacity: 1, duration: .6, ease: "expo.out", overwrite: true, clearProps: "transform,opacity" });
 }
 
 /** Shows the card the detail came from again, unless its cover is coming back as squares (pixelReveal). */
 export function restoreSource(source: HTMLElement): void {
   if (source.dataset.revealing) return;
-  gsap.set(source, { clearProps: "opacity" });
+  source.style.removeProperty("opacity");
 }
 
 /** Folds the dialog back into the card; resolves when the dialog may unmount. */
 export function morphClose(dialog: HTMLElement, source: HTMLElement | null): Promise<void> {
-  if (!motionOk() || !source || !source.isConnected) return Promise.resolve();
-  gsap.set(source, { opacity: 1 });
+  if (!motionAvailable() || !source || !source.isConnected) return Promise.resolve();
   const r = relativeRect(source, dialog);
-  gsap.set(source, { opacity: 0 });
+  source.style.opacity = "0";
   return new Promise(resolve => {
-    gsap.timeline({ onComplete: () => { pixelReveal(source); resolve(); } })
+    let fallback = 0;
+    const tl = gsap.timeline({ onComplete: () => {
+      window.clearTimeout(fallback);
+      resolve();
+      pixelReveal(source);
+    } })
       .to([...parts(dialog)].reverse(), { opacity: 0, y: 14, duration: .2, stagger: .025, ease: "power2.in" }, 0)
       .to(dialog, { clipPath: clipFor(r, r.W, r.H), duration: .55, ease: "expo.inOut" }, .15);
+    fallback = window.setTimeout(() => {
+      tl.kill();
+      restoreSource(source);
+      resolve();
+    }, Math.max(950, tl.duration() * 1000 + 250));
   });
 }
 

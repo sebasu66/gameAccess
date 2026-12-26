@@ -44,7 +44,9 @@ export function librarySummaryRow(game: LibraryGame) {
     drive: game.installed && game.folder ? driveOf(game.folder) : null,
     // Which library it is in: Game Access's own, or a linked account's (accounts_list), synced whole.
     library: game.library ? `${game.library.store}:${game.library.account || game.library.account_id}` : "game_access",
-    size_gb: gb(game.size_bytes),
+    size_gb: game.size_bytes ? gb(game.size_bytes) : null,
+    // Owned on Steam and not installed: what Steam's own data says it takes once installed.
+    estimated_size_gb: !game.installed && game.install_size_bytes ? gb(game.install_size_bytes) : null,
     frozen: game.frozen ?? null,
     saved_by_freezing_gb: game.frozen && game.original_bytes && game.frozen_bytes != null ? gb(game.original_bytes - game.frozen_bytes) : null,
     reclaimable_gb: game.reclaimable_bytes ? gb(game.reclaimable_bytes) : null,
@@ -124,6 +126,7 @@ export const libraryTools: McpTool[] = [
       properties: {
         filter: { type: "string", enum: ["installed", "frozen", "needs_repair", "steam_owned", "all"], description: "Default: installed. steam_owned: games a linked account owns that are not installed (download_game installs them through Steam)." },
         query: { type: "string", description: "Words in the game's name." },
+        account: { type: "string", description: "Only one library: \"game_access\", or a linked account's name or account_id (accounts_list)." },
         sort: { type: "string", enum: [...SORTS], description: "Default: name. idle: longest unplayed first." },
         limit: { type: "number", description: "Default 100." },
         refresh: { type: "boolean", description: "Scan the games folder again first." },
@@ -137,7 +140,12 @@ export const libraryTools: McpTool[] = [
       const sort = (str(args, "sort") ?? "name") as (typeof SORTS)[number];
       if (!SORTS.includes(sort)) throw new ToolError(`"sort" must be one of: ${SORTS.join(", ")}`);
       const words = (str(args, "query") ?? "").toLowerCase();
+      const account = (str(args, "account") ?? "").toLowerCase();
       const games = state.games.filter(game => {
+        if (account) {
+          const names = game.library ? [game.library.account, game.library.account_id] : ["game_access"];
+          if (!names.some(name => name?.toLowerCase() === account)) return false;
+        }
         if (words && !game.name.replace(/_/g, " ").toLowerCase().includes(words)) return false;
         if (filter === "installed") return game.installed;
         if (filter === "frozen") return Boolean(game.frozen);

@@ -217,7 +217,7 @@ export default function PiecesInspector({ collection: first, part, games }: { co
               <span>{t("studioText")}</span>
               <textarea rows={3} maxLength={400} value={slot?.text ?? ""} placeholder={found} onChange={event => saveSlot({ text: event.target.value || undefined })} />
             </label>
-            <p className="ga-hint">{t("studioTextHint")}</p>
+            <p className="ga-hint">{t("studioTextHint")} {t("adornMarkHint")}</p>
           </div>
         </GaPropGroup> : null}
       </> : null}

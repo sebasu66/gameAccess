@@ -69,6 +69,7 @@ import LibraryBento, { type LibraryPill } from "./LibraryBento";
 import LibraryGenreDecks from "./LibraryGenreDecks";
 import LibraryGridEditor from "./LibraryGridEditor";
 import DiscoverRate from "./DiscoverRate";
+import { GaGoldStar } from "./components/ga/GoldStar";
 import { GaEditToggle } from "./components/ga/EditToggle";
 import { catalogGrid, type LibraryGridPrefs } from "./libraryGridPrefs";
 import "./collections/full-view.css";
@@ -168,12 +169,14 @@ const DownloadGameCard = memo(function DownloadGameCard({ game, index, selected,
       >
         <span ref={artRef} className="library-room-card-art">
           <span className="library-room-card-cover-base">
-        <SteamCover game={game} /></span>
-          {active && progress > 0 ? <span className="library-room-card-color-fill" aria-hidden="true"><SteamCover game={game} /></span> : null}
+        <SteamCover game={game} retain /></span>
+          {active && progress > 0 ? <span className="library-room-card-color-fill" aria-hidden="true"><SteamCover game={game} retain /></span> : null}
           {favorite && !rating ? <span className="library-favorite-state" title={t("uiFavorito")} aria-label={t("uiFavorito")}><Star size={13} fill="currentColor" /></span> : null}
           {active ? <span className="library-download-state"><Loader2 className={status?.state === "paused" ? "" : "spin"} size={12} /> {label}</span> : null}
           {cardGenre ? <span className="library-room-card-genre" aria-hidden="true">{cardGenre}</span> : null}
           {state.playButtonReady ? <InstalledMark /> : null}
+          {/* The like's star is the card's child: it comes and goes with the card, never before it (Seba, 2026-12-15). */}
+          {rating && preference === 1 ? <GaGoldStar className="ga-rate-star" label={t("discoverLiked")} phase={((game.app_id ?? 0) % 9) * 0.6} /> : null}
         </span>
       </button>
       {rating ? <DiscoverRate game={game} preference={preference} onRate={rating} shell={shellRef} art={artRef} /> : null}
@@ -277,7 +280,7 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
   const [managerFocus, setManagerFocus] = useState<number | null>(null);
   // "Import" in the empty library: the manager opens with its import already started.
   const [importOnOpen, setImportOnOpen] = useState(false);
-  // With the manager shown, the round scrollbar moves its games' rows; the rest of the manager stays put.
+  // The manager's scrolling rows; their round scrollbar is the automatic one, on the grid's own edge (AutoScrollbars.tsx).
   const managerScrollRef = useRef<HTMLDivElement>(null);
   const managerViewRef = useRef<HTMLDivElement>(null);
   const showManager = !bigPicture && managerOpen && view === "library" && getCatalogMode() === "digital";
@@ -442,7 +445,10 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
       if (!grid || !card || !art || !scroller.clientHeight) return;
       const style = getComputedStyle(grid);
       const next = { width: grid.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0), height: scroller.clientHeight, pad: snapPad(scroller), rowGap: Number.parseFloat(style.rowGap) || 0, caption: card.offsetHeight - art.offsetHeight };
-      setRoom(now => now && now.width === next.width && now.height === next.height && now.pad === next.pad && now.rowGap === next.rowGap && now.caption === next.caption ? now : next);
+      // A change under two pixels is not a new room: the card width is derived from these numbers, and the caption is measured
+      // from the cards it sizes, so on a zoomed window a fraction of a pixel back and forth made the whole grid tremble.
+      const close = (a: number, b: number) => Math.abs(a - b) < 2;
+      setRoom(now => now && close(now.width, next.width) && close(now.height, next.height) && close(now.pad, next.pad) && close(now.rowGap, next.rowGap) && close(now.caption, next.caption) ? now : next);
     };
     const watch = new ResizeObserver(measure);
     watch.observe(scroller);
@@ -707,7 +713,6 @@ export default function DownloadCatalogPanel(props: DownloadCatalogPanelProps) {
             {managerTab === "space" ? <ManagerSpace /> : <><GameLibraryManager embedded onAccounts={() => setAccountsOpen(true)} startImport={importOnOpen} onImportStarted={() => setImportOnOpen(false)} focusAppId={managerFocus} query={searchQuery} scrollRef={managerScrollRef} onClose={() => toggleManager(false)} catalog={props.allGames} onInstall={props.onInstall} onPlay={props.onPlay} />
               {accountsOpen ? <GaArticle title={t("navAccounts")} onClose={() => setAccountsOpen(false)}><AccountLibraries /></GaArticle> : null}</>}
           </div>
-          {typeof window !== "undefined" && managerTab !== "space" ? <CircularScrollbar key="manager" targetRef={managerScrollRef} label={t("uiDesplazarJuegos")} /> : null}
         </div>
       </GaContent> : null}
       {/* La grilla queda montada, escondida, mientras está el Manager: quienes la siguen no pierden su referencia. */}

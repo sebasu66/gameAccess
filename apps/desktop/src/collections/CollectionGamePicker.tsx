@@ -1,6 +1,8 @@
 import { GaSearchField } from "../components/ga/SearchField";
 import { useEffect, useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, LayoutGrid } from "lucide-react";
+import { GaButton } from "../components/ga/Buttons";
+import GaFloat from "../components/ga/FloatPanel";
 import { queryCatalogCache } from "../catalogCache";
 import { GaSwitch } from "../components/ga/Switch";
 import SteamCover from "../SteamCover";
@@ -17,10 +19,12 @@ import { gameKey, setCollectionMissing, useCollections } from "./collections";
  *
  * Con «mostrar los que no tenés» (Seba, 2026-12-08) el buscador trae además juegos del catálogo.
  */
-export default function CollectionGamePicker({ collectionId, games: own, selected, onChange, min, max, single = false }: {
+function PickerBody({ collectionId, games: own, selected, onChange, min, max, single = false, onPicked }: {
   collectionId: string; games: readonly CatalogGame[]; selected: readonly number[]; onChange: (next: number[]) => void; min: number; max: number;
   /** Uno solo, para una pieza: tocar un juego lo pone en lugar del que estaba. */
   single?: boolean;
+  /** Elegir uno solo cierra la ventana. */
+  onPicked?: () => void;
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
@@ -63,7 +67,7 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
 
   const toggleGame = (game: CatalogGame) => {
     const key = gameKey(game);
-    if (single) onChange([key]);
+    if (single) { onChange([key]); onPicked?.(); }
     else if (chosen.has(key)) onChange(selected.filter(each => each !== key));
     else if (!full) onChange([...selected, key]);
   };
@@ -73,7 +77,7 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
   const allShown = shownKeys.length > 0 && shownKeys.every(key => chosen.has(key));
   const toggleShown = () => onChange(allShown ? selected.filter(key => !shownKeys.includes(key)) : [...new Set([...selected, ...shownKeys])].slice(0, max));
 
-  return <div className="ga-col-pick">
+  return <div className="ga-col-pick ga-col-pick-big">
     <GaSwitch label={t("colMissing")} checked={missing} onChange={on => setCollectionMissing(collectionId, on)} />
     {missing ? <p className="ga-hint">{t("colMissingHint")}</p> : null}
     {single ? null : <div className="ga-col-edit-group">
@@ -107,4 +111,24 @@ export default function CollectionGamePicker({ collectionId, games: own, selecte
       </li>)}
     </ul>
   </div>;
+}
+
+/**
+ * El selector de juegos como **una ventana amplia aparte** (Seba, 2026-12-17): en el inspector, angosto, queda un botón
+ * con lo elegido; la grilla con géneros y buscador se abre en su propio panel flotante, ancho y alto.
+ */
+export default function CollectionGamePicker(props: Parameters<typeof PickerBody>[0]) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const { single, selected, games } = props;
+  const name = single ? games.find(game => gameKey(game) === selected[0])?.name : undefined;
+  return <>
+    <GaButton icon={<LayoutGrid size={14} aria-hidden="true" />} onClick={() => setOpen(true)}>
+      {single ? (name ?? t("colPickChoose")) : t("colPickOpen", { n: selected.length })}
+    </GaButton>
+    {open ? <GaFloat id="col-pick" className="ga-col-pick-float" title={single ? t("colPieceGame") : t("colPropGames")} onClose={() => setOpen(false)}
+      foot={<GaButton variant="primary" onClick={() => setOpen(false)}>{t("editDone")}</GaButton>}>
+      <PickerBody {...props} onPicked={() => setOpen(false)} />
+    </GaFloat> : null}
+  </>;
 }

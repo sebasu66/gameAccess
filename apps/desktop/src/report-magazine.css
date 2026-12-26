@@ -1,0 +1,93 @@
+/* The report's magazine page (ReportMagazine.tsx): the layout of a printed page. Colours and type are the flavor's
+   --ga-mag-* roles; sizes are base variables. Paragraphs keep the general rule (components/ga/content.css), so the page
+   hands it its own family, size and ink through the variables, and spaces them with padding. */
+.ga-mag {
+  container-type: inline-size; width: 100%; max-width: var(--ga-mag-w); margin-inline: auto; background: var(--ga-mag-paper); color: var(--ga-mag-ink); box-shadow: var(--ga-report-cover-shadow);
+  --ga-text-family: var(--ga-mag-serif); --ga-text-ink: var(--ga-mag-ink); --ga-muted: var(--ga-mag-muted); --ga-p-size: var(--ga-mag-body-size); --ga-text-leading: var(--ga-mag-leading);
+}
+.ga-mag > :not(.ga-mag-opener) { margin-inline: var(--ga-mag-pad); }
+.ga-mag > :last-child { padding-block-end: var(--ga-mag-pad); }
+
+/* The opening: the picture to the edges and the headline over it. */
+.ga-mag-opener { position: relative; display: grid; min-height: var(--ga-mag-opener-h); overflow: hidden; background: var(--ga-mag-ink); }
+.ga-mag-opener > * { grid-area: 1 / 1; min-width: 0; }
+.ga-mag-opener > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-mag-opener > div { position: relative; align-self: end; display: grid; justify-items: start; gap: var(--ga-space-2); padding: var(--ga-mag-pad); background: linear-gradient(180deg, transparent, var(--ga-mag-scrim)); }
+.ga-mag-kicker { padding: var(--ga-space-1) var(--ga-space-2); background: var(--ga-mag-accent); color: var(--ga-mag-paper); font: var(--ga-label-font); letter-spacing: .24em; text-transform: uppercase; }
+.ga-mag-headline { margin: 0; color: var(--ga-mag-paper); font: var(--ga-mag-headline-font); text-transform: uppercase; overflow-wrap: anywhere; }
+
+.ga-mag-subhead { color: var(--ga-mag-paper); font: var(--ga-mag-quote-font); }
+
+.ga-mag-intro { display: grid; gap: var(--ga-space-2); padding-block: var(--ga-space-4) var(--ga-space-3); border-block-end: 3px double var(--ga-mag-ink); }
+.ga-mag-standfirst { --ga-p-size: var(--ga-mag-standfirst-size); font-style: italic; }
+.ga-mag-byline { color: var(--ga-mag-muted); font: var(--ga-label-font); letter-spacing: .2em; text-transform: uppercase; }
+
+/* A section: block flow, so the text runs around its pictures. */
+.ga-mag-section { display: flow-root; padding-block-start: var(--ga-space-4); }
+.ga-mag-section p { padding-block-end: var(--ga-space-2); text-wrap: pretty; hyphens: auto; }
+.ga-mag-heading { margin: 0; padding-block-end: var(--ga-space-2); color: var(--ga-mag-ink); font: var(--ga-mag-heading-font); text-transform: uppercase; }
+.ga-mag-heading::before { content: ""; display: block; width: var(--ga-space-4); margin-block-end: var(--ga-space-1); border-block-start: 4px solid var(--ga-mag-accent); }
+.ga-mag-first::first-letter { float: left; padding-inline-end: var(--ga-space-1); color: var(--ga-mag-accent); font: var(--ga-mag-dropcap-font); }
+.ga-mag-quote { float: right; width: 40%; margin: 0; margin-inline-start: var(--ga-space-3); padding-block: var(--ga-space-2); border-block: 3px solid var(--ga-mag-accent); color: var(--ga-mag-accent); font: var(--ga-mag-quote-font); text-align: center; }
+
+/* The boxed facts, floated beside the first section. */
+.ga-mag-card { float: right; display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-2); width: 36%; margin-inline-start: var(--ga-space-4); margin-block-end: var(--ga-space-2); padding: var(--ga-space-3); background: var(--ga-mag-ink); color: var(--ga-mag-paper); border-block-start: 6px solid var(--ga-mag-accent);
+  --ga-text-ink: var(--ga-mag-paper); --ga-muted: var(--ga-mag-rule); --ga-p-size: var(--ga-text-min); }
+.ga-mag-card > .ga-sample-cover-wrap, .ga-mag-card > .ga-mag-cover { width: 100%; height: auto; aspect-ratio: 3 / 4; overflow: hidden; }
+.ga-mag-cover > * { width: 100%; height: 100%; object-fit: cover !important; }
+.ga-mag-card > .ga-sheet-score { flex: none; }
+
+.ga-mag-subheading { margin: 0; padding-block: var(--ga-space-2) var(--ga-space-1); color: var(--ga-mag-accent); font: var(--ga-mag-quote-font); }
+/* Beside the round picture a floated quote would squeeze the next heading: here it spans the text. */
+.ga-mag-versus .ga-mag-quote { float: none; width: auto; margin: 0 0 var(--ga-space-2); }
+/* The verdict closes the page, boxed. */
+.ga-mag-final { margin-block-start: var(--ga-space-4); padding: var(--ga-space-4); background: var(--ga-mag-box); border-block: 6px solid var(--ga-mag-ink); }
+
+/* Pictures, each in a different shape. */
+.ga-mag-figure { display: grid; gap: var(--ga-space-1); margin: 0; }
+.ga-mag-figure img { display: block; width: 100%; object-fit: cover; }
+.ga-mag-figure figcaption { color: var(--ga-mag-muted); font: var(--ga-hint-font); }
+.ga-mag-figure.is-panorama { padding-block-end: var(--ga-space-3); }
+.ga-mag-figure.is-panorama img { aspect-ratio: 21 / 9; }
+.ga-mag-section[data-layout="panorama"] > .ga-mag-body, .ga-mag-section[data-layout="columns"] > .ga-mag-body { columns: 2; column-gap: var(--ga-space-4); column-rule: 1px solid var(--ga-mag-rule); }
+.ga-mag-section[data-layout="panorama"] .ga-mag-quote, .ga-mag-section[data-layout="columns"] .ga-mag-quote { float: none; column-span: all; width: auto; margin: 0 0 var(--ga-space-2); }
+/* Cut on the slant: the text follows the edge. */
+.ga-mag-figure.is-slant { float: left; width: 52%; margin-inline-end: var(--ga-space-3); shape-outside: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
+.ga-mag-figure.is-slant img { aspect-ratio: 4 / 3; clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
+.ga-mag-figure.is-slant figcaption { max-width: 70%; padding-block-end: var(--ga-space-2); }
+/* A circle, with the text around it. */
+.ga-mag-figure.is-round { float: right; width: 42%; aspect-ratio: 1; margin-inline-start: var(--ga-space-3); shape-outside: circle(50%); shape-margin: var(--ga-space-3); }
+.ga-mag-figure.is-round img { aspect-ratio: 1; border-radius: 50%; border: 6px solid var(--ga-mag-box); }
+.ga-mag-figure.is-round figcaption { text-align: center; }
+/* Two pictures, one taller than the other. */
+.ga-mag-pair { display: grid; grid-template-columns: 3fr 2fr; gap: var(--ga-space-2); align-items: end; padding-block-end: var(--ga-space-3); }
+.ga-mag-pair .ga-mag-figure:first-child img { aspect-ratio: 4 / 3; }
+.ga-mag-pair .ga-mag-figure:last-child img { aspect-ratio: 3 / 4; }
+.ga-mag-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ga-report-watch-w), 1fr)); gap: var(--ga-space-2); padding-block-start: var(--ga-space-4); }
+.ga-mag-strip img { aspect-ratio: 16 / 9; }
+
+/* "Your games": the radar beside the games. */
+.ga-mag-compare { display: grid; grid-template-columns: var(--ga-mag-radar-w) minmax(0, 1fr); gap: var(--ga-space-4); align-items: center; margin-block-start: var(--ga-space-4); padding: var(--ga-space-4); background: var(--ga-mag-ink); color: var(--ga-mag-paper);
+  --ga-text-ink: var(--ga-mag-paper); }
+.ga-mag-compare > ga-affinity-chart { width: 100%; aspect-ratio: 1; }
+.ga-mag-compare > div { display: grid; gap: var(--ga-space-2); justify-items: start; }
+.ga-mag-compare .ga-mag-heading { color: var(--ga-mag-paper); }
+.ga-mag-compare ul { display: flex; flex-wrap: wrap; gap: var(--ga-space-2); margin: 0; padding: 0; list-style: none; font: var(--ga-mag-quote-font); }
+.ga-mag-compare > :only-child { grid-column: 1 / -1; }
+
+.ga-mag-verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ga-report-watch-w), 1fr)); gap: var(--ga-space-4); padding-block-start: var(--ga-space-4); }
+.ga-mag-side { padding-block-start: var(--ga-space-3); border-block-start: 6px solid var(--ga-mag-good); }
+.ga-mag-side[data-tone="bad"] { border-color: var(--ga-mag-accent); }
+.ga-mag-side p { padding-block-end: var(--ga-space-2); }
+.ga-mag-side ul { margin: 0; padding-inline-start: var(--ga-space-3); font: var(--ga-report-body-font); }
+.ga-mag > .ga-actions, .ga-mag > .ga-mag-review { padding-block-start: var(--ga-space-4); }
+.ga-mag-review { display: block; }
+.ga-mag-review video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--ga-mag-ink); }
+
+/* A narrow page: nothing floats. */
+@container (max-width: 640px) {
+  .ga-mag-card, .ga-mag-quote, .ga-mag-figure.is-slant, .ga-mag-figure.is-round { float: none; width: 100%; margin-inline: 0; shape-outside: none; }
+  .ga-mag-figure.is-slant img { clip-path: none; }
+  .ga-mag-section[data-layout] > .ga-mag-body { columns: 1; }
+  .ga-mag-compare, .ga-mag-pair { grid-template-columns: minmax(0, 1fr); }
+}

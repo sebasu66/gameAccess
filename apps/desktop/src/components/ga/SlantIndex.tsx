@@ -9,7 +9,10 @@ import { GaButton } from "./Buttons";
 import { inkFor } from "../../navigation/sceneLook";
 import { ArrowLeft } from "lucide-react";
 import { imageToDataUrl, resetSlantArt, restoreSlant, setSlantArt, setSlantBackground, snapshotSlant, useSlantArt, useSlantBackground, type SlantSnapshot } from "./slantArt";
+import { useOpeningSettled } from "../../centralDialog/openingSettled";
+import { loadSessionImage } from "../../sessionImages";
 import { useDrawLines } from "../../motion/drawLines";
+import { gsap, useGSAP } from "../../motion/gsap";
 import "./slant-index.css";
 
 /** Un color del sabor (`#rrggbb`) leído de la portada, para ofrecerlo en el selector antes de que la persona elija el suyo. */
@@ -45,6 +48,13 @@ export interface GaSlantItem {
  * toma color. **Nada se abre encima:** la franja elegida se ensancha y muestra su contenido adentro, y las demás
  * quedan angostas a los lados para pasar de una a otra. Se vuelve a la portada con «Volver» (arriba del contenido), con Escape o eligiendo otra franja: no es un diálogo, así que no lleva cruz de cerrar.
  */
+/** El recorrido de bienvenida pasa una sola vez por sesión. */
+let waved = false;
+/** Cuánto dura el barrido entero y cuánto se queda cada franja en el efecto, en segundos. */
+const WAVE_TOTAL = 1.5, WAVE_HOLD = .5;
+/** Espera desde que la aplicación abrió: lo que tardan en dibujarse el logo y las líneas (motion/drawLines.ts). */
+const WAVE_AFTER = 2.8;
+
 export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper: paperDefault }: {
   intro: ReactNode; /** Una marca suelta en la esquina de abajo a la derecha (el logo). */ badge?: ReactNode; items: readonly GaSlantItem[]; open: string | null; onOpen: (id: string | null) => void;
   /** Con nombre, la portada lleva un lápiz para cambiar y acomodar las fotos de sus franjas; se guardan bajo ese nombre. */
@@ -99,6 +109,9 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const shown = items.findIndex(item => item.id === open);
+  const firstCustomArt = artKey && items.length > 1 ? edits[editKey(items[0].id)]?.src : undefined;
+  const sharedArt = firstCustomArt && items.every(item => edits[editKey(item.id)]?.src === firstCustomArt) ? firstCustomArt : undefined;
+  const sharedAspect = useSharedArtAspect(sharedArt);
   const pickedItem = items.find(item => item.id === picked);
   const pickedKey = pickedItem ? editKey(pickedItem.id) : "";
   const last = useRef<string | null>(null);
@@ -113,7 +126,24 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
   // Al abrir, el foco pasa al contenido; al cerrar, vuelve a la franja de la que se vino.
   useEffect(() => {
     if (open) panel.current?.focus({ preventScroll: true });
-    else if (last.current) root.current?.querySelector<HTMLElement>(`[data-section="${last.current}"] button.ga-slant-shape`)?.focus({ preventScroll: true });
+    else if (last.current) {
+      const node = root.current;
+      node?.querySelector<HTMLElement>(`[data-section="${last.current}"] button.ga-slant-shape`)?.focus({ preventScroll: true });
+      // Al volver, la portada queda como estaba antes de entrar: el foco devuelto y el puntero que quedó quieto sobre una franja
+      // no la agrandan (data-quiet, que lee el sabor) hasta que la persona mueve el puntero o toca una tecla.
+      if (node) {
+        node.setAttribute("data-quiet", "");
+        const wake = () => { node.removeAttribute("data-quiet"); off(); };
+        let from: { x: number; y: number } | null = null;
+        const move = (event: globalThis.PointerEvent) => { from ??= { x: event.clientX, y: event.clientY }; if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > 6) wake(); };
+        const off = () => { window.removeEventListener("pointermove", move); window.removeEventListener("keydown", wake); window.removeEventListener("pointerdown", wake); };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("keydown", wake);
+        window.addEventListener("pointerdown", wake);
+        last.current = open;
+        return () => { off(); node.removeAttribute("data-quiet"); };
+      }
+    }
     last.current = open;
   }, [open]);
   // Escape vuelve a la portada, salvo que lo use un diálogo abierto desde el contenido.
@@ -200,8 +230,26 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
 
   // The structure lines (mouldings, grilles, grid) draw themselves when the page is entered.
   useDrawLines(root, trim !== null);
+  const opened = useOpeningSettled();
 
-  return <div ref={root} className="ga-slant" data-open={shown >= 0 || undefined} data-editing={editing || undefined} data-ink={paper ? inkFor(paper) : undefined} style={{ "--ga-slant-count": items.length, "--ga-slant-bg-from": paper?.from, "--ga-slant-bg-to": paper?.to } as CSSProperties}>
+  // La primera vez que se abre la portada, un barrido de derecha a izquierda: cada franja toma su efecto de «señalada»
+  // (el zoom y el resto) un instante, como si el puntero pasara por encima. Todo dura 1,5 s (Seba, 2026-12-17).
+  useGSAP(() => {
+    const el = root.current;
+    if (!el || waved || !items.length || !opened) return;
+    const shapes = [...el.querySelectorAll<HTMLElement>(".ga-slant-shape")].reverse();
+    const step = shapes.length > 1 ? (WAVE_TOTAL - WAVE_HOLD) / (shapes.length - 1) : 0;
+    const timeline = gsap.timeline({ delay: WAVE_AFTER });
+    shapes.forEach((shape, index) => {
+      timeline.call(() => shape.setAttribute("data-wave", ""), undefined, index * step);
+      timeline.call(() => shape.removeAttribute("data-wave"), undefined, index * step + WAVE_HOLD);
+    });
+    timeline.call(() => { waved = true; }, undefined, WAVE_TOTAL);
+    return () => shapes.forEach(shape => shape.removeAttribute("data-wave"));
+  }, { scope: root, dependencies: [items.length > 0, opened] });
+
+
+  return <div ref={root} className="ga-slant" data-open={shown >= 0 || undefined} data-editing={editing || undefined} data-shared-art={Boolean(sharedArt) || undefined} data-ink={paper ? inkFor(paper) : undefined} style={{ "--ga-slant-count": items.length, "--ga-slant-bg-from": paper?.from, "--ga-slant-bg-to": paper?.to, "--ga-slant-shared-src": sharedAspect && sharedArt ? `url(${JSON.stringify(sharedArt)})` : undefined } as CSSProperties}>
     {/* Las molduras: líneas finas que acompañan el contorno de las franjas (las de la punta de cada lado) y un rayado, como los paneles de un equipo. */}
     {trim ? <svg className="ga-slant-trim" viewBox={`0 0 ${trim.w} ${trim.h}`} aria-hidden="true">
       {trim.paths.map((d, n) => <path key={n} d={d} pathLength={1} data-draw="1" data-soft={n % 2 ? "" : undefined} />)}
@@ -254,7 +302,7 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
               aria-label={item.title} aria-describedby={`${id}-${item.id}`} onClick={() => { if (editing) setPicked(item.id); else onOpen(item.id); }}
               onPointerDown={event => press(event, key, item.id)} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
               onWheel={event => wheel(event, key)} onDragOver={event => { if (editing) event.preventDefault(); }} onDrop={event => drop(event, key)}>
-              {art ? <span className="ga-slant-art"><img className="ga-slant-pic" src={art} alt="" draggable={false} /></span> : null}
+              {art ? <span className="ga-slant-art">{sharedArt ? <SharedSlantPic aspect={sharedAspect} /> : <SlantPic src={art} own={Boolean(edit?.src)} />}</span> : null}
               <span className="ga-slant-shade" />
               <span className="ga-slant-edge" aria-hidden="true" />
               {/* Los rótulos son parte de la capa: la anterior los tapa donde la pisa y terminan donde ella termina.
@@ -280,4 +328,74 @@ export function GaSlantIndex({ intro, badge, items, open, onOpen, artKey, paper:
       })}
     </ul>
   </div>;
+}
+
+/** One decoder and one image URL on the parent; each strip is only a view onto that resource. */
+function useSharedArtAspect(src: string | undefined): number | undefined {
+  const [ready, setReady] = useState<{ src: string; aspect: number }>();
+  useEffect(() => {
+    if (!src) return;
+    let active = true;
+    void loadSessionImage(src).then(image => {
+      if (active && image?.naturalHeight) setReady({ src, aspect: image.naturalWidth / image.naturalHeight });
+    });
+    return () => { active = false; };
+  }, [src]);
+  return ready?.src === src ? ready?.aspect : undefined;
+}
+
+function SharedSlantPic({ aspect }: { aspect?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tile = ref.current;
+    if (!tile || !aspect) return;
+    const fit = () => {
+      if (!tile.clientWidth || !tile.clientHeight) return;
+      const box = tile.clientWidth / tile.clientHeight;
+      tile.style.setProperty("--ga-slant-own-fit", String(Math.max(box / aspect, aspect / box)));
+      tile.dataset.fitted = "";
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(tile);
+    return () => {
+      observer.disconnect();
+      delete tile.dataset.fitted;
+      tile.style.removeProperty("--ga-slant-own-fit");
+    };
+  }, [aspect]);
+  return <span ref={ref} className="ga-slant-pic ga-slant-pic-shared" data-own="" aria-hidden="true" />;
+}
+
+/**
+ * La foto de una franja. La que trae la aplicación llena la franja (`cover`). La que puso la persona se muestra **entera**
+ * y arranca con el mismo tamaño que tendría llenando la franja: así nada queda recortado de antemano y, al achicarla o
+ * moverla, aparece lo que había quedado afuera (Seba, 2026-12-17).
+ */
+function SlantPic({ src, own }: { src: string; own: boolean }) {
+  const ref = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    const image = ref.current;
+    if (!image || !own) return;
+    const fit = () => {
+      const { naturalWidth, naturalHeight, clientWidth, clientHeight } = image;
+      if (!image.complete || !naturalWidth || !naturalHeight || !clientWidth || !clientHeight) return;
+      const box = clientWidth / clientHeight, pic = naturalWidth / naturalHeight;
+      image.style.setProperty("--ga-slant-own-fit", String(Math.max(box / pic, pic / box)));
+      image.dataset.fitted = "";
+    };
+    delete image.dataset.fitted;
+    image.addEventListener("load", fit);
+    fit();
+    // The first layout can be zero-height while the opening screen is still covering this page.
+    const observer = new ResizeObserver(fit);
+    observer.observe(image);
+    return () => {
+      observer.disconnect();
+      image.removeEventListener("load", fit);
+      delete image.dataset.fitted;
+      image.style.removeProperty("--ga-slant-own-fit");
+    };
+  }, [own, src]);
+  return <img ref={ref} className="ga-slant-pic" data-own={own || undefined} src={src} alt="" draggable={false} />;
 }

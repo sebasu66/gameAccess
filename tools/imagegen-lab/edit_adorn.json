@@ -1,0 +1,7 @@
+[
+  ["import { Cloud, Copy, Image as ImageIcon, Shapes, Trash2, Type } from \"lucide-react\";", "import { Cloud, Copy, Eraser, Image as ImageIcon, Shapes, Trash2, Type } from \"lucide-react\";"],
+  ["import { usePicturePicker } from \"./PictureField\";", "import { usePicturePicker } from \"./PictureField\";\nimport { useRemoveBackground } from \"./useRemoveBackground\";"],
+  ["  const swap = usePicturePicker(src => onChange({ src }));\n  // The pictures", "  const swap = usePicturePicker(src => onChange({ src }));\n  const cutout = useRemoveBackground();\n  // The pictures"],
+  ["    {swap.input}\n    {!isSmoke", "    {swap.input}{cutout.dialog}\n    {!isSmoke"],
+  ["{t(\"colGridPickTitle\")}</button></GaPropRow>\n        {kind ?", "{t(\"colGridPickTitle\")}</button></GaPropRow>\n        {layer.src ? <GaPropRow label={t(\"bgRemoveRow\")}><button type=\"button\" className=\"ga-prop-button\" onClick={() => cutout.run(layer.src!, src => onChange({ src }))}><Eraser size={14} aria-hidden=\"true\" />{t(\"bgRemoveAction\")}</button></GaPropRow> : null}\n        {kind ?"]
+]

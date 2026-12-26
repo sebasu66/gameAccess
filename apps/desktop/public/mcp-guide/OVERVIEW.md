@@ -22,6 +22,10 @@ use, and **the player sees the result on screen at once**. Talk to the player in
 
 | You want to… | Do this |
 |---|---|
+| Explain a part of the app (parental control, Steam accounts, space…) | `game_access_guide` with `topic: "app"` |
+| See what is on the player's screen | `app_screenshot` |
+| Show the player the games you searched for | `catalog_search` with `show: true`, or `show_games` with your reasons |
+| Delete AI suggestions the player no longer wants | `remove_suggestions` (the player confirms) |
 | Design or restyle a collection page | `game_access_guide` with `topic: "collections"` (the full manual), then the `collection_*` tools |
 | Know what a response or an error means | `game_access_guide` with `topic: "responses"` |
 | See every tool | `game_access_guide` with `topic: "tools"` (also your client's tool list) |
@@ -32,6 +36,9 @@ use, and **the player sees the result on screen at once**. Talk to the player in
 | Move a game to another disk | `storage_overview` (disks), `move_game`, then `tasks_list` |
 | Go to a page, or ask where the player is | `app_navigate`, `app_where` |
 | Change how the library is shown | `library_view_set` (and `appearance_*` for colours) |
+
+Games you suggest or show must be available today (released or in early access). `suggest_games` and `show_games` take a
+`language` (`es`, `en`); call once per language to offer both.
 
 ## Show, don't only tell
 

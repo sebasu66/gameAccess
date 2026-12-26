@@ -886,7 +886,6 @@ pub struct CatalogQueryParams {
     pub query: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub genres: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub features: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sources: Option<Vec<String>>,
@@ -1402,6 +1401,8 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
     let started = std::time::Instant::now();
     let mut where_clauses: Vec<String> = Vec::new();
     let mut sql_params: Vec<SqlValue> = Vec::new();
+    // What "relevant" means for the popularity order: title words of the search, then how many chosen genres a game has.
+    let mut relevance: Vec<String> = Vec::new();
 
     if let Some(ref q) = params.query {
         let trimmed = q.trim();
@@ -1413,6 +1414,7 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
                     p_idx
                 ));
                 sql_params.push(SqlValue::Text(format!("%{}%", word)));
+                relevance.push(format!("(g.name LIKE ?{}) DESC", p_idx));
             }
         }
     }
@@ -1428,6 +1430,11 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
             }
             where_clauses.push(format!(
                 "EXISTS (SELECT 1 FROM game_genre gg WHERE gg.game_id = g.id AND gg.name IN ({}))",
+                genre_placeholders.join(",")
+            ));
+            // Any chosen genre lets a game in; the ones with more of them come first.
+            relevance.push(format!(
+                "(SELECT COUNT(DISTINCT gg.name) FROM game_genre gg WHERE gg.game_id = g.id AND gg.name IN ({})) DESC",
                 genre_placeholders.join(",")
             ));
         }
@@ -1644,7 +1651,8 @@ pub fn query_catalog_conn(conn: &Connection, params: &CatalogQueryParams) -> Res
     let has_query = params.query.as_ref().map(|q| !q.trim().is_empty()).unwrap_or(false);
     let order_by = match params.sort_by.as_deref() {
         Some("popularity") | Some("steam-popularity") => {
-            format!("MAX(COALESCE(m.recommendation_count, 0), COALESCE(m.steam_review_count, 0)) {}, g.id ASC", dir)
+            relevance.push(format!("MAX(COALESCE(m.recommendation_count, 0), COALESCE(m.steam_review_count, 0)) {}, g.id ASC", dir));
+            relevance.join(", ")
         }
         Some("score") | Some("steam-review-score") => {
             format!("COALESCE(m.steam_review_score, 0) {}, MAX(COALESCE(m.recommendation_count, 0), COALESCE(m.steam_review_count, 0)) DESC, g.id ASC", dir)

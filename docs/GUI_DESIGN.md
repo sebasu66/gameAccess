@@ -51,6 +51,8 @@ El estilo va en tres capas de **variables CSS** (`--ga-*`). Tailwind queda acota
 | **2. Sabor de estilo** | `src/templates/flavor-terminal.css` (el actual: **terminal**, futurista y minimalista) | tipografías, colores, vidrio, bordes, luces | distribución de una pantalla |
 | **3. Detalles de pantalla** | el CSS de cada pantalla | distribución y lo propio de esa pantalla, siempre leyendo variables de las capas 1 y 2 | valores de color, fuente o radio escritos a mano |
 
+**Tamaño del texto y de los iconos en pantallas grandes (Seba, 2026-12-18).** Lo manda la capa 1, en un solo lugar: `--ga-scale-min`, `--ga-scale-max`, `--ga-scale-ref-w` y `--ga-scale-ref-h` de `base.css`. `src/uiScale.ts` dibuja la ventana como si midiera 1920 x 1080 y hace zoom del webview de Tauri (no `zoom` de CSS, que rompe `vh`/`vw`) entre el mínimo (1) y el máximo (1,5): texto, iconos y espacios crecen juntos en 4K y nunca bajan de su tamaño. Las pantallas no lo repiten ni lo corrigen. Las grabaciones lo fijan en 1 (`window.__gaUiScale.lock(1)`).
+
 - **Un sabor nuevo** es un archivo igual al de terminal con `:root[data-ga-flavor="nombre"]`; se activa con `setStyleFlavor("nombre")` (`templates/flavor.ts`). No toca componentes.
 - **Regla para lo nuevo:** si falta una variable para un rol, se agrega a la capa que corresponde y se usa. `npm run check:css` frena colores sueltos; `templates/flavor.test.ts` controla que la base no tenga colores ni tipografías y que las piezas nuevas lean variables definidas.
 - **Ficha ancha del rediseño RN7:** `game-detail-wide.css` define solo su distribución. Los tamaños `--ga-detail-*` viven en `templates/base.css`; su vidrio, tinta, valoración y tipografía viven en el sabor. Se abre desde la ficha existente y reutiliza datos reales de Steam, medios y acciones. Las pestañas de fuentes y cooperativo aparecen únicamente cuando sus consultas aportan datos.
@@ -675,6 +677,105 @@ blanco, con una franja del resalte que lo recorre de izquierda a derecha. `compa
 dibuja: lo escrito y lo que hace quedan en cada pantalla. En las grillas toma el foco al entrar, y las flechas (y Enter, sin
 texto) siguen eligiendo juegos. No crear otro campo de búsqueda.
 
+### 4.69 Perfil de gustos: órbita `GaTasteOrbit` y fuentes `GaSourceTabs` (Seba, 2026-12-13)
+
+El radar al centro y los juegos marcados orbitando como **íconos chicos** (el que Steam pone en el escritorio; si no hay, un recorte de la portada o dos letras), unidos al círculo por un hilo: «Te gustan» a la izquierda, «No te gustan» a la derecha, siete por lado y «+N más». Un clic abre la comparación (`GaArticle`: el perfil y, en blanco, las categorías del juego). Debajo, cuatro tarjetas `GaSourceTabs` abren de a una: likes y dislikes, biblioteca, historial y textos propios.
+
+### 4.70 Presentación de slides `GaSlideDeck` (Seba, 2026-12-15)
+
+`components/ga/SlideDeck.tsx` (clases y variables `ga-slides-*`: `ga-deck` es de los mazos de la biblioteca). Una página
+por vez, a pantalla completa, **con el aspecto de la presentación de gameaccess.site**: la captura ocupa casi toda la
+página, en profundidad, sobre una banda de piso que la refleja; un **panel de vidrio compacto** (oscuro, esquinas
+cortadas, letra Outfit fina y espaciada, línea naranja chica arriba) queda centrado con ella, montado sobre su borde, y
+cambia de lado en cada página. **El panel es una sola columna**, de arriba abajo: el logo del juego centrado; una línea apenas
+visible; el número de la página **al lado del título** (en la letra de los carteles, del alto de las mayúsculas del título y en el renglón de su primera línea aunque el título ocupe varias, en acento que se apaga hacia abajo, con una raya muy fina y el mismo espacio a cada lado); debajo del título y en su misma columna, la bajada (`lead`) en gris claro, más chica y alineada a la izquierda, para que se lea como subtítulo y no como el primer párrafo, el texto de la página
+(**justificado**, con cortes de palabra) y sus botones; otra línea apenas visible y, al pie, lo que acompaña al texto en
+una grilla de celdas iguales sin bordes (los géneros; la valoración de Steam en una fila y las notas de la crítica
+debajo; el radar, centrado con el mismo margen que el panel). Su ancho sale del ancho y del alto de la ventana (`--ga-slides-card-w`, el menor de los dos): en una ventana baja se hace más angosto y más alto. Queda **centrado con la captura en lo alto** y crece sin
+pasarla nunca por arriba ni por abajo; si no entra, **la columna entera se desplaza** dentro del panel. No hay título de
+página: qué es y de cuándo va **en la fila del camino**, después de una raya y con la misma letra
+(`GaCrumbNote`, components/ga/CrumbNote.tsx): «Sugerencia personalizada · Creada el… · Nuevo · el juego». Fijos en todas las páginas: las herramientas arriba a la derecha y **las flechas con
+el número de página abajo a la izquierda**. Las páginas pasan solo con las flechas o el teclado, nunca solas. Lo que no
+va en el panel (el collage de la portada, la tabla de la página 2) va a caballo del borde de abajo de la captura, sin
+bajar nunca hasta la navegación, y **una sola cita por página** va sobre el reflejo, al pie (ver abajo); con el puntero
+cada plano se corre distinto. **Todas las medidas son proporcionales a la ventana, con mínimo y máximo** (`clamp` con
+`cqw`/`cqh`): `--ga-slides-*` en la base, aspecto en el sabor.
+
+**La portada se arma en vivo la primera vez** (Seba, 2026-12-15; `build`, components/ga/slideBuild.ts): solo en una
+sugerencia nueva (todavía no vista) y solo en la página 1. Primero el fondo; el contorno del panel se dibuja como un
+trazo con sus esquinas cortadas (`--ga-slides-cut`) y el vidrio se rellena; la captura se materializa en cubitos
+(`pixelReveal`, el mismo de las tarjetas); el texto se escribe letra por letra con el panel fijo en su alto; al final
+los botones, el collage, la cita y la navegación aparecen con un salto corto. Volver a la página 1 usa la entrada de
+siempre.
+
+Sugerencias IA la usa con una **plantilla fija de seis páginas** (`ReportSlides.tsx`), llenada por `suggest_games`
+(cada campo con su largo, una captura por página):
+
+1. Portada: título, bajada, apertura; **en collage sobre el borde de la captura**, la placa de edad (PEGI…) y cómo se
+   juega (un jugador, co-op online…, de Steam): placas grandes con el ícono y el nombre, cada una montada un poco sobre
+   la anterior y las pares un escalón más arriba, todas derechas.
+2. Por qué a vos: el texto y la tabla «Parecido a lo que jugaste» (horas o Me gusta, qué comparten).
+3. Cómo se juega: una situación de juego; al pie del panel, hasta tres géneros con su ícono de un solo color y el nombre
+   (la misma placa `ga-slides-tile` que cómo se juega, sin caja dentro del panel).
+4. Si venís de…: las comparaciones, la más cercana primero.
+5. Lo que se dice: la recepción; al pie del panel, la valoración de Steam y las notas de la crítica.
+6. Veredicto, con los enlaces (la tienda); sin «Antes de empezar» (Seba, 2026-12-15); al pie del panel, con el título «Afinidad de géneros», **el radar agrupado del perfil de gustos**
+   (`TasteAffinity plain`: sin caja, cada grupo con su ícono en una placa redonda y su nombre al pasar el puntero, fondo
+   semitransparente, la forma blanca del juego más llena sobre la del jugador).
+
+**Me gusta, No me gusta y Ver ficha** van junto a la navegación (abajo a la izquierda, separados por una línea), en todas
+las páginas: no hace falta llegar al veredicto para responder o abrir la ficha. Toda la fila mide `--ga-slides-nav-h`,
+un 30 % más que un botón alto, según la ventana.
+
+En «Parecido a lo que jugaste» (página 2) la IA solo dice cuáles (`your_games`: `app_id` y lo que comparte con el sugerido); el
+ícono de Steam (el mismo de Perfil de gustos, `useSteamIcons`), el nombre, las horas y el Me gusta los pone Game Access.
+
+La cita va **sobre el reflejo, al pie**, a la altura de la navegación y **girada como la captura** (su misma
+perspectiva): con el panel de texto a la izquierda, contra el borde derecho de la captura; con el panel a la derecha,
+debajo del panel, lejos de la navegación. Queda detrás de lo que se monta sobre el borde de la captura, y en esas páginas
+eso baja menos para dejarle lugar (`--ga-slides-note-room`). La cita (`voices`, hasta cuatro, una por página) es un panel **teñido entero** del verde o el rojo de Me gusta /
+No me gusta (`--ga-taste-liked`, `--ga-taste-disliked`), lleno abajo a la derecha y transparente arriba a la izquierda,
+con la frase entre comillas en la letra de la presentación (Outfit, cursiva liviana), quién la dijo abajo y **el pulgar arriba o abajo como marca de agua grande**
+asomando por la esquina de abajo a la derecha. La pantalla abre siempre el informe más nuevo; **Historial · N** abre un
+panel flotante (`GaFloat`) con los anteriores.
+
+El vidrio es el de gameaccess.site: oscuro y bastante transparente (se ve la captura detrás), esmerilado con
+`blur(26px) saturate(1.5)`, y con **el borde de luz del sitio**: una línea clara que nace en la esquina de arriba a la
+izquierda y se apaga hacia el resto del marco (`--ga-slides-edge-light`). Lo llevan el panel de texto, la tabla de la
+página 2, las placas de géneros y de cómo se juega y las notas. La tabla es chica (`--ga-slides-table-w`) y de relleno corto, para tapar
+poco de la imagen.
+
+### 4.71 Juegos nuevos como calendario y la hoja `GaCalendarLeaf` (Seba, 2026-12-15)
+
+Explorar › Juegos nuevos (`NewGamesCalendar.tsx`, `new-games.css`) es una sola pieza: una **pared oscura** propia
+(`--ga-cal-wall`) a toda la pantalla, sin el margen de Inicio, y encima una **línea de tiempo** con una fila por cada vez
+que llegaron juegos, lo más nuevo arriba. A la izquierda de cada fila, una **hoja de calendario** (`GaCalendarLeaf`,
+`components/ga/CalendarLeaf.tsx`): dos anillos de metal arriba, la franja del mes en el naranja de la presentación, el día
+grande en la letra de los carteles, el día de la semana debajo y, detrás, otras hojas apiladas; la de hoy brilla. A la
+derecha, el título (qué llegó: para descargar, gratis en Steam), cuántos y de dónde, y **la fila de portadas**: cerrada
+muestra solo las que entran en una línea; «Ver los N» la abre en una grilla con todas (entran una tras otra) y, debajo,
+los juegos más viejos de ese día como enlaces. Al final, «Nuevos en el catálogo» con una hoja «Últimos · 30 · días».
+Sin novedades, la página muestra un ejemplo con los juegos de muestra y lo dice. La zona que se desplaza empieza debajo
+del camino. Todo proporcional al ancho (`--ga-leaf-*`, `--ga-cal-*` con `clamp` y `cqw`); en una ventana angosta la
+hoja va arriba de su fila.
+Los juegos de un mismo día comparten una sola hoja (`DayGroup`), y los juegos para adultos se filtran con el control
+parental también acá (la búsqueda por `app_ids` no lo aplica sola).
+
+### 4.72 El «me gusta» dorado, la estrella `GaGoldStar` y la interfaz en pausa (Seba, 2026-12-15)
+
+El «me gusta» de la Tienda es el opuesto del quemado del «no me gusta» y de su mismo tamaño (`motion/goldRush.ts`): la
+carta **vibra mientras crece**, se **vuelve dorada** con una banda de luz que la cruza, y después una **estrella dorada**
+aparece grande en su centro, viaja a la esquina de arriba a la derecha y queda **estampada en chico**. Todo dura menos de
+dos segundos. La estrella (`GaGoldStar`, `components/ga/GoldStar.tsx`) es **hija de la carta**: entra y sale con ella,
+nunca antes. Su dibujo está una sola vez en el documento (un `<symbol>` con su degradé) y cada estrella lo usa con
+`<use>`. Cada tanto da un **destello** (un brillo de cuatro puntas y un resplandor), corrido por juego para que una fila
+no destelle toda junta. Sus dorados son roles del sabor (`--ga-star-*`); su tamaño y su ritmo, medidas de la base.
+
+Mientras se juega una animación corta que no puede quedar a medias (el «me gusta», el quemado, abrir o cerrar un mazo,
+abrir o cerrar un género de la colmena), la interfaz **queda en pausa** (`motion/holdInterface.ts`): una capa
+transparente toma los clics y la rueda y las teclas no hacen nada hasta que la animación termina, con un tope por si algo
+se traba.
+
 ## 5. Reglas de uso
 
 1. Un diálogo tiene exactamente un botón de cierre `ga-close` (overlay) o un botón `ga-back` (pantalla completa), y como mucho una acción principal naranja. Escape lo activa en ambos casos.
@@ -790,3 +891,6 @@ Novedades es un registro de cambios que crece: de la versión instalada hacia at
 - Es un **web component** (`components/ga/AnimatedIcon.ts`), usable en cualquier botón o lugar con icono: se envuelve el
   icono. `active` lo mueve siempre; `on="hover"`, mientras su botón está señalado o enfocado.
 - En la barra solo se anima el elegido: ahí el movimiento dice «estás acá».
+
+### Revista panorámica de biblioteca
+GaFolio en components/ga usa el marco existente y GaButton. El modo libre reserva una silueta irregular para arte propio. El modular admite portada y hasta cuatro imágenes con recorte angular. Cada página comparte jerarquía de título, argumento, cita opcional y matiz. El pie indica el dato de juego que sustenta la nota. Las columnas se apilan si falta ancho y los textos extensos se desplazan sin cortarse. Medidas en base, tinta, tipografía y máscaras en flavor-terminal.

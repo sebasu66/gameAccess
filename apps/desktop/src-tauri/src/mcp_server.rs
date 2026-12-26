@@ -227,7 +227,8 @@ fn serve(mut stream: TcpStream) -> Result<(), String> {
         Ok(value) => value,
         Err(_) => return respond(&mut stream, 400, "Bad Request", Some(&rpc_error(Value::Null, -32700, "Parse error"))),
     };
-    let method = message.get("method").and_then(Value::as_str).unwrap_or_default();
+    let method = message.get("method").and_then(Value::as_str).unwrap_or_default().to_string();
+    let method = method.as_str();
     let id = message.get("id").cloned().unwrap_or(Value::Null);
     if method == "initialize" {
         let name = client_name(&message);
@@ -249,6 +250,14 @@ fn serve(mut stream: TcpStream) -> Result<(), String> {
             return respond(&mut stream, 400, "Bad Request", Some(&rpc_error(id, -32001, "Send initialize first and then the Mcp-Session-Id header it answers with: Game Access asks the player before an AI can use it.")));
         }
         _ => {}
+    }
+    // The window says which AI is working (McpWorking.tsx): the name this session gave at `initialize`.
+    let mut message = message;
+    if method == "tools/call" {
+        let name = request.headers.get("mcp-session-id").and_then(|session| sessions().lock().unwrap().get(session).cloned());
+        if let (Some(name), Some(params)) = (name, message.get_mut("params").and_then(Value::as_object_mut)) {
+            params.insert("_ai".into(), json!(name));
+        }
     }
     match handle(&message) {
         Some(answer) => respond(&mut stream, 200, "OK", Some(&answer)),
@@ -319,7 +328,7 @@ fn handle(message: &Value) -> Option<Value> {
                 "protocolVersion": version,
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": { "name": "game-access", "title": "Game Access", "version": env!("CARGO_PKG_VERSION") },
-                "instructions": "Game Access is a Windows desktop app: the player's game library and catalog on this PC. You are connected to the running app and what you do shows on the player's screen at once. START by calling the tool `game_access_guide` (no arguments): it returns the documentation (what the app is, vocabulary, how every tool answers, and the manual to design collection pages with JSON). Use `game_access_guide` with topic `tools` to list every tool. Every tool answers JSON: success has `ok:true` and a `status`; a failure is marked as an error and carries `error.code`, `error.message` and `error.hint`; `warnings` mean it worked but something is off. Read before you write, never guess ids, talk to the player in their language, and before deleting or uninstalling anything say what and why.",
+                "instructions": "Game Access is a Windows desktop app: the player's game library and catalog on this PC. You are connected to the running app and what you do shows on the player's screen at once. START by calling the tool `game_access_guide` (no arguments): it returns the documentation (what the app is, vocabulary, how every tool answers, and the manual to design collection pages with JSON). Use `game_access_guide` with topic `tools` to list every tool. Every tool answers JSON: success has `ok:true` and a `status`; a failure is marked as an error and carries `error.code`, `error.message` and `error.hint`; `warnings` mean it worked but something is off. Read before you write, never guess ids, talk to the player in their language. To suggest a game (the AI suggestions page), first call `game_access_guide` with topic `suggestions` and follow its steps: it is a research process, not a quick answer. Games you suggest or show must be available today: released or in early access, never upcoming ones. Before deleting or uninstalling anything say what and why.",
             }))
         }
         "ping" => rpc_result(id, json!({})),

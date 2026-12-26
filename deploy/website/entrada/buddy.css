@@ -1,0 +1,10 @@
+/* La cabeza robot flotante del recorrido (buddy.js). */
+.buddy { position: fixed; z-index: 620; left: clamp(10px, 2vw, 32px); bottom: clamp(10px, 3vh, 28px); display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
+.buddy[hidden] { display: none; }
+.buddy-head { order: -1; width: clamp(84px, 9vw, 150px); height: auto; filter: drop-shadow(0 14px 18px #000b) drop-shadow(0 0 14px #5ac8ff55); animation: buddy-float 4s ease-in-out infinite; }
+.buddy-say { margin: 0 0 clamp(40px, 6vw, 92px); max-width: min(300px, 56vw); padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: #e8f4fb; color: #0d1b26; font: 700 15px/1.4 Manrope, "Segoe UI", sans-serif; box-shadow: 0 10px 30px #000a; }
+.buddy-say.is-new { animation: buddy-say .35s ease-out; }
+@keyframes buddy-float { 50% { transform: translateY(-10px) rotate(-2deg); } }
+@keyframes buddy-say { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+@media (max-width: 760px) { .buddy-head { width: 68px; } .buddy-say { margin-bottom: 30px; font-size: 13px; padding: 9px 12px; max-width: 62vw; } }
+@media (prefers-reduced-motion: reduce) { .buddy-head, .buddy-say.is-new { animation: none; } }

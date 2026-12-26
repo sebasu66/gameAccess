@@ -331,13 +331,20 @@
   box-shadow: var(--ga-dialog-shadow); }
 
 /* One block per library (Game Access's own, then each account's): its title row. Variables only (GUI_DESIGN §0c). */
-.lm-grid .lm-group-row > th { height: auto; padding: var(--ga-space-2) var(--ga-space-1) var(--ga-space-1); border-bottom: 1px solid var(--ga-line); background: var(--ga-surface); text-transform: none; letter-spacing: 0; }
-.lm-group-row > th > span { margin-right: var(--ga-space-1); }
-/* Only the column headers stay on top while the rows scroll: a library's title row scrolls with its games (it covered the headers). */
-.ga-manager-view .lm-grid .lm-group-row > th { position: static; }
-.lm-group-title { color: var(--ga-orange); font: var(--ga-label-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; }
-.lm-group-count { color: var(--ga-white); font: var(--ga-status-font); }
-.lm-group-hint { color: var(--ga-muted); font: var(--ga-hint-font); }
+/* Every group's plate stays on screen: the ones above the open group pile under the column headers and the ones below
+   at the foot. */
+.ga-manager-view .lm-grid thead th { height: var(--ga-lm-head-h); box-sizing: border-box; line-height: 1.2; }
+.ga-manager-view .lm-grid .lm-group-row > :is(th, td) { position: sticky; z-index: 2; box-sizing: border-box; height: var(--ga-lm-group-h); padding-block: 0; vertical-align: middle; text-align: start;
+  top: calc(var(--ga-lm-head-h) + var(--lm-group-at) * var(--ga-lm-group-h)); bottom: calc(var(--lm-group-below) * var(--ga-lm-group-h)); cursor: pointer; }
+.lm-group-head { display: flex; align-items: center; gap: var(--ga-space-2); width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-transform: none; cursor: pointer; }
+.lm-group-head > * { flex: none; }
+.lm-group-head > .lm-group-hint { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lm-group-led { width: var(--ga-lm-led-w); height: var(--ga-lm-led-h); }
+.lm-group-count { padding: var(--ga-space-1) var(--ga-space-2); white-space: nowrap; }
+.lm-group-mark { transform: rotate(-90deg); transition: transform .15s ease; }
+.lm-group-head[aria-expanded="true"] > .lm-group-mark { transform: none; }
+.lm-group-share { display: block; width: 100%; height: var(--ga-lm-led-w); margin-top: var(--ga-space-1); }
+.lm-group-share > i { display: block; height: 100%; }
 /* The top of the Manager in a narrow content column (Escena's centre keeps --ga-nav-content-min): it rearranges
    instead of overlapping: the actions, then the activity under them, in one column. */
 .lm-content { container: lm-content / inline-size; }

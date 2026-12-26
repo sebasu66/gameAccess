@@ -1,0 +1,5 @@
+/* GaSourceTabs: layout only. */
+.ga-source-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ga-taste-gap); }
+.ga-source-tab { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: start; gap: var(--ga-space-1) var(--ga-space-2); padding: var(--ga-taste-pad); text-align: left; cursor: pointer; }
+.ga-source-sub { grid-column: 1 / -1; }
+@container (max-width: 760px) { .ga-source-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

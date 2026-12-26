@@ -42,6 +42,16 @@ export function saveAiProfile(profile: AiProfile) {
   window.dispatchEvent(new Event(AI_PROFILE_EVENT));
 }
 
+/** Puts back a thumb taken off with `removeRating`. */
+export function restoreRating(gameId: number, rating: 1 | -1) {
+  try {
+    const ratings = JSON.parse(localStorage.getItem(PREFERENCES_KEY) || "{}") as Record<number, 1 | -1>;
+    ratings[gameId] = rating;
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(ratings));
+  } catch { return; }
+  window.dispatchEvent(new Event(PREFERENCES_CHANGED_EVENT));
+}
+
 /** Takes a game off the liked and disliked list. The ratings are the App's (thumbs): it is told to read them again. */
 export function removeRating(gameId: number) {
   try {

@@ -42,7 +42,7 @@ ga-hive-hex { width: 100%; height: 100%; }
   text-align: center; pointer-events: none;
 }
 .ga-hive-title {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  display: block; max-width: 100%; white-space: nowrap; overflow: hidden; /* una sola línea: LibraryHive.tsx la achica hasta que entre en el hexágono */
   color: var(--ga-hive-ink); font: var(--ga-nav-display-style) 400 var(--ga-hive-label)/1.1 var(--ga-nav-display-family);
   text-transform: var(--ga-nav-display-case); letter-spacing: var(--ga-nav-word-tracking);
 }

@@ -29,3 +29,32 @@ svg.radar { display: block; width: calc(100% * var(--ga-affinity-scale)); height
 :host(.ga-profile-chart) .group { grid-template-rows: minmax(0,1fr); }
 
 .ring,.spoke { stroke: var(--ga-radar-grid); }
+
+:host { container-type: size; }
+svg.radar { width: 100%; }
+.disc,.badge rect { fill: var(--ga-radar-disc); }
+.badge rect { stroke: var(--ga-radar-grid); stroke-width: .7; }
+.badge text { text-anchor: middle; fill: var(--ga-sheet-ink); font: var(--ga-radar-count-font); }
+.badge .name { font: var(--ga-radar-name-font); }
+.badge .yes { fill: var(--ga-taste-liked); }
+.badge .no { fill: var(--ga-taste-disliked); }
+.vertex,.user { filter: drop-shadow(0 0 var(--ga-taste-line-w) var(--ga-radar-profile)); }
+.compact { display: none; }
+@container (max-width: 390px) or (max-height: 400px) {
+  :host(:not(.ga-profile-chart)) .compact { display: block; }
+  :host(:not(.ga-profile-chart)) .badge { display: none; }
+}
+/* In the profile the radar keeps its badges down to a much smaller box: they are what names each side. */
+:host(.ga-profile-chart) { overflow: visible; }
+:host(.ga-profile-chart) svg.radar { overflow: visible; }
+@container (max-width: 250px) {
+  :host(.ga-profile-chart) .compact { display: block; }
+  :host(.ga-profile-chart) .badge { display: none; }
+}
+/* A game compared with the profile: its shape in white over the player's. */
+:host(.ga-compare-chart) .game { fill: var(--ga-radar-compare); stroke: var(--ga-radar-compare); fill-opacity: var(--ga-radar-compare-fill); stroke-width: 2; }
+/* A radar too small for the badges' text (the report slides): each group by its icon on a round plate; its name on hover. */
+.mark { display: none; }
+.mark circle { fill: var(--ga-radar-disc); stroke: var(--ga-radar-grid); stroke-width: 1; }
+:host(.ga-icon-chart) .mark { display: block; }
+:host(.ga-icon-chart) .badge { display: none; }

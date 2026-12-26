@@ -192,6 +192,10 @@
 .ga-slides-extra .ga-slides-ratings { display: grid; justify-items: center; gap: var(--ga-space-3); width: 100%; }
 .ga-slides-extra .ga-slides-scores { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ga-space-2); width: 100%; }
 .ga-slides-extra :is(.ga-slides-tile, .ga-slides-scores li) { min-width: 0; min-height: 0; padding: var(--ga-space-1); text-align: center; }
+/* La diapositiva con notas junta sus partes, para que la de Steam y las tres de la crítica entren debajo del texto. */
+.ga-slides-column:has(.ga-slides-ratings) { gap: var(--ga-space-1); }
+.ga-slides-column:has(.ga-slides-ratings) > .ga-slides-masthead { padding-bottom: var(--ga-space-1); }
+.ga-slides-extra .ga-slides-scores li { padding-inline: 0; overflow-wrap: anywhere; }
 /* El radar con su título arriba, centrados: el gráfico sigue cuadrado debajo. */
 .ga-slides-extra .ga-slides-radar { width: min(100%, var(--ga-slides-card-radar-w)); aspect-ratio: auto; justify-items: center; gap: var(--ga-space-2); text-align: center; }
 .ga-slides-extra .ga-slides-radar > :not(.ga-slides-sub) { width: 100%; aspect-ratio: 1; }

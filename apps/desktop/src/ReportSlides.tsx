@@ -7,7 +7,7 @@ import { SheetScore, steamGameLogo } from "./DetailSheet";
 import { useI18n } from "./i18n";
 import type { LibraryFeatureKey } from "./libraryCapabilities";
 import { genreIcon, genreLabel } from "./libraryGenres";
-import { cornerOf, dialOf } from "./collections/jukebox/jukeboxHeroes";
+import { cornerOf } from "./collections/jukebox/jukeboxHeroes";
 import type { McpArticle, McpVoice } from "./mcpSuggestions";
 
 /**
@@ -185,7 +185,6 @@ export default function ReportSlides({ data, className }: { data: ReportDeckData
   const number = (value: number) => new Intl.NumberFormat(localeTag, { maximumFractionDigits: 1 }).format(value);
   const genres = data.genres.flatMap(id => { const icon = genreIcon(id); return icon ? [{ id, icon, label: genreLabel(id) }] : []; }).slice(0, 3).sort((a, b) => b.label.length - a.label.length);
   const primaryGenre = data.genres[0];
-  const coverArt = primaryGenre ? dialOf(primaryGenre) : undefined;
   const coverLandscape = primaryGenre ? cornerOf(primaryGenre) : undefined;
   const modeKeys = new Set(data.modes);
   if (modeKeys.has("shared_split_screen")) modeKeys.add("local_coop");
@@ -195,11 +194,12 @@ export default function ReportSlides({ data, className }: { data: ReportDeckData
   const note = (page: string) => { const voice = voices[VOICE_PAGES.indexOf(page)]; return voice ? <Voice voice={voice} /> : undefined; };
   const yours = data.yourGames ?? [];
   const comparisons = (article.comparisons ?? []).slice(0, 3);
+  // Tres notas de la crítica como mucho, además de la de Steam; los informes guardados con cuatro muestran tres.
+  const scores = (article.scores ?? []).slice(0, 3);
 
-  const cardArt = coverArt || coverLandscape ? <>
-    {coverLandscape ? <img className="ga-slides-watermark-landscape" src={coverLandscape} alt="" draggable={false} /> : null}
-    {coverArt ? <span className="ga-slides-watermark-emblem" data-genre={primaryGenre}><img src={coverArt} alt={genreLabel(primaryGenre)} draggable={false} /></span> : null}
-  </> : undefined;
+  const cardArt = coverLandscape
+    ? <img className="ga-slides-watermark-landscape" src={coverLandscape} alt="" draggable={false} />
+    : undefined;
 
   const pages: Array<GaReportSlide & { show: boolean }> = [
     { key: "cover", title: article.headline || data.name, show: true, note: note("cover"),
@@ -226,9 +226,9 @@ export default function ReportSlides({ data, className }: { data: ReportDeckData
         {index ? <h3 className="ga-slides-sub">{item.game}</h3> : null}<Text text={item.text} /></div>)}</>, note: note("versus") },
     { key: "reception", title: t("aiMagReception"), show: has(article.reception) || has(data.good),
       body: <>{has(article.reception) ? <Text text={article.reception} /> : <Text text={data.good} />}</>, note: note("reception"),
-      extra: data.score != null || article.scores?.length ? <div className="ga-slides-ratings">
+      extra: data.score != null || scores.length ? <div className="ga-slides-ratings">
         {data.score != null ? <SheetScore value={Math.round(data.score)} percent source="steam" label={data.scoreCount ? t("detailSheetSteamScoreCount", { count: new Intl.NumberFormat(localeTag).format(data.scoreCount) }) : t("detailSheetSteamScore")} /> : null}
-        {article.scores?.length ? <ul className="ga-slides-scores" aria-label={t("aiStudyCritics")}>{article.scores.map(item => <li key={item.source}><b>{item.score}</b><span>{item.source}</span></li>)}</ul> : null}
+        {scores.length ? <ul className="ga-slides-scores" aria-label={t("aiStudyCritics")}>{scores.map(item => <li key={item.source}><b>{item.score}</b><span>{item.source}</span></li>)}</ul> : null}
       </div> : undefined },
     { key: "verdict", title: t("aiMagVerdict"), show: true,
       // Solo el veredicto y el radar: «Antes de empezar» se sacó (Seba, 2026-12-15).

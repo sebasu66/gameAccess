@@ -35,7 +35,7 @@
 .ga-ai-buddy-calls li[data-status="running"] svg { animation: ga-ai-buddy-turn var(--ga-ai-buddy-beat) linear infinite; }
 @keyframes ga-ai-buddy-turn { to { rotate: 360deg; } }
 @keyframes ga-ai-buddy-call { from { opacity: 0; translate: 0 var(--ga-space-1); } }
-.ga-balloon .ga-ai-buddy-command { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ga-mono-family); }
+.ga-balloon .ga-ai-buddy-command { min-width: 0; }
 @keyframes ga-ai-buddy-in { from { transform: translateX(100%); } }
 @keyframes ga-ai-buddy-work { 50% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-1) * -.5)) scaleX(var(--ga-bot-flip)); } }
 @keyframes ga-ai-buddy-hop { 40% { transform: translate(var(--ga-ai-buddy-tuck), calc(var(--ga-space-2) * -1)) scaleX(var(--ga-bot-flip)); } }

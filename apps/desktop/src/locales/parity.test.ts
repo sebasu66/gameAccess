@@ -11,7 +11,7 @@ SAME_VALUE_ALLOWED.add("aiSettingsTitle");
 // "Color" se escribe igual en los dos idiomas.
 SAME_VALUE_ALLOWED.add("showcaseColor");
 // Marcas, siglas, unidades y cifras que se escriben igual en español e inglés.
-for (const key of ["colGridPickButton", "colSliderLogo", "colSliderParallax", "colIntroTarget_banner", "spaceFreeShortItem", "spacePlayedNone", "spacePlayedDays", "spaceKindNvme", "spaceKindSsd", "actApp", "tasteAxisRpg", "playMode_online", "playMode_local", "playMode_mmo", "playMode_pvp", "aiReportSteam", "smartGhostYear"]) SAME_VALUE_ALLOWED.add(key);
+for (const key of ["colGridPickButton", "colSliderLogo", "colSliderParallax", "colIntroTarget_banner", "spaceFreeShortItem", "spacePlayedNone", "spacePlayedDays", "spaceKindNvme", "spaceKindSsd", "actApp", "tasteAxisRpg", "tasteFeature_rpg", "tasteFeature_roguelike", "tasteFeature_simracing", "tasteFeature_arcade", "tasteFeature_mmo", "playMode_online", "playMode_local", "playMode_mmo", "playMode_pvp", "aiReportSteam", "smartGhostYear"]) SAME_VALUE_ALLOWED.add(key);
 
 const esKeys = Object.keys(es);
 const enKeys = Object.keys(en);

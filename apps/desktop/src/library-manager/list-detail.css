@@ -4,12 +4,17 @@
 /* Las dos columnas miden lo mismo y se desplazan por dentro: la grilla no estira la pagina hacia abajo (Seba). */
 .lm-split > .lm-grid-wrap { max-height: var(--ga-lm-pane-h); overflow-y: auto; }
 @container lm-content (max-width: 900px) { .lm-split { grid-template-columns: minmax(0, 1fr); } }
-.lm-detail-pane { container-type: inline-size; position: sticky; top: 0; display: grid; gap: var(--ga-space-2); align-content: start; box-sizing: border-box;
+.lm-detail-pane { container-type: inline-size; position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--ga-space-2); box-sizing: border-box;
   /* `scrollbar-gutter`: el carril se reserva siempre, así la barra se ve de entrada y el contenido no salta cuando
      aparece (Seba, 2026-11-19: «le faltan los scroll bar»). */
   max-height: var(--ga-lm-pane-h); overflow-y: auto; scrollbar-gutter: stable;
   padding: var(--ga-space-2); border: var(--ga-nav-line-w) solid var(--ga-line); border-radius: var(--ga-radius-l); background: var(--ga-surface); }
-.lm-detail-pane.is-empty { align-content: center; min-height: var(--ga-lm-cover-max-h); }
+.lm-detail-pane > * { flex: none; }
+/* La imagen y el nombre quedan fijos arriba; lo demás se desplaza por debajo (Seba, 2026-12-13). Sube el relleno del
+   panel para pegarse a su borde y no dejar ver lo que pasa por encima. */
+.lm-detail-top { position: sticky; top: calc(var(--ga-space-2) * -1); z-index: 2; display: flex; flex-direction: column; gap: var(--ga-space-2);
+  margin-top: calc(var(--ga-space-2) * -1); padding-block: var(--ga-space-2); background: var(--ga-surface); }
+.lm-detail-pane.is-empty { justify-content: center; min-height: var(--ga-lm-cover-max-h); }
 .lm-detail-many { margin: 0; color: var(--ga-orange-ink); font: var(--ga-hint-font); }
 /*
  * La imagen ocupa todo el ancho del detalle, pegada a sus bordes, con la cabecera debajo, y **tiene su lugar
@@ -33,12 +38,8 @@
 .lm-detail-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-1); margin: 0; }
 /* Las propiedades, como en el editor visual (Props.tsx): grupos plegables y, debajo, guardar. */
 .lm-props { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ga-space-1); }
-.lm-prop-groups { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Los nombres de esta columna son frases: se les da más lugar que en la ventana flotante. */
-.lm-detail-pane .ga-prop-row { --ga-prop-label-w: var(--ga-lm-prop-label-w); }
 /* Un interruptor lleva su nombre entero y la casilla al final. */
-.lm-detail-pane .ga-prop-row:has(> .ga-prop-control > .ga-prop-check) { grid-template-columns: minmax(0, 1fr) auto; }
-.lm-detail-pane .ga-prop-row:has(> .ga-prop-control > .ga-prop-check) > .ga-prop-name { white-space: normal; }
 .lm-props .lm-history { max-width: none; }
 /* Filas alternadas: un gris apenas más claro en una de cada dos, para seguir la línea con la vista. Cede ante la fila
    que el cursor toca, la marcada y la que el detalle muestra. */
@@ -75,12 +76,7 @@
 
 /* Los botones del detalle ocupan el ancho de la columna, parejos (Seba, 2026-12-10): las acciones del juego en dos
    columnas, con la principal y la que queda sola a todo el ancho; los de las propiedades, uno por renglón. */
-.lm-detail-pane .ga-prop-buttons { display: grid; grid-template-columns: minmax(0, 1fr); }
-.lm-detail-pane .ga-prop-button { justify-content: center; }
-.lm-detail-pane .lm-detail-actions .ga-prop-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lm-detail-actions .ga-prop-button[data-tone="primary"] { grid-column: 1 / -1; }
 /* Las secundarias de a dos: si son impares, la última no queda con un hueco al lado. */
-.lm-detail-actions .ga-prop-button:last-child:nth-child(odd of :not([data-tone="primary"])) { grid-column: 1 / -1; }
 
 /* Lo que le falta al juego: el aviso y su texto separados, y el texto alineado bajo sí mismo y no bajo el icono. */
 .lm-needs ul { display: grid; gap: var(--ga-space-1); margin: var(--ga-space-1) 0 0; padding: 0; list-style: none; }
@@ -95,3 +91,6 @@
 .lm-root.is-embedded .lm-split { flex: 1 1 auto; min-height: 0; }
 .lm-root.is-embedded .lm-split > .lm-grid-wrap,
 .lm-root.is-embedded .lm-detail-pane { max-height: 100%; }
+
+.lm-detail-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ga-space-1); }
+.lm-detail-actions > .ga-btn-primary, .lm-detail-actions > :last-child:nth-child(odd of :not(.ga-btn-primary)) { grid-column: 1 / -1; }

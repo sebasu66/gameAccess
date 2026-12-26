@@ -8,8 +8,12 @@ import { z } from "zod";
 import { Instance } from "./instance.mjs";
 import { clipSnapshot, toLocator } from "./lib.mjs";
 import { callModule, catalogSearch } from "./page.mjs";
+import { Recorder } from "./recorder.mjs";
+import { doStep as runStep } from "./scene.mjs";
+import { installStage } from "./stage.mjs";
 
 const instance = new Instance();
+const recorder = new Recorder();
 const server = new McpServer({ name: "gameaccess", version: "0.1.0" });
 
 const answer = value => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 1) }] });
@@ -184,6 +188,63 @@ tool("ga_files", "List a folder of the test profile (local, launcher): check wha
     const info = statSync(join(folder, name));
     return { name, folder: info.isDirectory(), bytes: info.isDirectory() ? undefined : info.size, modified: info.mtime.toISOString() };
   }));
+});
+
+
+// ---- Grabar la app: cámara, marca del clic y subtítulos dentro de la ventana, para que el video salga ya dirigido. ----
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+const stagePage = async () => { const page = instance.requirePage(); await page.evaluate(installStage); return page; };
+const focusPoint = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+
+const stepSchema = z.object({
+  cam: z.object({ at: focusPoint.optional(), target, zoom: z.number().min(1).max(6).optional(), ms: z.number().int().optional(), ease: z.string().optional() }).partial({ target: true }).optional()
+    .describe("Cámara: apunta a un punto (at, fracciones de la ventana) o a un elemento (target) con un zoom; zoom 1 vuelve a la vista completa. ms = lo que dura el movimiento."),
+  tap: z.object({ target, at: focusPoint.optional(), before: z.number().int().optional() }).optional()
+    .describe("Clic con marca visible: la marca aparece, `before` ms después (350) se hace el clic. El puntero real no se ve."),
+  say: z.string().optional().describe("Subtítulo (uno por vez; reemplaza al anterior; \"\" lo apaga). Con `ms` se queda ese tiempo antes del paso siguiente."),
+  ms: z.number().int().optional(),
+  press: z.string().optional().describe("Tecla; con `times` y `gap` (ms) se repite."),
+  times: z.number().int().optional(), gap: z.number().int().optional(),
+  focus: z.string().optional().describe("Selector CSS a enfocar (para que las teclas lleguen ahí)."),
+  wait: z.number().int().optional().describe("Pausa en ms."),
+});
+
+tool("ga_rec_start", "Empieza a grabar la ventana de Game Access (la instancia de prueba) con tamaño fijo. Después: ga_scene / ga_camera / ga_tap / ga_caption y ga_rec_stop.", {
+  width: z.number().int().optional().describe("Ancho de la ventana al grabar, por defecto 1600."),
+  height: z.number().int().optional().describe("Alto, por defecto 900."),
+}, async ({ width, height }) => {
+  const page = await stagePage();
+  const info = await recorder.start(page, { width, height });
+  await page.evaluate(installStage);
+  return answer({ recording: true, ...info });
+});
+
+tool("ga_rec_stop", "Termina la grabación y arma el video (mp4, sin sonido). Devuelve el archivo, la duración y las marcas de tiempo de cámara, clics y subtítulos.", {
+  output: z.string().describe("Ruta del mp4 a escribir (carpeta existente)."),
+}, async ({ output }) => {
+  const page = instance.requirePage();
+  await page.evaluate(() => window.__stage?.caption("")).catch(() => {});
+  return answer(await recorder.stop(output));
+});
+
+tool("ga_camera", "Mueve la cámara (óptica: se acerca sobre la grabación a resolución nativa; la app no se toca ni cambia de layout): apunta a un punto o a un elemento con un zoom.", {
+  at: focusPoint.optional(), target: target.optional(), zoom: z.number().min(1).max(6).optional(), ms: z.number().int().optional(),
+}, async ({ at, target: wanted, zoom, ms }) => { const page = await stagePage(); return answer({ took_ms: await runStep(page, { cam: { at, target: wanted, zoom, ms } }, { recorder, toLocator }) }); });
+
+tool("ga_tap", "Clic con marca visible en el punto tocado (el puntero real no se ve).", { target, at: focusPoint.optional() },
+  async ({ target: wanted, at }) => { const page = await stagePage(); return answer(await instance.act(async () => { await runStep(page, { tap: { target: wanted, at } }, { recorder, toLocator }); })); });
+
+tool("ga_caption", "Pone el subtítulo en la ventana (uno por vez). Texto vacío lo apaga.", { text: z.string() },
+  async ({ text }) => { const page = await stagePage(); await runStep(page, { say: text }, { recorder, toLocator }); return answer({ caption: text }); });
+
+tool("ga_scene", "Corre una partitura: una lista de pasos (cámara, clic, subtítulo, pausa, tecla) en orden, cada uno con su duración. Si se está grabando, todo queda en el video.", {
+  steps: z.array(stepSchema).describe("Cada paso lleva una sola acción: cam, tap, say (+ms), press o wait."),
+}, async ({ steps }) => {
+  const page = await stagePage();
+  const took = [];
+  for (const step of steps) took.push(await runStep(page, step, { recorder, toLocator }));
+  await instance.settle();
+  return answer({ steps: steps.length, took_ms: took });
 });
 
 const SERVER_LOG = join(process.env.LOCALAPPDATA, "GameAccess-MCP", "server.log");

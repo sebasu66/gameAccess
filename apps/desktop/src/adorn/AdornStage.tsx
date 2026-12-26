@@ -1,7 +1,9 @@
 import { Image as ImageIcon } from "lucide-react";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useOwnPictures } from "../gameImages";
+import type { CatalogGame } from "../types";
 import type { Adorn, AdornLayer } from "./adorn";
+import { fillGameMarks, hasGameMarks, useGameExtra } from "./gameMarks";
 import { ADORN_ICONS } from "./icons";
 import { layerFilter, layerTransform, pictureStyle, textBoxStyle, textInkStyle } from "./layerStyle";
 import "./adorn.css";
@@ -13,7 +15,7 @@ import "./adorn.css";
  * **Autofoco:** queda nítido el plano que señala el puntero (el elemento más chico que lo contiene) y los demás se
  * desenfocan cuanto más lejos están en profundidad.
  */
-export default function AdornStage({ adorn, ratio, mirror, placeholders, selected, onSelect, onMove, introKey }: {
+export default function AdornStage({ adorn, ratio, mirror, placeholders, selected, onSelect, onMove, introKey, game }: {
   adorn: Adorn;
   /** La proporción (ancho sobre alto) de la composición. */
   ratio: number;
@@ -27,10 +29,13 @@ export default function AdornStage({ adorn, ratio, mirror, placeholders, selecte
   onMove?: (id: string, x: number, y: number) => void;
   /** The frame these elements belong to: each gets `data-intro="<frame>:<id>"` so the page's intro can animate it (collections/intro.ts). */
   introKey?: string;
+  /** El juego al que pertenece este adorno: las marcas `GAME.TITLE` de sus textos se reemplazan por sus datos. */
+  game?: CatalogGame | null;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState<number | null>(null);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const extra = useGameExtra(game, adorn.layers.some(layer => layer.kind === "text" && hasGameMarks(layer.text)));
   const pictures = useOwnPictures(adorn.layers.map(layer => layer.src));
 
   const canvas = useRef<HTMLDivElement>(null);
@@ -83,7 +88,7 @@ export default function AdornStage({ adorn, ratio, mirror, placeholders, selecte
       const style = {
         left: `${layer.x}%`, top: `${layer.y}%`, zIndex: Math.round(layer.depth),
         opacity: layer.kind === "smoke" ? Math.min(1, layer.opacity * smoke) : layer.opacity, mixBlendMode: layer.blend, filter: layerFilter(layer, blur),
-        "--ga-adorn-size": layer.size, "--ga-adorn-pull": ((layer.depth - 50) / 50).toFixed(2), "--ga-adorn-color": layer.color,
+        "--ga-adorn-size": layer.size, "--ga-adorn-px": layer.parallaxX, "--ga-adorn-py": layer.parallaxY, "--ga-adorn-pull": ((layer.depth - 50) / 50).toFixed(2), "--ga-adorn-color": layer.color,
         // Cada elemento arranca en otro momento del vaivén, siempre el mismo.
         "--ga-adorn-time": `${layer.time}s`, "--ga-adorn-delay": `${-(index * 1.37 % layer.time).toFixed(2)}s`,
       } as CSSProperties;
@@ -91,7 +96,7 @@ export default function AdornStage({ adorn, ratio, mirror, placeholders, selecte
         data-selected={selected === layer.id || undefined} style={style} onPointerDown={event => grab(event, layer)}>
         <div className="ga-adorn-motion" data-motion={layer.motion}>
           <div className="ga-adorn-body" style={layerTransform(layer)}>
-          {layer.kind === "text" ? <span className="ga-adorn-text" data-font={layer.font} style={textBoxStyle(layer)}><span className="ga-adorn-ink" data-text={layer.gradient ? layer.text : undefined} style={textInkStyle(layer)}>{layer.text}</span></span>
+          {layer.kind === "text" ? <span className="ga-adorn-text" data-font={layer.font} style={textBoxStyle(layer)}><span className="ga-adorn-ink" data-text={layer.gradient ? fillGameMarks(layer.text ?? "", game, extra) : undefined} style={textInkStyle(layer)}>{fillGameMarks(layer.text ?? "", game, extra)}</span></span>
             : layer.kind === "icon" ? <span className="ga-adorn-icon" data-fill={layer.fill || undefined}>{(() => { const Icon = ADORN_ICONS[layer.icon ?? "star"] ?? ADORN_ICONS.star; return <Icon strokeWidth={layer.line} aria-hidden="true" />; })()}</span>
             : layer.kind === "smoke" ? <span className="ga-adorn-smoke"><i /><b /></span>
               : !picture && placeholders ? <span className="ga-adorn-empty"><ImageIcon strokeWidth={1.5} aria-hidden="true" /></span>

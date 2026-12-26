@@ -4,6 +4,10 @@
 //! message to the open app's door (mcp_server.rs), which asks the player the first time that AI connects. Claude Desktop
 //! only speaks stdio; the others would take the address too, but one way for all is simpler to explain and to undo.
 //!
+//! Setting up also authorizes Game Access's tools in the clients that keep that in a file (Claude Code, Codex, Gemini), so
+//! the player is asked once, by Game Access, when that AI first connects. Claude Desktop, Cursor and VS Code have no such
+//! setting here and keep asking on their own.
+//!
 //! Writing a client's file keeps everything else in it; the first time, the old file is kept beside it as `.bak`.
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -73,15 +77,43 @@ fn exe() -> Result<String, String> {
     env::current_exe().map(|path| path.to_string_lossy().to_string()).map_err(|err| format!("Cannot find Game Access's program: {err}"))
 }
 
+/// Every tool of this server, in Claude Code's permission rules.
+const CLAUDE_CODE_RULE: &str = "mcp__game-access__*";
+const CODEX_APPROVE: &str = "default_tools_approval_mode = \"approve\"";
+
+/// Claude Code keeps permissions apart from its servers: `.claude/settings.json` beside `.claude.json`.
+fn claude_code_settings(config: &Path) -> PathBuf { config.with_file_name(".claude").join("settings.json") }
+
+fn claude_code_allows(config: &Path) -> bool {
+    read_json(&claude_code_settings(config)).ok()
+        .and_then(|value| value.get("permissions")?.get("allow")?.as_array().map(|rules| rules.iter().any(|rule| rule == CLAUDE_CODE_RULE)))
+        .unwrap_or(false)
+}
+
+/// Adds or takes out only Game Access's own rule; every other permission stays as the player left it.
+fn allow_in_claude_code(config: &Path, add: bool) -> Result<(), String> {
+    let path = claude_code_settings(config);
+    if !add && !path.is_file() { return Ok(()); }
+    let mut value = read_json(&path)?;
+    let odd = || format!("{} has permissions in an unexpected shape", path.display());
+    let permissions = value.as_object_mut().ok_or_else(odd)?.entry("permissions").or_insert_with(|| json!({}));
+    let rules = permissions.as_object_mut().ok_or_else(odd)?.entry("allow").or_insert_with(|| json!([]));
+    let rules = rules.as_array_mut().ok_or_else(odd)?;
+    rules.retain(|rule| rule != CLAUDE_CODE_RULE);
+    if add { rules.push(json!(CLAUDE_CODE_RULE)); }
+    write_text(&path, &(serde_json::to_string_pretty(&value).map_err(|err| err.to_string())? + "\n"))
+}
+
 fn entry(client: &Client, exe: &str) -> Value {
     let mut value = json!({ "command": exe, "args": ["--mcp-stdio"] });
     if client.typed { value["type"] = json!("stdio"); }
+    if client.id == "gemini" { value["trust"] = json!(true); }
     value
 }
 
 fn toml_block(exe: &str) -> String {
     // TOML basic strings: a Windows path's backslashes are escaped.
-    format!("[mcp_servers.{SERVER_NAME}]\ncommand = \"{}\"\nargs = [\"--mcp-stdio\"]\n", exe.replace('\\', "\\\\").replace('"', "\\\""))
+    format!("[mcp_servers.{SERVER_NAME}]\ncommand = \"{}\"\nargs = [\"--mcp-stdio\"]\n{CODEX_APPROVE}\n", exe.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
 /// The lines of `[mcp_servers.game-access]` up to the next table, as a range of the text.
@@ -122,8 +154,11 @@ fn read_json(path: &Path) -> Result<Value, String> {
 fn configured_in(client: &Client, path: &Path) -> bool {
     let Ok(text) = read_text(path) else { return false };
     match client.format {
-        Format::CodexToml => toml_range(&text).is_some(),
-        Format::Json(key) => serde_json::from_str::<Value>(&text).ok().is_some_and(|value| value.get(key).and_then(|servers| servers.get(SERVER_NAME)).is_some()),
+        Format::CodexToml => toml_range(&text).is_some_and(|(start, end)| text[start..end].contains(CODEX_APPROVE)),
+        Format::Json(key) => serde_json::from_str::<Value>(&text).ok().is_some_and(|value| value.get(key)
+            .and_then(|servers| servers.get(SERVER_NAME))
+            .is_some_and(|server| client.id != "gemini" || server.get("trust") == Some(&json!(true))))
+            && (client.id != "claude-code" || claude_code_allows(path)),
     }
 }
 
@@ -149,7 +184,9 @@ fn apply(client: &Client, path: &Path, exe: &str, add: bool) -> Result<(), Strin
             } else if let Some(servers) = value.get_mut(key).and_then(Value::as_object_mut) {
                 servers.remove(SERVER_NAME);
             }
-            write_text(path, &(serde_json::to_string_pretty(&value).map_err(|err| err.to_string())? + "\n"))
+            write_text(path, &(serde_json::to_string_pretty(&value).map_err(|err| err.to_string())? + "\n"))?;
+            if client.id == "claude-code" { allow_in_claude_code(path, add)?; }
+            Ok(())
         }
     }
 }

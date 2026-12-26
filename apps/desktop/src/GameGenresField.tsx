@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, X } from "lucide-react";
-import { GaPropButton, GaPropButtons, GaPropSelect, GaRankList } from "./components/ga/Props";
+import { GaButton } from "./components/ga/Buttons";
+import { GaRankList } from "./components/ga/Props";
 import { cardGenres, withCardGenres, type GameCard } from "./gameCard";
 import { useI18n } from "./i18n";
 import { deckGenres, genreLabel } from "./libraryGenres";
@@ -23,9 +24,12 @@ export default function GameGenresField({ card, store, disabled, onChange }: { c
         { icon: <ChevronDown aria-hidden="true" />, label: t("cardGenreDown", { genre: genreLabel(id) }), disabled: disabled || at === genres.length - 1, run: () => move(at, at + 1) },
         { icon: <X aria-hidden="true" />, label: t("cardGenreRemove", { genre: genreLabel(id) }), disabled: disabled || genres.length === 1, run: () => set(genres.filter(other => other !== id)) },
       ] }))} /> : <p className="ga-hint">{t("cardGenreNone")}</p>}
-    <GaPropSelect label={t("cardGenreAdd")} value="" onChange={id => { if (id) set([...genres, id]); }}
-      options={[{ value: "", label: t("cardGenrePick") }, ...deckGenres().filter(id => !genres.includes(id)).map(id => ({ value: id, label: genreLabel(id) }))]} />
-    {own.length ? <GaPropButtons><GaPropButton disabled={disabled} onClick={() => set([])}>{t("cardGenreReset")}</GaPropButton></GaPropButtons> : null}
+    <label className="ga-path-control"><span>{t("cardGenreAdd")}</span>
+      <select value="" disabled={disabled} onChange={event => { if (event.target.value) set([...genres, event.target.value]); }}>
+        <option value="">{t("cardGenrePick")}</option>
+        {deckGenres().filter(id => !genres.includes(id)).map(id => <option key={id} value={id}>{genreLabel(id)}</option>)}
+      </select></label>
+    {own.length ? <div className="ga-actions"><GaButton disabled={disabled} onClick={() => set([])}>{t("cardGenreReset")}</GaButton></div> : null}
     <p className="ga-hint">{t("cardGenresHint")}</p>
   </div>;
 }

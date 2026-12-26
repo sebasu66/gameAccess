@@ -6,9 +6,9 @@
 import type { ReactNode } from "react";
 import "./ghost.css";
 
-export function GaGhost({ caption, className, children }: { caption: string; className?: string; children: ReactNode }) {
+export function GaGhost({ caption, className, children }: { caption?: string; className?: string; children: ReactNode }) {
   return <figure className={className ? `ga-ghost ${className}` : "ga-ghost"}>
-    <figcaption className="ga-ghost-caption">{caption}</figcaption>
+    {caption ? <figcaption className="ga-ghost-caption">{caption}</figcaption> : null}
     <div className="ga-ghost-body" aria-hidden="true" ref={node => { if (node) node.inert = true; }}>{children}</div>
   </figure>;
 }

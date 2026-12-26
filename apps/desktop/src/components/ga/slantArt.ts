@@ -5,7 +5,21 @@
  */
 import { useSyncExternalStore } from "react";
 
-export interface SlantArtEdit { src?: string; dx: number; dy: number; zoom: number }
+export interface SlantArtEdit {
+  src?: string; dx: number; dy: number; zoom: number;
+  /** Grados, saturación en % (100 es la original) y modo de mezcla; sin dato, la imagen queda como estaba. */
+  rotate?: number; saturate?: number; blend?: string;
+}
+
+/** Lo que se ve de los ajustes de aspecto de una imagen: giro, saturación y mezcla. */
+export function artLook(edit: SlantArtEdit | undefined): { rotate?: string; filter?: string; mixBlendMode?: "normal" } {
+  if (!edit) return {};
+  return {
+    ...(edit.rotate ? { rotate: `${edit.rotate}deg` } : {}),
+    ...(edit.saturate !== undefined && edit.saturate !== 100 ? { filter: `saturate(${edit.saturate}%)` } : {}),
+    ...(edit.blend && edit.blend !== "normal" ? { mixBlendMode: edit.blend as "normal" } : {}),
+  };
+}
 
 const KEY = "ga.slantArt.v1";
 const read = (): Record<string, SlantArtEdit> => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } };
@@ -25,6 +39,8 @@ const migrate = (saved: Record<string, SlantArtEdit>): Record<string, SlantArtEd
 let state = migrate(read());
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
+export const savedSlantImageSources = (artKey: string): string[] => Object.entries(state)
+  .flatMap(([key, edit]) => key.startsWith(`${artKey}:`) && edit.src ? [edit.src] : []);
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin lugar: el cambio vale hasta cerrar */ } };
 
 export const useSlantArt = () => useSyncExternalStore(listener => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => state, () => state);

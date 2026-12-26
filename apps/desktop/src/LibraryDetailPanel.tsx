@@ -1,5 +1,8 @@
 import { genreLabels } from "./libraryGenres";
 import OwnArt from "./gameImages";
+import PictureTriangle from "./components/ga/PictureTriangle";
+export { default as PictureTriangle } from "./components/ga/PictureTriangle";
+import PlayModePills from "./components/ga/PlayModePills";
 import { Download, ExternalLink, Store } from "lucide-react";
 import { isSteamOwned } from "./steamLibrary";
 import { digitalCatalogService } from "./catalog/DigitalCatalog";
@@ -24,7 +27,7 @@ import { selectSteamTrailer, steamTrailerSource } from "./steamTrailer";
 import { useSteamTrailer } from "./useSteamTrailer";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { Building2, Check, ChevronLeft, ChevronRight, Clock, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Network, Pause, Play, RotateCw, ThumbsDown, ThumbsUp, Trophy, User, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Building2, Check, ChevronLeft, ChevronRight, Clock, Gamepad2, Globe, Image as ImageIcon, Info, Loader2, Maximize2, Minimize2, Monitor, MoreHorizontal, Pause, Play, RotateCw, ThumbsDown, ThumbsUp, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { hasTauriRuntime } from "./native";
 import { gameMatchesLibraryFeature, normalizeSearchText, type LibraryFeatureKey } from "./librarySearch";
 
@@ -514,16 +517,6 @@ function useExpandedMedia() {
   return { expanded, toggle };
 }
 
-/** A triangle in two pieces (a black base and a lit face over it) with a little moulding; `down` turns it over. */
-export function PictureTriangle({ down, side }: { down?: boolean; side?: "left" | "right" }) {
-  return <svg className={side ? `ga-tri is-${side}` : down ? "ga-tri is-down" : "ga-tri"} viewBox="0 0 44 30" aria-hidden="true" focusable="false">
-    <polygon className="ga-tri-base" points="2,29 22,1 42,29" strokeWidth="1" />
-    <polygon className="ga-tri-face" points="10,26 22,9 34,26" />
-    <polygon className="ga-tri-shade" points="22,9 34,26 22,26" />
-    <path className="ga-tri-mold" d="M5 29H13M31 29H39M22 3.5V6" strokeWidth="1.6" strokeLinecap="round" />
-    <path className="ga-tri-mold" d="M15.5 21.5 22 13.5 28.5 21.5" strokeWidth="1" fill="none" />
-  </svg>;
-}
 
 /** The pictures under the trailer: one row that shows as many as fit, with an arrow at each end to move along it (the arrows only show when some do not fit). */
 function ThumbStrip({ count, children }: { count: number; children: ReactNode }) {
@@ -620,26 +613,12 @@ function SteamHeaderArtwork({ game, details }: { game: CatalogGame; details: Gam
 
 /** Only single-player / multiplayer capabilities belong in the detail view. */
 function DetailPlayModes({ game, details, lead }: { game: CatalogGame; details: GameDetails | null; lead?: ReactNode }) {
-  const { t } = useI18n();
   const categories = details?.steam?.categories ?? game.categories ?? [];
   const normalized = categories.map(normalizeSearchText);
   const evidence = { ...game, categories };
   const has = (key: LibraryFeatureKey, expressions: string[]) => gameMatchesLibraryFeature(evidence, key)
     || normalized.some(value => expressions.some(expression => value.includes(expression)));
-  const modes = [
-    { key: "single_player", label: t("modeSingle"), Icon: User, visible: has("single_player", ["un jugador", "single-player", "single player"]) },
-    { key: "local_coop", label: t("modeCoopLocal"), Icon: Monitor, visible: has("local_coop", ["cooperativo local", "local co-op", "cooperativo de pantalla", "shared/split screen co-op"]) },
-    { key: "coop_lan", label: t("modeCoopLan"), Icon: Network, visible: has("coop_lan", ["lan co-op", "cooperativo lan"]) },
-    { key: "online_coop", label: t("modeCoopOnline"), Icon: Users, visible: has("online_coop", ["cooperativo en linea", "online co-op"]) },
-    { key: "local_multiplayer", label: t("modeMultiLocal"), Icon: Monitor, visible: has("local_multiplayer", ["jcj de pantalla", "shared/split screen pvp"]) },
-    { key: "multiplayer_lan", label: t("modeMultiLan"), Icon: Network, visible: has("multiplayer_lan", ["lan pvp"]) },
-    { key: "online_multiplayer", label: t("modeMultiOnline"), Icon: Users, visible: has("online_multiplayer", []) },
-    { key: "mmo", label: "MMO", Icon: Globe, visible: has("mmo", ["multijugador masivo", "mmo", "massively multiplayer"]) },
-  ];
-  // General Steam flags are useful when the source has no local/online subtype.
-  if (!modes.some(mode => mode.key.includes("coop") && mode.visible) && has("coop", ["cooperativo", "co-op"])) modes.push({ key: "coop", label: t("modeCoop"), Icon: Users, visible: true });
-  if (!modes.some(mode => mode.key.includes("multiplayer") && mode.visible) && has("multiplayer", ["multijugador", "multi-player"])) modes.push({ key: "multiplayer", label: t("modeMulti"), Icon: Users, visible: true });
-  return <div className="ga-detail-modes">{lead}{modes.filter(mode => mode.visible).map(({ key, label, Icon }) => <span key={key}><Icon aria-hidden="true" />{label}</span>)}</div>;
+  return <PlayModePills has={has} lead={lead} />;
 }
 
 function platforms(details: GameDetails | null): string {
@@ -732,7 +711,8 @@ function ExtendedDetails({ details }: { details: GameDetails | null }) {
 }
 
 export function FeaturePanel(props: FeaturePanelProps) {
-  return <WideDetail key={props.game.id} {...props} />;
+  // No key by game: the frame stays and only what depends on the game is replaced (Seba, 2026-12-17).
+  return <WideDetail {...props} />;
 }
 
 type DetailSection = "description" | "about" | "details" | "ai" | "coop" | "downloads";
@@ -785,6 +765,8 @@ function WideDetail(props: FeaturePanelProps) {
   const [tabId, setTabId] = useState<string | undefined>(undefined);
   const ultra = useUltraWide();
   useMagneticButtons(actionsRef);
+  // Another game starts on its first tab.
+  useEffect(() => { setTabId(undefined); }, [props.game.id]);
 
   useEffect(() => {
     if (!frameReady || !pluginReady || playable) { setSources(null); return; }
@@ -884,7 +866,7 @@ function WideDetail(props: FeaturePanelProps) {
 
   return <article ref={stageRef} className={`ga-game-detail ga-game-detail-wide is-sheet${ultra ? " is-ultra" : ""}`} onPointerMove={moveParallax} onPointerLeave={resetParallax}>
     <div className="ga-sheet-main">
-      <div className="ga-sheet-stage" aria-hidden="true"><SteamHeaderArtwork game={props.game} details={details} /><div className="ga-sheet-shade" /><DetailEditorial /></div>
+      <div className="ga-sheet-stage" aria-hidden="true"><SteamHeaderArtwork key={props.game.id} game={props.game} details={details} /><div className="ga-sheet-shade" /><DetailEditorial /></div>
       <PanelMoulding className="ga-sheet-top-lines" animate={false} />
       <div className="ga-sheet-bar">
         <GaBreadcrumb className="ga-sheet-path" label={t("detailSheetPath")}
@@ -904,7 +886,7 @@ function WideDetail(props: FeaturePanelProps) {
       <div className="ga-sheet-info">
         <header className="ga-sheet-hero">
           {developer ? <p className="ga-sheet-maker">{developer}</p> : null}
-          <GameLogo appId={props.game.app_id} name={props.game.name} titleRef={titleRef} />
+          <GameLogo key={props.game.id} appId={props.game.app_id} name={props.game.name} titleRef={titleRef} />
         </header>
         <div className="ga-sheet-summary">
           {genres.length || year ? <p className="ga-sheet-genres">{[...genres.slice(0, 3), year].filter(Boolean).join(" · ")}</p> : null}
@@ -917,16 +899,16 @@ function WideDetail(props: FeaturePanelProps) {
             ? <a className="ga-sheet-critic" href={criticUrl} target="_blank" rel="noopener noreferrer" title={t("detailSheetCriticOpen")}>{t("detailSheetCritic", { score: metacritic })}<ExternalLink aria-hidden="true" /></a>
             : <span className="ga-sheet-critic">{t("detailSheetCritic", { score: metacritic })}</span>) : null}
         </div>
-        <DetailPlayModes game={props.game} details={details} />
+        <DetailPlayModes key={props.game.id} game={props.game} details={details} />
         <div ref={actionsRef} className="ga-wide-actions"><ActionButtons {...props} pad downloadsTab={downloadsTab} />
-          <GaPadButton {...PAD_INK} toggle lit={props.preference === 1} label={t("uiMeGusta")} icon={<ThumbsUp fill="currentColor" />} onClick={() => props.onPreference(1)} />
-          <GaPadButton {...PAD_INK} toggle lit={props.preference === -1} label={t("uiNoMeGusta")} icon={<ThumbsDown fill="currentColor" />} onClick={() => props.onPreference(-1)} />
+          <GaPadButton className="ga-answer-like" {...PAD_INK} toggle lit={props.preference === 1} label={t("uiMeGusta")} icon={<ThumbsUp fill="currentColor" />} onClick={() => props.onPreference(1)} />
+          <GaPadButton className="ga-answer-dislike" {...PAD_INK} toggle lit={props.preference === -1} label={t("uiNoMeGusta")} icon={<ThumbsDown fill="currentColor" />} onClick={() => props.onPreference(-1)} />
         </div>
       </div>
-      <section className="ga-sheet-media ga-wide-media" aria-label={t("uiVideosYCapturas")}><DesktopDetailMedia game={props.game} details={details} shots={6} /></section>
+      <section className="ga-sheet-media ga-wide-media" aria-label={t("uiVideosYCapturas")}><DesktopDetailMedia key={props.game.id} game={props.game} details={details} shots={6} /></section>
       <div className="ga-sheet-lower" data-drawing={!frameReady || undefined}>
         <div className="ga-sheet-tabs"><GaTabs frame animateFrame={false} label={t("detailSheetDescription")} tabs={sheetTabs} selectedId={tabId} onSelect={setTabId} /></div>
-        <TasteAffinity game={props.game} steam={steam} ready={frameReady} />
+        <TasteAffinity key={props.game.id} game={props.game} steam={steam} ready={frameReady} />
         <PanelMoulding className="ga-sheet-lower-lines" animate={!frameReady} onDrawn={finishFrame} />
       </div>
 

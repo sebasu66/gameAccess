@@ -9,8 +9,8 @@
 .ga-adorn-layer {
   position: absolute; width: calc(var(--ga-adorn-size) * 1cqw);
   /* El parallax: lo cercano corre más que lo lejano, y al revés del puntero. */
-  translate: calc(-50% + var(--ga-adorn-mx, 0) * var(--ga-adorn-pull) * var(--ga-adorn-reach) * var(--ga-adorn-strength, 1))
-    calc(-50% + var(--ga-adorn-my, 0) * var(--ga-adorn-pull) * var(--ga-adorn-reach) * var(--ga-adorn-strength, 1));
+  translate: calc(-50% + var(--ga-adorn-mx, 0) * var(--ga-adorn-pull) * var(--ga-adorn-reach) * var(--ga-adorn-strength, 1) * var(--ga-adorn-px, 1))
+    calc(-50% + var(--ga-adorn-my, 0) * var(--ga-adorn-pull) * var(--ga-adorn-reach) * var(--ga-adorn-strength, 1) * var(--ga-adorn-py, 1));
   transition: translate var(--ga-adorn-follow) ease-out, filter var(--ga-adorn-follow) ease-out;
 }
 .ga-adorn-layer[data-kind="text"] { width: max-content; }

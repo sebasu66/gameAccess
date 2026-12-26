@@ -69,6 +69,7 @@ export function toLocator(page, target) {
   const { ref, role, name, text, label, css, exact, nth } = target;
   let locator;
   if (ref) locator = page.locator(`aria-ref=${ref}`);
+  else if (css && text) locator = page.locator(css).filter({ hasText: text });   // css acota la zona; text elige dentro de ella
   else if (role) locator = page.getByRole(role, name === undefined ? {} : { name, exact });
   else if (label) locator = page.getByLabel(label, { exact });
   else if (text) locator = page.getByText(text, { exact });

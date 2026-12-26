@@ -1,0 +1,16 @@
+/*
+ * La hoja de calendario (CalendarLeaf.tsx): solo la distribución. Medidas en `templates/base.css` (`--ga-leaf-*`),
+ * colores, letras y el papel en el sabor.
+ */
+.ga-leaf {
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center;
+  width: var(--ga-leaf-w); aspect-ratio: var(--ga-leaf-ratio); padding-bottom: var(--ga-space-2); text-align: center;
+}
+/* Los dos anillos del taco, sobre el borde de arriba. */
+.ga-leaf-rings { position: absolute; z-index: 1; top: calc(-.5 * var(--ga-leaf-ring-h)); left: 22%; right: 22%; height: var(--ga-leaf-ring-h); }
+.ga-leaf-rings::before, .ga-leaf-rings::after { content: ""; position: absolute; top: 0; width: var(--ga-leaf-ring-w); height: 100%; }
+.ga-leaf-rings::before { left: 0; }
+.ga-leaf-rings::after { right: 0; }
+.ga-leaf-band { display: flex; justify-content: center; align-items: baseline; gap: var(--ga-space-1); width: 100%; padding-block: var(--ga-leaf-band-pad); }
+.ga-leaf-day { display: block; }
+.ga-leaf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -2,7 +2,7 @@ import { Check, LoaderCircle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import GaBalloon from "../components/ga/Balloon";
 import GaBotClose from "../components/ga/BotClose";
-import { useI18n } from "../i18n";
+import { useI18n, type TranslationKey } from "../i18n";
 import { useOpeningSettled } from "../centralDialog/openingSettled";
 import { useMcpWork, type McpPhase, type McpWork } from "./activity";
 import { buddyArt, getBuddy, useBuddy } from "./buddy";
@@ -44,14 +44,20 @@ export default function McpWorking() {
     const gone = window.setTimeout(() => setShown(null), LEAVE_MS);
     return () => window.clearTimeout(gone);
   }, [work]);
+  /** What a call does, in the player's language; the tool's own title if it has no phrase yet. */
+  const doing = (call: McpWork["calls"][number]) => {
+    const key = `mcpDo_${call.name}`;
+    const text = t(key as TranslationKey);
+    return text === key ? call.title : text;
+  };
   if (!shown || !opened || closed || buddy === "off") return null;
   return <div className="ga-ai-buddy is-ai" data-phase={shown.phase} data-out={out || undefined} aria-label={t("mcpWorkingTitle")}>
     {shown.phase === "idle" ? null : <GaBalloon kind="thought" tail="right" className="ga-ai-buddy-balloon" role="status" aria-live="polite">
-      <b className="ga-balloon-title ga-ai-buddy-status">{t(`mcpPhase_${shown.phase}`)}{shown.running > 1 ? ` · ${shown.running}` : ""}</b>
+      <b className="ga-balloon-title ga-ai-buddy-status">{shown.ai ? `${shown.ai} · ` : ""}{t(`mcpPhase_${shown.phase}`)}{shown.running > 1 ? ` · ${shown.running}` : ""}</b>
       <ul className="ga-ai-buddy-calls">{shown.calls.map((call) => {
         const Mark = MARK[call.status];
         return <li key={call.id} data-status={call.status}>
-          <code className="ga-balloon-text ga-ai-buddy-command" title={call.title}>{call.name}</code>
+          <span className="ga-balloon-text ga-ai-buddy-command" title={call.name}>{doing(call)}</span>
           <Mark size={16} strokeWidth={3} role="img" aria-label={t(`mcpPhase_${call.status}`)} />
         </li>;
       })}</ul>

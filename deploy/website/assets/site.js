@@ -118,3 +118,24 @@ document.addEventListener('visibilitychange', () => (document.visibilityState ==
 document.documentElement.addEventListener('mouseleave', rest);
 document.documentElement.addEventListener('mouseenter', wake);
 })();
+
+// Pantalla completa en el móvil: se pregunta una vez; si el usuario acepta, se activa y se pide la pantalla horizontal.
+(() => {
+  const ask = document.getElementById('fsAsk'); if (!ask) return;
+  const touch = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+  if (!touch || !document.fullscreenEnabled || document.fullscreenElement || sessionStorage.getItem('gaFsNo')) return;
+  setTimeout(() => { ask.hidden = false; }, 1500);
+  document.getElementById('fsNo').addEventListener('click', () => { sessionStorage.setItem('gaFsNo', '1'); ask.hidden = true; });
+  document.getElementById('fsYes').addEventListener('click', async () => {
+    ask.hidden = true;
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch (e) { /* el navegador no lo permite: se queda como está */ }
+  });
+})();
+
+// El menú de accesos del celular: un botón lo abre y se cierra al elegir un acceso.
+(() => {
+  const dock = document.getElementById('tourDock'), toggle = document.getElementById('dockToggle'); if (!dock || !toggle) return;
+  const set = (open) => { document.body.classList.toggle('menu-open', open); dock.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  toggle.addEventListener('click', () => set(!dock.classList.contains('is-open')));
+  dock.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => set(false)));
+})();

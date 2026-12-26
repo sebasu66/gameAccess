@@ -18,6 +18,7 @@ mod game_uninstall;
 mod steam_artwork;
 mod collection_designs;
 mod picture_library;
+mod report_videos;
 
 mod activity_log;
 mod visual_debug;
@@ -68,6 +69,10 @@ fn main() {
     // The controller's button with the app closed (steam_guide.rs): this process only reads it.
     if steam_guide::run_watcher_if_requested() { return; }
     launcher_runtime::configure_launcher_data();
+    // Opened from a game's desktop link (it shows the game's icon), the taskbar took that icon for Game Access. With its
+    // own identity, the same one the installer's shortcuts carry, Windows keeps showing Game Access.
+    #[cfg(windows)]
+    unsafe { let _ = windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(windows::core::w!("com.gameaccess.desktop")); }
     app_update::run_self_test_if_requested();
     let _plugin_guard = plugin_registry::plugin_shutdown_guard();
     let visual_debug_dir = visual_debug::visual_debug_session_dir();
@@ -232,6 +237,7 @@ fn main() {
             steam_commands::steam_metadata_worker_poll,
             steam_commands::steam_metadata_catalog_cache,
             steam_artwork::steam_library_cover,
+            steam_artwork::steam_game_icons,
             steam_artwork::steam_featured_app_ids,
             steam_artwork::own_cover_picture,
             collection_designs::collection_design_list,
@@ -243,6 +249,8 @@ fn main() {
             collection_designs::collection_asset_read,
             collection_designs::collection_asset_delete,
             picture_library::collection_library,
+            report_videos::report_video_import,
+            report_videos::report_videos_prune,
             steam_commands::machine_profile,
             download_events::register_download_job,
             download_events::record_download_completion,

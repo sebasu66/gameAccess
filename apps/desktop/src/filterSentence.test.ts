@@ -25,7 +25,7 @@ describe("filter sentence in Spanish", () => {
   });
 
   it("lists included and excluded genres in natural Spanish", () => {
-    expect(sentence({ genres: ["action", "adventure"] })).toContain("juegos de Acción y Aventura, para");
+    expect(sentence({ genres: ["action", "adventure"] })).toContain("juegos de Acción o Aventura, para");
     expect(sentence({ genres: ["action"], excludeGenres: ["horror"] })).toContain("juegos de Acción, pero no de Terror, para");
     expect(sentence({ excludeGenres: ["horror"] })).toContain("juegos de cualquier género, pero no de Terror, para");
   });
@@ -77,7 +77,7 @@ describe("filter sentence in English", () => {
   });
 
   it("lists genres with and / or", () => {
-    expect(english({ genres: ["action", "adventure", "rpg"] })).toMatch(/games in \S+, \S+ and \S+, for/);
+    expect(english({ genres: ["action", "adventure", "rpg"] })).toMatch(/games in \S+, \S+ or \S+, for/);
     expect(english({ genres: ["action"], excludeGenres: ["horror", "rpg"] })).toMatch(/, but not in \S+ or \S+, for/);
     expect(english({ genres: ["action", "adventure", "rpg", "horror"] })).toContain("games in several genres, for");
   });

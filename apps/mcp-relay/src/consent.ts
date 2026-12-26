@@ -28,3 +28,11 @@ if(r.status==="gone"){document.getElementById("wait").textContent="This request 
 setTimeout(tick,1000)};tick();
 </script></html>`;
 };
+
+/**
+ * After the typed code: go back to the AI from a page, not with a 302. The consent page is served with `form-action 'self'`,
+ * which the browser also applies to the redirects of the form post, so a 302 to the AI's address would be blocked.
+ */
+export const leavePage = (to: string) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Game Access</title>
+<p><a href="${esc(to)}">Continue to your AI</a></p>
+<script>location.replace(${JSON.stringify(to).replace(/</g, "\\u003c")})</script></html>`;

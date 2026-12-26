@@ -1,3 +1,4 @@
+import { wantsDesktopShortcuts } from "../shortcutIcons";
 import { libraryMembership } from "../libraryMembership";
 import { scanLibrary } from "../libraryScan";
 import { translate } from "../i18n";
@@ -605,6 +606,7 @@ export class DigitalDownloadService implements IDownloadProvider {
           try { if (!libraryMembership.has(game)) libraryMembership.add(game); } catch { /* busy: the folder scan adds it */ }
           // The Library Manager reads the folders: scanned again so the new "-ready" folder shows there at once.
           void scanLibrary().catch(() => undefined);
+          if (!wantsDesktopShortcuts()) return;
           return invoke("create_game_shortcut", { appId: game.app_id ?? game.id, name: game.name });
         }).catch(error => {
           this.shortcutCreated.delete(snapshot.gameId);

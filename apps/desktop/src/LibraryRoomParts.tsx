@@ -218,7 +218,7 @@ export function CatalogPanel(props: CatalogPanelProps) {
             tabIndex={-1}
           >
             <span className="library-room-card-art">
-              <SteamCover game={game} />
+              <SteamCover game={game} retain />
               <InstallStateBadge game={game} status={game.app_id ? props.downloads[game.app_id] : undefined} />
             </span>
           </button>

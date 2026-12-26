@@ -3,6 +3,7 @@
 (() => {
 const link = document.getElementById('installer-link');
 const note = document.getElementById('release-note');
+const latest = document.getElementById('release-version');
 if (!link) return;
 fetch('https://api.github.com/repos/sebasu66/gameAccess/releases/latest')
   .then(response => (response.ok ? response.json() : Promise.reject(response.status)))
@@ -12,9 +13,11 @@ fetch('https://api.github.com/repos/sebasu66/gameAccess/releases/latest')
     link.href = installer.browser_download_url;
     const version = String(release.tag_name || '').replace(/^gameaccess-v/, '');
     const size = Math.round(installer.size / 1048576);
-    if (note && version) {
-      note.dataset.i18n = 'dlVersion';
-      note.dataset.i18nVars = JSON.stringify({ v: version, size });
+    // «Última versión» y la fecha del build (la de publicación de la versión), en una línea aparte; el aviso de beta se queda.
+    if (latest && version) {
+      const date = String(release.published_at || release.created_at || '').slice(0, 10);
+      latest.dataset.i18nVars = JSON.stringify({ v: version, date: date || '—', size });
+      latest.hidden = false;
       document.dispatchEvent(new Event('ga-i18n-refresh'));
     }
   })

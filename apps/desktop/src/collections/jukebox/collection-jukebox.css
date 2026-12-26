@@ -93,7 +93,7 @@
 .ga-juke[data-focus="genres"] .ga-juke-label { opacity: 1; }
 
 /* El nombre del género, grande, sobre su imagen: solo con el dial de géneros recogido; extendido, cada casilla ya lo dice. */
-.ga-juke-genre-tag { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 3.6 + 14px); max-width: calc(var(--ga-juke-u) * 28); pointer-events: none; transition: opacity .25s; }
+.ga-juke-genre-tag { position: absolute; z-index: 4; left: calc(var(--ga-juke-u) * 2); bottom: calc(var(--ga-juke-u) * 3.6 + 14px); max-width: calc(var(--ga-juke-u) * 30); white-space: nowrap; pointer-events: none; transition: opacity .25s; }
 .ga-juke[data-focus="genres"] .ga-juke-genre-tag { opacity: 0; }
 
 /* Arriba a la izquierda, una sola pieza: el logo del juego, grande, y a su derecha la descripción. */

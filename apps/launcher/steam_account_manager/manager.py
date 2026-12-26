@@ -166,6 +166,27 @@ class SteamAccountManager:
                 write_json(path, {str(k): v for k, v in known.items()})
         return known
 
+    def _install_sizes(self, app_ids: set[int]) -> dict[int, int]:
+        """What each owned game takes once installed, from this PC's Steam data (0: unknown). Kept in `sizes.json`, as
+        the types are: appinfo.vdf is read again only for AppIDs never seen."""
+        path = self.cache / "sizes.json"
+        try:
+            known = {int(k): int(v) for k, v in json.loads(path.read_text(encoding="utf-8")).items()} if path.is_file() else {}
+        except (OSError, ValueError, TypeError, AttributeError):
+            known = {}
+        missing = set(app_ids) - set(known)
+        if self.root and missing:
+            try:
+                from steam_appinfo import read_local_app_catalog
+                found = read_local_app_catalog(Path(self.root) / "appcache" / "appinfo.vdf", missing)
+            except (OSError, ValueError):
+                found = None
+            if found is not None:
+                known.update({app_id: int((found.get(app_id) or {}).get("install_size") or 0) for app_id in missing})
+                self.cache.mkdir(parents=True, exist_ok=True)
+                write_json(path, {str(k): v for k, v in known.items()})
+        return known
+
     def owned(self, refresh: bool = False, fetch: bool = True, api_url: str = "") -> dict:
         """{"fetched_at", "accounts": {id64: [{app_id, name}]}, "private": [id64], "errors": {id64: text}} from the cache,
         refreshed from the GameAccess server (`api_url`) when it is older than 12 hours or `refresh`. Without a server
@@ -293,6 +314,10 @@ class SteamAccountManager:
         table, names = self.table(fetch=False)
         rows = [{"app_id": app_id, "name": names.get(app_id) or str(app_id), **info} for app_id, info in table.items()
                 if not info["installed"] and app_id not in linked_ids]
+        sizes = self._install_sizes({row["app_id"] for row in rows}) if rows else {}
+        for row in rows:
+            if sizes.get(row["app_id"]):
+                row["install_size_bytes"] = sizes[row["app_id"]]
         return table, rows
 
     # -- play and install ----------------------------------------------------------------------------

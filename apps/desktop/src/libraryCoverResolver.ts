@@ -4,7 +4,7 @@ import type { CoverTier } from "./coverSize";
 
 const requests = new Map<string, Promise<string | null>>();
 const memoryCache = new Map<string, string>();
-const MAX_CONCURRENT = 6;
+const MAX_CONCURRENT = 24;
 let activeCount = 0;
 const waitQueue: Array<() => void> = [];
 
@@ -49,28 +49,49 @@ async function runWithSlot<T>(task: () => Promise<T>, signal?: AbortSignal): Pro
 /** A portrait size, the hashed header or the hashed library logo. */
 export type ArtworkSize = CoverTier | "wide" | "logo";
 
-// The 2x key keeps the original format so covers cached before size tiers existed stay valid.
-const CACHE_KIND: Record<ArtworkSize, string> = { "1x": "portrait1x", "2x": "portrait", wide: "wide", logo: "logo" };
-const cacheKey = (appId: number, tier: ArtworkSize) => `gameaccess:${CACHE_KIND[tier]}:${appId}`;
+// Every resolved address lives under ONE key with a ceiling. One key per cover grew to 11.000 entries and filled the
+// webview's storage, and then nothing else could be saved: a like failed halfway (Seba, 2026-12-19).
+const STORE = "gameaccess:covers";
+const MOST_STORED = 1200;
+const LEGACY_KEY = /^gameaccess:(portrait1x|portrait|wide|logo):\d+$/;
+let stored: Map<string, { url: string; savedAt: number }> | undefined;
+let saving: ReturnType<typeof setTimeout> | undefined;
+
+function covers(): Map<string, { url: string; savedAt: number }> {
+  if (stored) return stored;
+  stored = new Map();
+  try { stored = new Map(Object.entries(JSON.parse(localStorage.getItem(STORE) || "{}"))) as typeof stored & object; } catch { /* starts empty */ }
+  return stored;
+}
+
+function save(): void {
+  clearTimeout(saving);
+  saving = setTimeout(() => {
+    const all = covers();
+    for (const key of all.keys()) { if (all.size <= MOST_STORED) break; all.delete(key); }
+    try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(all))); } catch { /* memory cache still works */ }
+  }, 1000);
+}
+
+/** Frees what the old one-key-per-cover cache left behind. */
+try { for (const key of Object.keys(localStorage)) if (LEGACY_KEY.test(key)) localStorage.removeItem(key); } catch { /* no storage here */ }
+
 const slot = (appId: number, tier: ArtworkSize) => `${tier}:${appId}`;
 
 /** Drops a cached path that stopped loading (Steam moved the art to a new hash), so the next card asks again. */
 export function forgetLibraryCover(appId: number, tier: ArtworkSize = "2x"): void {
   memoryCache.delete(slot(appId, tier));
-  try { localStorage.removeItem(cacheKey(appId, tier)); } catch { /* nothing stored */ }
+  if (covers().delete(slot(appId, tier))) save();
 }
 
 export function cachedLibraryCover(appId?: number | null, tier: ArtworkSize = "2x"): string | null {
   if (!appId) return null;
   const mem = memoryCache.get(slot(appId, tier));
   if (mem) return mem;
-  if (typeof localStorage === "undefined") return null;
-  try {
-    const value = JSON.parse(localStorage.getItem(cacheKey(appId, tier)) || "null");
-    const valid = value && Date.now() - value.savedAt < 7 * 86400000 && typeof value.url === "string" && value.url.startsWith("https://shared.akamai.steamstatic.com/store_item_assets/") ? value.url : null;
-    if (valid) memoryCache.set(slot(appId, tier), valid);
-    return valid;
-  } catch { return null; }
+  const value = covers().get(slot(appId, tier));
+  const valid = value && Date.now() - value.savedAt < 7 * 86400000 && typeof value.url === "string" && value.url.startsWith("https://shared.akamai.steamstatic.com/store_item_assets/") ? value.url : null;
+  if (valid) memoryCache.set(slot(appId, tier), valid);
+  return valid;
 }
 
 // Resolves the portrait capsule at the size the grid needs. Visible cards only; no catalog detail prefetch.
@@ -89,7 +110,8 @@ export function resolveLibraryCover(appId: number, tier: ArtworkSize = "2x", sig
         const url = await invoke<string | null>("steam_library_cover", { appId, size: tier });
         if (url) {
           memoryCache.set(key, url);
-          try { localStorage.setItem(cacheKey(appId, tier), JSON.stringify({ url, savedAt: Date.now() })); } catch { /* memory cache still works */ }
+          covers().set(key, { url, savedAt: Date.now() });
+          save();
         }
         return url;
       } catch { return null; }

@@ -29,7 +29,11 @@ export function scanLibrary(heal = false): Promise<void> {
       if (healed.length) notify(translate("libHealed", { names: healed.join(", ") }), { tone: "success" });
       return result;
     })
-    .then(result => publish({ games: result.library ?? [], transfers: result.transfers ?? [], summary: result.summary ?? null, usage: result.usage ?? null, scanning: false }))
+    .then(result => {
+      publish({ games: result.library ?? [], transfers: result.transfers ?? [], summary: result.summary ?? null, usage: result.usage ?? null, scanning: false });
+      // The games started from Game Access count for the taste profile: their traits are looked up like the Steam ones.
+      void import("./steamPlaytime").then(module => module.rememberPlayedTraits()).catch(() => undefined);
+    })
     .catch(failure => publish({ scanning: false, error: String(failure) }))
     .finally(() => { pending = null; });
   return pending;

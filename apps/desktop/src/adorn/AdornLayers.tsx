@@ -7,11 +7,12 @@ import "../collections/collection-editor.css";
 import { ADORN_ALIGNS, ADORN_BLENDS, ADORN_FONTS, ADORN_MOTIONS, newLayer, type Adorn, type AdornAlign, type AdornBlend, type AdornFont, type AdornKind, type AdornLayer, type AdornMotion } from "./adorn";
 import { ADORN_ICON_NAMES } from "./icons";
 import { usePicturePicker } from "./PictureField";
+import { GAME_MARKS, markText, type GameMark } from "./gameMarks";
 import { useRemoveBackground } from "./useRemoveBackground";
 import { galleryByKind, GALLERY_LAYER_KINDS, type GalleryKind } from "../collections/gallery";
 
 export const KIND: Record<AdornKind, TranslationKey> = { image: "adornImage", text: "adornText", smoke: "adornSmoke", icon: "adornIcon" };
-const BLEND: Record<AdornBlend, TranslationKey> = {
+export const BLEND: Record<AdornBlend, TranslationKey> = {
   normal: "adornBlendNormal", screen: "adornBlendScreen", multiply: "adornBlendMultiply", overlay: "adornBlendOverlay",
   "soft-light": "adornBlendSoft", lighten: "adornBlendLighten", "color-dodge": "adornBlendDodge", darken: "adornBlend_darken", "color-burn": "adornBlend_color-burn",
   "hard-light": "adornBlend_hard-light", difference: "adornBlend_difference", exclusion: "adornBlend_exclusion", hue: "adornBlend_hue", saturation: "adornBlend_saturation",
@@ -29,6 +30,7 @@ type Num = { [K in keyof AdornLayer]-?: AdornLayer[K] extends number ? K : never
 type Slider = readonly [Num, TranslationKey, number, number, number];
 const PLACE: readonly Slider[] = [["x", "adornX", -50, 150, .5], ["y", "adornY", -50, 150, .5], ["size", "adornSize", 1, 300, 1], ["depth", "adornDepth", 0, 100, 1]];
 const TRANSFORM: readonly Slider[] = [["rotate", "adornRotate", -360, 360, 1], ["stretch", "adornStretch", 10, 400, 1], ["skewX", "adornSkewX", -80, 80, 1], ["skewY", "adornSkewY", -80, 80, 1]];
+const PARALLAX: readonly Slider[] = [["parallaxX", "adornParallaxX", 0, 3, .1], ["parallaxY", "adornParallaxY", 0, 3, .1]];
 const LOOK: readonly Slider[] = [["opacity", "adornOpacity", 0, 1, .05], ["blur", "adornBlur", 0, 40, .5]];
 const ADJUST: readonly Slider[] = [["brightness", "adornBrightness", 0, 300, 1], ["contrast", "adornContrast", 0, 300, 1], ["saturate", "adornSaturate", 0, 300, 1], ["hue", "adornHue", -180, 180, 1],
   ["gray", "adornGray", 0, 1, .05], ["sepia", "adornSepia", 0, 1, .05], ["invert", "adornInvert", 0, 1, .05]];
@@ -66,6 +68,9 @@ export function LayerGroups({ layer, onChange }: { layer: AdornLayer; onChange: 
     {!isSmoke ? <GaPropGroup title={t("adornGroupContent")}>
       {isText ? <>
         <GaPropText label={t("adornText")} value={layer.text ?? ""} onChange={text => onChange({ text })} />
+        <GaPropSelect label={t("adornMarkInsert")} value="" options={[{ value: "", label: t("adornMarkPick") }, ...GAME_MARKS.map(mark => ({ value: mark, label: `${markText(mark)} · ${t(`adornMark_${mark}` as TranslationKey)}` }))]}
+          onChange={mark => { if (mark) onChange({ text: `${layer.text ?? ""}${layer.text ? " " : ""}${markText(mark as GameMark)}` }); }} />
+        <p className="ga-hint">{t("adornMarkHint")}</p>
         {select("adornFont", layer.font, ADORN_FONTS, FONT, font => onChange({ font }))}
         {one("weight", "adornWeight", 100, 900, 100)}
         {toggle("adornItalic", "italic")}{toggle("adornUnderline", "underline")}{toggle("adornUpper", "upper")}
@@ -111,6 +116,8 @@ export function LayerGroups({ layer, onChange }: { layer: AdornLayer; onChange: 
       {color("adornColor", "boxColor")}{one("boxAlpha", "adornBoxAlpha", 0, 1, .05)}{one("boxPad", "adornBoxPad", 0, 20, .5)}{one("boxRadius", "adornRadius", 0, 50, 1)}
     </GaPropGroup> : null}
     <GaPropGroup title={t("adornGroupMotion")} defaultOpen={false}>
+      {sliders(PARALLAX)}
+      <p className="ga-hint">{t("adornParallaxHint")}</p>
       {select("adornMotion", layer.motion, ADORN_MOTIONS, MOTION, motion => onChange({ motion }))}
       <GaPropSlider label={t("adornTime")} min={.2} max={30} step={.2} value={layer.time} onChange={time => onChange({ time })} />
     </GaPropGroup>

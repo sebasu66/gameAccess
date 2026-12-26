@@ -1,9 +1,12 @@
 import { useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import { Check, ImagePlus, Images, RotateCcw } from "lucide-react";
+import { Check, Eraser, ImagePlus, Images, RotateCcw } from "lucide-react";
 import SteamGridDialog from "../../adorn/SteamGridDialog";
 import GaFloat from "../../components/ga/FloatPanel";
-import { GaPropButton, GaPropButtons, GaPropGroup, GaPropSlider } from "../../components/ga/Props";
+import { GaPropButton, GaPropButtons, GaPropGroup, GaPropSelect, GaPropSlider } from "../../components/ga/Props";
 import { imageToDataUrl, resetSlantArt, setSlantArt, type SlantArtEdit } from "../../components/ga/slantArt";
+import { useRemoveBackground } from "../../adorn/useRemoveBackground";
+import { ADORN_BLENDS } from "../../adorn/adorn";
+import { BLEND } from "../../adorn/AdornLayers";
 import { useI18n } from "../../i18n";
 
 const clampZoom = (zoom: number) => Math.min(4, Math.max(.3, zoom));
@@ -31,7 +34,8 @@ export default function JukeboxArtEditor({ artKey, panel, title, hint, dragClass
   const use = (src: string) => setSlantArt(artKey, { src, dx: 0, dy: 0, zoom: 1 });
   const picker = useRef<HTMLInputElement>(null);
   const drag = useRef<{ x: number; y: number; dx: number; dy: number } | null>(null);
-  const now = { dx: edit?.dx ?? 0, dy: edit?.dy ?? 0, zoom: edit?.zoom ?? 1 };
+  const cutout = useRemoveBackground();
+  const now = { dx: edit?.dx ?? 0, dy: edit?.dy ?? 0, zoom: edit?.zoom ?? 1, rotate: edit?.rotate ?? 0, saturate: edit?.saturate ?? 100, blend: edit?.blend ?? "normal" };
   const place = (patch: Partial<SlantArtEdit>, save = true) => setSlantArt(artKey, { ...now, ...patch }, save);
 
   const press = (event: PointerEvent<HTMLDivElement>) => {
@@ -55,7 +59,11 @@ export default function JukeboxArtEditor({ artKey, panel, title, hint, dragClass
         <GaPropSlider label={t("slantZoom")} min={30} max={400} step={5} value={Math.round(now.zoom * 100)} onChange={zoom => place({ zoom: zoom / 100 })} />
         <GaPropSlider label={t("slantMoveX")} min={-100} max={100} step={1} value={Math.round(now.dx)} onChange={dx => place({ dx })} />
         <GaPropSlider label={t("slantMoveY")} min={-100} max={100} step={1} value={Math.round(now.dy)} onChange={dy => place({ dy })} />
+        <GaPropSlider label={t("adornRotate")} min={-180} max={180} step={1} value={Math.round(now.rotate)} onChange={rotate => place({ rotate })} />
+        <GaPropSlider label={t("adornSaturate")} min={0} max={300} step={1} value={Math.round(now.saturate)} onChange={saturate => place({ saturate })} />
+        <GaPropSelect label={t("adornBlend")} value={now.blend} options={ADORN_BLENDS.map(value => ({ value, label: t(BLEND[value]) }))} onChange={blend => place({ blend })} />
         <GaPropButtons>
+          {edit?.src ? <GaPropButton icon={<Eraser size={14} aria-hidden="true" />} onClick={() => cutout.run(edit.src!, src => place({ src }))}>{t("bgRemoveAction")}</GaPropButton> : null}
           {game ? <GaPropButton icon={<Images size={14} aria-hidden="true" />} onClick={() => setGrid(true)}>{t("colGridPickButton")}</GaPropButton> : null}
           <GaPropButton icon={<ImagePlus size={14} aria-hidden="true" />} onClick={() => picker.current?.click()}>{t("slantChangeImage")}</GaPropButton>
           {edit ? <GaPropButton icon={<RotateCcw size={14} aria-hidden="true" />} onClick={() => resetSlantArt(artKey)}>{t("slantResetImage")}</GaPropButton> : null}
@@ -69,6 +77,7 @@ export default function JukeboxArtEditor({ artKey, panel, title, hint, dragClass
       if (file?.type.startsWith("image/")) void imageToDataUrl(file, maxWidth).then(use).catch(() => undefined);
       event.target.value = "";
     }} />
+    {cutout.dialog}
     {grid && game ? <SteamGridDialog game={game} onPick={url => { setGrid(false); use(url); }} onClose={() => setGrid(false)} /> : null}
   </div>;
 }

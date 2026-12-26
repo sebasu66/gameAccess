@@ -13,9 +13,14 @@ import { loadTasteNames } from "../tasteProfile";
 import { gameSignals, readRatings } from "./magazineTools";
 import { mostPlayed, hoursPlayed } from "../steamPlaytime";
 import type { CatalogGame } from "../types";
+import { getPluginSources } from "../catalog/PluginSources";
+import { parseDownloadSize } from "../downloadSize";
+import { genreConceptId, primaryGenre } from "../libraryGenres";
 import { steamFreeKind } from "../freeSteamGames";
 import { setAppScreen } from "../appScreen";
-import { addMcpSuggestions, attachMcpReportVideo, gameKey, savedSuggestionIds, showMcpSuggestions, type McpMatch, type McpReport } from "../mcpSuggestions";
+import { addMcpSuggestions, attachMcpReportVideo, gameKey, removeMcpSuggestions, savedSuggestionIds, savedSuggestions, showMcpSuggestions, type McpMatch, type McpReport } from "../mcpSuggestions";
+import { getAppLocale } from "../i18n";
+import { askPlayer } from "./confirm";
 import { selectNavigationSection } from "../navigation/navigationSelection";
 import { bool, gb, list, num, str, ToolError, type McpTool } from "./tools";
 
@@ -48,6 +53,22 @@ export async function catalogGame(appId: number): Promise<CatalogGame> {
   return game;
 }
 
+/** How many games ask the sources for their size at once. */
+const SIZE_LANES = 8;
+
+/** The smallest download the sources offer for each game, in bytes; a game without sources or sizes is left out. */
+export async function downloadSizes(games: readonly CatalogGame[]): Promise<Map<number, number>> {
+  const found = new Map<number, number>();
+  const queue = games.filter(game => game.has_downloads ?? (game.availableSourceCount ?? game.source_count ?? 0) > 0);
+  await Promise.all(Array.from({ length: SIZE_LANES }, async () => {
+    for (let game = queue.shift(); game; game = queue.shift()) {
+      const sizes = (await getPluginSources(game).catch(() => [])).map(source => parseDownloadSize(source.size)).filter((size): size is number => size != null);
+      if (sizes.length) found.set(gameKey(game), Math.min(...sizes));
+    }
+  }));
+  return found;
+}
+
 const featureKeys = () => LIBRARY_FEATURE_OPTIONS.map(option => option.key);
 
 /**
@@ -74,6 +95,21 @@ function matchesOf(item: Record<string, unknown>): McpMatch[] {
 
 const MATCHES_SCHEMA = (description: string) => ({ type: "array", maxItems: 5, description, items: { type: "object", properties: { criterion: { type: "string", description: "Two or three words: arcade, cars, family, local multiplayer..." }, fit: { type: "string", enum: ["yes", "partly", "no"] } }, required: ["criterion", "fit"], additionalProperties: false } });
 
+/** The two languages of the app: a version in another one would never be shown. */
+const LANGUAGES = ["es", "en"] as const;
+const LANGUAGE_SCHEMA = { type: "string", enum: [...LANGUAGES], description: "The language of every text in this call. To offer the same games in both, call once per language: the player reads the one of their app (player_taste.app_language)." };
+function languageOf(args: Record<string, unknown>): string | undefined {
+  const value = str(args, "language")?.toLowerCase();
+  if (value && !(LANGUAGES as readonly string[]).includes(value)) throw new ToolError(`"language" must be one of: ${LANGUAGES.join(", ")}.`);
+  return value;
+}
+/** The AppIDs among `ids` the catalog has as already out (early access counts). */
+async function releasedIds(ids: number[]): Promise<Set<number | null | undefined>> {
+  if (!ids.length) return new Set();
+  const out = await queryCatalogCache({ app_ids: ids, limit: ids.length, released_only: true });
+  return new Set(out.items.map(game => game.app_id));
+}
+
 const SECTION = (description: string) => ({ type: "string", description: `${description} Paragraphs separated by a blank line.` });
 /** The presentation the player sees is fixed (ReportSlides.tsx): six slides, always the same, each with one screenshot. */
 const ARTICLE_SCHEMA = {
@@ -88,8 +124,8 @@ const ARTICLE_SCHEMA = {
       shares: { type: "string", description: "What it shares with this game, under 7 words." } }, required: ["app_id", "shares"], additionalProperties: false } },
     gameplay: SECTION("Slide 3, how it plays: one concrete situation in play, step by step, that shows its depth (positioning, combos, synergies). 70 to 100 words."),
     comparisons: { type: "array", minItems: 1, maxItems: 3, description: "Slide 4, if you come from: against the player's games. The closest relative first; together under 110 words.", items: { type: "object", properties: { game: { type: "string", description: "The name of a game the player played (player_taste)." }, text: SECTION("What carries over, what is different, what they will love or miss. 30 to 50 words.") }, required: ["game", "text"], additionalProperties: false } },
-    reception: SECTION("Slide 5, what is said: critics against players, and the one criticism that matters most for this player. 50 to 80 words."),
-    scores: { type: "array", maxItems: 4, description: "Slide 5: critics' scores you verified (Metacritic, outlets).", items: { type: "object", properties: { source: { type: "string", description: "The outlet or site, under 4 words." }, score: { type: "string", description: "As published: 80/100, 8/10, 71." } }, required: ["source", "score"], additionalProperties: false } },
+    reception: SECTION("Slide 5, what is said: critics against players, and the one criticism that matters most for this player. 40 to 55 words: the scores need the room below it."),
+    scores: { type: "array", maxItems: 3, description: "Slide 5: up to three critics' scores you verified (Metacritic, outlets). Do not include the Steam score: Game Access draws it.", items: { type: "object", properties: { source: { type: "string", description: "The outlet or site, under 4 words." }, score: { type: "string", description: "As published: 80/100, 8/10, 71." } }, required: ["source", "score"], additionalProperties: false } },
     voices: { type: "array", minItems: 3, maxItems: 4, description: "Real phrases from reviews, critics or Steam players, translated to the player's language; one floats over the screenshot of each slide, in this order: what is said, if you come from, how it plays, cover. At least one against.", items: { type: "object", properties: {
       text: { type: "string", description: "The phrase, under 18 words." }, by: { type: "string", description: "Who said it, under 6 words: an outlet, or \"Player, 70 h\"." }, tone: { type: "string", enum: ["good", "bad"] } }, required: ["text", "tone"], additionalProperties: false } },
     verdict: SECTION("Slide 6, your verdict: why this game, for this player, now; your main doubt; a clear recommendation. 40 to 70 words."),
@@ -121,7 +157,7 @@ function reportOf(item: Record<string, unknown>): McpReport {
   const scores = (Array.isArray(article.scores) ? article.scores as Array<Record<string, unknown>> : []).flatMap(entry => {
     const source = str(entry, "source"); const score = str(entry, "score") ?? (typeof entry.score === "number" ? String(entry.score) : undefined);
     return source && score ? [{ source: source.slice(0, 30), score: score.slice(0, 10) }] : [];
-  }).slice(0, 4);
+  }).slice(0, 3);
   return {
     article: {
       headline: section("headline")?.slice(0, 120), tagline: section("tagline")?.slice(0, 160), hook: section("hook"), fit: section("fit"), yourGames,
@@ -167,13 +203,40 @@ async function search(args: Record<string, unknown>) {
   const owned = new Set(libraryScanState().games.filter(game => game.installed).map(game => game.app_id));
   const fresh = bool(args, "not_installed") ?? false;
   const known = fresh ? await alreadyKnown() : () => null;
-  // Without the ones the player has or disliked: ask for enough more to still fill the page (the query cannot leave them out itself).
-  const result = await queryCatalogCache(fresh ? { ...params, limit: Math.min(200, limit + libraryScanState().games.length + 50) } : params);
-  const games = result.items.filter(game => !known(game)).slice(0, limit);
+  const wantedGenre = str(args, "main_genre");
+  const mainGenre = wantedGenre ? genreConceptId(wantedGenre) : null;
+  if (wantedGenre && !mainGenre) throw new ToolError(`"${wantedGenre}" is not a genre. Use catalog_filters for the list.`);
+  if (mainGenre && !params.genres?.length) params.genres = catalogParamsFromFilters("", { ...defaultLibraryFilters(), genres: [mainGenre] }, names).genres;
+  const maxGb = num(args, "max_download_gb", { min: 0 });
+  // These filters are applied here, over what the query answers (as are the games the player has or disliked): ask for more to still fill the page.
+  const narrowed = maxGb != null || mainGenre != null;
+  const result = await queryCatalogCache(narrowed ? { ...params, limit: 200 } : fresh ? { ...params, limit: Math.min(200, limit + libraryScanState().games.length + 50) } : params);
+  let games = result.items.filter(game => !known(game) && (!mainGenre || primaryGenre(game) === mainGenre));
+  const sizes = maxGb != null || bool(args, "with_sizes") ? await downloadSizes(maxGb != null ? games : games.slice(0, limit)) : null;
+  let unknownSize = 0;
+  if (maxGb != null && sizes) {
+    unknownSize = games.filter(game => !sizes.has(gameKey(game))).length;
+    games = games.filter(game => (sizes.get(gameKey(game)) ?? Infinity) <= maxGb * 1e9);
+  }
+  games = games.slice(0, limit);
+  const show = bool(args, "show") ?? false;
+  // What goes on the player's screen is only what is already out.
+  if (show && !params.released_only && games.length) {
+    const out = await releasedIds(games.flatMap(game => game.app_id ? [game.app_id] : []));
+    games = games.filter(game => !game.app_id || out.has(game.app_id));
+  }
+  if (show && games.length) {
+    showMcpSuggestions("search", { reply: (str(args, "reply") ?? "").slice(0, 600), picks: games.slice(0, 60).map(game => ({ game, why: "", matches: [], similar: [] })) });
+    selectNavigationSection("explore", "smartSearch");
+    setAppScreen("home");
+  }
   return {
     total: result.total,
     shown: games.length,
-    games: games.map(game => ({ ...gameSummary(game), installed: owned.has(game.app_id) })),
+    on_screen: show && games.length ? "Explore › Smart search" : "Not on the player's screen: search again with show: true, or use show_games.",
+    ...(narrowed ? { looked_at: result.items.length, note: "max_download_gb and main_genre are applied to the first 200 results of the search, not to the whole catalog: narrow the search if nothing fits." } : {}),
+    ...(maxGb != null ? { left_out_without_size: unknownSize } : {}),
+    games: games.map(game => ({ ...gameSummary(game), installed: owned.has(game.app_id), ...(sizes ? { download_gb: gb(sizes.get(gameKey(game))) } : {}) })),
   };
 }
 
@@ -194,10 +257,15 @@ export const discoverTools: McpTool[] = [
         min_review_score: { type: "number", description: "Minimum Steam review percentage, 0-100." },
         release_year_from: { type: "number" },
         release_year_to: { type: "number" },
-        released_only: { type: "boolean", description: "Only games already out." },
+        released_only: { type: "boolean", description: "Only games already out (early access counts). Set it when looking for games to suggest or show." },
         downloadable_only: { type: "boolean", description: "Only games a source can download now." },
         not_installed: { type: "boolean", description: "Leave out the games the player already has (installed, in the library or in a linked Steam account) and those they disliked: for suggesting new ones." },
         sort: { type: "string", enum: Object.keys(SORTS) },
+        main_genre: { type: "string", description: "Only games whose MAIN genre is this one (a name from catalog_filters). Use it when a genre is too broad in Steam's data: \"Racing\" also lists truck and mechanic simulators, main_genre \"Racing\" keeps the racing games." },
+        max_download_gb: { type: "number", description: "Only games whose smallest download is at most this many GB (games with no known size are left out)." },
+        with_sizes: { type: "boolean", description: "Add download_gb (the smallest download the sources offer) to each game, to compare which is lighter." },
+        show: { type: "boolean", description: "Also put the results on the player's screen (Explore › Smart search). Use it when the player wants to see them." },
+        reply: { type: "string", description: "With show: one or two sentences to put on top, in the player's language." },
         limit: { type: "number", description: "1-100, default 40. Ask for plenty: the player would rather choose among many." },
         offset: { type: "number" },
       },
@@ -209,18 +277,19 @@ export const discoverTools: McpTool[] = [
   {
     name: "show_games",
     title: "Show games to the player",
-    description: "Put the games you chose on the player's screen: Game Access opens Explore › Smart search with each game's cover and your reason, and the player opens any of them to see its video, reviews and the Download button. Use it as the way to present suggestions, after catalog_search and player_taste: the player is often away from the PC screen, so also say the names in your own answer. The player asked for something specific, so a very short \"why\" is enough; instead of justifying, list in \"matches\" each thing they asked for (arcade, cars, family, local multiplayer...) with whether the game meets it; the long study is for suggest_games. Games the player already has or disliked are left out by Game Access. Up to 60 games, best first (show every one that fits, not just a few); each app_id must come from catalog_search. Each card has Like and Dislike buttons the player uses to correct your criterion. Replaces whatever was shown before (the page keeps it until your next search).",
+    description: "Only games already released or in early access; the others are left out (not_released). Send \"language\", and call again with the same app_ids in the other language to offer both. Put the games you chose on the player's screen: Game Access opens Explore › Smart search with each game's cover and your reason, and the player opens any of them to see its video, reviews and the Download button. Use it as the way to present suggestions, after catalog_search and player_taste: the player is often away from the PC screen, so also say the names in your own answer. The player asked for something specific, so a very short \"why\" is enough; instead of justifying, list in \"matches\" each thing they asked for (arcade, cars, family, local multiplayer...) with whether the game meets it; the long study is for suggest_games. Games the player already has or disliked are left out by Game Access. Up to 60 games, best first (show every one that fits, not just a few); each app_id must come from catalog_search. Each card has Like and Dislike buttons the player uses to correct your criterion. Replaces whatever was shown before (the page keeps it until your next search).",
     inputSchema: {
       type: "object",
       properties: {
         reply: { type: "string", description: "Two or three friendly sentences to show on top: what you understood of the request." },
+        language: LANGUAGE_SCHEMA,
         games: {
           type: "array", maxItems: 60,
           items: {
             type: "object",
             properties: {
               app_id: { type: "number" },
-              why: { type: "string", description: "A few words, in the player's language." },
+              why: { type: "string", description: "A few words, in the language of the call." },
               matches: MATCHES_SCHEMA("Each thing the player asked for, and whether this game meets it."),
               critic: { type: "string", description: "One short line on what critics/players say (use the numbers game_details gave; never invent)." },
               similar_to: { type: "array", items: { type: "string" }, maxItems: 2, description: "Games the player already has that this one is like." },
@@ -235,20 +304,22 @@ export const discoverTools: McpTool[] = [
     run: async args => {
       const asked = Array.isArray(args.games) ? args.games as Array<Record<string, unknown>> : [];
       if (!asked.length) throw new ToolError('"games" needs at least one game ({ app_id, why })');
+      const language = languageOf(args);
       const ids = asked.map(item => num(item, "app_id")).filter((id): id is number => id != null).slice(0, 60);
       const found = await queryCatalogCache({ app_ids: ids, limit: ids.length });
       const byId = new Map(found.items.map(game => [game.app_id, game]));
       const known = await alreadyKnown();
       const skipped: Array<{ app_id: number; name: string; reason: string }> = [];
+      const out = await releasedIds(found.items.flatMap(game => game.app_id ? [game.app_id] : []));
       const picks = asked.slice(0, 60).flatMap(item => {
         const game = byId.get(num(item, "app_id") ?? -1);
         if (!game) return [];
-        const reason = known(game);
+        const reason = known(game) ?? (out.has(game.app_id) ? null : "not_released");
         if (reason) { skipped.push({ app_id: gameKey(game), name: game.name, reason }); return []; }
-        return [{ game, why: (str(item, "why") ?? "").slice(0, 200), matches: matchesOf(item), critics: (str(item, "critic") ?? "").slice(0, 240) || undefined, similar: list(item, "similar_to").slice(0, 2) }];
+        return [{ game, language, why: (str(item, "why") ?? "").slice(0, 200), matches: matchesOf(item), critics: (str(item, "critic") ?? "").slice(0, 240) || undefined, similar: list(item, "similar_to").slice(0, 2) }];
       });
-      if (!picks.length) throw new ToolError(skipped.length ? `All of those games are already in the player's library or accounts, or disliked (${skipped.map(item => item.name).join(", ")}). Search for others with catalog_search not_installed: true.` : "None of those app_ids is in the catalog. Use catalog_search to find them.");
-      showMcpSuggestions("search", { reply: (str(args, "reply") ?? "").slice(0, 600), picks });
+      if (!picks.length) throw new ToolError(skipped.length ? `None of those can be shown (${skipped.map(item => `${item.name}: ${item.reason}`).join(", ")}). Search for others with catalog_search not_installed: true, released_only: true.` : "None of those app_ids is in the catalog. Use catalog_search to find them.");
+      showMcpSuggestions("search", { reply: (str(args, "reply") ?? "").slice(0, 600), language, picks });
       selectNavigationSection("explore", "smartSearch");
       setAppScreen("home");
       const missing = ids.filter(id => !byId.has(id));
@@ -258,11 +329,12 @@ export const discoverTools: McpTool[] = [
   {
     name: "suggest_games",
     title: "Suggest games from the player's profile",
-    description: "REQUIRED FIRST: call game_access_guide with topic \"suggestions\" and follow its research process (candidates, shortlist, choose the best, research it in depth). Then write a REPORT for each game you studied for this player and put it on the AI suggestions page: a list of reports on the left (one per game, dated) and, for the open one, the game's big picture with panels over it: its Steam score and how it plays, how it meets what the player cares about, the genre radar against the player's profile (drawn by Game Access, do not send it), a fixed presentation of six slides filled with your article (see article), one screenshot per slide, links, and Like / Dislike buttons. Games the player already has (installed, in the library or in a linked Steam account) or disliked are left out (see left_out). Use it when the player asks you to suggest games for them (not for a specific search: that is show_games) or when you find a game that fits. Before: player_taste (their profile and the games they played and liked), catalog_search (not_installed: true) and game_details for each candidate. What you send is ADDED to the reports the player already has (kept between sessions, up to 100, only the player deletes them), so never repeat one: player_taste lists them in already_suggested. Normally send ONE game, the best one after your research (up to 5 only if the player asked for several). The page is a fixed template of six slides: fill every field of article within its length, and do not write markdown in them. voices = real phrases for and against (every game has something bad); critics = the numbers (review percentage and count, Metacritic from game_details; say \"from memory\" for anything else). A report must never say less than a search result: always send matches (what this player cares about, met or not). Add what you can verify: screenshots (Steam image addresses only: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/<app_id>/... ; others are not shown), videos (title and https link: look for two to four YouTube video reviews or gameplay of the game, in the player's language if there are; they play inside the report) and links (publisher or official page, Co-Optimus, Metacritic). The deliverable is this article with its pictures and sections. A video is an optional extra: only if you can really make a narrated one and publish the file at an https address, send it in video. Never invent quotes, scores, links or videos: leave out what you cannot confirm. Write in the player's language.",
+    description: "Only games already released or in early access; the others are left out (not_released). Send \"language\"; the same game may be sent again in the other language. REQUIRED FIRST: call game_access_guide with topic \"suggestions\" and follow its research process (candidates, shortlist, choose the best, research it in depth). Then write a REPORT for each game you studied for this player and put it on the AI suggestions page: a list of reports on the left (one per game, dated) and, for the open one, the game's big picture with panels over it: its Steam score and how it plays, how it meets what the player cares about, the genre radar against the player's profile (drawn by Game Access, do not send it), a fixed presentation of six slides filled with your article (see article), one screenshot per slide, links, and Like / Dislike buttons. Games the player already has (installed, in the library or in a linked Steam account) or disliked are left out (see left_out). Use it when the player asks you to suggest games for them (not for a specific search: that is show_games) or when you find a game that fits. Before: player_taste (their profile and the games they played and liked), catalog_search (not_installed: true) and game_details for each candidate. What you send is ADDED to the reports the player already has (kept between sessions, up to 100, only the player deletes them), so never repeat one: player_taste lists them in already_suggested. Normally send ONE game, the best one after your research (up to 5 only if the player asked for several). The page is a fixed template of six slides: fill every field of article within its length, and do not write markdown in them. voices = real phrases for and against (every game has something bad); critics = the numbers (review percentage and count, Metacritic from game_details; say \"from memory\" for anything else). A report must never say less than a search result: always send matches (what this player cares about, met or not). Add what you can verify: screenshots (Steam image addresses only: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/<app_id>/... ; others are not shown), videos (title and https link: look for two to four YouTube video reviews or gameplay of the game, in the player's language if there are; they play inside the report) and links (publisher or official page, Co-Optimus, Metacritic). The deliverable is this article with its pictures and sections. A video is an optional extra: only if you can really make a narrated one and publish the file at an https address, send it in video. Never invent quotes, scores, links or videos: leave out what you cannot confirm. Write in the player's language.",
     inputSchema: {
       type: "object",
       properties: {
         reply: { type: "string", description: "Two or three friendly sentences on top: what you understood of the player's taste." },
+        language: LANGUAGE_SCHEMA,
         games: {
           type: "array", minItems: 1, maxItems: 5,
           items: {
@@ -293,28 +365,64 @@ export const discoverTools: McpTool[] = [
     run: async args => {
       const asked = Array.isArray(args.games) ? args.games as Array<Record<string, unknown>> : [];
       if (!asked.length) throw new ToolError('"games" needs at least one game');
+      const language = languageOf(args);
       const ids = asked.map(item => num(item, "app_id")).filter((id): id is number => id != null).slice(0, 5);
       const found = await queryCatalogCache({ app_ids: ids, limit: ids.length });
       const byId = new Map(found.items.map(game => [game.app_id, game]));
       const lines = (item: Record<string, unknown>, key: string) => list(item, key).map(line => line.slice(0, 240)).slice(0, 3);
       const known = await alreadyKnown();
       const skipped: Array<{ app_id: number; name: string; reason: string }> = [];
-      const kept = new Set(savedSuggestionIds());
+      const kept = new Map((await savedSuggestions()).map(entry => [entry.app_id, entry.languages]));
+      const out = await releasedIds(found.items.flatMap(game => game.app_id ? [game.app_id] : []));
       const picks = asked.slice(0, 5).flatMap(item => {
         const game = byId.get(num(item, "app_id") ?? -1);
         if (!game) return [];
-        const reason = known(game) ?? (kept.has(gameKey(game)) ? "already_suggested" : null);
+        // A kept report takes a version in a language it does not have yet; anything else would repeat it.
+        const earlier = kept.get(gameKey(game));
+        const repeated = earlier && (!language || earlier.includes(language));
+        const reason = known(game) ?? (out.has(game.app_id) ? null : "not_released") ?? (repeated ? "already_suggested" : null);
         if (reason) { skipped.push({ app_id: gameKey(game), name: game.name, reason }); return []; }
-        return [{ game, why: (str(item, "verdict") ?? "").slice(0, 500), pros: lines(item, "pros"), cons: lines(item, "cons"), critics: (str(item, "critics") ?? "").slice(0, 500), similar: list(item, "similar_to").slice(0, 3), matches: matchesOf(item), report: reportOf(item), video: str(item, "video")?.trim() || undefined }];
+        return [{ game, language, why: (str(item, "verdict") ?? "").slice(0, 500), pros: lines(item, "pros"), cons: lines(item, "cons"), critics: (str(item, "critics") ?? "").slice(0, 500), similar: list(item, "similar_to").slice(0, 3), matches: matchesOf(item), report: reportOf(item), video: str(item, "video")?.trim() || undefined }];
       });
       if (!picks.length) throw new ToolError(skipped.length ? `None is new for the player: ${skipped.map(item => `${item.name} (${item.reason})`).join(", ")}. Pick others with catalog_search not_installed: true.` : "None of those app_ids is in the catalog. Use catalog_search to find them.");
       await addMcpSuggestions(picks, (str(args, "reply") ?? "").slice(0, 600));
       // A video takes a while to download: the report is up already and the video joins it when it arrives.
       const videos = picks.filter(pick => pick.video);
-      for (const pick of videos) void attachMcpReportVideo(gameKey(pick.game), pick.video!);
+      for (const pick of videos) void attachMcpReportVideo(gameKey(pick.game), pick.video!, language);
       selectNavigationSection("explore", "aiSuggestions");
       setAppScreen("home");
       return { added: picks.length, kept_in_total: savedSuggestionIds().length, not_in_catalog: ids.filter(id => !byId.has(id)), left_out: skipped, videos_downloading: videos.length, screen: "Explore › AI suggestions" };
+    },
+  },
+  {
+    name: "remove_suggestions",
+    title: "Delete suggestions",
+    description: "Delete reports from the AI suggestions page: some (app_ids, see player_taste.already_suggested) or all of them. With \"language\", only that version of each; a report with no other version goes away. Only when the player asks. Game Access asks the player to confirm.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        app_ids: { type: "array", items: { type: "number" }, description: "The reports to delete." },
+        all: { type: "boolean", description: "Every report. Instead of app_ids." },
+        language: { type: "string", enum: [...LANGUAGES], description: "Delete only the version in this language." },
+        reason: { type: "string", description: "Why, in the player's language: shown in the question." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+    run: async args => {
+      const all = bool(args, "all") ?? false;
+      const ids = Array.isArray(args.app_ids) ? args.app_ids.filter((id): id is number => typeof id === "number") : [];
+      if (all === Boolean(ids.length)) throw new ToolError('Send "app_ids" or "all": true, one of the two.');
+      const language = languageOf(args);
+      const kept = await savedSuggestions();
+      const chosen = kept.filter(entry => (all || ids.includes(entry.app_id)) && (!language || entry.languages.includes(language)));
+      const notFound = ids.filter(id => !chosen.some(entry => entry.app_id === id));
+      if (!chosen.length) throw new ToolError(language ? `No kept suggestion matching that has a "${language}" version.` : "No kept suggestion matches. See player_taste.already_suggested.");
+      const one = chosen.length === 1 ? chosen[0] : undefined;
+      const action = one ? (language ? "mcpActRemoveSuggestionLanguage" : "mcpActRemoveSuggestion") : (language ? "mcpActRemoveSuggestionsLanguage" : "mcpActRemoveSuggestions");
+      await askPlayer(one?.game ?? { id: 0, name: one?.name ?? "" } as CatalogGame, action, str(args, "reason"), "danger", { count: String(chosen.length), language: (language ?? "").toUpperCase() });
+      removeMcpSuggestions(chosen.map(entry => entry.app_id), language);
+      return { removed: chosen.map(entry => ({ app_id: entry.app_id, name: entry.name })), not_found: notFound, kept_in_total: savedSuggestionIds().length };
     },
   },
   {
@@ -332,7 +440,7 @@ export const discoverTools: McpTool[] = [
   {
     name: "game_details",
     title: "A game's details",
-    description: "Everything Game Access knows about one game by its Steam app_id: description, genres, tags, players, reviews, and, if it is in the library, its size, plays and state.",
+    description: "Everything Game Access knows about one game by its Steam app_id: description, genres, tags, players, reviews, and, download_gb (the smallest download its sources offer) and, if it is in the library, its size, plays and state.",
     inputSchema: { type: "object", properties: { app_id: { type: "number" } }, required: ["app_id"], additionalProperties: false },
     annotations: { readOnlyHint: true, idempotentHint: true },
     run: async args => {
@@ -340,8 +448,10 @@ export const discoverTools: McpTool[] = [
       if (appId == null) throw new ToolError('"app_id" is needed');
       const game = await catalogGame(appId);
       const entry = libraryScanState().games.find(row => row.app_id === appId);
+      const sizes = await downloadSizes([game]);
       return {
         ...gameSummary(game),
+        download_gb: gb(sizes.get(gameKey(game))),
         categories: game.categories ?? [],
         developers: game.developers ?? [],
         publishers: game.publishers ?? [],
@@ -387,6 +497,9 @@ export const discoverTools: McpTool[] = [
         evidence: gameSignals(ratings, names),
         // Suggestions already on the player's AI suggestions page (kept between sessions): do not repeat them.
         already_suggested: savedSuggestionIds(),
+        // The languages each kept report has, and the one the player reads now.
+        suggestion_languages: Object.fromEntries((await savedSuggestions()).map(entry => [entry.app_id, entry.languages])),
+        app_language: getAppLocale(),
       };
     },
   },

@@ -27,10 +27,31 @@ function plain(trait: string) {
 
 /** How strongly the player's own marks must lean before an axis moves far from neutral (the share gap is multiplied by this). */
 const SHARPNESS = 2;
+/** What a thumb up weighs in the profile; a thumb down is a full 1. The hours of the game are added apart. */
+const THUMB_UP = .6;
 /** Weight of a genre the player declared in their profile, as before. */
 const DECLARED = .6;
-/** What a trait that is not the main genre weighs against the main genre (1). */
-const SECONDARY = .35;
+/** What each of the groups a game's genres belong to weighs, by the order the genres come in: first, second, third... Genres
+ * that belong to no group ("indie", "early access") take no place. */
+const RANKS = [1, .6, .4, .25];
+/** What a group reached only through a tag or a category weighs: the game has the trait, it is not what the game is. */
+const FEATURE = .25;
+/** Where the game shape sits on an axis the game does not touch: a little off the centre, so the shape stays visible. */
+const ABSENT = .12;
+
+/** How much a game is of each group (0 when it is not). */
+function axisWeights(own: string[]): number[] {
+  const ranked: number[] = [];
+  for (const trait of own) {
+    if (!trait.startsWith("genre:")) continue;
+    AXES.forEach((axis, index) => { if (matches(axis, trait) && !ranked.includes(index)) ranked.push(index); });
+  }
+  return AXES.map((axis, index) => {
+    const place = ranked.indexOf(index);
+    if (place >= 0) return RANKS[Math.min(place, RANKS.length - 1)];
+    return own.some(trait => matches(axis, trait)) ? FEATURE : 0;
+  });
+}
 
 /**
  * How much the player leans to each axis, from what they marked: the share of the games they liked that touch the axis minus
@@ -44,19 +65,14 @@ function axisLeanings(ratings: Ratings, traits: Record<number, string[]>): numbe
   const likes: Entry[] = [], dislikes: Entry[] = [];
   for (const [id, value] of Object.entries(ratings)) {
     const own = traits[Number(id)];
-    if (own?.length && (value === 1 || value === -1)) (value === 1 ? likes : dislikes).push({ traits: own.map(plain), weight: 1 });
+    if (own?.length && (value === 1 || value === -1)) (value === 1 ? likes : dislikes).push({ traits: own.map(plain), weight: value === 1 ? THUMB_UP : 1 });
   }
   for (const played of playedAsLikes(ratings)) likes.push({ traits: played.traits.map(plain), weight: played.weight });
-  // A game touches an axis whole through its main genre (the first one), and only in part through any other trait.
-  const touch = (own: string[], axis: (typeof AXES)[number]) => {
-    const main = own.find(trait => trait.startsWith("genre:"));
-    return main && matches(axis, main) ? 1 : own.some(trait => matches(axis, trait)) ? SECONDARY : 0;
-  };
-  const share = (side: Entry[], axis: (typeof AXES)[number]) => {
+  const share = (side: Entry[], axis: number) => {
     const total = side.reduce((sum, entry) => sum + entry.weight, 0);
-    return total ? side.reduce((sum, entry) => sum + entry.weight * touch(entry.traits, axis), 0) / total : 0;
+    return total ? side.reduce((sum, entry) => sum + entry.weight * axisWeights(entry.traits)[axis], 0) / total : 0;
   };
-  return AXES.map(axis => share(likes, axis) - share(dislikes, axis));
+  return AXES.map((_, axis) => share(likes, axis) - share(dislikes, axis));
 }
 
 export function playerRadar() {
@@ -74,16 +90,29 @@ export function playerRadar() {
     const weight = leanings[index] * SHARPNESS + declared.reduce((sum, [name, rating]) => matches(axis, plain(name)) ? sum + rating * DECLARED : sum, 0);
     return Math.min(1, Math.max(.06, .5 + .5 * Math.tanh(weight)));
   });
-  return { userValues, known };
+  const marks = AXES.map(() => ({ positive: 0, negative: 0 }));
+  for (const [id, rating] of Object.entries(ratings)) {
+    if (rating !== 1 && rating !== -1) continue;
+    const own = (traits[Number(id)] ?? []).map(plain);
+    AXES.forEach((axis, i) => {
+      if (own.some(value => matches(axis, value))) marks[i][rating === 1 ? "positive" : "negative"]++;
+    });
+  }
+  return { userValues, known, marks };
 }
 
 export function affinityOf(game: CatalogGame & { steam?: SteamMetadata | null }) {
-  const { userValues, known } = playerRadar();
+  return affinityOfTraits(gameTraits(game));
+}
+
+/** Afinidad de género: how the game's mix of the six groups sits against the player's profile. Only the genres count, as a
+ * drawing (the game's shape over the player's); the game's own marks and hours do not move it, and no number is computed. */
+export function affinityOfTraits(traits: string[]) {
+  const { userValues, known, marks } = playerRadar();
   if (!known.some(Boolean)) return null;
-  const own = gameTraits(game).map(plain);
-  const gameValues = AXES.map(axis => own.some(trait => matches(axis, trait)) ? 1 : .12);
-  const shared = gameValues.map((value, index) => value === 1 ? userValues[index] : null).filter((value): value is number => value !== null);
-  if (!shared.length) return null;
-  return { gameValues, userValues, percent: Math.round(shared.reduce((sum, value) => sum + value, 0) / shared.length * 100) };
+  const weights = axisWeights(traits.map(plain));
+  if (!weights.some(Boolean)) return null;
+  const gameValues = weights.map(weight => weight || ABSENT);
+  return { gameValues, userValues, known, marks };
 }
 

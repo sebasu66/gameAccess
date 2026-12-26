@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ImagePlus, LayoutTemplate, Wallpaper } from "lucide-react";
 import { GaButton, GaIconButton } from "../../components/ga/Buttons";
-import { useSlantArt } from "../../components/ga/slantArt";
+import { artLook, useSlantArt } from "../../components/ga/slantArt";
 import { gameCardKey, useGameCards } from "../../gameCard";
 import { useOwnPictures } from "../../gameImages";
 import { useI18n } from "../../i18n";
@@ -52,7 +52,7 @@ const SAME_ART: Record<string, string> = {
 const artOf = (genre: string) => { const art = SAME_ART[genre] ?? genre; return heroOf(art) ? art : "other"; };
 
 export default function CollectionJukebox({ collection, games }: { collection: Collection; games: readonly CatalogGame[] }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const cards = useGameCards();
   const [effect] = useJukeboxEffect();
   const arts = useSlantArt();
@@ -143,14 +143,14 @@ export default function CollectionJukebox({ collection, games }: { collection: C
   const artKey = `juke:${group.id}`;
   const edit = arts[artKey];
   // El dial ilustrado es solo del género exacto: uno prestado diría otro nombre.
-  const dial = edit?.src ? undefined : dialOf(group.id, locale);
+  const dial = edit?.src ? undefined : dialOf(group.id);
   const hero = edit?.src ?? dial ?? heroOf(art);
-  const colours = dialOf(group.id, "es") ? group.id : SAME_ART[group.id] ?? group.id;
+  const colours = dialOf(group.id) ? group.id : SAME_ART[group.id] ?? group.id;
   // Si la colección tiene diales ilustrados, la esquina mide siempre lo mismo (también en los géneros que aún no tienen),
   // para que no salte al pasar de uno a otro.
-  const steady = groups.some(item => dialOf(item.id, locale));
+  const steady = groups.some(item => dialOf(item.id));
   const corner = cornerOf(group.id);
-  const fit = edit ? { transform: `translate(${edit.dx}%, ${edit.dy}%) scale(${edit.zoom})` } : undefined;
+  const fit = edit ? { transform: `translate(${edit.dx}%, ${edit.dy}%) scale(${edit.zoom}) rotate(${edit.rotate ?? 0}deg)`, ...artLook(edit) } : undefined;
   // Mientras se edita, la esquina queda grande para verla.
   const shownFocus = editingArt ? "games" : focus;
   // Con el puntero lejos se esconde el selector de géneros y se achica todo el dial: el de juegos sigue andando, en
@@ -185,7 +185,7 @@ export default function CollectionJukebox({ collection, games }: { collection: C
     </div> : null}
     {editingArt ? <JukeboxArtEditor artKey={artKey} panel="rocola-imagen" title={t("colJukeArtTitle", { genre: nameOf(group.id) })} hint={t("colJukeArtHint")} dragClassName="ga-juke-art-drag" maxWidth={900} edit={edit} onClose={() => setOpen(null)} /> : null}
     {editingBack ? <JukeboxArtEditor key={`back ${game.id}`} artKey={backKey(game)} panel="rocola-fondo" title={t("colJukeBackTitle", { game: game.name })} hint={t("colJukeBackHint")} dragClassName="ga-juke-back-drag" maxWidth={1600} game={game.app_id ? { appId: game.app_id, name: game.name } : undefined} edit={arts[backKey(game)]} onClose={() => setOpen(null)} /> : null}
-    {dial ? null : <b className="ga-juke-genre-tag">{nameOf(group.id)}</b>}
+    <b className="ga-juke-genre-tag" data-dial={dial ? true : undefined} style={{ "--ga-juke-tag-chars": nameOf(group.id).length } as CSSProperties}>{nameOf(group.id)}</b>
 
     <JukeboxFlag games={group.games} onHover={hover} onLeave={leave} onOpen={use} />
 

@@ -59,6 +59,8 @@ export interface SliderSettings {
 }
 
 const part = (show: boolean, at: SliderPlace): SliderPart => ({ show, at });
+/** How far a picture can be shrunk inside its bar: 1 fills the bar, less shows more of the picture with the bar's background around it. */
+export const MIN_FIT_SCALE = 0.2;
 export const FIT_REST: SliderFit = { x: 50, y: 50, scale: 1 };
 const base = (over: Partial<SliderSettings>): SliderSettings => ({
   slant: 0, gap: 1, open: 4, count: 6, art: "wide", height: 100, transition: "grow", labels: true,
@@ -81,7 +83,7 @@ const record = (value: unknown) => (value && typeof value === "object" && !Array
 
 const readFit = (raw: unknown, fallback: SliderFit): SliderFit => {
   const from = record(raw);
-  return { x: num(from.x, 0, 100, fallback.x), y: num(from.y, 0, 100, fallback.y), scale: num(from.scale, 0.5, 4, fallback.scale) };
+  return { x: num(from.x, 0, 100, fallback.x), y: num(from.y, 0, 100, fallback.y), scale: num(from.scale, MIN_FIT_SCALE, 4, fallback.scale) };
 };
 const readPart = (raw: unknown, fallback: SliderPart, legacyShow: boolean): SliderPart => {
   const from = record(raw);

@@ -43,12 +43,18 @@ function build() {
   }
 }
 const EV = .55;
-function paintField(t) {
+function paintField(t, lv = 0) {
+  const kick = lv * 24;
   for (let i = 0; i < N; i++) {
     const q = (t + off[i]) / cl[i], k = Math.floor(q), u = q - k;
     if (k !== kc[i]) { kc[i] = k; const r = hash(i, k); ev[i] = r < .07 * P.blink ? 1 : r < .12 * P.blink ? 2 : 0; }
     const e = ev[i];
-    if (e === 0 || u >= EV) { u32[i] = bp[i]; continue; }
+    if (e === 0 || u >= EV) {
+      if (lv < .02) { u32[i] = bp[i]; continue; }
+      // La música sube el brillo de todos los píxeles (con un tinte azul) y mucho más el de las estrellas.
+      const z = kick * (sp[i] ? 3.2 : 1);
+      u32[i] = (0xFF000000 | (Math.min(255, bB[i] + z * 1.25) << 16) | (Math.min(255, bG[i] + z * .9) << 8) | Math.min(255, bR[i] + z * .8)) >>> 0; continue;
+    }
     const p = Math.sin(Math.PI * u / EV);
     let r, g, b;
     if (e === 1) { const f = 1 - .85 * p; r = bR[i] * f; g = bG[i] * f; b = bB[i] * f; }
@@ -109,7 +115,9 @@ function loop(now) {
   const animated = P.animate && !media.matches;
   if (animated && document.visibilityState === 'visible') tt += dt * P.spd;
   if (document.visibilityState === 'visible' && (animated || dirty)) {
-    if (dirty || now - lp > Math.max(90, fieldMs * 10)) { const began = performance.now(); lp = now; paintField(tt); fieldMs = fieldMs * .8 + (performance.now() - began) * .2; }
+    const lv = window.gaLevel || 0;
+    fcv.style.transform = lv > .01 ? `scale(${(1 + lv * .02).toFixed(4)})` : ''; // el fondo se expande y se contrae con la música
+    if (dirty || now - lp > (lv > .02 ? Math.max(40, fieldMs * 4) : Math.max(90, fieldMs * 10))) { const began = performance.now(); lp = now; paintField(tt, lv); fieldMs = fieldMs * .8 + (performance.now() - began) * .2; }
     if (dirty || now - lq > 60) { lq = now; drawLeds(tt); }
     dirty = false;
   }

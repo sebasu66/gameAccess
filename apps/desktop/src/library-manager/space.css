@@ -10,8 +10,7 @@
 .lm-space-card { container-type: inline-size; align-content: start; }
 .lm-space-lead { margin: 0; text-align: justify; text-wrap: pretty; hyphens: auto; }
 .lm-space-free { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ga-space-2); }
-.lm-space-step { display: grid; gap: var(--ga-space-1); min-width: 0; color: var(--ga-muted); font: var(--ga-label-font); }
-.lm-space-step .ga-settings-select { width: auto; min-width: var(--ga-space-select-min-w); }
+.lm-space-step { flex: 1 1 var(--ga-space-select-min-w); }
 /* The policy as a small table: one row per use, with the disks in the order they are tried. */
 .lm-space-policy.lm-grid { min-width: 0; border: var(--ga-nav-line-w) solid var(--ga-line); }
 .lm-space-policy.lm-grid tbody th { padding: var(--ga-space-1); text-align: left; font: var(--ga-label-font); border-bottom: var(--ga-nav-line-w) solid var(--ga-line); }

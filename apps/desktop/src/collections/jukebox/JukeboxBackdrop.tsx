@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import type { SlantArtEdit } from "../../components/ga/slantArt";
+import { artLook, type SlantArtEdit } from "../../components/ga/slantArt";
 import type { CatalogGame } from "../../types";
 import { waitForCssAnimations } from "../../motion/cssAnimations";
 import JukeboxCubes from "./JukeboxCubes";
@@ -60,7 +60,7 @@ export default function JukeboxBackdrop({ game, pictureOf, editOf, effect, hold,
   }, [hold, leaving, onOpened, source, ready, waving, effect]);
   const framing = source ? frame(pictures.get(source), stage.width, stage.height) : undefined;
   // El corrimiento del jugador se suma al encuadre automático.
-  const placed: CSSProperties = { ...framing, ...edit ? { translate: `${edit.dx / 100 * stage.width}px ${edit.dy / 100 * stage.height}px`, scale: String(edit.zoom) } : {} };
+  const placed: CSSProperties = { ...framing, ...edit ? { translate: `${edit.dx / 100 * stage.width}px ${edit.dy / 100 * stage.height}px`, scale: String(edit.zoom), ...artLook(edit) } : {} };
   // El círculo tiene su centro en el del dial (la esquina de abajo a la izquierda de la rocola, fuera de la ventana de
   // la imagen) y nace ya del tamaño del dial: si empezara de cero, la mitad del recorrido pasaría tapada por él. Llega
   // justo hasta la esquina opuesta, para que no sobre recorrido fuera de la pantalla.

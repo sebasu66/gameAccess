@@ -10,8 +10,7 @@ const dials = import.meta.glob<string>("../../assets/rocola/dial/*.webp", { eage
  * escribe la aplicación encima, en el idioma del jugador. La imagen llena un cuadrado y el círculo de la esquina la
  * recorta. Un género sin imagen usa su personaje.
  */
-const localizedDials = import.meta.glob<string>("../../assets/rocola/dial-*/*.webp", { eager: true, query: "?url", import: "default" });
-export const dialOf = (genre: string, locale?: string): string | undefined => (locale ? localizedDials[`../../assets/rocola/dial-${locale}/${genre}.webp`] : undefined) ?? dials[`../../assets/rocola/dial/${genre}.webp`];
+export const dialOf = (genre: string): string | undefined => dials[`../../assets/rocola/dial/${genre}.webp`];
 
 const corners = import.meta.glob<string>("../../assets/rocola/esquina/*.webp", { eager: true, query: "?url", import: "default" });
 
