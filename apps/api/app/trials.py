@@ -1,7 +1,8 @@
 """The free PLUS trial: once per Windows installation, kept by the server.
 
 It is not an activation key and gives no session token, so nothing that costs the server money (accelerated
-download) can be reached with it: those routes ask for a PLUS session. The app only unlocks its own PLUS features.
+download) can be reached with it: those routes ask for a PLUS session. The app only unlocks its own PLUS features,
+and `/accounts/me` reports it (`trial_active`) so the MCP relay lets a web AI in during the trial.
 """
 
 from __future__ import annotations
