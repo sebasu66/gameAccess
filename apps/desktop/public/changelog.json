@@ -3,6 +3,16 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.36.0", "date": "2026-12-26",
+      "summary": {
+        "es": "La prueba gratis de PLUS también abre la IA en la web.",
+        "en": "The free PLUS trial now also opens AI on the web."
+      },
+      "changes": [
+        {"kind": "improved", "es": "**IA en la web en la prueba gratis**: durante la prueba podés conectar Claude o ChatGPT desde internet, iniciando sesión con tu cuenta.", "en": "**AI on the web in the free trial**: during the trial you can connect Claude or ChatGPT over the internet, signed in to your account."}
+      ]
+    },
+    {
       "version": "0.35.0", "date": "2026-12-26",
       "summary": {
         "es": "Los plugins de fuentes pueden funcionar dentro de Game Access.",
