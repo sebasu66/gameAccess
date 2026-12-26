@@ -3,7 +3,7 @@
  * web, ChatGPT) reaches the player's Game Access through a relay on Cloudflare: this window opens ONE WebSocket out to it (no
  * port, no router), the relay passes each MCP message in, the same tools as the local door answer it and the answer goes back.
  *
- * - PLUS only, and the player's account must be signed in: the relay asks the account server itself (the app sends the
+ * - PLUS (paid or the free trial) only, and the player's account must be signed in: the relay asks the account server itself (the app sends the
  *   session of the account as proof, every connection and every 30 minutes).
  * - A web AI connects when the player says yes here: the relay's consent page opens `gameaccess://connect-ai?request=…`, the
  *   player sees who asks and answers; or, from another device, types the 8-letter code that `requestPairCode` shows.
@@ -13,10 +13,11 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useSyncExternalStore } from "react";
 import { ACCOUNT_CHANGED_EVENT, getAccount, getAccountToken } from "../account";
-import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
+import { ACTIVATION_CHANGED_EVENT } from "../activation";
 import { translate } from "../i18n";
 import { confirmNotice } from "../notice/notice";
 import { narrate } from "../narrationLog";
+import { hasPlusFeatures } from "../trial";
 
 /** Until the domain `mcp.gameaccess.site` is on Cloudflare, the relay lives at its workers.dev address. */
 export const RELAY_URL = "https://gameaccess-mcp-relay.gameaccess.workers.dev";
@@ -48,7 +49,7 @@ const wsUrl = () => `${RELAY_URL.replace(/^http/, "ws")}/app/connect`;
 /** What this PC lacks for the online door, or null when it may connect. */
 function missing(): "needs_account" | "needs_plus" | null {
   if (!getAccount() || !getAccountToken()) return "needs_account";
-  if (getActivationTier() !== "plus") return "needs_plus";
+  if (!hasPlusFeatures()) return "needs_plus";
   return null;
 }
 

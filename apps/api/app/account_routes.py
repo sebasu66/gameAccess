@@ -22,6 +22,7 @@ from sqlmodel import Session, SQLModel, select
 from .access_keys import AccessKey, canonical_installation_id, digest, utc
 from .accounts import Account, check_password, create_account, link_key, normalize_email, now_utc, plus_active
 from .api_dependencies import get_session
+from .trials import TrialGrant, seconds_left
 
 router = APIRouter()
 
@@ -158,8 +159,11 @@ def login(req: LoginRequest, request: Request, session: Session = Depends(get_se
 
 
 @router.get("/accounts/me")
-def me(signed=Depends(current_account)) -> dict:
-    return _me(signed[0])
+def me(signed=Depends(current_account), session: Session = Depends(get_session)) -> dict:
+    # The free trial belongs to the installation this session was opened on; asking here never starts one.
+    installation_id = signed[1].installation_id
+    trial = session.get(TrialGrant, installation_id) if installation_id else None
+    return {**_me(signed[0]), "trial_active": trial is not None and seconds_left(trial) > 0}
 
 
 @router.post("/accounts/link-installation")
