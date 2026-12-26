@@ -60,20 +60,22 @@ def _mail_text(link: str) -> str:
     ])
 
 
-def send_password_link(account_id: int, base_url: str, post: Callable[..., httpx.Response] = httpx.post) -> bool:
-    """Mails the link if the account still has no password; returns whether Resend took it."""
+def send_password_link(account_id: int, base_url: str, post: Callable[..., httpx.Response] = httpx.post) -> str:
+    """Mails the link if the account still has no password.
+
+    Returns "sent", or why not: "no_resend_key", "has_password", "recent" or "send_failed: ..."."""
     key = os.getenv("GAMEACCESS_RESEND_API_KEY", "").strip()
     if not key:
         logger.warning("password_link_not_mailed account=%s reason=no_resend_key", account_id)
-        return False
+        return "no_resend_key"
     with Session(engine) as session:
         account = session.get(Account, account_id)
         if account is None or account.password_hash is not None:
-            return False
+            return "has_password"
         now = now_utc()
         rows = session.exec(select(PasswordLink).where(PasswordLink.account_id == account_id, PasswordLink.used_at.is_(None))).all()
         if any(now - utc(row.created_at) < RESEND_AFTER for row in rows):
-            return False
+            return "recent"
         token = secrets.token_urlsafe(32)
         payload = {"from": os.getenv("GAMEACCESS_SUPPORT_FROM", "").strip() or DEFAULT_FROM, "to": [account.email],
                    "subject": "Game Access: creá tu contraseña / create your password",
@@ -82,15 +84,15 @@ def send_password_link(account_id: int, base_url: str, post: Callable[..., httpx
             response = post(RESEND_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=15)
         except httpx.HTTPError as exc:
             logger.warning("password_link_not_mailed account=%s error=%s", account_id, type(exc).__name__)
-            return False
+            return f"send_failed: {type(exc).__name__}"
         if response.status_code >= 300:
             logger.warning("password_link_not_mailed account=%s status=%s", account_id, response.status_code)
-            return False
+            return f"send_failed: {response.status_code}"
         # Kept only once mailed, so a failed send can be tried again at once.
         session.add(PasswordLink(account_id=account_id, token_hash=digest(token), created_at=now,
                                  expires_at=now + timedelta(days=LINK_DAYS)))
         session.commit()
-    return True
+    return "sent"
 
 
 PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">

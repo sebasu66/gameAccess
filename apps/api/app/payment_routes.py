@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from .access_service import _admin_activation_access
+from .accounts import Account, normalize_email, now_utc
 from .api_dependencies import get_session
 from .password_link import send_password_link
 from .payments import KINDS, PROVIDERS, Event, PaymentEvent, apply, mercadopago_event, mercadopago_signature_ok, mercadopago_subscription_event, patreon_event, patreon_signature_ok, provider_secret
@@ -31,6 +32,10 @@ class SimulatedPayment(BaseModel):
     name: Optional[str] = Field(default=None, max_length=80)
     covers_until: Optional[datetime] = None
     event_id: Optional[str] = Field(default=None, max_length=120)
+
+
+class TestPayment(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
 
 
 def _need_secret(provider: str) -> str:
@@ -106,6 +111,22 @@ def list_payments(request: Request, session: Session = Depends(get_session)) -> 
     _admin_activation_access(request)
     rows = session.exec(select(PaymentEvent).order_by(PaymentEvent.id.desc()).limit(100)).all()
     return {"payments": [row.model_dump() for row in rows]}
+
+
+@router.post("/admin/payments/test")
+def test_payment(req: TestPayment, request: Request, session: Session = Depends(get_session)) -> dict:
+    """The /admin button: a pretend payment for a new email, with three days of PLUS, and whether its mail went out."""
+    _admin_activation_access(request)
+    try:
+        email = normalize_email(req.email)
+    except ValueError as exc:
+        raise HTTPException(422, "invalid_email") from exc
+    owner = session.exec(select(Account).where(Account.email == email)).first()
+    if owner is not None and owner.password_hash is not None:
+        raise HTTPException(409, "Ese correo ya tiene cuenta con contraseña: probá con otro.")
+    # covers_until=now leaves only the grace days, so the test's PLUS ends by itself.
+    result = apply(session, Event("manual", f"test-{datetime.now().timestamp()}", email, "paid", covers_until=now_utc()))
+    return {"mail": send_password_link(result["account_id"], public_base(request)), "plus_until": result["plus_until"]}
 
 
 @router.post("/admin/payments/simulate")
