@@ -13,13 +13,12 @@
 //! it). Reading does not take the button from other programs. A press brings Game Access to the front and tells the
 //! interface (`gameaccess:guide-button`), which opens big picture mode.
 //!
-//! With Game Access closed the button still opens it: `--guide-watch` is this same program without a window, started at
-//! sign-in (HKCU Run, RUN_VALUE) only to read the button; a press starts the app with `--big-picture`. It sees the
-//! choice is gone (the Run value) on the next press and leaves; the installer stops it before replacing the program.
+//! With Game Access closed the button still opens it: `gameaccess-mando.exe` (bin/gameaccess-mando.rs) is a small
+//! program of its own that only reads the button, started at sign-in (HKCU Run, RUN_VALUE); a press starts the app
+//! with `--big-picture`. It has its own name so that no other program takes Game Access to be open (Seba, 2026-12-26).
 //!
-//! **Uno a la vez** (Seba, 2026-11-25). El vigía y la aplicación son el mismo programa y se ven los dos en el
-//! Administrador de tareas, pero mientras la aplicación está abierta el vigía no hace nada: ella lee el botón. Así que
-//! se turnan. El vigía se va en cuanto ve la aplicación abierta, y la aplicación, al cerrarse, lo vuelve a dejar
+//! **Uno a la vez** (Seba, 2026-11-25). Mientras la aplicación está abierta el vigía no corre: ella lee el botón. El
+//! vigía se va en cuanto ve el mutex de la aplicación (guide_button.rs), y ella, al cerrarse, lo vuelve a dejar
 //! andando si la opción sigue puesta (`hand_over_to_watcher`, llamada en `RunEvent::Exit` de main.rs). Lo que sí
 //! queda sin vigía hasta el próximo inicio de sesión es que a la aplicación la maten: ahí no hay cierre que avise.
 //!
@@ -28,6 +27,9 @@
 //! `steam://close/bigpicture`, and Game Access comes back to the front. While a game is running the button is left
 //! alone: it belongs to the game.
 
+use crate::guide_button::steam_game_running;
+#[cfg(windows)]
+use crate::guide_button::{guide_pressed, quiet_reg, resident_on, APP_MUTEX, RUN_KEY, RUN_VALUE, WATCHER_EXE};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -38,8 +40,6 @@ static LISTENING: AtomicBool = AtomicBool::new(false);
 static STARTED: AtomicBool = AtomicBool::new(false);
 static WATCHING: AtomicBool = AtomicBool::new(false);
 static OPENED_BY_BUTTON: AtomicBool = AtomicBool::new(false);
-const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-const RUN_VALUE: &str = "GameAccessGuideButton";
 
 /// Removes every `guide:bN` entry from the SDL mapping lines; returns the new text and how many it removed.
 pub(crate) fn strip_guide(text: &str) -> (String, usize) {
@@ -248,20 +248,6 @@ fn is_big_picture_title(title: &str) -> bool {
     title.to_lowercase().replace('\u{a0}', " ").contains("big picture")
 }
 
-/// A running game's id in `reg query` output: the last word of the RunningAppID line, in hexadecimal; 0 is no game.
-fn running_app(output: &str) -> bool {
-    output.lines().find(|line| line.contains("RunningAppID")).and_then(|line| line.split_whitespace().last()).and_then(|value| u32::from_str_radix(value.trim_start_matches("0x"), 16).ok()).is_some_and(|id| id != 0)
-}
-
-#[cfg(windows)]
-fn steam_game_running() -> bool {
-    use std::os::windows::process::CommandExt;
-    std::process::Command::new("reg.exe").args(["query", r"HKCU\Software\Valve\Steam\ActiveProcess", "/v", "RunningAppID"]).creation_flags(0x0800_0000).output().is_ok_and(|output| running_app(&String::from_utf8_lossy(&output.stdout)))
-}
-
-#[cfg(not(windows))]
-fn steam_game_running() -> bool { false }
-
 /// For a few seconds after a press: if Steam's Big Picture appears, closes it and puts Game Access back in front.
 #[cfg(windows)]
 fn close_steam_big_picture(app: tauri::AppHandle) {
@@ -304,12 +290,6 @@ pub fn steam_guide_default() -> bool { installer_value().as_deref() != Some("0")
 pub fn steam_guide_opened_by_button() -> bool { OPENED_BY_BUTTON.swap(false, Ordering::SeqCst) }
 
 #[cfg(windows)]
-fn quiet_reg(args: &[&str]) -> Option<std::process::Output> {
-    use std::os::windows::process::CommandExt;
-    std::process::Command::new("reg.exe").args(args).creation_flags(0x0800_0000).output().ok()
-}
-
-#[cfg(windows)]
 fn installer_value() -> Option<String> {
     let output = quiet_reg(&["query", r"HKLM\Software\gameAccess", "/v", "GuideRedirect", "/reg:64"])?;
     String::from_utf8_lossy(&output.stdout).lines().find(|line| line.trim_start().starts_with("GuideRedirect"))?.split_whitespace().last().map(str::to_string)
@@ -317,119 +297,70 @@ fn installer_value() -> Option<String> {
 #[cfg(not(windows))]
 fn installer_value() -> Option<String> { None }
 
-#[cfg(windows)]
-fn resident_on() -> bool { quiet_reg(&["query", RUN_KEY, "/v", RUN_VALUE]).is_some_and(|output| output.status.success()) }
-
 /// La entrada del inicio de sesión, nada más: el vigía lo deja andando el cierre de la aplicación. Lanzarlo acá
 /// dejaba dos procesos del mismo nombre a la vista mientras la aplicación —que ya lee el botón— estaba abierta, y
 /// apagar la opción no mataba al que ya estaba corriendo. Con la posta en el cierre, ninguna de las dos pasa: cuando
 /// se toca esta opción la aplicación está abierta, así que no hay vigía al que matar.
 #[cfg(windows)]
+fn watcher_exe() -> Option<PathBuf> {
+    // A copy of the app without the watcher beside it (a loose development build) leaves the sign-in entry alone.
+    std::env::current_exe().ok().map(|exe| exe.with_file_name(WATCHER_EXE)).filter(|path| path.is_file())
+}
+
+#[cfg(windows)]
 fn set_resident(on: bool) {
     if !on { quiet_reg(&["delete", RUN_KEY, "/v", RUN_VALUE, "/f"]); return; }
-    let Ok(exe) = std::env::current_exe() else { return };
-    let command = format!("\"{}\" --guide-watch", exe.display());
+    let Some(watcher) = watcher_exe() else { return };
+    let command = format!("\"{}\"", watcher.display());
     quiet_reg(&["add", RUN_KEY, "/v", RUN_VALUE, "/t", "REG_SZ", "/d", &command, "/f"]);
 }
 
 /// La posta, al cerrarse la aplicación: si la opción sigue puesta, el vigía queda leyendo el botón.
 #[cfg(windows)]
 pub fn hand_over_to_watcher() {
-    use std::os::windows::process::CommandExt;
     // Una compilación de desarrollo no deja vigías dando vueltas, igual que no toca la entrada del inicio de sesión.
     if cfg!(debug_assertions) || !resident_on() { return; }
-    let Ok(exe) = std::env::current_exe() else { return };
-    let _ = std::process::Command::new(exe).arg("--guide-watch").creation_flags(0x0800_0000).spawn();
+    start_watcher();
+}
+
+#[cfg(windows)]
+fn start_watcher() {
+    use std::os::windows::process::CommandExt;
+    let Some(watcher) = watcher_exe() else { return };
+    let _ = std::process::Command::new(watcher).creation_flags(0x0800_0000).spawn();
 }
 #[cfg(not(windows))]
 pub fn hand_over_to_watcher() {}
 #[cfg(not(windows))]
 fn set_resident(_on: bool) {}
 
-/// main(): this process is the watcher. Also notes that the button started the app.
+/// main(): marks the app as open for the watcher, for as long as this process lives.
+pub fn mark_app_open() {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn CreateMutexW(attributes: *const std::ffi::c_void, owner: i32, name: *const u16) -> *mut std::ffi::c_void;
+        }
+        let name: Vec<u16> = APP_MUTEX.encode_utf16().collect();
+        // Never closed: Windows releases it when the process ends, however it ends.
+        unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
+    }
+}
+
+/// main(): `--guide-watch` is how earlier versions ran the watcher, and a sign-in entry may still ask for it (another
+/// Windows user's, which the installer cannot reach): it is rewritten and the real watcher started. Returns whether
+/// this process was that (then it must not go on). Also notes that the button started the app.
 pub fn run_watcher_if_requested() -> bool {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|arg| arg == "--big-picture") { OPENED_BY_BUTTON.store(true, Ordering::SeqCst); }
     if !args.iter().any(|arg| arg == "--guide-watch") { return false; }
     #[cfg(windows)]
-    watch_with_the_app_closed();
+    if resident_on() {
+        set_resident(true);
+        start_watcher();
+    }
     true
-}
-
-/// One watcher per Windows session; the mutex lives as long as the process.
-#[cfg(windows)]
-fn first_watcher() -> bool {
-    #[link(name = "kernel32")]
-    extern "system" {
-        fn CreateMutexW(attributes: *const std::ffi::c_void, owner: i32, name: *const u16) -> *mut std::ffi::c_void;
-        fn GetLastError() -> u32;
-    }
-    const ERROR_ALREADY_EXISTS: u32 = 183;
-    let name: Vec<u16> = "Local\\GameAccessGuideWatch\0".encode_utf16().collect();
-    let mutex = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
-    !mutex.is_null() && unsafe { GetLastError() } != ERROR_ALREADY_EXISTS
-}
-
-/// The app is open when this program runs twice: the watcher and the app. Then the app answers the button by itself.
-#[cfg(windows)]
-fn app_open(exe: &str) -> bool {
-    crate::game_focus::process_images().iter().filter(|process| process.image.eq_ignore_ascii_case(exe)).count() > 1
-}
-
-#[cfg(windows)]
-fn watch_with_the_app_closed() {
-    use std::os::windows::process::CommandExt;
-    if !first_watcher() { return; }
-    let Ok(exe) = std::env::current_exe() else { return };
-    let path = exe.to_string_lossy().into_owned();
-    let mut held = [false; 4];
-    // Nace mientras la aplicación se está cerrando (hand_over_to_watcher): le da tiempo a irse antes de mirar.
-    for _ in 0..40 {
-        if !app_open(&path) { break; }
-        std::thread::sleep(std::time::Duration::from_millis(250));
-    }
-    let mut looked = std::time::Instant::now();
-    loop {
-        // La aplicación abierta lee el botón ella misma: entonces el vigía se va y queda un solo proceso a la vista.
-        if looked.elapsed() >= std::time::Duration::from_secs(2) {
-            looked = std::time::Instant::now();
-            if app_open(&path) { return; }
-        }
-        let mut connected = false;
-        for slot in 0..4usize {
-            let Some(pressed) = guide_pressed(slot as u32) else { held[slot] = false; continue };
-            connected = true;
-            if pressed && !held[slot] && !app_open(&path) && !steam_game_running() {
-                if !resident_on() { return; }
-                let _ = std::process::Command::new(&exe).arg("--big-picture").creation_flags(0x0800_0000).spawn();
-            }
-            held[slot] = pressed;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(if connected { 60 } else { 1500 }));
-    }
-}
-
-#[cfg(windows)]
-mod xinput {
-    #[repr(C)]
-    #[derive(Default)]
-    pub struct Gamepad { pub buttons: u16, left_trigger: u8, right_trigger: u8, thumb_lx: i16, thumb_ly: i16, thumb_rx: i16, thumb_ry: i16 }
-    #[repr(C)]
-    #[derive(Default)]
-    pub struct State { packet_number: u32, pub gamepad: Gamepad }
-    pub const GUIDE: u16 = 0x0400;
-    #[link(name = "xinput1_4", kind = "raw-dylib")]
-    extern "system" {
-        #[link_ordinal(100)]
-        pub fn XInputGetStateEx(user_index: u32, state: *mut State) -> u32;
-    }
-}
-
-/// None: no controller in that slot.
-#[cfg(windows)]
-fn guide_pressed(slot: u32) -> Option<bool> {
-    let mut state = xinput::State::default();
-    (unsafe { xinput::XInputGetStateEx(slot, &mut state) } == 0).then_some(state.gamepad.buttons & xinput::GUIDE != 0)
 }
 
 #[cfg(windows)]
@@ -459,6 +390,7 @@ fn start_listener(_app: tauri::AppHandle) {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::guide_button::running_app;
 
     #[test]
     fn takes_out_only_whole_guide_entries() {

@@ -1,0 +1,5 @@
+/* Fondo de página (general): la grilla dorada de PageGrid detrás del contenido. Color y trazo son del tema. */
+.ga-page-backdrop { position: relative; isolation: isolate; }
+.ga-page-grid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; color: var(--ga-plus-gold-line); stroke-width: 1; opacity: .5; }
+.ga-page-grid-core { stop-color: var(--ga-bg); }
+.ga-page-grid-edge { stop-color: var(--ga-white); }

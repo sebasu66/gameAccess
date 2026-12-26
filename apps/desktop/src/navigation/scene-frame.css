@@ -181,6 +181,10 @@ html[data-ga-nav-drawer="closed"] .ga-scene-plan { right: calc(var(--ga-nav-cont
 /* El camino de la cabecera: la pieza general pone la letra y los colores (components/ga/crumbs.css); acá solo
    cuánto lugar ocupa y hasta dónde puede crecer. */
 .ga-scene-content-head { display: flex; align-items: center; gap: var(--ga-crumb-seg-gap); width: max-content; max-width: 60%; }
+/* Con una nota al costado (CrumbNote.tsx) la fila llega hasta antes de las herramientas de la derecha; el camino queda
+   entero y lo que se recorta, si no entra, es la nota. */
+.ga-scene-content-head:has(.ga-crumb-note) { max-width: 80%; }
+.ga-scene-content-head:has(.ga-crumb-note) .ga-scene-content-heading { flex: none; }
 /* Sobre la portada el camino y el botón de editar van sin relleno, con borde y letra de la tinta que pide el fondo
    (inkOver.ts): blanca sobre uno oscuro, negra sobre uno claro. */
 .ga-scene-content-head[data-over-art], html[data-ga-spotlight] .ga-scene-content-head { --ga-edit-ink: var(--ga-scene-ink-light); --ga-edit-fill: transparent; --ga-edit-glass: none; }

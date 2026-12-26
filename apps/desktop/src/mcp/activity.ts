@@ -19,6 +19,8 @@ export interface McpWork {
   /** The tool's name, as the AI calls it (`library_search`), and its title. */
   name: string;
   title: string;
+  /** Which AI is working, as it named itself when it connected. */
+  ai?: string;
   phase: McpPhase;
   /** Calls running at once (0 once they all ended). */
   running: number;
@@ -51,14 +53,14 @@ const emit = (next: McpWork | null) => { state = next; listeners.forEach(listene
 const phaseNow = (): McpPhase => asking > 0 ? "waiting" : "running";
 
 /** A call begins; the returned function ends it (`false`: it failed). */
-export function beginMcpWork(name: string, title: string): (ok: boolean) => void {
+export function beginMcpWork(name: string, title: string, ai?: string): (ok: boolean) => void {
   clearTimeout(hide);
   live += 1;
   since = Date.now();
   if (live === 1) failed = false;
   const id = ++nextCall;
   const calls = [...(state?.calls ?? []), { id, name, title, status: "running" as const }].slice(-MCP_CALLS_SHOWN);
-  emit({ name, title, phase: phaseNow(), running: live, calls });
+  emit({ name, title, ai, phase: phaseNow(), running: live, calls });
   tell("start");
   return ok => {
     live = Math.max(0, live - 1);

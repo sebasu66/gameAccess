@@ -9,7 +9,8 @@ import { getGameCard, setGameCard, storeGenres, type GameCard } from "./gameCard
 import GameGenresField from "./GameGenresField";
 import GameImagesOverlay from "./GameImagesOverlay";
 import { Languages, Play, Wand2 } from "lucide-react";
-import { GaPropButton, GaPropButtons, GaPropGroup, GaPropRow, GaPropSelect, GaPropToggle } from "./components/ga/Props";
+import GaAccordion, { type GaAccordionItem } from "./components/ga/Accordion";
+import { GaSettingRow, GaSettingsTable } from "./components/ga/SettingsTable";
 import { usePlus } from "./kidMode";
 import type { CatalogGame } from "./types";
 const copy = {
@@ -40,7 +41,7 @@ const copy = {
  * Steam, a download not finished, one in the deep-freeze archive). `openOnCard` opens it on the card (the library
  * manager's "Game card").
  */
-export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=false,cardOnly=false,openOnCard=false,layout="dialog"}:{game:CatalogGame;onClose?:()=>void;disabled?:boolean;cardOnly?:boolean;openOnCard?:boolean;
+export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=false,cardOnly=false,openOnCard=false,layout="dialog",extra=[]}:{/** Panel layout: more sections of the same accordion (the game's log). */extra?:GaAccordionItem[];game:CatalogGame;onClose?:()=>void;disabled?:boolean;cardOnly?:boolean;openOnCard?:boolean;
  /** `panel`: the groups as groups of a properties panel, inside the Manager's detail (§4.49). */ layout?:"dialog"|"panel"}) {
  const {locale}=useI18n(); const c=copy[locale];
  const plus=usePlus();
@@ -182,35 +183,35 @@ export default function DigitalGameOptions({game,onClose=()=>undefined,disabled=
  // buttons, with the card closed until it is asked for.
  if(layout==="panel"){
   const launchRows=<>
-   <GaPropSelect label={c.exe} value={options.executable} onChange={executable=>setOptions({...options,executable})}
-    options={[{value:"",label:c.automatic},...[...new Set([options.executable,...executables])].filter(Boolean).map(executable=>({value:executable,label:executable}))]} />
-   <GaPropRow label={c.args}><input type="text" value={options.arguments} disabled={locked} onChange={event=>setOptions({...options,arguments:event.target.value})} placeholder="-windowed"/></GaPropRow>
-   <div title={c.adminHint}><GaPropToggle label={c.admin} checked={admin} onChange={on=>{if(!locked)setAdmin(on);}}/></div>
+   <GaSettingRow label={c.exe} htmlFor="ga-game-exe"><select id="ga-game-exe" className="ga-settings-select" value={options.executable} disabled={locked} onChange={event=>setOptions({...options,executable:event.target.value})}>
+    <option value="">{c.automatic}</option>{[...new Set([options.executable,...executables])].filter(Boolean).map(executable=><option key={executable} value={executable}>{executable}</option>)}</select></GaSettingRow>
+   <GaSettingRow label={c.args} htmlFor="ga-game-args"><input id="ga-game-args" type="text" value={options.arguments} disabled={locked} onChange={event=>setOptions({...options,arguments:event.target.value})} placeholder="-windowed"/></GaSettingRow>
+   <GaSettingRow label={c.admin} htmlFor="ga-game-admin" hint={c.adminHint}><input id="ga-game-admin" type="checkbox" tabIndex={-1} checked={admin} disabled={locked} onChange={event=>setAdmin(event.target.checked)}/></GaSettingRow>
   </>;
   const panels:Record<string,JSX.Element|null>={
    language:<>
     <p className="ga-hint">{c.langLead}</p>
-    <GaPropButtons>
-     <GaPropButton tone="primary" disabled={locked} title={c.langSetTip} onClick={()=>void setSpanish()}>{c.langSet}</GaPropButton>
-     <GaPropButton disabled={locked} title={c.langRevertTip} onClick={()=>void revertLanguage()}>{c.langRevert}</GaPropButton>
-    </GaPropButtons>
+    <div className="ga-actions">
+     <GaButton variant="primary" disabled={locked} title={c.langSetTip} onClick={()=>void setSpanish()}>{c.langSet}</GaButton>
+     <GaButton disabled={locked} title={c.langRevertTip} onClick={()=>void revertLanguage()}>{c.langRevert}</GaButton>
+    </div>
     {about==="language"?feedback:null}
    </>,
    launch:linked?commandStack:folderLink?<>{launchRows}<p className="ga-hint">{c.linkedHint}</p></>
-    :<>{launchRows}<div title={c.decompressHint}><GaPropToggle label={c.decompress} checked={decompress} onChange={on=>{if(!locked)setDecompress(on);}}/></div></>,
+    :<>{launchRows}<GaSettingRow label={c.decompress} htmlFor="ga-game-decompress" hint={c.decompressHint}><input id="ga-game-decompress" type="checkbox" tabIndex={-1} checked={decompress} disabled={locked} onChange={event=>setDecompress(event.target.checked)}/></GaSettingRow></>,
    card:<>
-    <GaPropRow label={c.cardName}><input type="text" value={card.name??""} disabled={locked} placeholder={game.name} onChange={event=>setCard({...card,name:event.target.value})}/></GaPropRow>
-    <GaPropRow label={c.cardCover}><GaPropButton disabled={locked} title={c.cardCoverHint} onClick={()=>setPictures(true)}>{c.cardCoverPick}</GaPropButton></GaPropRow>
+    <GaSettingRow label={c.cardName} htmlFor="ga-game-card-name"><input id="ga-game-card-name" type="text" value={card.name??""} disabled={locked} placeholder={game.name} onChange={event=>setCard({...card,name:event.target.value})}/></GaSettingRow>
+    <GaSettingRow label={c.cardCover}><GaButton disabled={locked} title={c.cardCoverHint} onClick={()=>setPictures(true)}>{c.cardCoverPick}</GaButton></GaSettingRow>
     <GameGenresField card={card} store={storeGenres(game)} disabled={locked} onChange={setCard}/>
-    <div title={c.cardVisibleHint}><GaPropToggle label={c.cardVisible} checked={!card.hidden} onChange={on=>setCard({...card,hidden:!on})}/></div>
+    <GaSettingRow label={c.cardVisible} htmlFor="ga-game-visible" hint={c.cardVisibleHint}><input id="ga-game-visible" type="checkbox" tabIndex={-1} checked={!card.hidden} disabled={locked} onChange={event=>setCard({...card,hidden:!event.target.checked})}/></GaSettingRow>
     {pictures?<GameImagesOverlay game={game} onClose={()=>setPictures(false)} onChange={saved=>setCard(current=>({...current,cover:saved.cover,hex:saved.hex,header:saved.header,banner:saved.banner,frame:saved.frame}))}/>:null}
    </>,
   };
   return <div className="lm-props" role="group" aria-label={title}>
    {loading?<p className="ga-status" role="status">{c.loading}</p>:null}
-   <div className="lm-prop-groups">{tabs.map(tab=><GaPropGroup key={tab.id} title={tab.label} defaultOpen={tab.id!=="card"} locked={"locked" in tab&&tab.locked===true} lockReason={"lockReason" in tab?String(tab.lockReason):undefined}>{panels[tab.id]}</GaPropGroup>)}</div>
+   <GaSettingsTable><GaAccordion label={title} items={[...tabs.map(tab=>({id:tab.id,label:tab.label,locked:"locked" in tab&&tab.locked===true,lockReason:"lockReason" in tab?String(tab.lockReason):undefined,content:panels[tab.id]})),...extra]}/></GaSettingsTable>
    {about==="save"?feedback:null}
-   <GaPropButtons><GaPropButton tone="primary" disabled={locked} onClick={()=>void save()}>{c.save}</GaPropButton></GaPropButtons>
+   <div className="ga-actions"><GaButton variant="primary" disabled={locked} onClick={()=>void save()}>{c.save}</GaButton></div>
   </div>;
  }
  return <div className="ga-settings-backdrop" onPointerDown={event=>event.stopPropagation()} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose();}}>

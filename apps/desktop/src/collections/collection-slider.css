@@ -31,6 +31,17 @@
   transition: transform var(--ga-slider-follow-time) ease-out, object-position var(--ga-slider-time) var(--ga-slider-ease);
   transform: translate(calc(var(--ga-slider-mx, 0) * var(--ga-slider-parallax)), calc(var(--ga-slider-my, 0) * var(--ga-slider-parallax))) scale(calc(var(--ga-fit-s, 1) * var(--ga-slider-overscan))); }
 .ga-slider[data-parallax="off"] .ga-slider-art img { transform: scale(var(--ga-fit-s, 1)); }
+/* Zoomed out (scale under 1): the picture itself gets smaller than the bar, not the bar's window onto it. Its size is how big it is when it fills the bar,
+   times the scale; it is placed so x / y of it sits at x / y of the bar. */
+.ga-slider-art { container-type: size; }
+.ga-slider-slice[data-zoomout] .ga-slider-art img {
+  --ga-fit-w: calc(max(100cqw, 100cqh * var(--ga-fit-a)) * var(--ga-fit-s));
+  position: absolute; inset: auto; max-width: none; object-fit: fill; transform-origin: 50% 50%;
+  width: var(--ga-fit-w); height: calc(var(--ga-fit-w) / var(--ga-fit-a));
+  left: calc((100cqw - var(--ga-fit-w)) * var(--ga-fit-xn)); top: calc((100cqh - var(--ga-fit-w) / var(--ga-fit-a)) * var(--ga-fit-yn));
+  transform: translate(calc(var(--ga-slider-mx, 0) * var(--ga-slider-parallax)), calc(var(--ga-slider-my, 0) * var(--ga-slider-parallax)));
+}
+.ga-slider[data-parallax="off"] .ga-slider-slice[data-zoomout] .ga-slider-art img { transform: none; }
 .ga-slider-game:hover .ga-slider-art, .ga-slider-slice[data-on] .ga-slider-art { filter: none; }
 
 /* The number and the name at the foot of a closed bar. */

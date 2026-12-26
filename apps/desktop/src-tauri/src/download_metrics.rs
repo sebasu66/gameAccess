@@ -71,7 +71,7 @@ fn steam_registry_root() -> Option<PathBuf> {
 #[cfg(not(target_os = "windows"))]
 fn steam_registry_root() -> Option<PathBuf> { None }
 
-fn steam_root() -> Option<PathBuf> {
+pub fn steam_root() -> Option<PathBuf> {
     steam_registry_root().or_else(|| {
         env::var_os("PROGRAMFILES(X86)")
             .map(PathBuf::from)

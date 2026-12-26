@@ -1,5 +1,8 @@
 /* Game detail growing from its card and folding back (docs/TAREA-interfaz-nueva.md T9). */
 .ga-detail-overlay.is-morph .ga-detail-dialog { animation: none; }
+/* A paused entry otherwise freezes the full-screen click layer at opacity zero. */
+html.ga-game-running .ga-detail-overlay:not(.is-closing),
+html.ga-game-running .ga-detail-overlay:not(.is-closing) .ga-detail-dialog { animation: none; }
 .ga-detail-overlay.is-morphing { pointer-events: none; }
 .ga-detail-overlay.is-morphing::before, .ga-detail-overlay.is-morphing .ga-screen-dimmer { animation: ga-overlay-exit .7s ease-in both; }
 /* The cover copy travels only to the top strip and fades downward; it is never shown enlarged. */

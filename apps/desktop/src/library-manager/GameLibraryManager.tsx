@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
-import { AlertTriangle, AppWindow, Archive, ShieldAlert, ShieldCheck, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter as Funnel, FolderInput, Link2, Loader2, Pencil, RefreshCw, Trash2, Users, Wand2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject, type CSSProperties } from "react";
+import { AlertTriangle, AppWindow, Archive, ShieldAlert, ShieldCheck, ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter as Funnel, FolderInput, Link2, Loader2, Pencil, RefreshCw, Trash2, Users, Wand2, X, Library, UserRound } from "lucide-react";
 // The row actions use Phosphor's filled icons (lucide only draws lines); the weight comes from the IconContext below.
 import { ArrowClockwise, ArrowCounterClockwise, ArrowSquareIn, DotsThree, DownloadSimple, EyeSlash, GearSix, IdentificationCard, FolderOpen as PhFolderOpen, IconContext, LinkBreak, MagicWand, Play as PhPlay, Scroll, Trash } from "@phosphor-icons/react";
 import { translate, useI18n, type TranslationKey } from "../i18n";
@@ -45,8 +45,8 @@ import { openGameFolder } from "../openGameFolder";
 import "./manager.css";
 import "./list-detail.css";
 
-/** Which groups of the grid the player left folded (one per Steam account). */
-const FOLDED_KEY = "gameaccess:lm-folded:v1";
+/** Which group of the grid the player left open (Game Access's own, or one per Steam account). */
+const OPEN_GROUP_KEY = "gameaccess:lm-open-group:v1";
 
 /** The main library re-reads the games folder on focus: fixed, discarded or removed games show up there right away. */
 const notifyLibraryChanged = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event("focus")); };
@@ -431,16 +431,16 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   const [picked, setPicked] = useState<number | null>(null);
   // "Rename" is one game's action, so it is asked from the detail.
   const [renaming, setRenaming] = useState<LibraryGame | null>(null);
-  // Groups folded by the player (one per Steam account), kept on this PC so the view opens as they left it.
-  const [folded, setFolded] = useState<Set<string>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem(FOLDED_KEY) || "[]") as string[]); } catch { return new Set(); }
+  // One group is open at a time (Seba, 2026-12-13); the headers of all of them stay on screen. Kept on this PC.
+  const [openGroup, setOpenGroup] = useState<string>(() => {
+    try { return localStorage.getItem(OPEN_GROUP_KEY) || "gameaccess"; } catch { return "gameaccess"; }
   });
-  const fold = (key: string) => setFolded(current => {
-    const next = new Set(current);
-    if (!next.delete(key)) next.add(key);
-    try { localStorage.setItem(FOLDED_KEY, JSON.stringify([...next])); } catch { /* kept for this session */ }
-    return next;
-  });
+  const showGroup = (key: string) => {
+    setOpenGroup(key);
+    try { localStorage.setItem(OPEN_GROUP_KEY, key); } catch { /* kept for this session */ }
+    // The groups above are only their headers now, so the top of the grid shows the newly opened one from its start.
+    if (scrollRef?.current) scrollRef.current.scrollTop = 0;
+  };
   const [pending, setPending] = useState<Pending | null>(null);
   const [moving, setMoving] = useState<{ plans: LibraryPlan[]; ids: number[] } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -471,12 +471,15 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
   };
   // The Steam accounts' libraries come in whole from Manager › Accounts (AccountLibraries.tsx), never game by game.
   // A game opened from Activity shows its row open: the download's or the process's detail (Seba, 2026-11-03).
+  // The game asked for, until its row is listed: the automatic pick of the first one must not replace it.
+  const asked = useRef<number | null>(null);
   useEffect(() => {
+    asked.current = focusAppId ?? null;
     if (focusAppId == null) return;
     const noFiles = !games.some(game => game.app_id === focusAppId) && members.some(member => (member.app_id ?? member.id) === focusAppId);
     setFilter(noFiles ? "nofolder" : "all");
     setPicked(focusAppId);
-  }, [focusAppId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusAppId, games.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   // Every word of the search in the name, without accents or case, as in the catalog; the game "Manage" opened stays.
   const terms = useMemo(() => normalizeSearchText(query.trim()).split(/\s+/).filter(Boolean), [query]);
   const matches = (name: string, appId?: number | null) => !terms.length || (focusAppId != null && appId === focusAppId) || terms.every(term => normalizeSearchText(name).includes(term));
@@ -686,10 +689,15 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
    * (Seba, 2026-11-19). También vuelve a elegir si el que estaba se fue de la lista (un filtro, una desinstalación).
    */
   useEffect(() => {
+    if (asked.current != null && gridRows.some(row => rowId(row) === asked.current)) {
+      setPicked(asked.current);
+      asked.current = null;
+      return;
+    }
     if (pickedRow) return;
     const first = gridRows.map(rowId).find(id => id != null);
     if (first != null) setPicked(first);
-  }, [pickedRow, gridRows]);
+  }, [pickedRow, gridRows, focusAppId]);
   // One block per library: Game Access's own first, then each account's (apps/launcher/account_registry.py).
   const groups = new Map<string, { title: string; hint: string; rows: GridRow[] }>([["gameaccess", { title: c.groupGameAccess, hint: c.groupHint, rows: [] }]]);
   for (const row of gridRows) {
@@ -699,6 +707,12 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
     groups.get(key)!.rows.push(row);
   }
   const blocks = [...groups.entries()].filter(([, group]) => group.rows.length);
+  const shownGroup = blocks.some(([key]) => key === openGroup) ? openGroup : blocks[0]?.[0];
+  const allBytes = gridRows.reduce((sum, row) => sum + row.size, 0);
+  // A game asked for from elsewhere opens its group.
+  const focusLibrary = focusAppId != null ? gridRows.find(row => row.game?.app_id === focusAppId)?.game?.library : undefined;
+  const focusGroup = focusAppId == null ? null : focusLibrary ? `${focusLibrary.store}:${focusLibrary.account_id}` : "gameaccess";
+  useEffect(() => { if (focusGroup) setOpenGroup(focusGroup); }, [focusGroup]);
   const selectable = filter === "nofolder" ? absent.map(member => `member-${member.app_id ?? member.id}`) : rows.filter(game => game.app_id != null).map(game => String(game.app_id));
   const tickedMembers = absent.filter(member => selection[`member-${member.app_id ?? member.id}`]);
   const removeMembers = async () => {
@@ -909,11 +923,25 @@ export default function GameLibraryManager({ onClose, catalog = [], onInstall, o
                 <SortHeader id="plays" label={t("lmColPlays")} filtered={filtered("plays")} {...headerProps} />
                 <SortHeader id="idle" label={t("lmColIdle")} title={t("lmColIdleTitle")} filtered={filtered("idle")} {...headerProps} />
               </tr></thead>
-              {blocks.map(([key, group]) => { const shut = blocks.length > 1 && folded.has(key);
-                return <tbody key={key} className={`lm-group${shut ? " is-folded" : ""}`} data-library={key}>
-                {blocks.length > 1 ? <tr className="lm-group-row"><th colSpan={columns} scope="rowgroup">
-                  <button type="button" className="lm-group-toggle" aria-expanded={!shut} aria-label={t("lmGroupFold")} title={t("lmGroupFold")} onClick={() => fold(key)}><ChevronDown size={16} aria-hidden="true" /></button>
-                  <span className="lm-group-title">{group.title}</span><span className="lm-group-count">{group.rows.length}</span><span className="lm-group-hint">{group.hint}</span></th></tr> : null}
+              {blocks.map(([key, group], at) => { const shut = key !== shownGroup;
+                const bytes = group.rows.reduce((sum, row) => sum + row.size, 0);
+                const plays = group.rows.reduce((sum, row) => sum + row.plays, 0);
+                const Icon = key === "gameaccess" ? Library : UserRound;
+                return <tbody key={key} className={`lm-group${shut ? " is-folded" : ""}`} data-library={key}
+                  style={{ "--lm-group-at": at, "--lm-group-below": blocks.length - 1 - at } as CSSProperties}>
+                {/* The group's plate: its summary, each figure under its own column. Every plate stays on screen. */}
+                <tr className="lm-group-row" onClick={() => showGroup(key)}><th colSpan={columns - 4} scope="rowgroup">
+                  <button type="button" className="lm-group-head" aria-expanded={!shut}>
+                    <span className="lm-group-led" aria-hidden="true" />
+                    <Icon className="lm-group-icon" size={20} aria-hidden="true" />
+                    <span className="lm-group-title">{group.title}</span>
+                    <span className="lm-group-count">{t("lmGroupGames", { count: group.rows.length })}</span>
+                    <span className="lm-group-hint">{group.hint}</span>
+                    <ChevronDown className="lm-group-mark" size={18} aria-hidden="true" />
+                  </button></th>
+                  <td className="lm-group-size"><span className="lm-group-figure">{bytes ? formatBytes(bytes) : "—"}</span>
+                    <span className="lm-group-share" aria-hidden="true"><i style={{ width: `${allBytes ? (bytes / allBytes) * 100 : 0}%` }} /></span></td>
+                  <td /><td className="lm-group-figure">{plays || "—"}</td><td /></tr>
                 {shut ? null : group.rows.map(row => row.game ? <ManagerRow key={row.uid} row={row} game={row.game} {...rowProps} /> : row.member ? <AbsentRow key={row.uid} row={row} game={row.member} {...rowProps} /> : null)}
               </tbody>; })}
             </table> : <p className="lm-empty">{games.length || members.length ? c.empty : scanning ? c.scanning : c.noGames}</p>}

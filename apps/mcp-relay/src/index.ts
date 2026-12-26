@@ -6,7 +6,7 @@
  */
 import { AuthStore, sha256 } from "./auth";
 import { Hub } from "./hub";
-import { consentPage } from "./consent";
+import { consentPage, leavePage } from "./consent";
 import { isPlus } from "./plus";
 
 export { AuthStore, Hub };
@@ -108,7 +108,7 @@ async function authorizeWithCode(request: Request, env: Env): Promise<Response> 
   if (!deny && !hub) return new Response(consentPage(pending.client_name, id, env.PUBLIC_URL, "That code is not valid or has expired. Open Settings › AI control › Web in Game Access and ask for a new one."), { status: 403, headers: HTML });
   await store(env).decideRequest(id, hub, !deny);
   const done = await store(env).requestStatus(id);
-  return done.redirect_to ? Response.redirect(done.redirect_to, 302) : new Response("Done.", { status: 200 });
+  return done.redirect_to ? new Response(leavePage(done.redirect_to), { headers: HTML }) : new Response("Done.", { status: 200 });
 }
 
 /** The player's app (it knows its own secret and proves PLUS) looks at a request and answers it. */

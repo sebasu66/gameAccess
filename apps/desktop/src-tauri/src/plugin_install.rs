@@ -2,9 +2,9 @@
 //!
 //! The app knows nothing about any particular plugin. Whoever publishes a plugin builds the
 //! link; the user always sees a confirmation naming the download host, and the zip must match
-//! the SHA-256 in the link before anything is extracted. The zip mirrors the plugins folder
-//! (`%APPDATA%\GameAccess\plugins`); top-level `.json` files that already exist are kept, so a
-//! reinstall never overwrites the user's own settings.
+//! the SHA-256 in the link before anything is extracted. A script plugin (a `manifest.json` and its
+//! code) goes to its own folder in `%LOCALAPPDATA%\gameAccess\plugins`. The older kind, a program,
+//! mirrors `%APPDATA%\GameAccess\plugins`. Either way a reinstall keeps the player's settings.
 use sha2::{Digest, Sha256};
 use std::{
     env, fs,
@@ -188,7 +188,8 @@ fn copy_tree(source: &Path, target: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn install(request: &InstallRequest, root: &Path) -> Result<(), String> {
+/// Returns the id when what was installed is a script plugin.
+fn install(request: &InstallRequest, root: &Path) -> Result<Option<String>, String> {
     let work = env::temp_dir().join(format!("gameaccess-plugin-{}", uuid::Uuid::new_v4()));
     fs::create_dir_all(&work).map_err(|e| e.to_string())?;
     let result = (|| {
@@ -206,8 +207,19 @@ fn install(request: &InstallRequest, root: &Path) -> Result<(), String> {
         if !status.success() {
             return Err("El zip no se pudo extraer.".to_string());
         }
+        if let Some(folder) = crate::script_plugins::package(&extracted) {
+            // The older program with the same id stops here; from now on the script takes its place.
+            let older = crate::plugin_registry::get_registered_plugins_with_paths();
+            let scripts = crate::plugin_registry::script_plugins_root().ok_or("No se encontró la carpeta de datos.")?;
+            let id = crate::script_plugins::install(&folder, &scripts)?;
+            if let Some((_, program)) = older.into_iter().find(|(manifest, _)| manifest.id == id) {
+                crate::plugin_registry::stop_all_plugins();
+                if let Ok(program) = program.canonicalize() { crate::plugin_registry::stop_processes_in(&program); }
+            }
+            return Ok(Some(id));
+        }
         crate::plugin_registry::stop_all_plugins();
-        merge_preserving_settings(&extracted, root)
+        merge_preserving_settings(&extracted, root).map(|_| None)
     })();
     let _ = fs::remove_dir_all(&work);
     result
@@ -241,13 +253,17 @@ fn run(request: &InstallRequest) {
         return;
     };
     match install(request, &root) {
-        Ok(()) => {
+        Ok(script) => {
+            if let Some(id) = &script {
+                crate::plugin_registry::turn_on(id);
+                crate::script_plugins::script_plugin_refresh(id.clone());
+            }
             // No restart needed: the plugin starts now and the interface syncs its sources in its central dialog.
             crate::plugin_registry::start_registered_plugins();
             match APP.get() {
                 Some(app) => {
                     use tauri::Emitter;
-                    let _ = app.emit("gameaccess:plugin-installed", serde_json::json!({ "name": request.name }));
+                    let _ = app.emit("gameaccess:plugin-installed", serde_json::json!({ "name": request.name, "script": script.is_some() }));
                 }
                 None => {
                     message_box(title, "Plugin instalado.

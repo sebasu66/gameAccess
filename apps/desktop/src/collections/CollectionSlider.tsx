@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { ChevronLeft, ChevronRight, Info, Play } from "lucide-react";
 import { GaButton, GaIconButton } from "../components/ga/Buttons";
 import { GameThumb, GameWideArt } from "../GameArt";
@@ -65,10 +65,11 @@ export default function CollectionSlider({ collection, games }: { collection: Co
         const fit = fitOf(look, game.app_id ?? undefined, on ? "open" : "closed");
         const zones = on ? info(game) : null;
         return <div key={game.id} className="ga-slider-slice" data-on={on || undefined} data-tone={["rojo", "azul", "ambar", "grafito", "verde", "violeta"][index % 6]}
-          style={{ "--ga-fit-x": `${fit.x}%`, "--ga-fit-y": `${fit.y}%`, "--ga-fit-s": fit.scale } as CSSProperties}
+          data-zoomout={fit.scale < 1 || undefined}
+          style={{ "--ga-fit-x": `${fit.x}%`, "--ga-fit-y": `${fit.y}%`, "--ga-fit-s": fit.scale, "--ga-fit-xn": fit.x / 100, "--ga-fit-yn": fit.y / 100, "--ga-fit-a": look.art === "cover" ? COVER_ASPECT : WIDE_ASPECT } as CSSProperties}
           onPointerMove={look.parallax ? follow : undefined} onPointerLeave={rest}>
           <button type="button" className="ga-slider-game" aria-pressed={on} aria-label={game.name} onClick={() => setChosen(index)}>
-            <span className="ga-slider-art">{look.art === "cover" ? <SteamCover game={game} /> : <GameWideArt game={game} lazy={false} />}</span>
+            <span className="ga-slider-art" onLoadCapture={keepAspect}>{look.art === "cover" ? <SteamCover game={game} /> : <GameWideArt game={game} lazy={false} />}</span>
             <span className="ga-slider-shade" />
             {look.labels && !on ? <span className="ga-slider-tag"><span className="ga-slider-number">{index + 1}</span><span className="ga-slider-label">{game.name}</span></span> : null}
           </button>
@@ -109,6 +110,15 @@ function SliderText({ game }: { game: CatalogGame }) {
 }
 
 /** Where the pointer is inside the bar, from -0.5 to 0.5: the stylesheet drifts the picture a little. */
+/** Until the picture loads its proportions are the usual ones of each kind (width / height). */
+const COVER_ASPECT = 2 / 3;
+const WIDE_ASPECT = 460 / 215;
+/** Once loaded the picture says its own proportions, which the zoomed-out fit needs to know how big it is when it fills the bar. */
+function keepAspect(event: SyntheticEvent<HTMLSpanElement>) {
+  const img = event.target;
+  if (img instanceof HTMLImageElement && img.naturalWidth > 0 && img.naturalHeight > 0) event.currentTarget.style.setProperty("--ga-fit-a", String(img.naturalWidth / img.naturalHeight));
+}
+
 function follow(event: PointerEvent<HTMLDivElement>) {
   if (event.pointerType !== "mouse") return;
   const box = event.currentTarget.getBoundingClientRect();

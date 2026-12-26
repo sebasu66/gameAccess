@@ -48,7 +48,9 @@ export function useCardHover(container: RefObject<HTMLElement>): void {
     };
     const move = (event: PointerEvent) => {
       if (!current || !motionOk() || current.dataset.revealing) return;
-      const art = artOf(current), r = art.getBoundingClientRect();
+      // The pointer is measured on the card, which never moves: the art is lifted, grown and rotated, and measuring on it
+      // makes the tilt change its own measure (the cover trembles at the edges). Only when the card is its own art is it measured on that.
+      const art = artOf(current), r = (art === current ? art : current).getBoundingClientRect();
       const px = (event.clientX - r.left) / r.width, py = (event.clientY - r.top) / r.height;
       gsap.to(art, { rotationX: (.5 - py) * 14, rotationY: (px - .5) * 16, duration: .5, ease: "power3", overwrite: "auto" });
       const glare = art.querySelector<HTMLElement>(":scope > .ga-glare");

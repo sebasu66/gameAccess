@@ -1,0 +1,42 @@
+/*
+ * Juegos nuevos como calendario (NewGamesCalendar.tsx): solo la distribución. La hoja es la pieza general
+ * (components/ga/calendar-leaf.css); medidas en `templates/base.css` (`--ga-cal-*`) y el aspecto en el sabor.
+ */
+/* Como la presentación de Sugerencias IA, la página llena la pantalla sin el margen de la pantalla de inicio. */
+html.ga-navigation-shell body .ga-screen.ga-home-screen.ga-home-screen.ga-home-screen:has(.ga-cal) { padding-block: 0 !important; }
+.ga-screen-body:has(> .ga-home-content .ga-cal) { overflow: hidden; padding: 0; }
+.ga-home-content:has(.ga-cal) { padding: 0; }
+/* La página ocupa todo el escenario, con su propia pared detrás (el sabor), y el calendario centrado con margen parejo. */
+.ga-stage-content:has(> .ga-cal) {
+  container: new-games / inline-size; display: grid; justify-items: center; align-content: start;
+  margin-top: var(--ga-nav-content-pad-top, 0px); height: calc(100% - var(--ga-nav-content-pad-top, 0px));
+}
+.ga-cal { display: grid; align-content: start; gap: var(--ga-cal-row-gap); box-sizing: border-box; width: 100%; max-width: var(--ga-cal-max-w); padding: var(--ga-space-3) var(--ga-cal-gap) var(--ga-cal-gap); }
+/* La línea de tiempo pasa por el centro de las hojas, de la primera a la última. */
+.ga-cal-days { position: relative; display: grid; gap: var(--ga-cal-row-gap); margin: 0; padding: var(--ga-leaf-ring-h) 0 0; list-style: none; }
+.ga-cal-days::before { content: ""; position: absolute; top: var(--ga-leaf-ring-h); bottom: 0; left: calc(var(--ga-leaf-w) / 2 - var(--ga-cal-line-w) / 2); width: var(--ga-cal-line-w); }
+.ga-cal-day { position: relative; display: grid; grid-template-columns: var(--ga-leaf-w) minmax(0, 1fr); column-gap: var(--ga-cal-gap); align-items: start; }
+.ga-cal-body { display: grid; gap: var(--ga-cal-row-gap); min-width: 0; }
+.ga-cal-group { display: grid; gap: var(--ga-space-3); min-width: 0; }
+.ga-cal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ga-space-1) var(--ga-space-3); padding-bottom: var(--ga-space-2); }
+.ga-cal-title { margin: 0; }
+.ga-cal-games { display: grid; gap: var(--ga-space-3); }
+.ga-cal .ga-actions { justify-content: flex-start; }
+/* La fila de juegos: cerrada muestra solo los que entran en una línea (las demás filas miden cero); abierta, todos. */
+.ga-cal-strip {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-cal-tile-w), 1fr)); grid-template-rows: auto; grid-auto-rows: 0;
+  gap: 0 var(--ga-space-3); margin: 0; padding: calc(-1 * var(--ga-cal-lift)) 0 0; list-style: none; overflow: hidden;
+}
+.ga-cal-strip > li { min-height: 0; overflow: hidden; }
+.ga-cal-strip[data-open] { grid-auto-rows: auto; row-gap: var(--ga-space-3); }
+.ga-cal-strip[data-open] > li { overflow: visible; }
+.ga-cal-tile { display: grid; gap: var(--ga-space-2); width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.ga-cal-tile:disabled { cursor: default; }
+.ga-cal-cover { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; }
+.ga-cal-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ga-cal-name { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ga-cal-more { display: grid; gap: var(--ga-space-2); }
+.ga-cal-more-title { margin: 0; }
+.ga-cal-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-news-link-col), 1fr)); gap: var(--ga-space-1) var(--ga-space-3); margin: 0; padding: 0; list-style: none; }
+.ga-cal-link { max-width: 100%; padding: 0; overflow: hidden; border: 0; background: none; text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+@container new-games (max-width: 640px) { .ga-cal-day { grid-template-columns: minmax(0, 1fr); row-gap: var(--ga-space-3); } .ga-cal-days::before { display: none; } }

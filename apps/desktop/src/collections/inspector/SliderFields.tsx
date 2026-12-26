@@ -2,7 +2,7 @@ import { useState } from "react";
 import { GaPropColor, GaPropGroup, GaPropSelect, GaPropSlider, GaPropToggle } from "../../components/ga/Props";
 import { useI18n, type TranslationKey } from "../../i18n";
 import type { CatalogGame } from "../../types";
-import { SLIDER_ARTS, SLIDER_BACKS, SLIDER_PARTS, SLIDER_PLACES, SLIDER_TEXTURES, SLIDER_TRANSITIONS, type SliderFit, type SliderFits, type SliderSettings } from "../slider";
+import { MIN_FIT_SCALE, SLIDER_ARTS, SLIDER_BACKS, SLIDER_PARTS, SLIDER_PLACES, SLIDER_TEXTURES, SLIDER_TRANSITIONS, type SliderFit, type SliderFits, type SliderSettings } from "../slider";
 
 const ALL = "all";
 const LABEL: Record<(typeof SLIDER_PARTS)[number], TranslationKey> = { logo: "colSliderLogo", icon: "colSliderIcon", text: "colSliderText", buttons: "colSliderButtons" };
@@ -67,7 +67,7 @@ function FitFields({ slider, games, onChange }: { slider: SliderSettings; games:
       <p className="ga-label">{t(state === "closed" ? "colSliderFitClosed" : "colSliderFitOpen")}</p>
       <GaPropSlider label={t("colSliderFitX")} min={0} max={100} step={1} value={read(state).x} onChange={x => write(state, { x })} />
       <GaPropSlider label={t("colSliderFitY")} min={0} max={100} step={1} value={read(state).y} onChange={y => write(state, { y })} />
-      <GaPropSlider label={t("colSliderFitScale")} min={.5} max={4} step={.05} value={read(state).scale} onChange={scale => write(state, { scale })} />
+      <GaPropSlider label={t("colSliderFitScale")} min={MIN_FIT_SCALE} max={4} step={.05} value={read(state).scale} onChange={scale => write(state, { scale })} />
     </div>)}
     {target !== ALL && own ? <button type="button" className="ga-prop-tool" onClick={reset}>{t("colSliderFitReset")}</button> : null}
   </GaPropGroup>;

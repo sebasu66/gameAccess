@@ -37,14 +37,15 @@ export const NAVIGATION = [
   {
     id: "explore", label: "navModeExplore", sections: [
       { id: "catalog", label: "navExplore", desc: "navDescExplore", tabs: [] },
-      // OpenRouter apagado (aiFlags.ts): la búsqueda inteligente y las sugerencias de IA vuelven con el interruptor.
-      ...AI_SECTIONS,
-      // El perfil de gustos tiene su pantalla (Seba, 2026-11-30): ya no es una pestaña escondida.
-      { id: "tasteProfile", label: "navTasteProfile", desc: "navDescTaste", tabs: [] },
+      // El orden cuenta la historia (Seba, 2026-12-15): lo nuevo, tus gustos y después lo que la IA hace con ellos.
       { id: "newGames", label: "navNewGames", desc: "navDescNewGames", tabs: [
         { id: "catalog", label: "navInCatalog" },
         { id: "downloadable", label: "navReadyToDownload" },
       ] },
+      // El perfil de gustos tiene su pantalla (Seba, 2026-11-30): ya no es una pestaña escondida.
+      { id: "tasteProfile", label: "navTasteProfile", desc: "navDescTaste", tabs: [] },
+      // OpenRouter apagado (aiFlags.ts): la búsqueda inteligente y las sugerencias de IA vuelven con el interruptor.
+      ...AI_SECTIONS,
     ],
   },
   {
@@ -162,7 +163,7 @@ export type LegacyDestination = GameSection | Exclude<AppScreen, "games">;
  * has one (checked by the type: a missing section or a destination that does not exist does not compile).
  */
 export const LEGACY_DESTINATIONS = {
-  explore: { catalog: "catalog", smartSearch: "home", aiSuggestions: "home", tasteProfile: "home", newGames: "home" },
+  explore: { catalog: "catalog", newGames: "home", tasteProfile: "home", smartSearch: "home", aiSuggestions: "home" },
   play: { all: "play", decks: "play", hive: "play", collections: "play" },
   manage: { inventory: "manager", downloads: "downloads", space: "manager" },
   gameAccess: { news: "home", support: "home", subscription: "home" },

@@ -29,7 +29,7 @@ export interface QueueState {
   jobs: QueueJob[];
 }
 
-export interface EnqueueOrder {
+export interface EnqueueOrder { headers?: Record<string, string>;
   appId: number;
   name: string;
   source: string;

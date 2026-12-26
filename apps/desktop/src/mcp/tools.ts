@@ -52,10 +52,10 @@ export function listTools(developer = false) {
 }
 
 /** One `tools/call`: the answer as MCP content, both as text and as structured data. Failures are tool errors. */
-export async function callTool(name: string, args: Record<string, unknown> = {}, developer = false) {
+export async function callTool(name: string, args: Record<string, unknown> = {}, developer = false, ai?: string) {
   const tool = registry.get(name);
   if (!tool || (tool.developer && !developer)) return { content: [{ type: "text", text: tool ? `${name} is a developer tool: turn them on in Game Access › Settings › AI control.` : `Unknown tool: ${name}` }], isError: true };
-  const end = beginMcpWork(tool.name, tool.title);
+  const end = beginMcpWork(tool.name, tool.title, ai);
   let ok = false;
   try {
     const result = await tool.run(args ?? {});

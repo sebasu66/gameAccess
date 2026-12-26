@@ -3,7 +3,7 @@
  * web, ChatGPT) reaches the player's Game Access through a relay on Cloudflare: this window opens ONE WebSocket out to it (no
  * port, no router), the relay passes each MCP message in, the same tools as the local door answer it and the answer goes back.
  *
- * - PLUS only, and the player's account must be signed in: the relay asks the account server itself (the app sends the
+ * - PLUS (paid or the free trial) only, and the player's account must be signed in: the relay asks the account server itself (the app sends the
  *   session of the account as proof, every connection and every 30 minutes).
  * - A web AI connects when the player says yes here: the relay's consent page opens `gameaccess://connect-ai?request=…`, the
  *   player sees who asks and answers; or, from another device, types the 8-letter code that `requestPairCode` shows.
@@ -13,10 +13,11 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useSyncExternalStore } from "react";
 import { ACCOUNT_CHANGED_EVENT, getAccount, getAccountToken } from "../account";
-import { ACTIVATION_CHANGED_EVENT, getActivationTier } from "../activation";
+import { ACTIVATION_CHANGED_EVENT } from "../activation";
 import { translate } from "../i18n";
 import { confirmNotice } from "../notice/notice";
 import { narrate } from "../narrationLog";
+import { hasPlusFeatures } from "../trial";
 
 /** Until the domain `mcp.gameaccess.site` is on Cloudflare, the relay lives at its workers.dev address. */
 export const RELAY_URL = "https://gameaccess-mcp-relay.gameaccess.workers.dev";
@@ -25,7 +26,7 @@ const PROOF_EVERY_MS = 30 * 60_000;
 
 export type OnlineStatus = "off" | "needs_account" | "needs_plus" | "connecting" | "online" | "error";
 export interface OnlineState { enabled: boolean; status: OnlineStatus; /** The code to type on another device, and when it stops working. */ code: { text: string; until: number } | null; message: string }
-type Handler = (request: { id: number; method: "tools/list" | "tools/call"; params?: { name?: string; arguments?: Record<string, unknown> } }, developer: boolean) => Promise<unknown>;
+type Handler = (request: { id: number; method: "tools/list" | "tools/call"; params?: { name?: string; arguments?: Record<string, unknown>; _ai?: string } }, developer: boolean) => Promise<unknown>;
 
 const flag = () => { try { return localStorage.getItem(ENABLED_KEY) === "1"; } catch { return false; } };
 let state: OnlineState = { enabled: flag(), status: "off", code: null, message: "" };
@@ -48,7 +49,7 @@ const wsUrl = () => `${RELAY_URL.replace(/^http/, "ws")}/app/connect`;
 /** What this PC lacks for the online door, or null when it may connect. */
 function missing(): "needs_account" | "needs_plus" | null {
   if (!getAccount() || !getAccountToken()) return "needs_account";
-  if (getActivationTier() !== "plus") return "needs_plus";
+  if (!hasPlusFeatures()) return "needs_plus";
   return null;
 }
 
@@ -98,23 +99,28 @@ function sendProof() { socket?.readyState === 1 && socket.send(JSON.stringify({ 
 
 const rpcError = (id: unknown, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+/** The name of the last web AI that said hello: the relay does not repeat it on each call. */
+let webAi: string | undefined;
 
 /** One JSON-RPC message from the relay → the answer (same shapes as mcp_server.rs gives the local door). */
 async function respond(message: { id?: number | string; method?: string; params?: Record<string, unknown> }): Promise<unknown | null> {
   const { id, method = "", params = {} } = message;
   if (id === undefined) return null; // a notification
   if (method === "initialize") {
+    const info = params.clientInfo as { title?: unknown; name?: unknown } | undefined;
+    const named = info?.title ?? info?.name;
+    webAi = typeof named === "string" && named.trim() ? named.trim().slice(0, 60) : undefined;
     const asked = String(params.protocolVersion ?? "");
     return { jsonrpc: "2.0", id, result: {
       protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "game-access", title: "Game Access", version: "online" },
-      instructions: "Game Access is a Windows desktop app: the player's game library and catalog on their PC. You are connected through the internet to the running app. START by calling the tool `game_access_guide` (no arguments): it explains the app, every tool and how they answer. Read before you write, never guess ids, talk to the player in their language, and before deleting or uninstalling anything say what and why.",
+      instructions: "Game Access is a Windows desktop app: the player's game library and catalog on their PC. You are connected through the internet to the running app. START by calling the tool `game_access_guide` (no arguments): it explains the app, every tool and how they answer. Read before you write, never guess ids, talk to the player in their language. To suggest a game (the AI suggestions page), first call `game_access_guide` with topic `suggestions` and follow its steps: it is a research process, not a quick answer. Games you suggest or show must be available today: released or in early access, never upcoming ones. Before deleting or uninstalling anything say what and why.",
     } };
   }
   if (method === "ping") return { jsonrpc: "2.0", id, result: {} };
   if (method !== "tools/list" && method !== "tools/call") return rpcError(id, -32601, "Method not found");
   try {
-    const result = await handler!({ id: 0, method, params: params as { name?: string; arguments?: Record<string, unknown> } }, false);
+    const result = await handler!({ id: 0, method, params: { ...(params as { name?: string; arguments?: Record<string, unknown> }), _ai: webAi } }, false);
     return { jsonrpc: "2.0", id, result };
   } catch (failure) {
     const text = failure instanceof Error ? failure.message : String(failure);

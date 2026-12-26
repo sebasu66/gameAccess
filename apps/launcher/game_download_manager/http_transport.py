@@ -4,6 +4,7 @@ import os
 import re
 import time
 import json
+from urllib.parse import urlparse
 import math
 import threading
 import requests
@@ -130,13 +131,15 @@ class HttpDownloadTransport:
                 time.sleep(backoff)
 
 
-    def download_segmented(self, url: str, output_path: str, app_id: str, game_name: str, connections: int = 4) -> bool:
+    def download_segmented(self, url: str, output_path: str, app_id: str, game_name: str, connections: int = 4,
+                           extra_headers: dict | None = None) -> bool:
         if "vikingfile.com" in url.lower():
             connections = min(connections, 4)
         context = self.context
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            'Accept-Encoding': 'identity'
+            'Accept-Encoding': 'identity',
+            **(extra_headers or {})
         }
 
         # GET is authoritative: several file hosts reject HEAD or return an HTML page for it.
@@ -144,6 +147,9 @@ class HttpDownloadTransport:
             validate_http_file_response(probe, inspect_body=True)
             context.logger.debug("HTTP probe status=%s content_type=%s range=%s", probe.status_code, probe.headers.get("content-type"), probe.headers.get("content-range"))
             final_url = probe.url
+            if urlparse(final_url).hostname != urlparse(url).hostname:
+                # Sent to another site: its session with the first one does not go along.
+                headers = {k: v for k, v in headers.items() if k.lower() not in ("cookie", "authorization")}
             headers_resp = probe.headers
             content_range = headers_resp.get('content-range', '')
             if probe.status_code == 206:

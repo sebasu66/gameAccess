@@ -19,3 +19,11 @@
 .ga-crumbs span { flex: none; }
 /* Dónde estás: en blanco, y es lo único que se recorta cuando no entra. */
 .ga-crumbs b { overflow: hidden; text-overflow: ellipsis; color: var(--ga-crumb-here); font-weight: inherit; }
+/* La nota al costado del camino (CrumbNote.tsx): después de una raya, con la misma letra y tinta del camino, sin recuadro.
+   Es lo que se recorta primero cuando no entra. */
+.ga-crumb-note-slot { display: flex; align-items: center; gap: var(--ga-space-3); min-width: 0; margin-inline-start: var(--ga-space-3); }
+.ga-crumb-note-slot:empty { display: none; }
+.ga-crumb-note {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ga-crumb-ink); font: var(--ga-crumb-font); letter-spacing: var(--ga-crumb-track); text-transform: uppercase;
+}

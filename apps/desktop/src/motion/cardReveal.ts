@@ -1,8 +1,8 @@
 /**
  * Cómo aparece cada tarjeta de la grilla al entrar en pantalla (Seba, 2026-12-02): el efecto y la velocidad se eligen
- * (libraryGridPrefs.ts) y **nunca arrancan muchas a la vez**: las tarjetas que piden aparecer hacen cola y salen de a
- * una, separadas, con un tope de las que pueden estar animándose al mismo tiempo. Así un scroll lento no dispara una
- * ráfaga de animaciones juntas. Una tarjeta que ya salió de la vista cuando le toca el turno aparece sin animar.
+ * (libraryGridPrefs.ts). Las tarjetas que piden aparecer hacen cola y salen de a una, pero con una espera de unas pocas
+ * centésimas (Seba, 2026-12-17: con 0,1 s la última de una grilla llena tardaba segundos): una ola corta, no una fila.
+ * Una tarjeta que ya salió de la vista cuando le toca el turno aparece sin animar.
  *
  * Los valores de cada efecto y de cada velocidad están en las dos tablas de abajo: es lo único que hay que tocar para
  * agregar un efecto o cambiar cuánto tarda. Las animaciones de Game Access no dependen del ajuste de movimiento reducido.
@@ -15,9 +15,9 @@ export const REVEAL_EFFECTS: readonly RevealEffect[] = ["rise", "fade", "slide",
 export type RevealSpeed = "slow" | "normal" | "fast";
 /** `duration`: lo que tarda una tarjeta; `gap`: lo que espera una tarjeta a que arranque la anterior; `parallel`: cuántas a la vez, como máximo. */
 export const REVEAL_SPEEDS: Record<RevealSpeed, { duration: number; gap: number; parallel: number }> = {
-  slow: { duration: 1.1, gap: .25, parallel: 3 },
-  normal: { duration: .75, gap: .1, parallel: 4 },
-  fast: { duration: .4, gap: .1, parallel: 99 },
+  slow: { duration: 1.1, gap: .08, parallel: 99 },
+  normal: { duration: .75, gap: .04, parallel: 99 },
+  fast: { duration: .4, gap: .02, parallel: 99 },
 };
 export interface RevealSettings { effect: RevealEffect; speed: RevealSpeed }
 export const DEFAULT_REVEAL: RevealSettings = { effect: "rise", speed: "fast" };

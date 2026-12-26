@@ -3,6 +3,52 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.35.0", "date": "2026-12-26",
+      "summary": {
+        "es": "Los plugins de fuentes pueden funcionar dentro de Game Access.",
+        "en": "Source plugins can now run inside Game Access."
+      },
+      "changes": [
+        {"kind": "new", "es": "**Plugins sin programa aparte**: Game Access puede instalar y correr plugins de fuentes propios, y guarda sus listas para no tenerlos siempre activos.", "en": "**Plugins without a separate program**: Game Access can install and run its own source plugins, and keeps their lists so they don't have to stay running."},
+        {"kind": "new", "es": "**Imágenes para colecciones**: el instalador trae más gráficos para armar colecciones nuevas.", "en": "**Collection pictures**: the installer brings more artwork for building new collections."},
+        {"kind": "improved", "es": "**Menos procesos de Game Access**: el botón Guía del mando y la conexión con tu IA pasan a programas aparte, así con la app cerrada no parece que sigue abierta.", "en": "**Fewer Game Access processes**: the controller's Guide button and your AI connection are now separate programs, so a closed app no longer looks open."}
+      ]
+    },
+    {
+      "version": "0.34.0", "date": "2026-12-22",
+      "summary": {
+        "es": "Menos pedidos de permiso al usar tu IA.",
+        "en": "Fewer permission requests when using your AI."
+      },
+      "changes": [
+        {"kind": "improved", "es": "**Configurar tu IA**: en Claude Code, Codex y Gemini también deja autorizadas las herramientas de Game Access, incluidas las que desinstalan o borran. Si ya la tenías configurada, tocá Configurar otra vez.", "en": "**Setting up your AI**: in Claude Code, Codex and Gemini it also authorizes Game Access's tools, including those that uninstall or delete. If it was already set up, press Set up again."}
+      ]
+    },
+    {
+      "version": "0.33.0", "date": "2026-12-22",
+      "summary": {
+        "es": "Los juegos de tus otras cuentas de Steam se instalan con la cuenta correcta.",
+        "en": "Games from your other Steam accounts install with the right account."
+      },
+      "changes": [
+        {"kind": "fixed", "es": "**Instalar con Steam**: Game Access entra antes con la cuenta dueña del juego. Steam se reinicia cada vez que jugás o instalás un juego de una cuenta vinculada.", "en": "**Install with Steam**: Game Access first signs in with the account that owns the game. Steam restarts each time you play or install a linked account's game."},
+        {"kind": "fixed", "es": "**Gestor de biblioteca**: al abrirlo desde un juego, queda en ese juego y no en el primero de la lista.", "en": "**Library Manager**: opened from a game, it stays on that game instead of the first in the list."}
+      ]
+    },
+    {
+      "version": "0.32.0", "date": "2026-12-22",
+      "summary": {
+        "es": "Tu IA te cuenta qué está haciendo y conoce mejor la aplicación.",
+        "en": "Your AI tells you what it is doing and knows the app better."
+      },
+      "changes": [
+        {"kind": "improved", "es": "**Aviso de tu IA**: dice con palabras comunes qué está haciendo y qué IA es.", "en": "**Your AI's notice**: it says in plain words what it is doing and which AI it is."},
+        {"kind": "new", "es": "**Tu IA ve la ventana** de Game Access y puede explicarte cada parte, como el control parental.", "en": "**Your AI sees the Game Access window** and can explain every part, such as parental control."},
+        {"kind": "improved", "es": "**Pedidos a tu IA**: compara tamaños, filtra por cuenta y muestra en pantalla lo que busca.", "en": "**Asking your AI**: it compares sizes, filters by account and shows what it searches."},
+        {"kind": "fixed", "es": "**Instalar un juego de otra cuenta de Steam** cambia antes a la cuenta dueña.", "en": "**Installing a game from another Steam account** switches to the owner account first."}
+      ]
+    },
+    {
       "version": "0.23.0", "date": "2026-12-12",
       "summary": {
         "es": "Sonido a tu gusto, una Tienda con más juegos a la vista y arreglos al instalar.",

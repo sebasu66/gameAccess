@@ -292,7 +292,8 @@ class GameLibraryManager:
         rows = [{"app_id": item["app_id"], "name": item["name"], "state": "steam_owned", "folder": "", "linked": True,
                  "link_kind": "steam", "installed": False, "needs_repair": False, "error": "", "size_bytes": None, "issues": [],
                  "standard": True, "reclaimable_bytes": 0, "warning": "", "label": "", "plays": 0, "last_played": "",
-                 "steam_owner": _owner(item), "library": _account_library(item)} for item in owned]
+                 "steam_owner": _owner(item), "library": _account_library(item),
+                 **({"install_size_bytes": item["install_size_bytes"]} if item.get("install_size_bytes") else {})} for item in owned]
         return owners, rows
 
     @staticmethod

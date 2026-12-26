@@ -1,0 +1,8 @@
+/* Cabecera de página (PageHead.tsx). Medidas en templates/base.css; colores y letra en el sabor. */
+.ga-page-head { display: flex; align-items: center; gap: var(--ga-page-gap); min-width: 0; }
+.ga-page-art { flex: none; display: grid; place-items: center; width: var(--ga-page-art-w); height: var(--ga-page-art-w); }
+.ga-page-art img { width: 100%; height: 100%; object-fit: contain; }
+.ga-page-text { display: grid; gap: var(--ga-page-text-gap); min-width: 0; margin-right: auto; }
+.ga-page-title { margin: 0; }
+.ga-page-lead { margin: 0; max-width: var(--ga-page-lead-w); }
+.ga-page-actions { display: flex; align-items: center; gap: var(--ga-page-gap); flex: none; }

@@ -1,3 +1,4 @@
+import { wantsDesktopShortcuts } from "../shortcutIcons";
 import { libraryMembership } from "../libraryMembership";
 import { scanLibrary } from "../libraryScan";
 import { translate } from "../i18n";
@@ -282,7 +283,8 @@ export class DigitalDownloadService implements IDownloadProvider {
     // A game marked abandoned can still be downloaded, only not through the server (gameLessons.ts).
     const abandoned = this.plan() === "plus" && canAccelerate(source) && await gameIsAbandoned(appId);
     if (abandoned) void narrate(`${name} está marcado como abandonado: se descarga sin la aceleración del servidor.`, { area: "DOWNLOAD" });
-    if (this.plan() === "plus" && canAccelerate(source) && !abandoned) {
+    // A link that needs the player's session with the host cannot be fetched by our server.
+    if (this.plan() === "plus" && canAccelerate(source) && !abandoned && !record?.sourceHeaders) {
       const session = await buildChunkSession();
       if (session) {
         accelerated = true;
@@ -295,6 +297,7 @@ export class DigitalDownloadService implements IDownloadProvider {
     try {
       this.apply(await this.queue.enqueue({
         appId, name, source, delivery: accelerated ? "download" : record?.sourceDelivery ?? "download",
+        headers: record?.downloadSource === source ? record.sourceHeaders : undefined,
         autoInstalled: record?.auto_installed === true, keepArchive: jobOptions?.keepArchive,
         sourceTitle: record?.sourceTitle, sourceProvider: record?.sourceProvider,
         // The race is only for the source just picked (a retry goes on with the winner the launcher kept).
@@ -605,6 +608,7 @@ export class DigitalDownloadService implements IDownloadProvider {
           try { if (!libraryMembership.has(game)) libraryMembership.add(game); } catch { /* busy: the folder scan adds it */ }
           // The Library Manager reads the folders: scanned again so the new "-ready" folder shows there at once.
           void scanLibrary().catch(() => undefined);
+          if (!wantsDesktopShortcuts()) return;
           return invoke("create_game_shortcut", { appId: game.app_id ?? game.id, name: game.name });
         }).catch(error => {
           this.shortcutCreated.delete(snapshot.gameId);

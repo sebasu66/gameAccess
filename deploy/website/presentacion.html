@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="entrada/" target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Access — Jugá más y mejor</title>
+<meta name="description" content="Un catálogo integral para organizar, gestionar y jugar tus juegos de PC en un solo lugar. Descarga gratuita para Windows.">
+<link rel="icon" href="../assets/brand/logo-header-poster.png">
+<link rel="stylesheet" href="../assets/site.css?v=11">
+<link rel="stylesheet" href="gate/gate.css">
+<link rel="stylesheet" href="entrada.css?v=80">
+<link rel="stylesheet" href="buddy.css?v=4">
+</head>
+<body class="is-shut">
+
+<!-- Detrás del portón: una sección por función, bajando la página -->
+<main id="tour" aria-hidden="true"></main>
+
+<!-- El portón: el mismo de la aplicación (gate/gate.js sale de apps/desktop/web-gate) -->
+<div id="gateHost"></div>
+
+<!-- La tarjeta flotante: primero da la bienvenida y después explica lo que se está viendo -->
+<aside class="card panel" id="card" hidden aria-live="polite">
+  <div class="card-body" id="cardBody">
+    <p class="panel-kicker" id="kicker"></p>
+    <p class="badge" id="badge" hidden></p>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <p class="card-hint" id="hint"></p>
+  </div>
+  <div class="card-foot" id="foot">
+    <ol class="steps" id="steps"></ol>
+    <div class="card-row">
+    <button class="card-dl" id="advance" type="button" data-es="Avanzar" data-en="Continue">Avanzar</button>
+    <a class="card-dl" id="download" href="../#descargar" hidden>Descargar gratis</a>
+    </div>
+  </div>
+</aside>
+
+<div class="gate-actions" id="gateActions" hidden>
+  <button class="dot dot-open" id="openGate" type="button" aria-label="Abrir" data-es-label="Abrir" data-en-label="Open"><b data-es="Abrir" data-en="Open">Abrir</b></button>
+</div>
+<div class="crack" id="crack" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<header class="site-header show-brand is-scrolled">
+  <a class="brand" href="../" aria-label="Game Access"><span class="wordmark"><span>Game</span><span>Access</span></span></a>
+  <nav class="site-nav" aria-label="Secciones" data-es-label="Secciones" data-en-label="Sections">
+    <a href="../#funciones" data-es="Funciones" data-en="Features">Funciones</a>
+    <a href="../#como-funciona" data-es="Cómo funciona" data-en="How it works">Cómo funciona</a>
+    <a href="../#preguntas" data-es="Preguntas" data-en="FAQ">Preguntas</a>
+    <a class="btn btn-glass btn-small" href="../#descargar" data-es="Descargar" data-en="Download">Descargar</a>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Con sonido" data-es-off="Sin sonido" data-en-off="No sound" data-es-on="Con sonido" data-en-on="With sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="x" d="M17 9l5 6M22 9l-5 6"/><path class="w" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
+  </button>
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </nav>
+</header>
+
+
+<script>if (!/[?&]embed\b/.test(location.search)) document.write('<script src="../assets/pixel.js?v=6"><\/script>');</script>
+<script src="../assets/brand-glyphs.js?v=2"></script>
+<script src="gate/gate.js?v=3"></script>
+<script src="key.js?v=2"></script>
+<script src="entrada.js?v=97"></script>
+<script src="buddy.js?v=16"></script>
+<script src="../assets/menu.js?v=1"></script>
+</body>
+</html>

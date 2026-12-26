@@ -1,0 +1,2 @@
+/* Lo mínimo que el portón espera de la ventana de la app y que la web no tiene. */
+:root { --window-chrome-height: 0px; --ga-white: #f4f4f2; }

@@ -26,7 +26,9 @@ import PremiumEntry from "./PremiumEntry";
 import { startModalStack } from "./modalStack";
 import { startSingleAccordion } from "./singleAccordion";
 import { startPlusLook } from "./plusLook";
+import { startUiScale } from "./uiScale";
 import { seedDemoActivity } from "./devDemo/demoActivity";
+import { seedTasteDemo } from "./devDemo/tasteDemo";
 import { trackAppVersion } from "./releaseNotes";
 import { repairShortcutIcons } from "./shortcutIcons";
 import { startSteamGuide } from "./steamGuide";
@@ -160,6 +162,7 @@ startMcpBridge();
 startModalStack();
 startSingleAccordion();
 startPlusLook();
+if (isTauri()) startUiScale();
 void startSteamGuide();
 startSmokeStage();
 void startNarrationSession(import.meta.env.VITE_BUILD_TIMESTAMP ?? "", getCatalogMode());
@@ -202,6 +205,8 @@ void (libraryDemo() ? Promise.resolve(null) : readKidSession()).then(session => 
   );
 });
 
+// Browser preview only (`?tasteDemo=1`): sample taste data for the profile page (devDemo/tasteDemo.ts).
+seedTasteDemo();
 void startLocalAutomation();
 // The native watchdog installs a pending update by itself if the interface never gets this far.
 reportFrontendAlive();

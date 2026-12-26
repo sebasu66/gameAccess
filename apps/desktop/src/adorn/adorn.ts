@@ -77,6 +77,10 @@ export interface AdornLayer {
   shadowX: number;
   shadowY: number;
 
+  /** Cuánto se mueve este elemento con el puntero, a lo ancho y a lo alto: 0 lo deja quieto, 1 es lo que le toca por su profundidad. */
+  parallaxX: number;
+  parallaxY: number;
+
   // --- Contorno: el borde de un texto (trazo), de una imagen o de un icono ---
   strokeWidth: number;
   strokeColor: string;
@@ -142,7 +146,7 @@ export function newLayer(kind: AdornKind, extra: Partial<AdornLayer> = {}): Ador
     color: "#ffffff", tint: 0, motion: kind === "text" ? "none" : "float", time: 6, flip: false, font: "display", hidden: false,
     rotate: 0, stretch: 100, skewX: 0, skewY: 0, flipY: false, brightness: 100, contrast: 100, saturate: 100, hue: 0, gray: 0, sepia: 0, invert: 0,
     shadowAlpha: 0, shadowColor: "#000000", shadowBlur: 8, shadowX: 0, shadowY: 4, strokeWidth: 0, strokeColor: "#000000", radius: 0, fade: 0,
-    weight: 400, italic: false, underline: false, upper: false, align: "center", spacing: 0, leading: 1, color2: "#ff6a00", gradient: 0, angle: 90,
+    parallaxX: 1, parallaxY: 1, weight: 400, italic: false, underline: false, upper: false, align: "center", spacing: 0, leading: 1, color2: "#ff6a00", gradient: 0, angle: 90,
     boxColor: "#000000", boxAlpha: 0, boxPad: 1, boxRadius: 0, line: 1.75, fill: false, ...(kind === "icon" ? { icon: "star" } : {}), ...extra,
   };
 }
@@ -168,6 +172,7 @@ export function readAdorn(raw: unknown): Adorn | undefined {
       shadowAlpha: number(item.shadowAlpha, 0, 0, 1), shadowColor: hex(item.shadowColor, base.shadowColor), shadowBlur: number(item.shadowBlur, base.shadowBlur, 0, 100),
       shadowX: number(item.shadowX, 0, -100, 100), shadowY: number(item.shadowY, base.shadowY, -100, 100),
       strokeWidth: number(item.strokeWidth, 0, 0, 40), strokeColor: hex(item.strokeColor, base.strokeColor), radius: number(item.radius, 0, 0, 50), fade: number(item.fade, 0, 0, 50),
+      parallaxX: number(item.parallaxX, 1, 0, 3), parallaxY: number(item.parallaxY, 1, 0, 3),
       weight: number(item.weight, 400, 100, 900), italic: item.italic === true, underline: item.underline === true, upper: item.upper === true, align: oneOf(ADORN_ALIGNS, item.align, "center"),
       spacing: number(item.spacing, 0, -20, 100), leading: number(item.leading, 1, .5, 3), color2: hex(item.color2, base.color2), gradient: number(item.gradient, 0, 0, 1), angle: number(item.angle, 90, 0, 360),
       boxColor: hex(item.boxColor, base.boxColor), boxAlpha: number(item.boxAlpha, 0, 0, 1), boxPad: number(item.boxPad, 1, 0, 20), boxRadius: number(item.boxRadius, 0, 0, 50),

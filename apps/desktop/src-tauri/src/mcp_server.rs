@@ -13,6 +13,7 @@
 //! window; a yes is kept (`allowed`, Settings › AI control lists them and can take one out), a no ends that connection.
 //! `initialize` answers with an `Mcp-Session-Id` and every request after it must carry it, so nothing reaches the tools
 //! without going through that question. The online door (relay, src/mcp/online.ts) keeps its own consent and is not this.
+use crate::mcp_bridge::{initialize_result, DEFAULT_PORT};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -30,8 +31,6 @@ use std::{
 };
 use tauri::{AppHandle, Emitter};
 
-pub const DEFAULT_PORT: u16 = 38160;
-const PROTOCOL_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const REQUEST_EVENT: &str = "gameaccess:mcp-request";
 /// How long a tool may take in the window. Long work (a download) starts and answers at once; this is for a hung page.
 const TOOL_TIMEOUT: Duration = Duration::from_secs(120);
@@ -227,7 +226,8 @@ fn serve(mut stream: TcpStream) -> Result<(), String> {
         Ok(value) => value,
         Err(_) => return respond(&mut stream, 400, "Bad Request", Some(&rpc_error(Value::Null, -32700, "Parse error"))),
     };
-    let method = message.get("method").and_then(Value::as_str).unwrap_or_default();
+    let method = message.get("method").and_then(Value::as_str).unwrap_or_default().to_string();
+    let method = method.as_str();
     let id = message.get("id").cloned().unwrap_or(Value::Null);
     if method == "initialize" {
         let name = client_name(&message);
@@ -249,6 +249,14 @@ fn serve(mut stream: TcpStream) -> Result<(), String> {
             return respond(&mut stream, 400, "Bad Request", Some(&rpc_error(id, -32001, "Send initialize first and then the Mcp-Session-Id header it answers with: Game Access asks the player before an AI can use it.")));
         }
         _ => {}
+    }
+    // The window says which AI is working (McpWorking.tsx): the name this session gave at `initialize`.
+    let mut message = message;
+    if method == "tools/call" {
+        let name = request.headers.get("mcp-session-id").and_then(|session| sessions().lock().unwrap().get(session).cloned());
+        if let (Some(name), Some(params)) = (name, message.get_mut("params").and_then(Value::as_object_mut)) {
+            params.insert("_ai".into(), json!(name));
+        }
     }
     match handle(&message) {
         Some(answer) => respond(&mut stream, 200, "OK", Some(&answer)),
@@ -312,16 +320,7 @@ fn handle(message: &Value) -> Option<Value> {
     let Some(id) = id else { return None };
     let params = message.get("params").cloned().unwrap_or(json!({}));
     Some(match method {
-        "initialize" => {
-            let asked = params.get("protocolVersion").and_then(Value::as_str).unwrap_or_default();
-            let version = PROTOCOL_VERSIONS.iter().find(|v| **v == asked).copied().unwrap_or(PROTOCOL_VERSIONS[0]);
-            rpc_result(id, json!({
-                "protocolVersion": version,
-                "capabilities": { "tools": { "listChanged": false } },
-                "serverInfo": { "name": "game-access", "title": "Game Access", "version": env!("CARGO_PKG_VERSION") },
-                "instructions": "Game Access is a Windows desktop app: the player's game library and catalog on this PC. You are connected to the running app and what you do shows on the player's screen at once. START by calling the tool `game_access_guide` (no arguments): it returns the documentation (what the app is, vocabulary, how every tool answers, and the manual to design collection pages with JSON). Use `game_access_guide` with topic `tools` to list every tool. Every tool answers JSON: success has `ok:true` and a `status`; a failure is marked as an error and carries `error.code`, `error.message` and `error.hint`; `warnings` mean it worked but something is off. Read before you write, never guess ids, talk to the player in their language, and before deleting or uninstalling anything say what and why.",
-            }))
-        }
+        "initialize" => rpc_result(id, initialize_result(&params)),
         "ping" => rpc_result(id, json!({})),
         "tools/list" | "tools/call" => match ask_window(method, params) {
             Ok(result) => rpc_result(id, result),
@@ -348,17 +347,6 @@ fn ask_window(method: &str, params: Value) -> Result<Value, String> {
     pending().lock().unwrap().remove(&id);
     answer.unwrap_or_else(|_| Err("Game Access did not answer in time".into()))
 }
-
-/// For the stdio bridge (mcp_clients.rs) while the app is closed: `initialize` and `ping` need no window.
-pub fn answer_locally(message: &Value) -> Option<Value> {
-    match message.get("method").and_then(Value::as_str) {
-        Some("initialize") | Some("ping") => handle(message),
-        _ => None,
-    }
-}
-
-/// The door's address, for the stdio bridge.
-pub fn url_for_bridge() -> String { url_for(read_settings().port) }
 
 // ---- Commands ----
 
@@ -553,7 +541,7 @@ mod tests {
         assert_eq!(answer["result"]["protocolVersion"], "2025-03-26");
         assert_eq!(answer["result"]["serverInfo"]["name"], "game-access");
         let newer = handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "initialize", "params": { "protocolVersion": "2099-01-01" } })).unwrap();
-        assert_eq!(newer["result"]["protocolVersion"], PROTOCOL_VERSIONS[0]);
+        assert_eq!(newer["result"]["protocolVersion"], "2025-06-18");
     }
 
     #[test]

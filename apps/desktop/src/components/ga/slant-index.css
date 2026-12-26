@@ -9,6 +9,8 @@
  */
 .ga-slant {
   position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; container-type: size;
+  /* Con la altura fija, el ancho sigue la razón máxima: en ultra ancho las franjas conservan su forma, quedan centradas y el sobrante lo llena el fondo de la pantalla. */
+  width: auto; max-width: 100%; aspect-ratio: var(--ga-slant-max-ratio); margin-inline: auto;
 }
 .ga-slant-intro, .ga-slant-item, .ga-slant-editbar, .ga-slant-trim, .ga-slant-badge, .ga-slant-grid, .ga-slant::before {
   --ga-slant-cell: min(16cqh, calc((var(--ga-slant-end) + var(--ga-slant-lean)) / 3));
@@ -50,12 +52,17 @@
 /* La foto y su vidrio rayado van juntos en una caja: lo que se mueve o se agranda con el lápiz lo hace con su textura. */
 .ga-slant-art {
   translate: var(--ga-slant-art-dx) var(--ga-slant-art-dy); transform: scale(calc(var(--ga-slant-art-scale) * var(--ga-slant-art-zoom))); transform-origin: 50% 100%;
-  transition: filter var(--ga-slant-time), transform var(--ga-slant-time) ease-out, opacity var(--ga-slant-time);
+  /* Mover y escalar van con el mismo tiempo y curva que el recorte de la franja y el encuadre de la foto: así ida y vuelta cuadran. */
+  transition: filter var(--ga-slant-time), transform var(--ga-slant-grow-time) ease-in-out, translate var(--ga-slant-grow-time) ease-in-out, opacity var(--ga-slant-time);
 }
 .ga-slant-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .ga-slant-pic { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--ga-slant-art-x); transition: object-position var(--ga-slant-grow-time) ease-in-out; }
-.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-art { translate: none; }
-.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-pic { object-position: 100% 50%; }
+.ga-slant-pic { scale: var(--ga-slant-own-fit, 1); }
+.ga-slant-pic[data-own]:not([data-fitted]) { visibility: hidden; }
+.ga-slant-pic-shared { background: var(--ga-slant-shared-src, none) center / contain no-repeat; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-art { translate: 0 0; }
+.ga-slant-pic[data-own] { object-fit: contain; object-position: 50% 50%; }
+.ga-slant[data-open] .ga-slant-item[data-open] .ga-slant-pic:not([data-own]) { object-position: 100% 50%; }
 /* El borde: un marco que sigue la diagonal (un recorte no deja usar `border`). Es el contorno de la capa menos ese
    mismo contorno corrido hacia adentro. */
 .ga-slant-edge {
@@ -108,7 +115,7 @@
   top: var(--ga-slant-note-top); left: calc(var(--ga-slant-lean) * (1 - var(--ga-slant-note-at)) + var(--ga-slant-over) - var(--ga-slant-first) + var(--ga-space-3));
   width: calc(var(--ga-slant-w) - 2 * var(--ga-space-3));
 }
-.ga-slant:not([data-open]) .ga-slant-shape:is(:hover, :focus-visible) .ga-slant-note { opacity: 1; }
+.ga-slant:not([data-open], [data-quiet]) .ga-slant-shape:is(:hover, :focus-visible, [data-wave]) .ga-slant-note { opacity: 1; }
 
 /* Con una franja abierta. */
 .ga-slant[data-open] .ga-slant-item {

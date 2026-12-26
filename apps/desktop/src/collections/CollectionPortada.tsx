@@ -9,6 +9,7 @@ import { getSteamStoreMetadata } from "../native";
 import type { CatalogGame } from "../types";
 import { APP_SCOPE, paletteFor, usePaletteLook } from "../navigation/paletteLook";
 import { RaceLogo } from "./CollectionRace";
+import { fillGameMarks } from "../adorn/gameMarks";
 import CollectionGear from "./CollectionGear";
 import { useCollectionPage } from "./collectionPageServices";
 import { gameKey, openCollectionStudio, type Collection } from "./collections";
@@ -78,7 +79,7 @@ export default function CollectionPortada({ collection, games, preview }: {
     if (!game) return { id: `empty-${index}`, title: t("studioStripeEmpty"), text: "", icon: String(index + 1), content: null };
     const look = raceLook(template, gameKey(game), index);
     const own = look.art ? pictures.get(look.art) || undefined : undefined;
-    const text = look.text ?? texts.get(game.app_id ?? 0) ?? shortAbout(game);
+    const text = look.text !== undefined ? fillGameMarks(look.text, game, { short: texts.get(game.app_id ?? 0) }) : texts.get(game.app_id ?? 0) ?? shortAbout(game);
     return {
       id: String(gameKey(game)), title: game.name, text,
       art: own ?? (game.app_id ? steamHero(game.app_id) : undefined),
@@ -105,7 +106,7 @@ export default function CollectionPortada({ collection, games, preview }: {
         <span className="ga-portada-title">{setup.title ?? collection.name}</span>
       </h2>
       <p className="ga-hub-lead">{t("colPortadaLead", { n: real.length })}</p>
-      {preview ? null : <CollectionGear collection={collection} part="stripes" className="ga-portada-edit" />}
     </>} />
+    {preview ? null : <CollectionGear collection={collection} part="stripes" className="ga-col-gear-corner" />}
   </div>;
 }

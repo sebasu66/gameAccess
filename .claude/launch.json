@@ -32,13 +32,7 @@
       "name": "landing",
       "runtimeExecutable": "apps/api/.venv/Scripts/python.exe",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "8790",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "deploy/website"
+        "deploy/serve_landing.py"
       ],
       "port": 8790
     },
@@ -109,6 +103,34 @@
         "examples/pocketdm-navegacion"
       ],
       "port": 8794
+    },
+    {
+      "name": "colecciones-libreria",
+      "runtimeExecutable": "apps/api/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8795",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "examples/colecciones-libreria"
+      ],
+      "port": 8795
+    },
+    {
+      "name": "web-prueba",
+      "runtimeExecutable": "apps/api/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8801",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "deploy/website"
+      ],
+      "port": 8801
     }
   ]
 }

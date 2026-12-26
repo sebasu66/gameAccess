@@ -1,4 +1,5 @@
-import { GaButton } from "../components/ga/Buttons";
+import { GaButton, GaIconButton } from "../components/ga/Buttons";
+import "../components/ga/sheet.css";
 import GaWizard from "../components/ga/Wizard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeft, Folder, FolderPlus, HardDrive, Link2, Loader2, MoveRight, ScanSearch, Square, X } from "lucide-react";
@@ -19,7 +20,6 @@ import { translate, useI18n } from "../i18n";
 import type { CatalogGame } from "../types";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import { Checkbox } from "../components/ui/checkbox";
 import { cn } from "../lib/cn";
 import type { LibraryCopy } from "./copy";
 import { formatBytes } from "./format";
@@ -183,7 +183,7 @@ export function ImportWizard({ catalog, c, onClose }: { catalog: CatalogGame[]; 
           {drives.map(drive => (
             <li key={drive.path}>
               <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 py-2" title={`${formatBytes(drive.free_bytes)} ${c.wzFree} ${formatBytes(drive.total_bytes)}`}>
-                <Checkbox checked={chosen.has(drive.path)} onCheckedChange={value => setChosen(current => { const next = new Set(current); if (value) next.add(drive.path); else next.delete(drive.path); return next; })} aria-label={drive.label} />
+                <input type="checkbox" tabIndex={-1} checked={chosen.has(drive.path)} onChange={event => setChosen(current => { const next = new Set(current); if (event.target.checked) next.add(drive.path); else next.delete(drive.path); return next; })} aria-label={drive.label} />
                 <HardDrive className="size-4 text-muted-foreground" />
                 <b>{drive.label}</b>
                 <span className="text-xs text-muted-foreground">{formatBytes(drive.free_bytes)}</span>
@@ -197,19 +197,18 @@ export function ImportWizard({ catalog, c, onClose }: { catalog: CatalogGame[]; 
           {folders.map(item => (
             <li key={item.path} className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                <Checkbox checked={item.on} onCheckedChange={value => setFolders(folders.map(other => other.path === item.path ? { ...other, on: Boolean(value) } : other))} />
+                <input type="checkbox" tabIndex={-1} checked={item.on} onChange={event => setFolders(folders.map(other => other.path === item.path ? { ...other, on: event.target.checked } : other))} />
                 <Folder className="size-5 shrink-0 text-muted-foreground" />
                 <span className="truncate text-sm" title={item.path}>{item.path}</span>
               </label>
-              <button type="button" className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-transparent text-muted-foreground hover:text-foreground" aria-label={c.wzRemoveFolder(item.path)} title={c.wzRemoveFolder(item.path)} onClick={() => setFolders(folders.filter(other => other.path !== item.path))}><X className="size-4" /></button>
+              <GaIconButton tip icon={<X size={16} />} label={c.wzRemoveFolder(item.path)} onClick={() => setFolders(folders.filter(other => other.path !== item.path))} />
             </li>
           ))}
         </ul> : null}
         {nativePicker ? <div className="flex">
           <GaButton icon={<FolderPlus size={16} />} onClick={() => void pickFolders()}>{c.wzAddFolder}</GaButton>
         </div> : <form className="flex gap-2" onSubmit={event => { event.preventDefault(); addFolder(); }}>
-          <input value={folderDraft} onChange={event => setFolderDraft(event.target.value)} placeholder={c.wzFolderPath} aria-label={c.wzFolderPath}
-            className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-[#0d1114] px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none" />
+          <label className="ga-path-control flex-1"><input value={folderDraft} onChange={event => setFolderDraft(event.target.value)} placeholder={c.wzFolderPath} aria-label={c.wzFolderPath} /></label>
           <GaButton type="submit" icon={<FolderPlus size={16} />} disabled={!folderDraft.trim()}>{c.wzAddFolder}</GaButton>
         </form>}
         {message ? <p role="alert" className="m-0 text-sm text-[#e1898f]">{message}</p> : null}
@@ -242,7 +241,7 @@ export function ImportWizard({ catalog, c, onClose }: { catalog: CatalogGame[]; 
                   const title = candidate.app_id != null ? nameOf(candidate.app_id) ?? candidate.name : candidate.name;
                   return (
                     <tr key={candidate.id} className={cn("lm-row", row.picked && !firstPath ? "is-selected" : "")}>
-                      <td className="lm-cell-check"><Checkbox checked={row.picked && !firstPath} disabled={row.choice == null || Boolean(firstPath)} onCheckedChange={value => patch(candidate.id, { picked: Boolean(value) })} aria-label={title} /></td>
+                      <td className="lm-cell-check"><input type="checkbox" className="lm-check" tabIndex={-1} checked={row.picked && !firstPath} disabled={row.choice == null || Boolean(firstPath)} onChange={event => patch(candidate.id, { picked: event.target.checked })} aria-label={title} /></td>
                       <td className="lm-cell-name">
                         <div className="grid min-w-0 gap-1">
                           <div className="flex min-w-0 items-center gap-2"><b className="lm-name">{title}</b>{firstPath ? <Badge variant="warning"><AlertTriangle className="size-3" />{c.wzDuplicate}</Badge> : null}</div>
@@ -250,7 +249,7 @@ export function ImportWizard({ catalog, c, onClose }: { catalog: CatalogGame[]; 
                           {firstPath ? <span role="note" className="text-xs text-warning">{c.wzDuplicateOf(firstPath)}</span> : null}
                           {candidate.app_id == null ? (
                             <select aria-label={c.wzCatalog} value={row.choice ?? ""} onChange={event => { const value = event.target.value ? Number(event.target.value) : null; patch(candidate.id, { choice: value, picked: value != null }); }}
-                              className="h-8 max-w-sm rounded-md border border-border bg-background px-2 text-xs text-foreground">
+                              className="ga-settings-select">
                               <option value="">{c.wzNoMatch}</option>
                               {row.options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
                             </select>
@@ -261,11 +260,10 @@ export function ImportWizard({ catalog, c, onClose }: { catalog: CatalogGame[]; 
                       <td className="lm-cell-num"><b className="tabular-nums">{formatBytes(candidate.size_bytes)}</b></td>
                       <td className="lm-acts">
                         {candidate.can_move ? (
-                          <div className="inline-flex overflow-hidden rounded-md border border-border" role="group" aria-label={c.wzHow}>
+                          <div className="ga-midsheet-choice" role="radiogroup" aria-label={c.wzHow}>
                             {(["link", "move"] as const).map(mode => (
-                              <button key={mode} type="button" aria-pressed={row.mode === mode} onClick={() => patch(candidate.id, { mode })}
-                                className={cn("flex items-center gap-1 border-0 px-2.5 py-1 font-sans text-xs font-bold", row.mode === mode ? "bg-primary text-primary-foreground" : "bg-transparent text-muted-foreground")}>
-                                {mode === "link" ? <Link2 className="size-3" /> : <MoveRight className="size-3" />}{mode === "link" ? c.wzLink : c.wzMove}
+                              <button key={mode} type="button" role="radio" aria-checked={row.mode === mode} onClick={() => patch(candidate.id, { mode })}>
+                                {mode === "link" ? <Link2 size={14} /> : <MoveRight size={14} />}{mode === "link" ? c.wzLink : c.wzMove}
                               </button>
                             ))}
                           </div>

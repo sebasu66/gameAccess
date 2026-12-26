@@ -10,8 +10,7 @@
 .lm-space-card { container-type: inline-size; align-content: start; }
 .lm-space-lead { margin: 0; text-align: justify; text-wrap: pretty; hyphens: auto; }
 .lm-space-free { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ga-space-2); }
-.lm-space-step { display: grid; gap: var(--ga-space-1); min-width: 0; color: var(--ga-muted); font: var(--ga-label-font); }
-.lm-space-step .ga-settings-select { width: auto; min-width: var(--ga-space-select-min-w); }
+.lm-space-step { flex: 1 1 var(--ga-space-select-min-w); }
 /* The policy as a small table: one row per use, with the disks in the order they are tried. */
 .lm-space-policy.lm-grid { min-width: 0; border: var(--ga-nav-line-w) solid var(--ga-line); }
 .lm-space-policy.lm-grid tbody th { padding: var(--ga-space-1); text-align: left; font: var(--ga-label-font); border-bottom: var(--ga-nav-line-w) solid var(--ga-line); }
@@ -30,6 +29,11 @@
 .lm-space-grid .lm-name { font: var(--ga-space-name-font); }
 /* El tamaño: el número a un lado y las celdas al otro. Sin ancho para las dos cosas, quedan el número solo. */
 .lm-space-size { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-2); }
+.lm-space-size-pair { display: inline-flex; align-items: baseline; gap: var(--ga-space-1); white-space: nowrap; }
+.lm-space-size-pair > :is(.lm-frozen-size, .lm-unfrozen-size) { display: inline-block; font: inherit; line-height: 1.2; }
+.lm-space-size-pair > .lm-frozen-size svg { margin-inline-end: 4px; vertical-align: middle; }
+.lm-space-size-pair > .lm-unfrozen-size { position: relative; color: #e6ba78; opacity: 1; text-decoration: none; }
+.lm-space-size-pair .lm-space-size-strike { position: absolute; inset: 0; width: 100%; height: 100%; display: block; stroke: #f0c889; stroke-width: 1.25px; pointer-events: none; }
 .lm-space-size > .ga-meter { display: none; }
 @container (min-width: 880px) { .lm-space-size > .ga-meter { display: inline-flex; } .lm-space-size { min-width: var(--ga-space-size-w); } }
 /* Compressing a game: one button at the end of the row, with its word (Seba, 2026-11-28: the icon alone did not

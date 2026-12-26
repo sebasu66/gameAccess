@@ -73,7 +73,7 @@ export function buildFilterSentence(filters: LibrarySearchFilters, now = new Dat
   const excluded = (filters.excludeGenres ?? []).map(genreLabel);
   // Past a few genres the sentence would not fit, so it just says "varios".
   if (included.length > MAX_NAMED_GENRES) line1.push(term(tr("sentenceSeveralGenres"), "genres"));
-  else if (included.length) line1.push(...list(included, "genres", tr("sentenceAnd")));
+  else if (included.length) line1.push(...list(included, "genres", tr("sentenceOr")));
   else line1.push(term(tr("sentenceAnyGenre"), "genres"));
   if (excluded.length > MAX_NAMED_GENRES) line1.push(plain("\u2060" + tr("sentenceExcludedLead")), term(tr("sentenceSeveralGenres"), "genres"));
   else if (excluded.length) line1.push(plain("\u2060" + tr("sentenceExcludedLead")), ...list(excluded, "genres", tr("sentenceNor")));

@@ -8,6 +8,7 @@ import { trimmedLogo } from "../DetailSheet";
 import { useOwnPictures } from "../gameImages";
 import { useI18n } from "../i18n";
 import { getSteamStoreMetadata } from "../native";
+import { fillGameMarks, hasGameMarks, useGameExtra } from "../adorn/gameMarks";
 import SteamCover from "../SteamCover";
 import type { CatalogGame } from "../types";
 import CollectionGear from "./CollectionGear";
@@ -194,7 +195,8 @@ export function useGameText(game: CatalogGame | null | undefined): string {
 /** El texto de la franja abierta: el que escribió el jugador o el del juego. */
 function RaceText({ game, own }: { game: CatalogGame; own?: string }) {
   const found = useGameText(own ? null : game);
-  const text = own ?? found;
+  const extra = useGameExtra(game, hasGameMarks(own));
+  const text = own !== undefined ? fillGameMarks(own, game, extra) : found;
   return text ? <p className="ga-race-text">{text}</p> : null;
 }
 

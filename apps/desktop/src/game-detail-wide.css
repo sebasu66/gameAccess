@@ -35,14 +35,14 @@
 .ga-wide-more:hover, .ga-wide-more[aria-expanded="true"] { background: var(--ga-action-bg); color: var(--ga-action-ink); }
 .ga-wide-close { background: var(--ga-close-bg); color: var(--ga-close-ink); }
 .ga-wide-close:hover { background: var(--ga-close-bg-hover); color: var(--ga-close-ink); scale: 1.06; }
-.ga-game-detail.ga-game-detail-wide .ga-detail-modes { display: flex; flex-wrap: wrap; gap: var(--ga-detail-wide-tab-gap); margin: 0; }
-.ga-game-detail.ga-game-detail-wide .ga-detail-modes span {
+:is(.ga-game-detail.ga-game-detail-wide .ga-detail-modes, .ga-detail-modes[data-compact]) { display: flex; flex-wrap: wrap; gap: var(--ga-detail-wide-tab-gap); margin: 0; }
+:is(.ga-game-detail.ga-game-detail-wide .ga-detail-modes, .ga-detail-modes[data-compact]) span {
   display: inline-flex; align-items: center; gap: var(--ga-space-1);
   height: var(--ga-detail-wide-chip-h); padding: 0 var(--ga-space-2);
   border: 0; border-radius: var(--ga-detail-wide-chip-h); background: var(--ga-detail-wide-deep);
   color: var(--ga-detail-wide-ink); font: var(--ga-detail-wide-small-font);
 }
-.ga-game-detail.ga-game-detail-wide .ga-detail-modes svg { width: var(--ga-detail-wide-chip-icon); height: var(--ga-detail-wide-chip-icon); color: var(--ga-detail-wide-accent); }
+:is(.ga-game-detail.ga-game-detail-wide .ga-detail-modes, .ga-detail-modes[data-compact]) svg { width: var(--ga-detail-wide-chip-icon); height: var(--ga-detail-wide-chip-icon); color: var(--ga-detail-wide-accent); }
 
 /* The media keeps 16:9 while there is room and gives way (cropped) on a short window, so the rating always fits. */
 .ga-wide-media { display: flex; flex-direction: column; min-height: 0; }

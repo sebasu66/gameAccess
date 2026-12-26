@@ -2,6 +2,7 @@ import "../components/ga/HiveHex";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import BigPlayConfirm from "../BigPlayConfirm";
 import { gsap } from "../motion/gsap";
+import { holdInterface } from "../motion/holdInterface";
 import { useI18n } from "../i18n";
 import { setScreenMenu, clearScreenMenu } from "../navigation/screenMenu";
 import type { CatalogGame } from "../types";
@@ -37,6 +38,8 @@ const W = Math.sqrt(3) * S;
  * imágenes se leían como una sola mancha (Seba, 2026-11-22).
  */
 const FACE = 0.88;
+/** Qué parte del ancho del hexágono ocupa el texto del género: a la altura de su último renglón el hexágono ya se angostó (los lados bajan en diagonal). */
+const LABEL_SPAN = 0.6;
 /** How far above the centre of the hexagon the genre symbol sits (fraction of its half size): over the name, where the old badges drew their glyph. */
 const HIVE_SYMBOL_LIFT = 0.11;
 /** How far the light of the background reaches from the active hexagon, in hexagons: there it has turned black. */
@@ -319,16 +322,33 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
     const base = box.current, { k, x, y } = user.current, w = base.w / k, h = base.h / k;
     svg.current?.setAttribute("viewBox", `${base.x + base.w / 2 + x - w / 2} ${base.y + base.h / 2 + y - h / 2} ${w} ${h}`);
   };
-  const aim = (targets: Cell[], instant = false, air?: number, below = 0) => {
+  const aim = (targets: Cell[], instant = false, air?: number, below = 0, done?: () => void) => {
     const lit = centre(focus.q, focus.r);
     if (instant) glow.current = { x: lit.x, y: lit.y }; else gsap.to(glow.current, { x: lit.x, y: lit.y, duration: .8, ease: "power3.inOut", onUpdate: shine });
     const next = shifted(frameOf(targets.length ? targets : [{ q: 0, r: 0 }], air, below), aspect.current, open !== null);
     const paint = () => { place(); shine(); };
-    if (instant) { box.current = next; paint(); return; }
-    gsap.to(box.current, { ...next, duration: .8, ease: "power3.inOut", onUpdate: paint });
+    if (instant) { box.current = next; paint(); done?.(); return; }
+    gsap.to(box.current, { ...next, duration: .8, ease: "power3.inOut", onUpdate: paint, onComplete: done, onInterrupt: done });
   };
   // Cerrada: la cámara abarca toda la colmena y queda en su centro. Abierta: el género tocado y sus juegos.
   useLayoutEffect(() => { aim(cells, true, FRAME_AIR); }, []);
+
+  /** Los nombres largos («Acceso anticipado», «Cartas y tablero») se achican hasta entrar en el hexágono: a lo ancho,. */
+  useLayoutEffect(() => {
+    const fit = () => svg.current?.querySelectorAll<HTMLElement>(".ga-hive-title").forEach(title => {
+      title.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(title).fontSize);
+      while (size > 8 && title.scrollWidth > title.clientWidth + 1) {
+        size -= 0.5;
+        title.style.fontSize = `${size}px`;
+      }
+    });
+    fit();
+    // La letra del título se baja recién al usarla: se mide de nuevo cuando llega, o el ancho de antes (con otra letra) engaña.
+    void document.fonts?.ready.then(fit);
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => document.fonts?.removeEventListener("loadingdone", fit);
+  }, [genres, open, t]);
   // Zoom with the wheel (towards the pointer) and pan by dragging; opening or closing a genre brings the camera back to the hexagons.
   const dragged = useRef(false);
   useEffect(() => { user.current = { k: 1, x: 0, y: 0 }; place(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -363,9 +383,13 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
     node.addEventListener("pointerdown", down); node.addEventListener("pointermove", move); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up);
     return () => { node.removeEventListener("wheel", onWheel); node.removeEventListener("pointerdown", down); node.removeEventListener("pointermove", move); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Opening or closing a genre holds the interface until the camera lands (Seba, 2026-12-15); a resize does not.
+  const openBefore = useRef(open);
   useEffect(() => {
-    if (open === null || !cells[open]) aim(cells, false, FRAME_AIR);
-    else aim([cells[open], ...fan], false, FRAME_AIR, FRAME_BELOW);
+    const release = openBefore.current !== open ? holdInterface() : undefined;
+    openBefore.current = open;
+    if (open === null || !cells[open]) aim(cells, false, FRAME_AIR, 0, release);
+    else aim([cells[open], ...fan], false, FRAME_AIR, FRAME_BELOW, release);
   }, [open, fan, cells, wide]);
 
   // Vista inmersiva: mientras la colmena está puesta, la barra de la grilla se queda con la búsqueda y el selector
@@ -418,7 +442,7 @@ export default function LibraryHive({ games, query = "", history = {}, onSelect,
    *  West» se salía del hexágono. */
   const label = (cell: Cell, body: React.ReactNode) => {
     const c = centre(cell.q, cell.r);
-    return <foreignObject x={c.x - S} y={c.y + W * .06} width={2 * S} height={W * .3}>
+    return <foreignObject x={c.x - S * LABEL_SPAN} y={c.y + W * .06} width={2 * S * LABEL_SPAN} height={W * .3}>
       <div className="ga-hive-label">{body}</div>
     </foreignObject>;
   };

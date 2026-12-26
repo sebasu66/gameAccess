@@ -21,7 +21,7 @@ import { goToSection } from "../navigation/goToSection";
 import { getNavigationSelection, playCollection, playLayout, READY_TABS, sectionTab, selectNavigationTab, shellMode, tabReady } from "../navigation/navigationSelection";
 import { NAVIGATION, NEW_COLLECTION_SECTION, SECONDARY, type NavigationPlaceId } from "../navigation/navigationTree";
 import { getPlayView, setPlayView } from "../playView";
-import { bool, num, str, ToolError, type McpTool } from "./tools";
+import { bool, num, str, ToolContent, ToolError, type McpTool } from "./tools";
 
 /** Every page of the tree as "place.section"; the player's collections are `play.collection` with their id. */
 const PAGES = [
@@ -103,6 +103,20 @@ export const navigationTools: McpTool[] = [
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, idempotentHint: true },
     run: async () => whereAmI(),
+  },
+  {
+    name: "app_screenshot",
+    title: "See the player's screen",
+    description: "A PNG picture of the Game Access window as it is now (only that window, not the desktop). Use it to see what the player sees before explaining something or after you change what is shown. Errors: screenshot_unavailable.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    run: async () => {
+      if (!isTauri()) throw new ToolError("Pictures of the window need the desktop app.", "screenshot_unavailable");
+      await invoke("mcp_show_window").catch(() => undefined);
+      await pause(400);
+      const data = await invoke<string>("mcp_screenshot").catch(failure => { throw new ToolError(`The window could not be captured: ${String(failure)}`, "screenshot_unavailable", "Make sure Game Access is open and not minimized, then retry."); });
+      return new ToolContent([{ type: "image", data, mimeType: "image/png" }]);
+    },
   },
   {
     name: "app_navigate",

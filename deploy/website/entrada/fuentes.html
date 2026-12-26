@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de fuentes del panel</title>
+<link rel="stylesheet" href="../assets/site.css?v=9"><link rel="stylesheet" href="entrada.css">
+<style>
+@font-face { font-family: "Teko E"; src: url("fonts/Teko.ttf") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "Rajdhani E"; src: url("fonts/Rajdhani-Bold.ttf") format("truetype"); font-weight: 700; }
+body { overflow: auto; height: auto; background: radial-gradient(130% 100% at 50% 42%, #3a2615, #140d08 78%); display: grid; gap: 28px; padding: 40px; justify-items: center; }
+.welcome { position: relative; right: auto; left: auto; top: auto; transform: none; width: min(520px, 100%); }
+.welcome[hidden] { display: block; }
+.label { font: 700 12px var(--e-text); letter-spacing: .2em; color: var(--ga-orange-hover); margin: 0; }
+.a h1 { font: 200 40px/1.1 "Outfit Escena"; letter-spacing: .22em; }
+.b h1 { font: 300 56px/1 "Teko E"; letter-spacing: .24em; }
+.c h1 { font: 700 40px/1.1 "Rajdhani E"; letter-spacing: .2em; }
+</style></head><body>
+<p class="label">A — Outfit extra fina</p>
+<aside class="welcome panel a"><p class="panel-kicker">BIENVENIDO A</p><h1>Game Access</h1><p>Tus juegos de PC en un solo lugar. Abrí el portón para entrar.</p></aside>
+<p class="label">B — Teko fina (alta y angosta)</p>
+<aside class="welcome panel b"><p class="panel-kicker">BIENVENIDO A</p><h1>Game Access</h1><p>Tus juegos de PC en un solo lugar. Abrí el portón para entrar.</p></aside>
+<p class="label">C — Rajdhani (técnica, de la escena)</p>
+<aside class="welcome panel c"><p class="panel-kicker">BIENVENIDO A</p><h1>Game Access</h1><p>Tus juegos de PC en un solo lugar. Abrí el portón para entrar.</p></aside>
+</body></html>

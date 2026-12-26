@@ -18,6 +18,7 @@ mod game_uninstall;
 mod steam_artwork;
 mod collection_designs;
 mod picture_library;
+mod report_videos;
 
 mod activity_log;
 mod visual_debug;
@@ -30,6 +31,7 @@ mod digital_commands;
 mod execution_profiles;
 mod plugin_registry;
 mod plugin_install;
+mod script_plugins;
 mod app_update;
 mod download_queue;
 mod game_controllers;
@@ -43,6 +45,8 @@ mod windows_account;
 mod app_shortcuts;
 mod antivirus;
 mod steam_guide;
+mod guide_button;
+mod mcp_bridge;
 mod mcp_server;
 mod mcp_clients;
 
@@ -61,13 +65,17 @@ fn window_trace<R: tauri::Runtime>(window: &tauri::Window<R>, what: &str) {
 }
 
 fn main() {
-    // An AI app (Claude Desktop, Codex...) talking to the open Game Access (mcp_clients.rs): this process only relays.
-    if env::args().any(|arg| arg == "--mcp-stdio") { mcp_clients::run_stdio_bridge(); return; }
+    // An AI app set up before gameaccess-mcp.exe existed, or a manual that says so (mcp_bridge.rs): only relays.
+    if env::args().any(|arg| arg == "--mcp-stdio") { mcp_bridge::run_stdio_bridge(); return; }
     // The child's desktop (kid_mode.rs): this process only watches the real app.
     if kid_mode::run_shell_if_requested() { return; }
-    // The controller's button with the app closed (steam_guide.rs): this process only reads it.
+    // An earlier version's sign-in entry for the controller's button: hands over to gameaccess-mando.exe.
     if steam_guide::run_watcher_if_requested() { return; }
     launcher_runtime::configure_launcher_data();
+    // Opened from a game's desktop link (it shows the game's icon), the taskbar took that icon for Game Access. With its
+    // own identity, the same one the installer's shortcuts carry, Windows keeps showing Game Access.
+    #[cfg(windows)]
+    unsafe { let _ = windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(windows::core::w!("com.gameaccess.desktop")); }
     app_update::run_self_test_if_requested();
     let _plugin_guard = plugin_registry::plugin_shutdown_guard();
     let visual_debug_dir = visual_debug::visual_debug_session_dir();
@@ -75,6 +83,7 @@ fn main() {
     // A test instance (tools/gameaccess-mcp, debug builds only) runs beside the installed app with its own data,
     // so it must not take over what belongs to the installed one: the single instance, gameaccess:// and updates.
     let test_instance = cfg!(debug_assertions) && env::var_os("GAMEACCESS_TEST_INSTANCE").is_some();
+    if !test_instance { steam_guide::mark_app_open(); }
     let builder = tauri::Builder::default();
     let builder = if test_instance { builder } else {
         builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -118,6 +127,8 @@ fn main() {
             // The player's own AI, when they turned it on in Settings (mcp_server.rs). Never a test instance's.
             if !test_instance { mcp_server::attach(app.handle().clone()); }
             if !test_instance { plugin_install::register_protocol(); }
+            // The AI apps set up before start the bridge's own program from now on (mcp_clients.rs).
+            if !test_instance && kid_mode::kid_account().is_none() { std::thread::spawn(mcp_clients::point_at_bridge); }
             plugin_install::receive(&launch_args);
             mcp_server::receive_link(&launch_args);
             access_commands::start_access_watchdog(app.handle().clone());
@@ -126,6 +137,7 @@ fn main() {
             // A child's account cannot install updates or plugins: the adult's Game Access does.
             if kid_mode::kid_account().is_none() {
                 plugin_registry::start_registered_plugins();
+                script_plugins::start(app.handle().clone());
                 if !test_instance { app_update::start_watchdog(app.handle().clone()); }
             }
             Ok(())
@@ -138,6 +150,11 @@ fn main() {
             plugin_registry::get_registered_plugins,
             plugin_registry::uninstall_plugin,
             plugin_registry::set_plugin_enabled,
+            script_plugins::script_sources,
+            script_plugins::script_resolve,
+            script_plugins::script_plugin_forms,
+            script_plugins::script_plugin_set,
+            script_plugins::script_plugin_refresh,
             app_update::app_frontend_alive,
             game_controllers::game_controllers_connected,
             steam_guide::steam_guide_state,
@@ -232,6 +249,7 @@ fn main() {
             steam_commands::steam_metadata_worker_poll,
             steam_commands::steam_metadata_catalog_cache,
             steam_artwork::steam_library_cover,
+            steam_artwork::steam_game_icons,
             steam_artwork::steam_featured_app_ids,
             steam_artwork::own_cover_picture,
             collection_designs::collection_design_list,
@@ -243,6 +261,9 @@ fn main() {
             collection_designs::collection_asset_read,
             collection_designs::collection_asset_delete,
             picture_library::collection_library,
+            picture_library::read_picture,
+            report_videos::report_video_import,
+            report_videos::report_videos_prune,
             steam_commands::machine_profile,
             download_events::register_download_job,
             download_events::record_download_completion,

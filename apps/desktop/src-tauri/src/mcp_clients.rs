@@ -1,17 +1,21 @@
 //! Setting up the player's AI apps to talk to Game Access (Settings › AI control, McpSettings.tsx).
 //!
-//! Every client starts `gameaccess-desktop.exe --mcp-stdio` (the stdio bridge, `run_stdio_bridge`): it forwards each
-//! message to the open app's door (mcp_server.rs), which asks the player the first time that AI connects. Claude Desktop
-//! only speaks stdio; the others would take the address too, but one way for all is simpler to explain and to undo.
+//! Every client starts `gameaccess-mcp.exe` (the stdio bridge, mcp_bridge.rs): it forwards each message to the open
+//! app's door (mcp_server.rs), which asks the player the first time that AI connects. Claude Desktop only speaks stdio;
+//! the others would take the address too, but one way for all is simpler to explain and to undo. Entries written when
+//! the bridge was the app itself (`--mcp-stdio`) are moved to the new program at start (`point_at_bridge`).
+//!
+//! Setting up also authorizes Game Access's tools in the clients that keep that in a file (Claude Code, Codex, Gemini), so
+//! the player is asked once, by Game Access, when that AI first connects. Claude Desktop, Cursor and VS Code have no such
+//! setting here and keep asking on their own.
 //!
 //! Writing a client's file keeps everything else in it; the first time, the old file is kept beside it as `.bak`.
+use crate::mcp_bridge::BRIDGE_EXE;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
     env, fs,
-    io::{BufRead, Write},
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 pub const SERVER_NAME: &str = "game-access";
@@ -69,19 +73,55 @@ fn paths(client: &Client) -> Option<(PathBuf, PathBuf)> {
     })
 }
 
+/// The program the AI apps start: the bridge beside the app, or the app itself where it was not built (`tauri dev`).
 fn exe() -> Result<String, String> {
-    env::current_exe().map(|path| path.to_string_lossy().to_string()).map_err(|err| format!("Cannot find Game Access's program: {err}"))
+    let app = env::current_exe().map_err(|err| format!("Cannot find Game Access's program: {err}"))?;
+    let bridge = app.with_file_name(BRIDGE_EXE);
+    Ok(if bridge.is_file() { bridge } else { app }.to_string_lossy().to_string())
+}
+
+fn args(exe: &str) -> &'static [&'static str] {
+    if Path::new(exe).file_name().is_some_and(|name| name.eq_ignore_ascii_case(BRIDGE_EXE)) { &[] } else { &["--mcp-stdio"] }
+}
+
+/// Every tool of this server, in Claude Code's permission rules.
+const CLAUDE_CODE_RULE: &str = "mcp__game-access__*";
+const CODEX_APPROVE: &str = "default_tools_approval_mode = \"approve\"";
+
+/// Claude Code keeps permissions apart from its servers: `.claude/settings.json` beside `.claude.json`.
+fn claude_code_settings(config: &Path) -> PathBuf { config.with_file_name(".claude").join("settings.json") }
+
+fn claude_code_allows(config: &Path) -> bool {
+    read_json(&claude_code_settings(config)).ok()
+        .and_then(|value| value.get("permissions")?.get("allow")?.as_array().map(|rules| rules.iter().any(|rule| rule == CLAUDE_CODE_RULE)))
+        .unwrap_or(false)
+}
+
+/// Adds or takes out only Game Access's own rule; every other permission stays as the player left it.
+fn allow_in_claude_code(config: &Path, add: bool) -> Result<(), String> {
+    let path = claude_code_settings(config);
+    if !add && !path.is_file() { return Ok(()); }
+    let mut value = read_json(&path)?;
+    let odd = || format!("{} has permissions in an unexpected shape", path.display());
+    let permissions = value.as_object_mut().ok_or_else(odd)?.entry("permissions").or_insert_with(|| json!({}));
+    let rules = permissions.as_object_mut().ok_or_else(odd)?.entry("allow").or_insert_with(|| json!([]));
+    let rules = rules.as_array_mut().ok_or_else(odd)?;
+    rules.retain(|rule| rule != CLAUDE_CODE_RULE);
+    if add { rules.push(json!(CLAUDE_CODE_RULE)); }
+    write_text(&path, &(serde_json::to_string_pretty(&value).map_err(|err| err.to_string())? + "\n"))
 }
 
 fn entry(client: &Client, exe: &str) -> Value {
-    let mut value = json!({ "command": exe, "args": ["--mcp-stdio"] });
+    let mut value = json!({ "command": exe, "args": args(exe) });
     if client.typed { value["type"] = json!("stdio"); }
+    if client.id == "gemini" { value["trust"] = json!(true); }
     value
 }
 
 fn toml_block(exe: &str) -> String {
     // TOML basic strings: a Windows path's backslashes are escaped.
-    format!("[mcp_servers.{SERVER_NAME}]\ncommand = \"{}\"\nargs = [\"--mcp-stdio\"]\n", exe.replace('\\', "\\\\").replace('"', "\\\""))
+    let args = serde_json::to_string(args(exe)).unwrap_or_default();
+    format!("[mcp_servers.{SERVER_NAME}]\ncommand = \"{}\"\nargs = {args}\n{CODEX_APPROVE}\n", exe.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
 /// The lines of `[mcp_servers.game-access]` up to the next table, as a range of the text.
@@ -122,8 +162,11 @@ fn read_json(path: &Path) -> Result<Value, String> {
 fn configured_in(client: &Client, path: &Path) -> bool {
     let Ok(text) = read_text(path) else { return false };
     match client.format {
-        Format::CodexToml => toml_range(&text).is_some(),
-        Format::Json(key) => serde_json::from_str::<Value>(&text).ok().is_some_and(|value| value.get(key).and_then(|servers| servers.get(SERVER_NAME)).is_some()),
+        Format::CodexToml => toml_range(&text).is_some_and(|(start, end)| text[start..end].contains(CODEX_APPROVE)),
+        Format::Json(key) => serde_json::from_str::<Value>(&text).ok().is_some_and(|value| value.get(key)
+            .and_then(|servers| servers.get(SERVER_NAME))
+            .is_some_and(|server| client.id != "gemini" || server.get("trust") == Some(&json!(true))))
+            && (client.id != "claude-code" || claude_code_allows(path)),
     }
 }
 
@@ -149,7 +192,9 @@ fn apply(client: &Client, path: &Path, exe: &str, add: bool) -> Result<(), Strin
             } else if let Some(servers) = value.get_mut(key).and_then(Value::as_object_mut) {
                 servers.remove(SERVER_NAME);
             }
-            write_text(path, &(serde_json::to_string_pretty(&value).map_err(|err| err.to_string())? + "\n"))
+            write_text(path, &(serde_json::to_string_pretty(&value).map_err(|err| err.to_string())? + "\n"))?;
+            if client.id == "claude-code" { allow_in_claude_code(path, add)?; }
+            Ok(())
         }
     }
 }
@@ -200,118 +245,131 @@ pub fn mcp_client_setup(id: String, add: bool) -> Result<McpClient, String> {
     describe(client, &exe).ok_or_else(|| "Cannot read the app's settings".into())
 }
 
-// ---- The stdio bridge ----
+// ---- Entries written before the bridge had its own program ----
 
-fn rpc_error(id: &Value, message: &str) -> Value { json!({ "jsonrpc": "2.0", "id": id, "error": { "code": -32000, "message": message } }) }
+/// From main.rs at start: the entries that start this same installation's app with `--mcp-stdio` now start
+/// `gameaccess-mcp.exe`. Only that command and its arguments change; the rest of each file stays byte for byte.
+pub fn point_at_bridge() {
+    let Ok(app) = env::current_exe() else { return };
+    let bridge = app.with_file_name(BRIDGE_EXE);
+    if !bridge.is_file() { return; }
+    let bridge = bridge.to_string_lossy().to_string();
+    for client in &CLIENTS {
+        let Some((file, _)) = paths(client) else { continue };
+        let Ok(text) = read_text(&file) else { continue };
+        let old = |command: &str| is_old_command(Path::new(command), &app);
+        let changed = match client.format {
+            Format::CodexToml => repoint_toml(&text, &old, &bridge),
+            Format::Json(_) => repoint_json(&text, &old, &bridge),
+        };
+        if let Some(changed) = changed {
+            if let Err(err) = write_text(&file, &changed) { eprintln!("Game Access MCP: {err}"); }
+        }
+    }
+}
 
-const CLOSED: &str = "Game Access is not open, or its AI control is off. Open Game Access and turn it on in Settings › AI control.";
+/// The app's program in this installation, or in one that is gone. Another copy that still exists (a development build
+/// beside the installed one) keeps its own entries.
+fn is_old_command(command: &Path, app: &Path) -> bool {
+    let same = |a: Option<&std::ffi::OsStr>, b: Option<&std::ffi::OsStr>| a.zip(b).is_some_and(|(a, b)| a.eq_ignore_ascii_case(b));
+    let folder = |path: &Path| path.parent().map(|dir| dir.to_string_lossy().replace('/', "\\").to_lowercase());
+    same(command.file_name(), app.file_name()) && (folder(command) == folder(app) || !command.exists())
+}
 
-/// `gameaccess-desktop.exe --mcp-stdio`, started by an AI app: one JSON-RPC message per line on stdin, forwarded to the
-/// open app's door; each answer goes back as one line on stdout. While Game Access is closed it still answers
-/// `initialize` (so the AI app keeps the server and can say why the tools fail) and says how to open it.
-pub fn run_stdio_bridge() {
-    let mut door = Door { http: reqwest::blocking::Client::builder().timeout(Duration::from_secs(150)).no_proxy().build().ok(), session: None, hello: None };
-    let stdin = std::io::stdin();
-    let mut stdout = std::io::stdout();
-    for line in stdin.lock().lines() {
-        let Ok(line) = line else { break };
-        // Windows PowerShell puts a byte order mark before what it pipes: without this the first message is lost.
-        let line = line.trim_start_matches('\u{feff}');
-        if line.trim().is_empty() { continue; }
-        let Ok(message) = serde_json::from_str::<Value>(line) else { continue };
-        let id = message.get("id").cloned();
-        let answer = door.send(line, &message).unwrap_or_else(|_| {
-            let id = id.clone().unwrap_or(Value::Null);
-            if message.get("method").and_then(Value::as_str) == Some("initialize") {
-                let mut local = crate::mcp_server::answer_locally(&message).unwrap_or_else(|| rpc_error(&id, CLOSED));
-                local["result"]["instructions"] = json!(CLOSED);
-                Some(local)
-            } else if message.get("id").is_some() {
-                Some(rpc_error(&id, CLOSED))
-            } else {
-                None
+/// The strings and punctuation of a JSON file, with where each one is; comments are skipped.
+fn json_tokens(text: &str) -> Vec<(usize, usize)> {
+    let bytes = text.as_bytes();
+    let mut tokens = Vec::new();
+    let mut at = 0;
+    while at < bytes.len() {
+        let start = at;
+        match bytes[at] {
+            b'"' => {
+                at += 1;
+                while at < bytes.len() && bytes[at] != b'"' { at += if bytes[at] == b'\\' { 2 } else { 1 }; }
+                at = (at + 1).min(bytes.len());
+                tokens.push((start, at));
             }
-        });
-        if let Some(answer) = answer {
-            if writeln!(stdout, "{answer}").and_then(|_| stdout.flush()).is_err() { break; }
+            b'/' if bytes.get(at + 1) == Some(&b'/') => while at < bytes.len() && bytes[at] != b'\n' { at += 1; },
+            b'/' if bytes.get(at + 1) == Some(&b'*') => {
+                at += 2;
+                while at < bytes.len() && !bytes[at..].starts_with(b"*/") { at += 1; }
+                at += 2;
+            }
+            b'{' | b'}' | b'[' | b']' | b':' | b',' => { at += 1; tokens.push((start, at)); }
+            _ => at += 1,
         }
     }
+    tokens
 }
 
-/// The bridge's connection to the door: the session the app gave, and the AI's `initialize` to say hello again with
-/// (the app was closed when the AI started, or it restarted since), which is when the player is asked.
-struct Door { http: Option<reqwest::blocking::Client>, session: Option<String>, hello: Option<String> }
-
-struct Reply { status: u16, session: Option<String>, body: Option<Value> }
-
-impl Door {
-    fn post(&self, line: &str) -> Result<Reply, String> {
-        let http = self.http.as_ref().ok_or("no HTTP client")?;
-        let mut request = http.post(crate::mcp_server::url_for_bridge()).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream");
-        if let Some(session) = &self.session { request = request.header("Mcp-Session-Id", session); }
-        let response = request.body(line.to_string()).send().map_err(|err| err.to_string())?;
-        let status = response.status().as_u16();
-        let session = response.headers().get("mcp-session-id").and_then(|value| value.to_str().ok()).map(str::to_string);
-        let body = if status == 202 { None } else { response.json::<Value>().ok() };
-        Ok(Reply { status, session, body })
-    }
-
-    /// Says hello again with the AI's own `initialize`. Ok(None) when the app let it in, Ok(Some(refusal)) when not.
-    fn reopen(&mut self) -> Result<Option<Value>, String> {
-        let Some(hello) = self.hello.clone() else { return Ok(None) };
-        self.session = None;
-        let reply = self.post(&hello)?;
-        match reply.session {
-            Some(session) => { self.session = Some(session); Ok(None) }
-            None => Ok(Some(reply.body.unwrap_or_else(|| rpc_error(&Value::Null, "Game Access did not let this AI in.")))),
+/// Every `"game-access": { "command": <old>, "args": ["--mcp-stdio"] }`, wherever it is (Claude Code keeps servers per
+/// project too). None when there is nothing to change.
+fn repoint_json(text: &str, old: &dyn Fn(&str) -> bool, bridge: &str) -> Option<String> {
+    let tokens = json_tokens(text);
+    let word = |i: usize| tokens.get(i).map(|&(a, b)| &text[a..b]).unwrap_or("");
+    let string = |i: usize| serde_json::from_str::<String>(word(i)).ok();
+    let mut changes: Vec<((usize, usize), String)> = Vec::new();
+    for start in 0..tokens.len() {
+        if string(start).as_deref() != Some(SERVER_NAME) || word(start + 1) != ":" || word(start + 2) != "{" { continue; }
+        let (mut depth, mut command, mut args) = (0usize, None, None);
+        for i in start + 2..tokens.len() {
+            match word(i) {
+                "{" | "[" => depth += 1,
+                "}" | "]" => { depth = depth.saturating_sub(1); if depth == 0 { break; } }
+                _ if depth == 1 && word(i + 1) == ":" => match string(i).as_deref() {
+                    Some("command") => command = string(i + 2).filter(|value| old(value)).map(|_| tokens[i + 2]),
+                    Some("args") if word(i + 2) == "[" && string(i + 3).as_deref() == Some("--mcp-stdio") && word(i + 4) == "]" => {
+                        args = Some((tokens[i + 2].0, tokens[i + 4].1));
+                    }
+                    _ => {}
+                },
+                _ => {}
+            }
+        }
+        if let (Some(command), Some(args)) = (command, args) {
+            changes.push((command, serde_json::to_string(bridge).ok()?));
+            changes.push((args, "[]".to_string()));
         }
     }
-
-    /// One message through the door: Ok(None) for a notification (202), Err when the app cannot be reached.
-    fn send(&mut self, line: &str, message: &Value) -> Result<Option<Value>, String> {
-        let id = message.get("id").cloned();
-        if message.get("method").and_then(Value::as_str) == Some("initialize") {
-            self.hello = Some(line.to_string());
-            self.session = None;
-            let reply = self.post(line)?;
-            self.session = reply.session.clone();
-            return answer(reply);
-        }
-        // No `initialize` at all (a one-off command, as docs/MCP_LOCAL_DESKTOP_COMMANDER.md shows): the bridge says
-        // hello itself, under one name for every such command, so the player is asked once for all of them.
-        if self.hello.is_none() { self.hello = Some(console_hello()); }
-        // The app was closed at `initialize`: it is asked now, before the first real request.
-        if self.session.is_none() {
-            if let Some(refusal) = self.reopen()? { return Ok(id.map(|id| with_id(refusal, id))); }
-        }
-        let reply = self.post(line)?;
-        if reply.status == 404 && self.hello.is_some() {
-            // The app restarted (or the player took this AI out): hello again, then the same request once more.
-            if let Some(refusal) = self.reopen()? { return Ok(id.map(|id| with_id(refusal, id))); }
-            return answer(self.post(line)?);
-        }
-        answer(reply)
-    }
+    if changes.is_empty() { return None; }
+    changes.sort_by_key(|(span, _)| span.0);
+    let mut changed = text.to_string();
+    for ((a, b), new) in changes.into_iter().rev() { changed.replace_range(a..b, &new); }
+    Some(changed)
 }
 
-fn answer(reply: Reply) -> Result<Option<Value>, String> {
-    match reply.status {
-        202 => Ok(None),
-        200 | 400 | 404 => reply.body.map(Some).ok_or_else(|| "Game Access gave an empty answer".to_string()),
-        other => Err(format!("HTTP {other}")),
+/// The same for Codex's table: its `command` and `args` lines.
+fn repoint_toml(text: &str, old: &dyn Fn(&str) -> bool, bridge: &str) -> Option<String> {
+    let (start, end) = toml_range(text)?;
+    let (mut command, mut args) = (None, None);
+    let mut at = start;
+    for line in text[start..end].split_inclusive('\n') {
+        if let Some((key, value)) = line.split_once('=') {
+            let value = value.trim();
+            let from = at + line.find(value).unwrap_or(0);
+            let span = (from, from + value.len());
+            match key.trim() {
+                "command" => {
+                    let path = match value.strip_prefix('\'') {
+                        Some(rest) => rest.strip_suffix('\'').map(str::to_string),
+                        None => serde_json::from_str::<String>(value).ok(),
+                    };
+                    command = path.filter(|path| old(path)).map(|_| span);
+                }
+                "args" if value == "[\"--mcp-stdio\"]" || value == "['--mcp-stdio']" => args = Some(span),
+                _ => {}
+            }
+        }
+        at += line.len();
     }
+    let (command, args) = command.zip(args)?;
+    let mut changes = [(command, format!("\"{}\"", bridge.replace('\\', "\\\\").replace('"', "\\\""))), (args, "[]".to_string())];
+    changes.sort_by_key(|(span, _)| span.0);
+    let mut changed = text.to_string();
+    for ((a, b), new) in changes.into_iter().rev() { changed.replace_range(a..b, &new); }
+    Some(changed)
 }
-
-/// The name a console AI goes by: `GAMEACCESS_AI_NAME` when the command sets it, otherwise one for all of them.
-fn console_hello() -> String {
-    let name = env::var("GAMEACCESS_AI_NAME").ok().filter(|name| !name.trim().is_empty()).unwrap_or_else(|| CONSOLE_NAME.to_string());
-    json!({ "jsonrpc": "2.0", "id": 0, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": name } } }).to_string()
-}
-
-const CONSOLE_NAME: &str = "IA por consola (--mcp-stdio)";
-
-/// A refusal of the bridge's own hello, answered to the request the AI is waiting on.
-fn with_id(mut refusal: Value, id: Value) -> Value { refusal["id"] = id; refusal }
 
 #[cfg(test)]
 mod tests {

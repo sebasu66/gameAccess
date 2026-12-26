@@ -13,7 +13,7 @@ import GameAccessHub from "./GameAccessHub";
 import { useI18n } from "./i18n";
 import { showGameAccessCard } from "./navigation/gameAccessCard";
 import { useNavigationSelection } from "./navigation/navigationSelection";
-import NewsPanel from "./NewsPanel";
+import NewGamesCalendar from "./NewGamesCalendar";
 import SmartSearch from "./SmartSearch";
 import { OPEN_RELEASE_NOTES_EVENT, takePendingReleaseNotes, useReleaseHistory } from "./releaseNotes";
 import type { CatalogGame } from "./types";
@@ -46,10 +46,7 @@ function Home({ games, onOpenGame, preferences, onPreference }: HomeProps) {
       {selection.explore === "smartSearch" ? <GaStage><SmartSearch onOpenGame={openGame} preferences={preferences} onPreference={onPreference} /></GaStage> : null}
       {selection.explore === "aiSuggestions" ? <GaStage><AiReports onOpenGame={openGame} preferences={preferences} onPreference={onPreference} /></GaStage> : null}
       {selection.explore === "tasteProfile" ? <TasteProfileScreen /> : null}
-      {selection.explore === "newGames" ? <section className="ga-home-card" aria-labelledby="ga-home-news-title">
-        <h3 id="ga-home-news-title" className="ga-home-card-title">{t("navNewGames")}</h3>
-        <NewsPanel games={games} onOpenGame={openGame} downloadsOnly />
-      </section> : null}
+      {selection.explore === "newGames" ? <GaStage><NewGamesCalendar games={games} onOpenGame={openGame} /></GaStage> : null}
     </div>
   </GaScreen>;
   // Game Access es una sola página: su centro de información (GameAccessHub.tsx).

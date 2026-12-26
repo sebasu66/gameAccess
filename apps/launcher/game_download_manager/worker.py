@@ -380,6 +380,7 @@ def main():
     parser.add_argument("--source", "--download-source", dest="download_source", default="", help="Explicit HTTP/HTTPS link or magnet supplied manually or by a plugin")
     parser.add_argument("--source-title", default="", help="The download as its source names it (shown with the install)")
     parser.add_argument("--source-provider", default="", help="Where the source came from (feed or site name)")
+    parser.add_argument("--source-headers", type=json.loads, default=None, help="JSON with the headers the file host asks for")
     parser.add_argument("--race-file", default=None, help="JSON with the torrents that race for this download (source_race.py)")
     parser.add_argument("--auto-installed", action="store_true", help="Source policy: omit patch backup/reapply rules")
     parser.add_argument("--install-process", default=None, help="Terminal command sequence to execute post-download")

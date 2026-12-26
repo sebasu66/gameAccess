@@ -8,7 +8,7 @@
  *   - beside them, the disks one above the other, each with what it may be used for (install, downloads).
  * Wide, only the games scroll (their own bar, with the search above); the words and the disks stay put.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Archive, ArchiveRestore, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Filter as Funnel, HardDrive, RefreshCw } from "lucide-react";
 import { useI18n, type TranslationKey } from "../i18n";
 import { scanLibrary, useLibraryScan } from "../libraryScan";
@@ -110,7 +110,7 @@ const playedTip = (game: LibraryGame, t: (key: TranslationKey, values?: Record<s
 
 /** One grid of Game Access's own games with the disk each is on; the disk moves it (with more than one install disk). */
 function SpaceGames({ games, drives, moving, reading, onZip }: { games: LibraryGame[]; drives: LibraryDrive[]; moving: boolean; reading: string; onZip: (game: LibraryGame, mode: FreezeMode) => void }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n(); const c = copy[locale] ?? copy.es;
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "size", dir: -1 });
   // El nombre se filtra desde su columna, con el mismo filtro que el inventario (embudo o clic derecho).
   const [filter, setFilter] = useState<ColumnFilterValue | undefined>(undefined);
@@ -147,11 +147,18 @@ function SpaceGames({ games, drives, moving, reading, onZip }: { games: LibraryG
       <tbody>{rows.map(game => {
         const letter = driveOf(game.folder);
         const choices = movableToDrive(game) ? installs.filter(drive => drive.letter !== letter) : [];
+        const stored = game.frozen ? game.frozen_bytes : null;
+        const original = game.original_bytes ?? game.size_bytes;
+        const level = sizeLevel(stored ?? game.size_bytes ?? 0);
         return <tr key={`${game.app_id}|${game.folder}`} className="lm-row">
           <td className="lm-cell-name"><div className="lm-name" title={game.name}>{game.name}</div></td>
           {/* El número y, al otro lado de la celda, cuánto es en celdas (si la grilla tiene ancho para las dos cosas). */}
-          <td className="lm-cell-num"><span className="lm-space-size">{formatBytes(game.size_bytes ?? 0)}
-            <GaMeter level={sizeLevel(game.size_bytes ?? 0)} label={t(SIZE_KEYS[sizeLevel(game.size_bytes ?? 0) - 1])} /></span></td>
+          <td className="lm-cell-num"><span className="lm-space-size">
+            {stored != null ? <span className="lm-space-size-pair">
+              <span className="lm-frozen-size" title={c.frozenSize}><Archive aria-hidden="true" />{formatBytes(stored)}</span>
+              {original != null ? <span className="lm-unfrozen-size" title={c.unfrozenSize}>{formatBytes(original)}<svg className="lm-space-size-strike" aria-hidden="true" focusable="false"><line x1="0" x2="100%" y1="50%" y2="50%" /></svg></span> : null}
+            </span> : formatBytes(game.size_bytes ?? 0)}
+            <GaMeter level={level} label={t(SIZE_KEYS[level - 1])} /></span></td>
           <td className="lm-cell-num" title={playedTip(game, t)}>{playedText(game, t)}</td>
           <td className="lm-space-drive" style={{ "--lm-drive": driveColor(letter) } as CSSProperties}>
             {choices.length ? <select className="ga-settings-select lm-drive-select" aria-label={t("spaceMoveTo", { name: game.name })} value={letter} disabled={moving}
@@ -247,10 +254,9 @@ function SpaceDisk({ drive, activity }: { drive: LibraryDrive; activity: DiskAct
         </div>;
       })}
     </div>
-    {/* The second band: what the disk holds, and the warning when it is under its reserve. */}
+    {/* The second band: what the disk holds. */}
     <div className="lm-bay-count">
-      {roles.install || roles.download ? <span>{t("spaceDriveGames", { count: drive.games })}</span> : null}
-      {drive.too_full ? <span className="lm-disk-tag is-warn" title={t("spaceTooFullTip", { size: formatBytes(drive.reserve_bytes ?? 0) })}>{t("spaceTooFull")}</span> : null}
+      {drive.games > 0 ? <span>{t("spaceDriveGames", { count: drive.games })}</span> : null}
     </div>
     {tip ? <p role="status" className="ga-status is-warn lm-bay-tip">{tip}</p> : null}
   </article>;
@@ -276,7 +282,34 @@ export default function ManagerSpace() {
   // Only the games Game Access downloaded and manages: not linked folders, not Steam's or other accounts', whole.
   const ours = games.filter(game => game.app_id != null && !game.linked && !isSteamOwned(game) && !game.library && !game.partial && game.folder && (game.size_bytes ?? 0) > 0);
 
-  return <section className="lm-space">
+  const spaceRef = useRef<HTMLElement>(null);
+  const rackColumnRef = useRef<HTMLDivElement>(null);
+  const [showCrown, setShowCrown] = useState(false);
+  const driveCount = drives?.length;
+  useLayoutEffect(() => {
+    const space = spaceRef.current;
+    const column = rackColumnRef.current;
+    if (!space || !column || !driveCount) { setShowCrown(false); return; }
+    const bays = Array.from(column.querySelectorAll(".lm-bay:not(.is-ghost)"));
+    const measure = () => {
+      const first = bays[0]?.getBoundingClientRect();
+      const last = bays[bays.length - 1]?.getBoundingClientRect();
+      const frame = space.getBoundingClientRect();
+      if (!first || !last || !space.clientHeight || !frame.height) { setShowCrown(false); return; }
+      const scale = frame.height / space.offsetHeight;
+      const columnTop = column.getBoundingClientRect().top - frame.top + space.scrollTop * scale;
+      const remaining = space.clientHeight * scale - columnTop - (last.bottom - first.top);
+      const crownMin = Number.parseFloat(getComputedStyle(column).getPropertyValue("--ga-rack-crown-min")) || 92;
+      setShowCrown(remaining >= crownMin * scale);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    [space, column, ...bays].forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, [driveCount]);
+
+  return <section ref={spaceRef} className="lm-space">
     {!drives ? <p role="status" className="ga-hint">{loading || scanning ? c.scanning : t("spaceDrivesNone")}</p> : <>
       <div className="lm-space-cols">
         {/* Wide enough, the words are a column of their own beside the games and the rack; narrow, they go on top. */}
@@ -285,8 +318,8 @@ export default function ManagerSpace() {
           <SpaceGames games={ours} drives={drives} moving={Boolean(busy)} reading={scanning ? c.scanning : ""} onZip={(game, mode) => setZipping({ game, mode })} />
           <SpaceTransfers jobs={jobs} games={games} />
         </GaPlate>
-        <div className="lm-rack-column">
-          <RackCrown drives={drives} busy={Boolean(busy)} />
+        <div ref={rackColumnRef} className="lm-rack-column">
+          {showCrown ? <RackCrown drives={drives} busy={Boolean(busy)} /> : null}
           <DiskRack letters={drives.map(drive => drive.letter)} transfer={busy?.drive && busyFrom ? { from: busyFrom, to: busy.drive.letter } : null}
             ghosts={Math.max(0, RACK_SHELVES - drives.length)}>
             {drives.map(drive => <SpaceDisk key={drive.letter} drive={drive} activity={activity(drive)} />)}

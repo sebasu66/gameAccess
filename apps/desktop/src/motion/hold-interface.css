@@ -1,0 +1,2 @@
+/* A clear layer over the whole window while a short animation plays (holdInterface.ts): it takes the clicks. */
+.ga-ui-hold { position: fixed; inset: 0; z-index: var(--ga-hold-layer); background: transparent; }

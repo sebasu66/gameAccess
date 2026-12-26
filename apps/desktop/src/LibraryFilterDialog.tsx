@@ -63,14 +63,6 @@ export function setCriterionState(filters: LibrarySearchFilters, group: GroupKey
   return { ...filters, [pair.include]: included, [pair.exclude]: excluded } as LibrarySearchFilters;
 }
 
-/** Brings the real mouse pointer to a spot in the window (desktop app only; elsewhere it does nothing). */
-async function moveMouseTo(x: number, y: number) {
-  try {
-    const { getCurrentWindow, LogicalPosition } = await import("@tauri-apps/api/window");
-    await getCurrentWindow().setCursorPosition(new LogicalPosition(Math.round(x), Math.round(y)));
-  } catch { /* running in a plain browser */ }
-}
-
 /** Free is a required filter (librarySearch REQUIRED_KIND_KEYS); demos adds them to the results. */
 const KIND_FILTERS = [
   { key: "free", label: "uiFiltroGratis", tip: "uiFiltroGratisTip", Icon: Gift },
@@ -139,7 +131,7 @@ export default function LibraryFilterDialog({ games, query, filters, genres, onA
   const shown = open ?? lastShown.current;
   const bodyRef = useRef<HTMLDivElement>(null);
   // An open editor tidies itself away: when the pointer leaves it, or when nothing happens for a while.
-  // Opening a slider also brings the mouse to its handle, so it can be moved straight away.
+  // The pointer is never moved for the player (Seba, 2026-12-19).
   useEffect(() => {
     if (!open) return;
     const body = bodyRef.current;
@@ -159,16 +151,8 @@ export default function LibraryFilterDialog({ games, query, filters, genres, onA
     const events = ["pointermove", "pointerdown", "keydown", "input", "wheel"] as const;
     events.forEach(name => body.addEventListener(name, onActivity, true));
     restartIdle();
-    let warp: number | undefined;
-    if (isSlider) warp = window.setTimeout(() => {
-      const input = body.querySelector<HTMLInputElement>(".ga-sx-zone.is-open input[type=range]");
-      if (!input) return;
-      const rect = input.getBoundingClientRect();
-      const fraction = (Number(input.value) - Number(input.min)) / ((Number(input.max) - Number(input.min)) || 1);
-      void moveMouseTo(rect.left + 12 + (rect.width - 24) * fraction, rect.top + rect.height / 2);
-    }, 420);
     return () => {
-      window.clearTimeout(idle); window.clearTimeout(leave); window.clearTimeout(warp);
+      window.clearTimeout(idle); window.clearTimeout(leave);
       events.forEach(name => body.removeEventListener(name, onActivity, true));
     };
   }, [open]);

@@ -231,7 +231,11 @@ class DownloadPipeline:
         if not (state and state["installed"]):
             self.step("start", "dialog", ui("dlSteamDialog"))
             context.emit_progress(app_id, "preparing", 1.0, status_text=ui("dlSteamDialog"))
-            steam.install(depot_app)
+            try:
+                steam.install(depot_app)        # signs Steam in to the owner first
+            except (OSError, RuntimeError) as error:
+                context.emit_error(app_id, str(error), error_code="steam_install")
+                return
         started, seen = clock(), False
         while not (state and state["installed"]):
             sleep(STEAM_INSTALL_POLL_SECONDS)
@@ -540,7 +544,8 @@ class DownloadPipeline:
                         output_path=out_filepath,
                         app_id=app_id,
                         game_name=game_name,
-                        connections=args.connections
+                        connections=args.connections,
+                        **({"extra_headers": args.source_headers} if getattr(args, "source_headers", None) else {})
                     )
 
                     if ok:

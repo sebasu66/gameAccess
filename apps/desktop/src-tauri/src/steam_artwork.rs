@@ -194,6 +194,30 @@ pub async fn own_cover_picture(source: String) -> Result<String, String> {
     .map_err(|error| error.to_string())?
 }
 
+/// The small square icon Steam keeps for each game of the linked accounts, installed or not (the art of its desktop
+/// shortcut): `appcache/librarycache/<appid>/<40 hex digits>.jpg`. Games Steam has no icon for are left out.
+#[tauri::command]
+pub async fn steam_game_icons(app_ids: Vec<u32>) -> Result<std::collections::HashMap<u32, String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut icons = std::collections::HashMap::new();
+        let Some(root) = gameaccess_desktop::download_metrics::steam_root() else { return icons; };
+        let cache = root.join("appcache").join("librarycache");
+        for app_id in app_ids {
+            let Ok(entries) = std::fs::read_dir(cache.join(app_id.to_string())) else { continue; };
+            let icon = entries.flatten().map(|entry| entry.path()).find(|path| {
+                path.file_stem().and_then(|stem| stem.to_str()).is_some_and(|stem| stem.len() == 40 && stem.bytes().all(|byte| byte.is_ascii_hexdigit()))
+            });
+            let Some(bytes) = icon.and_then(|path| std::fs::read(path).ok()) else { continue; };
+            let Some(kind) = picture_type(&bytes) else { continue; };
+            use base64::Engine as _;
+            icons.insert(app_id, format!("data:{kind};base64,{}", base64::engine::general_purpose::STANDARD.encode(&bytes)));
+        }
+        icons
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
 #[tauri::command]
 pub async fn steam_featured_app_ids() -> Result<Vec<u32>, String> {
     tauri::async_runtime::spawn_blocking(|| {

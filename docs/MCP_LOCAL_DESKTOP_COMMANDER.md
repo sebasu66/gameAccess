@@ -7,7 +7,7 @@ Configuración › Control por IA › «IA permitidas en esta PC»).
 El permiso es **por nombre**: la IA tiene que presentarse siempre igual (no inventar un `clientInfo` en cada comando),
 o el jugador vuelve a recibir la pregunta.
 
-- Con el puente (`--mcp-stdio`, abajo) no hace falta `initialize`: el puente saluda solo con el nombre
+- Con el puente (`gameaccess-mcp.exe`, abajo) no hace falta `initialize`: el puente saluda solo con el nombre
   «IA por consola (--mcp-stdio)», o con el de `$env:GAMEACCESS_AI_NAME` si lo definís antes.
 - También se puede llamar directo a `http://127.0.0.1:38160/mcp`: primero `initialize` (el jugador ve el nombre de
   `clientInfo`), después cada pedido con la cabecera `Mcp-Session-Id` que devolvió. Sin cabecera `Origin`.
@@ -23,8 +23,11 @@ o el jugador vuelve a recibir la pregunta.
 Cambiá solo el JSON, en **una sola línea**. La línea vacía `""` del principio es necesaria en la versión 0.13.0.
 
 ```powershell
-$OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & "C:\Program Files\gameAccess\gameaccess-desktop.exe" --mcp-stdio | Out-String
+$OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & "C:\Program Files\gameAccess\gameaccess-mcp.exe" | Out-String
 ```
+
+El puente es un programa aparte para que con Game Access cerrado no parezca abierto. En versiones que no traen
+`gameaccess-mcp.exe`, el comando es `gameaccess-desktop.exe --mcp-stdio`, que sigue funcionando en las nuevas.
 
 - `tools/list` devuelve las herramientas con sus esquemas.
 - Para usar una:

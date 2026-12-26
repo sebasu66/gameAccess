@@ -3,7 +3,7 @@
  * provider, then the plugin's own score. Old versions are shared less and less, so a newer one is the better bet even
  * when the plugin scored them alike. Updates and patches alone are never a first choice.
  */
-export interface RankableSource { title: string; sourceName: string; size: string; score: number }
+export interface RankableSource { title: string; sourceName: string; size: string; score: number; /** Torrents whose trackers answered. */ seeds?: number }
 
 const ONLINE_FIX = /online[\s-]?fix/i;
 const UPDATE_ONLY = /\bupdate[\s-]*only\b|\bpatch[\s-]*only\b|\bupdate\s+v?\d/i;
@@ -56,6 +56,8 @@ export function rankSources<T extends RankableSource>(sources: T[]): T[] {
       || Number(!ONLINE_FIX.test(a.source.sourceName)) - Number(!ONLINE_FIX.test(b.source.sourceName))
       || compareVersions(a.version, b.version)
       || (a.build !== null && b.build !== null ? b.build - a.build : 0)
+      // Between two torrents whose trackers answered, the one more people share.
+      || (a.source.seeds !== undefined && b.source.seeds !== undefined ? b.source.seeds - a.source.seeds : 0)
       || b.source.score - a.source.score
       || a.index - b.index)
     .map(item => item.source);

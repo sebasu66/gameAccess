@@ -1,29 +1,56 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pixelReveal } from "./detailMorph";
+import { morphClose, morphOpen } from "./detailMorph";
+import { gsap } from "./gsap";
 
-describe("pixel reveal after closing a game detail", () => {
-  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ""; });
+function fixture() {
+  const dialog = document.createElement("div");
+  const source = document.createElement("div");
+  dialog.innerHTML = '<div class="ga-game-detail"><section>Game</section></div>';
+  document.body.append(dialog, source);
+  vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 700));
+  vi.spyOn(source, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 150, 200));
+  return { dialog, source, section: dialog.querySelector("section")! };
+}
 
-  it("draws inside the card, so the squares follow the grid while it moves", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage() {} } as unknown as CanvasRenderingContext2D);
-    const art = document.createElement("span");
-    const image = document.createElement("img");
-    Object.defineProperties(image, { naturalWidth: { value: 460 }, naturalHeight: { value: 215 } });
-    art.append(image);
-    document.body.append(art);
-    Object.defineProperties(art, { clientWidth: { value: 200 }, clientHeight: { value: 300 } });
-    art.getBoundingClientRect = () => ({ left: 10, top: 20, right: 210, bottom: 320, width: 200, height: 300, x: 10, y: 20, toJSON() {} });
-    art.style.opacity = "0";
+afterEach(() => {
+  gsap.globalTimeline.resume();
+  document.documentElement.classList.remove("ga-game-running");
+  document.body.replaceChildren();
+  vi.useRealTimers();
+});
 
-    pixelReveal(art);
+describe("game detail when motion cannot finish", () => {
+  it("reveals a clipped opening even if GSAP stops advancing", async () => {
+    vi.useFakeTimers();
+    const { dialog, source, section } = fixture();
+    const stop = morphOpen(dialog, source);
+    gsap.globalTimeline.pause();
+    expect(dialog.style.clipPath).toContain("inset");
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(dialog.style.clipPath).toBe("");
+    expect(section.style.opacity).toBe("");
+    stop();
+  });
 
-    const canvas = document.querySelector<HTMLCanvasElement>(".ga-pixel-reveal");
-    expect(canvas?.parentElement).toBe(art);
-    expect(canvas?.style.left).toBe("");
-    expect(art.style.position).toBe("relative");
-    expect(art.dataset.revealing).toBe("true");
-    expect(art.style.opacity).toBe("1");
+  it("settles a stalled close and restores the source card", async () => {
+    vi.useFakeTimers();
+    const { dialog, source } = fixture();
+    gsap.globalTimeline.pause();
+    const closing = morphClose(dialog, source);
+    expect(source.style.opacity).toBe("0");
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(closing).resolves.toBeUndefined();
+    expect(source.style.opacity).toBe("");
+  });
+
+  it("does not hide a detail opened while app animations are paused", async () => {
+    document.documentElement.classList.add("ga-game-running");
+    const { dialog, source } = fixture();
+    const stop = morphOpen(dialog, source);
+    expect(dialog.style.clipPath).toBe("");
+    expect(source.style.opacity).toBe("");
+    await expect(morphClose(dialog, source)).resolves.toBeUndefined();
+    stop();
   });
 });

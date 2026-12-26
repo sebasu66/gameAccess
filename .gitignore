@@ -135,3 +135,6 @@ recorrido-capturas/
 
 # Imagenes de ejemplo y referencia: no son parte del proyecto
 examples/
+
+# Códigos de recuperación de cuentas: nunca al repositorio (es público)
+/github-recovery-codes.txt

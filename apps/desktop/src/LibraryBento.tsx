@@ -36,6 +36,10 @@ import { genreIcon, genreView } from "./libraryGenres";
 const NOTICE_ONLY = new Set(["no_status", "no_log", "obsolete_backup"]);
 // Row gaps leave room for the game name under each card.
 const ROW_GAP = 44;
+/** Height of a cover over its width: Steam's portrait capsule is 600 x 900. */
+const COVER_ASPECT = 1.5;
+/** How much the space between covers may shrink or grow (times the normal gap) so whole rows fit without deforming the covers. */
+const ROW_FIT_GAP: [number, number] = [0.6, 2.2];
 /** Steam's landscape picture (header.jpg, 460 × 215): games to install show it whole, never cropped or stretched. */
 const LANDSCAPE = 215 / 460;
 /** The grid counts half columns: a portrait spans two, a game to install three (1.5 times as wide). */
@@ -253,24 +257,32 @@ export default function LibraryBento({ games, downloads, preferences = {}, pill,
     const host = grid.current;
     if (!host) return;
     const measure = () => {
-      const width = host.clientWidth;
+      // The grid has side padding: the covers are laid out in what is left inside it.
+      const style = getComputedStyle(host);
+      const width = host.clientWidth - (Number.parseFloat(style.paddingLeft) || 0) - (Number.parseFloat(style.paddingRight) || 0);
       // The same rule as the catalog: smaller covers on small windows (180 px on big ones).
       const gap = coverGap(window.innerWidth) + 4;
       const auto = coverTracks(width, gap, coverMin(window.innerWidth, window.innerHeight, 180));
       // The pencil's choice (libraryGridPrefs.ts) wins over what fits by width.
       const cols = perRow || auto;
-      const columnWidth = (width - gap * (cols - 1)) / cols;
-      const half = (width - gap * (cols * PORTRAIT_SPAN - 1)) / (cols * PORTRAIT_SPAN);
+      const natural = (width - gap * (cols - 1)) / cols;
       setAutoColumns(auto);
-      setColumnGap(gap);
-      setColumnWidth(columnWidth);
-      // Whole rows only: how many fit the free space (two to four), and the row height that fills it exactly (rowSnap.ts).
-      const natural = bentoRowHeight(columnWidth, ROW_GAP);
+      // Whole rows only: how many fit the free space (two to four). The cover keeps its 2:3 shape (Steam's capsule cannot be
+      // stretched): what changes is its width, and the space between covers absorbs the difference (limited to ROW_FIT_GAP).
       const scroller = host.closest<HTMLElement>(".library-section-scroll");
       const free = scroller ? scroller.clientHeight - snapPad(scroller) : 0;
-      const fitted = fitRowPitch(free, 3 * natural + 3 * ROW_GAP);
-      setRowHeight(fitted ? fitted / 3 - ROW_GAP : natural);
-      setWideHeight(Math.round((half * WIDE_SPAN + gap * (WIDE_SPAN - 1)) * LANDSCAPE));
+      const fitted = fitRowPitch(free, COVER_ASPECT * natural + ROW_GAP);
+      let columnWidth = natural, spacing = gap;
+      if (fitted && cols > 1) {
+        const target = (fitted - ROW_GAP) / COVER_ASPECT;
+        const room = (width - cols * target) / (cols - 1);
+        if (room >= gap * ROW_FIT_GAP[0] && room <= gap * ROW_FIT_GAP[1]) { columnWidth = target; spacing = room; }
+      }
+      const half = (width - spacing * (cols * PORTRAIT_SPAN - 1)) / (cols * PORTRAIT_SPAN);
+      setColumnGap(spacing);
+      setColumnWidth(columnWidth);
+      setRowHeight(bentoRowHeight(columnWidth, ROW_GAP));
+      setWideHeight(Math.round((half * WIDE_SPAN + spacing * (WIDE_SPAN - 1)) * LANDSCAPE));
     };
     measure();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);

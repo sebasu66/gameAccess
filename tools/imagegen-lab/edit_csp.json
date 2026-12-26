@@ -1,0 +1,3 @@
+[
+  ["script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';"]
+]

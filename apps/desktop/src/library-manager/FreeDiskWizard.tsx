@@ -79,12 +79,12 @@ export default function FreeDiskWizard({ drives, onClose }: { drives: LibraryDri
     </>}>
     <div className="ga-stack">
       <div className="lm-space-free">
-        <label className="lm-space-step"><span>{t("spaceFreeFrom")}</span>
-          <select className="ga-settings-select" value={from} disabled={!sources.length} onChange={event => setSource(event.target.value)}>
+        <label className="ga-path-control lm-space-step"><span>{t("spaceFreeFrom")}</span>
+          <select value={from} disabled={!sources.length} onChange={event => setSource(event.target.value)}>
             {sources.length ? sources.map(drive => <option key={drive.letter} value={drive.letter}>{t("spaceFreeFromOption", { drive: drive.letter, count: drive.games })}</option>) : <option value="">{t("spaceFreeNoSource")}</option>}
           </select></label>
-        <label className="lm-space-step"><span>{t("spaceFreeTo")}</span>
-          <select className="ga-settings-select" value={to} disabled={!targets.length} onChange={event => setTarget(event.target.value)}>
+        <label className="ga-path-control lm-space-step"><span>{t("spaceFreeTo")}</span>
+          <select value={to} disabled={!targets.length} onChange={event => setTarget(event.target.value)}>
             <option value="auto">{t("spaceFreeAuto")}</option>
             {targets.map(drive => <option key={drive.letter} value={drive.letter}>{drive.letter}{drive.name ? ` · ${drive.name}` : ""}</option>)}
           </select></label>

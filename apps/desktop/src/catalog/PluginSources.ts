@@ -7,6 +7,7 @@ import { applySourceLessons, type GameLesson } from "./gameLessons";
 import { getAppLocale, translate, type TranslationKey } from "../i18n";
 import { narrate } from "../narrationLog";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type { CatalogGame } from "../types";
 import { uiDemo } from "../devDemo/uiDemo";
 import {
@@ -25,6 +26,10 @@ export interface PluginSource {
   executionProfile?: ExecutionProfile;
   resolverUrl?: string;
   delivery?: "browser" | "download";
+  /** Script plugins: who resolves this page link, what the file host asks for, and how many share a torrent. */
+  scriptPlugin?: string;
+  headers?: Record<string, string>;
+  seeds?: number;
   /** Same SHA-256 as the server's (sourceFingerprint.ts); what is reported and looked up instead of the address. */
   fingerprint?: string;
   /** Set when players learned to avoid this source (gameLessons.ts); such sources are listed last. */
@@ -138,12 +143,38 @@ const demoSources = (game: CatalogGame): PluginSource[] => [
 
 export async function sourcePluginReady(): Promise<boolean> {
   if (demoPlugin()) return true;
+  if ((await scriptSources(0)).ready) return true;
   try {
     const registered = await invoke<PluginManifest[]>("get_registered_plugins");
     return registered.some(plugin => plugin.type === "source_provider" && plugin.enabled !== false && getSavedPluginRevision(plugin.id) !== "");
   } catch {
     return false;
   }
+}
+
+/** What the script plugins left in the local database (script_plugins.rs): no plugin is running or asked. */
+async function scriptSources(appId: number): Promise<{ ready: boolean; sources: PluginSource[] }> {
+  try {
+    const answer = await invoke<{ ready: boolean; sources: (PluginSource & { pluginId: string })[] }>("script_sources", { appId });
+    return {
+      ready: Boolean(answer?.ready),
+      sources: (answer?.sources ?? []).filter(source => validUrl(source.url)).map(source => {
+        const magnet = /^magnet:/i.test(source.url);
+        // A page link is not the file itself: its plugin is asked for it when it is chosen (preparePluginSource).
+        return { ...source, type: magnet ? "torrent" : "http", delivery: "download" as const, scriptPlugin: magnet ? undefined : source.pluginId };
+      }),
+    };
+  } catch {
+    return { ready: false, sources: [] };
+  }
+}
+
+if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
+  void listen<{ plugin?: string; newDownloads?: number[] }>("gameaccess:script-sources", ({ payload }) => {
+    gameAnswers.clear();
+    if (payload.newDownloads?.length) recordNewDownloads(payload.newDownloads, "plugin", payload.plugin ?? "");
+    publish();
+  });
 }
 
 function endpoint(plugin: PluginManifest, path: string): string {
@@ -240,7 +271,8 @@ async function askPlugins(game: CatalogGame): Promise<PluginSource[]> {
   if (epoch !== pluginGeneration()) return [];
   const seen = new Set<string>();
   // What other players learned comes last: a source marked as "not a game" never becomes the default choice.
-  const sources = await applySourceLessons(rankSources(results.flat().filter(source => {
+  const saved = (await scriptSources(keyOf(game))).sources;
+  const sources = await applySourceLessons(rankSources([...results.flat(), ...saved].filter(source => {
     if (seen.has(source.url)) return false;
     seen.add(source.url); return true;
   })), keyOf(game));
@@ -447,6 +479,7 @@ export async function unregisterPluginSources(pluginId: string): Promise<void> {
 
 /** Resolve only the chosen option through its own registered provider. */
 export async function preparePluginSource(source: PluginSource): Promise<PluginSource> {
+  if (source.scriptPlugin) return resolveScriptSource(source, source.scriptPlugin);
   if (!source.resolverUrl) return source;
   void narrate("Preparing selected source '" + source.sourceName + "' · " + source.title + ".", { area: "DOWNLOAD_SOURCES" });
   const diagnostics = new FlowDiagnostics("source-resolution", "DOWNLOAD_SOURCES");
@@ -465,6 +498,20 @@ export async function preparePluginSource(source: PluginSource): Promise<PluginS
     diagnostics.fail(error);
     throw error;
   } finally { diagnostics.discard(); }
+}
+
+async function resolveScriptSource(source: PluginSource, pluginId: string): Promise<PluginSource> {
+  void narrate("Preparing selected source '" + source.sourceName + "' · " + source.title + ".", { area: "DOWNLOAD_SOURCES" });
+  try {
+    const found = await invoke<{ url: string; mode: string; headers?: Record<string, string> }>("script_resolve", { pluginId, url: source.url, source: source.sourceName });
+    if (!validUrl(found.url)) throw new Error("invalid address");
+    void narrate("Selected source prepared by plugin; delivery=" + found.mode + ".", { area: "DOWNLOAD_SOURCES" });
+    return { ...source, url: found.url, delivery: found.mode === "browser" ? "browser" : "download",
+      headers: found.headers && Object.keys(found.headers).length ? found.headers : undefined };
+  } catch (error) {
+    void narrate(`Source resolution failed: ${String(error)}.`, { area: "DOWNLOAD_SOURCES", level: "WARN" });
+    throw new Error(translate("pluginPrepareFailed"));
+  }
 }
 
 /** The plugin answers in the language sent with the request; the app keeps its own catalog for known codes. */

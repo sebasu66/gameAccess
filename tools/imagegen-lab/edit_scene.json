@@ -1,0 +1,5 @@
+[
+  ["  const pick = async (file: File | undefined) => { if (file) told(await setSceneFigureImage(mode, file, true)); };", "  const pick = (file: File | undefined) => { if (file) drop.place(file, told); };"],
+  ["  return <div className=\"ga-scene-look-figure\">\n    <span className=\"ga-label\">{t(\"lookFigure\"", "  return <div className=\"ga-scene-look-figure\">\n    {drop.dialog}\n    <span className=\"ga-label\">{t(\"lookFigure\""],
+  ["<input ref={input} type=\"file\" accept=\"image/png,image/webp\" hidden onChange={event => { void pick(event.target.files?.[0]); event.target.value = \"\"; }} />", "<input ref={input} type=\"file\" accept=\"image/png,image/webp,image/jpeg\" hidden onChange={event => { pick(event.target.files?.[0]); event.target.value = \"\"; }} />"]
+]

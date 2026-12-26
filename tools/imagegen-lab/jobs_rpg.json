@@ -1,0 +1,15 @@
+{
+  "negative": "lowres, blurry, jpeg artifacts, watermark, signature, username, cropped, out of frame, bad anatomy, extra limbs, extra fingers, deformed hands, duplicate, multiple characters, flat shading, simple, plain, amateur",
+  "jobs": [
+    {"name": "mago", "w": 640, "h": 1536, "cut": true,
+     "prompt": "full body side profile of an old elder wizard walking, long flowing dark blue robes with embroidered silver runes, hood, long white beard, holding a gnarled wooden staff topped with a glowing arcane crystal, magical blue light, high fantasy RPG character concept art, epic dark fantasy style, intricate detail, ornate clothing, rim lighting, dramatic lighting, sharp focus, masterpiece, best quality, digital painting, isolated on plain flat light gray background"},
+    {"name": "monstruo", "w": 640, "h": 1536, "cut": true,
+     "prompt": "full body side profile of a towering demonic monster antagonist, horned beast, cracked obsidian skin with glowing lava veins, massive claws, tattered black cape, menacing pose, villain, high fantasy RPG boss concept art, epic dark fantasy style, intricate detail, rim lighting, dramatic lighting, sharp focus, masterpiece, best quality, digital painting, isolated on plain flat light gray background"},
+    {"name": "banner_fondo", "w": 2048, "h": 512, "cut": false,
+     "prompt": "epic wide panoramic fantasy landscape, snowy mountains, ancient medieval castle on a cliff, misty valley, pine forests, dramatic sunset sky with golden light rays, high fantasy RPG world, cinematic matte painting, intricate detail, atmospheric perspective, masterpiece, best quality"},
+    {"name": "logo_emblema", "w": 1024, "h": 1024, "cut": true,
+     "prompt": "fantasy RPG game emblem, ornate heraldic shield with crossed swords and a dragon, gold and silver metal with engraved filigree, gemstones, game logo badge, intricate detail, polished metallic shine, centered, symmetrical, masterpiece, best quality, isolated on plain flat light gray background"},
+    {"name": "logo_texto", "w": 1024, "h": 1024, "cut": true,
+     "prompt": "game logo text \"RPG\", bold medieval fantasy lettering made of engraved gold metal, ornate filigree, glowing runes, crossed swords behind the letters, intricate detail, centered, masterpiece, best quality, isolated on plain flat light gray background"}
+  ]
+}

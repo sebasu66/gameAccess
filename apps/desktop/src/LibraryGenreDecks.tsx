@@ -16,6 +16,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Flip, gsap, motionOk } from "./motion/gsap";
 import { motionLog, queueTransition } from "./motion/transitions";
+import { holdInterface } from "./motion/holdInterface";
 import { useI18n } from "./i18n";
 import { genreLabel, primaryGenre } from "./libraryGenres";
 import { getGameCard, useGameCards } from "./gameCard";
@@ -47,6 +48,8 @@ const LIST_AFTER_MS = 450;
 const NO_GENRE = "__none";
 /** Only so that a broken step cannot block the app's queue for ever; a deck's step ends when its animations end. */
 const STUCK_MS = 60000;
+/** A deck opening or closing holds the interface at most this long, even if a step gets stuck. */
+const DECK_HOLD_MS = 4000;
 
 interface Deck { id: string; label: string; games: CatalogGame[] }
 
@@ -230,8 +233,12 @@ export default function LibraryGenreDecks({ games, indexes, onSelect }: Props) {
     if (before === target) return;
     wanted.current = target;
     motionLog("mazos · pedido", { de: before ?? "ninguno", a: target ?? "ninguno" });
-    if (before) void queueTransition(closeStep(before, Boolean(target)), "deck-close", STUCK_MS);
-    if (target) void queueTransition(openStep(target, Boolean(before)), "deck-open", STUCK_MS);
+    // While a deck opens or closes nothing else can be clicked or scrolled (Seba, 2026-12-15): no half-dealt cards.
+    const release = holdInterface(DECK_HOLD_MS);
+    const steps: Promise<void>[] = [];
+    if (before) steps.push(queueTransition(closeStep(before, Boolean(target)), "deck-close", STUCK_MS));
+    if (target) steps.push(queueTransition(openStep(target, Boolean(before)), "deck-open", STUCK_MS));
+    void Promise.allSettled(steps).then(release);
   };
 
   useLayoutEffect(() => {

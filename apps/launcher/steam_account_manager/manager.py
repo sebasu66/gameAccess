@@ -166,6 +166,27 @@ class SteamAccountManager:
                 write_json(path, {str(k): v for k, v in known.items()})
         return known
 
+    def _install_sizes(self, app_ids: set[int]) -> dict[int, int]:
+        """What each owned game takes once installed, from this PC's Steam data (0: unknown). Kept in `sizes.json`, as
+        the types are: appinfo.vdf is read again only for AppIDs never seen."""
+        path = self.cache / "sizes.json"
+        try:
+            known = {int(k): int(v) for k, v in json.loads(path.read_text(encoding="utf-8")).items()} if path.is_file() else {}
+        except (OSError, ValueError, TypeError, AttributeError):
+            known = {}
+        missing = set(app_ids) - set(known)
+        if self.root and missing:
+            try:
+                from steam_appinfo import read_local_app_catalog
+                found = read_local_app_catalog(Path(self.root) / "appcache" / "appinfo.vdf", missing)
+            except (OSError, ValueError):
+                found = None
+            if found is not None:
+                known.update({app_id: int((found.get(app_id) or {}).get("install_size") or 0) for app_id in missing})
+                self.cache.mkdir(parents=True, exist_ok=True)
+                write_json(path, {str(k): v for k, v in known.items()})
+        return known
+
     def owned(self, refresh: bool = False, fetch: bool = True, api_url: str = "") -> dict:
         """{"fetched_at", "accounts": {id64: [{app_id, name}]}, "private": [id64], "errors": {id64: text}} from the cache,
         refreshed from the GameAccess server (`api_url`) when it is older than 12 hours or `refresh`. Without a server
@@ -293,6 +314,10 @@ class SteamAccountManager:
         table, names = self.table(fetch=False)
         rows = [{"app_id": app_id, "name": names.get(app_id) or str(app_id), **info} for app_id, info in table.items()
                 if not info["installed"] and app_id not in linked_ids]
+        sizes = self._install_sizes({row["app_id"] for row in rows}) if rows else {}
+        for row in rows:
+            if sizes.get(row["app_id"]):
+                row["install_size_bytes"] = sizes[row["app_id"]]
         return table, rows
 
     # -- play and install ----------------------------------------------------------------------------
@@ -301,13 +326,18 @@ class SteamAccountManager:
         user set for it, else rungameid)."""
         info = self.owner_of(app_id)
         outcome = {"steam_owner": info.get("owner_name", ""), "switched": False}
-        # Only an account Steam remembers can be switched to without a password; for another one Steam asks to sign in.
-        if self.root and self.settings()["switch_accounts"] and info.get("remembered") and info.get("owner_name"):
-            switcher = self.switcher or SteamSwitcher(Path(self.root) / "steam.exe", self.log)
-            outcome.update(switcher.ensure_account(client.id32(info["owner_id64"]), info["owner_name"]))
+        outcome.update(self._switch_to(info))
         command = command or f"steam://rungameid/{int(app_id)}"
         os.startfile(command)
         return {**outcome, "command": command}
+
+    def _switch_to(self, info: dict) -> dict:
+        """Steam signed in to a game's owner (`info`, from the ownership table), when the player left switching on."""
+        # Only an account Steam remembers can be switched to without a password; for another one Steam asks to sign in.
+        if not (self.root and self.settings()["switch_accounts"] and info.get("remembered") and info.get("owner_name")):
+            return {}
+        switcher = self.switcher or SteamSwitcher(Path(self.root) / "steam.exe", self.log)
+        return switcher.ensure_account(client.id32(info["owner_id64"]), info["owner_name"])
 
     def uninstall(self, app_id: int, linked=None) -> dict:
         """Delete an installed Steam game from disk, as Steam's own "Uninstall" does: its folder under
@@ -361,8 +391,15 @@ class SteamAccountManager:
         """Every game with a manifest in Steam's libraries, whoever owns it (tools and unfinished ones too)."""
         return client.installed_games(self.libraries())
 
-    @staticmethod
-    def install(app_id: int) -> dict:
-        """Steam installs it: it asks which library folder and checks the space itself."""
+    def install(self, app_id: int) -> dict:
+        """Steam installs it: it asks which library folder and checks the space itself. A game of a registered account
+        is installed with that account (Steam ignores an install asked from an account that does not own it)."""
+        info = self.owner_of(app_id)
+        if (self.root and info and not info.get("installed") and not info.get("remembered") and self.settings()["switch_accounts"]
+                and info.get("owner_id64") != active_id64()):
+            name = info.get("owner_persona") or info.get("owner_name") or info.get("owner_id64")
+            raise RuntimeError(f"El juego es de la cuenta de Steam {name}. Iniciá sesión con ella en Steam (marcando "
+                               "\"Recordarme\") y volvé a intentar.")
+        switched = self._switch_to(info)
         os.startfile(f"steam://install/{int(app_id)}")
-        return {"command": f"steam://install/{int(app_id)}"}
+        return {**switched, "command": f"steam://install/{int(app_id)}"}

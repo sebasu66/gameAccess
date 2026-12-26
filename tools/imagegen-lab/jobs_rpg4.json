@@ -1,0 +1,9 @@
+{
+  "negative": "photo, photograph, photorealistic, realistic, 3d render, cgi, real person, front view, facing viewer, facing left, symmetrical pose, scenery, landscape, ground, floor, rocks, buildings, city, sky, clouds, detailed background, extra arms, four arms, extra limbs, extra hands, extra fingers, bad anatomy, deformed, static pose, standing still, mannequin, lowres, blurry, watermark, signature, text, cropped, out of frame, multiple characters, duplicate",
+  "jobs": [
+    {"name": "mago", "w": 832, "h": 1216, "cut": true, "count": 4,
+     "prompt": "side view, profile, facing right, League of Legends splash art, stylized digital illustration, painterly, vibrant colors, video game character art, old elder wizard with long white beard and wrinkled face, casting a huge fireball forward to the right, arm thrust forward, staff raised behind, fierce expression, long robes and cape billowing, magic sparks, dynamic action pose, full body, 4k, masterpiece, best quality, isolated on plain solid gray color background"},
+    {"name": "monstruo", "w": 832, "h": 1216, "cut": true, "count": 4,
+     "prompt": "side view, profile, facing right, League of Legends splash art, stylized digital illustration, painterly, vibrant colors, video game boss character art, giant horned demon lord lunging forward to the right to attack, roaring with open fangs, two arms with huge claws reaching forward, bat wings spread, dark skin with glowing lava cracks, menacing villain, dynamic action pose, full body, 4k, masterpiece, best quality, isolated on plain solid gray color background"}
+  ]
+}

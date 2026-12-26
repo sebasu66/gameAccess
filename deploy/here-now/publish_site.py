@@ -6,6 +6,7 @@ The site's slug is kept in site.json next to this script, so the next run update
     python -I deploy/here-now/publish_site.py
 """
 from __future__ import annotations
+import hashlib
 import json
 import mimetypes
 import os
@@ -18,7 +19,10 @@ API = "https://here.now/api/v1/publish"
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "website"
 STATE = HERE / "site.json"
-DRAFTS = ("recorrido/",)  # local previews that are not published yet
+DRAFTS = ("recorrido/", "entrada/fuentes.html", "entrada/logo.png", *(f"entrada/clips/{n}." for n in ("tienda", "filtros", "inventario", "parental", "vistas")))  # local previews that are not published yet
+# The tour ends at «Proteger»: of entrada/clips only what it plays goes up; the rest stays local until its section returns.
+CLIPS = {f"entrada/clips/{n}.mp4" for n in ("descubrir-es", "descubrir-en", "ia-es", "ia-en", "manager", "jugar", "personalizar", "proteger")}
+UNUSED = ("prueba-voces/", "assets/ga-1.")
 ALIASES = {"mcp/index.html": "MCP/index.html"}  # addresses are case-sensitive: /mcp opens the same page as /MCP
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".txt": "text/plain; charset=utf-8", ".webm": "video/webm", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json",
@@ -49,9 +53,9 @@ def main() -> None:
         sys.exit("Falta HERENOW_API_KEY.")
     files = sorted(p for p in SITE.rglob("*") if p.is_file())
     listing = {p.relative_to(SITE).as_posix(): p for p in files}
-    listing = {name: p for name, p in listing.items() if not name.startswith(DRAFTS)}
+    listing = {name: p for name, p in listing.items() if not name.startswith(DRAFTS + UNUSED) and (not name.startswith("entrada/clips/") or name in CLIPS)}
     listing.update({alias: listing[name] for alias, name in ALIASES.items()})
-    manifest = {"files": [{"path": name, "size": p.stat().st_size,
+    manifest = {"files": [{"path": name, "size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                            "contentType": TYPES.get(p.suffix.lower()) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"}
                           for name, p in listing.items()]}
     slug = json.loads(STATE.read_text(encoding="utf-8")).get("slug") if STATE.is_file() else None

@@ -17,6 +17,12 @@ param(
     # package with the plugin's programs inside got Windows' blue warning and its copy failed). The page: -PluginPage,
     # else "pluginPage" in build-tester-package.local.json, else the releases page of an https GitHub -PluginPackage.
     [switch]$PluginLink,
+    # Per-file compression instead of one solid block (a solid block is unpacked to a temporary file first, which can fail
+    # on some PCs: "Error writing temporary file").
+    [switch]$NoSolid,
+    # The plugin is not carried inside: the package downloads it from its release page when it installs (the version
+    # and SHA-256 are pinned here, at build time) and copies it into the user's plugins folder. Needs an https -PluginPackage.
+    [switch]$PluginDownload,
     [string]$PluginPage = ''
 )
 
@@ -131,6 +137,26 @@ try {
         $pluginWhat = "$PluginPackage$(if ($pluginVersion) { " v$pluginVersion" }) ($pluginCheck)"
         $choose = @{ en = 'Game Access is always installed. Untick the download sources plugin to leave it out.'; es = 'Game Access se instala siempre. Destildá el plugin de fuentes de descarga para no instalarlo.' }
         $box = @{ en = 'Download sources plugin'; es = 'Plugin de fuentes de descarga' }
+        if ($PluginDownload) {
+            if ($PluginPackage -notmatch '^https://') { throw '-PluginDownload needs an https -PluginPackage.' }
+            $pinned = if ($pluginVersion) { $PluginPackage -replace '/releases/latest/download/', "/releases/download/v$pluginVersion/" } else { $PluginPackage }
+            $output = Join-Path $projectRoot "$name+download-plugin-$pluginVersion-online.exe"
+            # One PowerShell command (single quotes only: it sits inside NSIS double quotes; "$" is doubled below for NSIS).
+            $get = @'
+$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $ProgressPreference='SilentlyContinue'; $z=Join-Path $env:TEMP 'ga-plugin.zip'; $t=Join-Path $env:TEMP 'ga-plugin'; Invoke-WebRequest -Uri '__URL__' -OutFile $z -UseBasicParsing; if ((Get-FileHash -LiteralPath $z -Algorithm SHA256).Hash -ne '__SHA__') { throw 'The plugin download does not match its SHA-256.' }; Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive -LiteralPath $z -DestinationPath $t; $d=Join-Path $env:APPDATA 'GameAccess\plugins'; New-Item -ItemType Directory -Path $d -Force | Out-Null; Get-ChildItem -LiteralPath $t -Directory | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $d -Recurse -Force }; Get-ChildItem -LiteralPath $t -File | ForEach-Object { $to=Join-Path $d $_.Name; if ($_.Extension -ne '.json' -or -not (Test-Path -LiteralPath $to)) { Copy-Item -LiteralPath $_.FullName -Destination $to -Force } }; Remove-Item -LiteralPath $z -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue
+'@
+            $get = $get.Trim().Replace('__URL__', $pinned).Replace('__SHA__', $actual.ToUpperInvariant()).Replace('$', '$$')
+            $pluginLines = @(
+                "  nsExec::Exec ``powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command `"Get-Process | Where-Object { `$`$_.Path -like '*\GameAccess\plugins\*' } | Stop-Process -Force -PassThru | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue`"``",
+                '  Pop $0',
+                '  Sleep 1000',
+                '  DetailPrint "Downloading the download sources plugin..."',
+                "  nsExec::ExecToLog ``powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command `"$get`"``",
+                '  Pop $0',
+                '  StrCmp $0 "0" +2 0',
+                '  MessageBox MB_OK|MB_ICONEXCLAMATION "No se pudo descargar el plugin de fuentes de descarga (revisá tu conexión). Game Access se instala igual; podés instalar el plugin después. / The download sources plugin could not be downloaded (check your connection). Game Access is installed anyway; you can install the plugin later."')
+            $pluginWhat = "$pinned (downloaded when installing, SHA-256 $($actual.ToUpperInvariant()))"
+        }
     }
 
     # 3. The NSIS script. The plugin is copied before Game Access installs; its page is opened after.
@@ -164,7 +190,7 @@ VIAddVersionKey "FileVersion" "$version"
 VIAddVersionKey "FileDescription" "Game Access $version + download plugin$(if ($pluginVersion) { " $pluginVersion" })"
 ; The user's own plugins folder (%APPDATA%): this part runs without elevation; the Game Access installer asks for it.
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor $(if ($NoSolid) { 'lzma' } else { '/SOLID lzma' })
 ShowInstDetails show
 ; Windows' language picks the texts (Spanish, else English).
 LoadLanguageFile "`${NSISDIR}\Contrib\Language files\English.nlf"

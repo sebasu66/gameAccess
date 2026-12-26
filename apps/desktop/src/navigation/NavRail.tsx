@@ -11,6 +11,7 @@ import { planLocked } from "./planLocks";
 import { PlanLock } from "./pieces";
 import { NAV_RAIL_ICONS, navRailIcon } from "./navRailIcons";
 import { showGameAccessCard } from "./gameAccessCard";
+import RailPanel from "./RailPanel";
 import { navColor, usePaletteLook } from "./paletteLook";
 import "./nav-rail.css";
 import "../components/ga/AnimatedIcon";
@@ -34,6 +35,9 @@ import "../components/ga/AnimatedIcon";
  *
  * **Jugar va último**, con una separación de los demás —no clavado al pie, para que tenga lugar donde desplegarse—,
  * y su color queda puesto esté elegido o no. Los colores salen de la paleta (`paletteLook.ts`), uno por lugar.
+ *
+ * Tocar una categoría —Explorar, Jugar, Administrar— abre además al lado la **segunda columna** (RailPanel.tsx): sus
+ * subsecciones como miniaturas animadas (Seba, 2026-12-13).
  *
  * El tercer nivel no vive acá: se resuelve en la sección que se expande o adentro de la página, según el caso.
  */
@@ -144,6 +148,29 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
   }, [opened, wide, collections]);
 
   const big = useBigPicture();
+  /** La categoría cuyas subsecciones muestra la segunda columna, o ninguna. */
+  const [panel, setPanel] = useState<NavigationPlaceId | null>(null);
+  useEffect(() => { setPanel(null); }, [place, section, big]);
+  const closePanel = () => {
+    setPanel(null);
+    root.current?.querySelector<HTMLElement>(`[data-place="${panel}"] > .ga-rail-place`)?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    if (!panel) return;
+    const press = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setPanel(null); };
+    // Primero en la fila: Escape cierra la columna y nada más de lo que haya atrás. Un diálogo abierto encima manda.
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || document.querySelector('[aria-modal="true"], .ga-detail-overlay')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePanel();
+    };
+    window.addEventListener("pointerdown", press, true);
+    window.addEventListener("keydown", key, true);
+    return () => { window.removeEventListener("pointerdown", press, true); window.removeEventListener("keydown", key, true); };
+  }, [panel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const panelPlace = PLACES.find(each => each.id === panel);
+
   const toggle = (id: NavigationPlaceId) => setOpened(was => {
     // El lugar donde estás no se cierra: siempre hay uno activo y está abierto (Seba, 2026-11-27).
     if (id === place) return was.includes(id) ? was : [...was, id];
@@ -152,13 +179,22 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
     return [...was.filter(each => each === place), id];
   });
 
+  /** Tocar una categoría: la despliega y abre sus miniaturas; otra vez, cierra las miniaturas y la pliega. */
+  const showPlace = (id: NavigationPlaceId) => {
+    // La configuración no son páginas para mirar en miniatura: solo se despliega, como siempre.
+    if (id === "settings") { setPanel(null); toggle(id); return; }
+    if (panel === id) { setPanel(null); toggle(id); return; }
+    if (!opened.includes(id)) toggle(id);
+    setPanel(id);
+  };
+
   const group = (each: (typeof PLACES)[number]) => {
     const here = each.id === place;
     const open = opened.includes(each.id);
     if (SINGLE_PAGE.has(each.id)) return <li key={each.id} className="ga-rail-group" data-place={each.id} data-here={here || undefined}
       style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
       <button type="button" className="ga-rail-item ga-rail-place" aria-current={here ? "page" : undefined} aria-label={t(each.label)} onPointerDown={bounce}
-        onClick={() => { showGameAccessCard(null); if (!here) onSection(each.id, each.sections[0].id); }}>
+        onClick={() => { setPanel(null); showGameAccessCard(null); if (!here) onSection(each.id, each.sections[0].id); }}>
         <span className="ga-rail-icon" aria-hidden="true"><ga-animated-icon active={here ? "" : undefined}>{NAV_RAIL_ICONS[each.id]}</ga-animated-icon></span>
         <span className="ga-rail-label">{t(each.label)}</span>
         <span className="ga-rail-tip" aria-hidden="true">{t(each.label)}</span>
@@ -167,7 +203,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
     return <li key={each.id} className="ga-rail-group" data-place={each.id} data-open={open || undefined} data-here={here || undefined}
       style={{ "--ga-rail-group": navColor(palette, each.id) } as CSSProperties}>
       <button type="button" className="ga-rail-item ga-rail-place" aria-expanded={open} aria-label={t(each.label)} onPointerDown={bounce}
-        onClick={() => toggle(each.id)}>
+        onClick={() => showPlace(each.id)}>
         <span className="ga-rail-icon" aria-hidden="true">{NAV_RAIL_ICONS[each.id]}</span>
         <span className="ga-rail-label">{t(each.label)}</span>
         <span className="ga-rail-tip" aria-hidden="true">{t(each.label)}</span>
@@ -184,7 +220,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
           return <li key={item.id}>
             <button type="button" className="ga-rail-item ga-rail-section" aria-current={chosen ? "page" : undefined}
               aria-label={name} disabled={!locked && !reachable(each.id, item.id)}
-              onClick={() => { if (locked) onLocked(); else if (!chosen) onSection(each.id, item.id); }}>
+              onClick={() => { setPanel(null); if (locked) onLocked(); else if (!chosen) onSection(each.id, item.id); }}>
               <span className="ga-rail-icon" aria-hidden="true"><ga-animated-icon active={chosen ? "" : undefined}>{navRailIcon(item.id)}</ga-animated-icon></span>
               <span className="ga-rail-label">{name}</span>
               {/* El candado va adentro del globo: angosta no hay lugar en la fila, y ahí se lee junto al nombre. */}
@@ -196,7 +232,7 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
     </li>;
   };
 
-  return <nav className="ga-rail" ref={root} aria-label={t("navModesAria")}>
+  return <nav className="ga-rail" data-panel={panel ?? undefined} ref={root} aria-label={t("navModesAria")}>
     <ul className="ga-rail-top">{TOP_PLACES.map(group)}</ul>
     <ul className="ga-rail-places" ref={list}>{MIDDLE.map(group)}</ul>
     {/* Big Picture al pie, al lado del que pliega la barra: es lo unico que se rescato de la botonera del marco,
@@ -216,5 +252,10 @@ export default function NavRail({ place, section, reachable, onSection, onLocked
       <span className="ga-rail-label">{t(wide ? "navDrawerClose" : "navDrawerOpen")}</span>
       <span className="ga-rail-tip" aria-hidden="true">{t(wide ? "navDrawerClose" : "navDrawerOpen")}</span>
     </button>
+    {panelPlace ? <RailPanel place={panelPlace.id} title={panelPlace.label} accent={navColor(palette, panelPlace.id)} sections={placeSections(panelPlace.id, collections)}
+      current={place === panelPlace.id ? section : undefined}
+      locked={item => planLocked(plus, item)} reachable={item => reachable(panelPlace.id, item)}
+      onPick={item => { setPanel(null); if (planLocked(plus, item)) onLocked(); else if (place !== panelPlace.id || section !== item) onSection(panelPlace.id, item); }}
+      onClose={closePanel} /> : null}
   </nav>;
 }

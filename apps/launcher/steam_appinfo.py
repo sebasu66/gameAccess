@@ -136,6 +136,28 @@ def _launch_entries(config: dict[str, Any]) -> list[dict[str, str]]:
     return entries
 
 
+def _install_size(depots: Any) -> int:
+    """Bytes the game takes once installed on Windows in English: the public size of its own depots (DLC, other systems
+    and other languages left out). 0 when Steam's data does not say."""
+    if not isinstance(depots, dict):
+        return 0
+    total = 0
+    for depot in depots.values():
+        if not isinstance(depot, dict) or depot.get("dlcappid"):
+            continue
+        config = depot.get("config") if isinstance(depot.get("config"), dict) else {}
+        oslist = str(config.get("oslist") or "")
+        if (oslist and "windows" not in oslist) or str(config.get("language") or "") not in ("", "english") or config.get("lowviolence"):
+            continue
+        manifests = depot.get("manifests") if isinstance(depot.get("manifests"), dict) else {}
+        public = manifests.get("public")
+        try:
+            total += int(public.get("size") or 0) if isinstance(public, dict) else 0
+        except (TypeError, ValueError):
+            continue
+    return total
+
+
 def iter_appinfo(data: bytes) -> Iterator[dict[str, Any]]:
     if len(data) < 16 or data[:4] != MAGIC_V41:
         magic = data[:4].hex() if data else "<empty>"
@@ -204,6 +226,7 @@ def iter_appinfo(data: bytes) -> Iterator[dict[str, Any]]:
             "launch": _launch_entries(config),
             "last_updated": last_updated,
             "change_number": change_number,
+            "install_size": _install_size(appinfo.get("depots") if isinstance(appinfo, dict) else None),
         }
         pos = vdf_end
 

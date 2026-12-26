@@ -22,7 +22,10 @@ name (never a new one per command or per test), or the player is asked again. To
 Run this with `start_process` in PowerShell. Change only the JSON, keep it on one line. The empty string before it is
 required on version 0.13.0.
 
-    $OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & "$env:ProgramFiles\gameAccess\gameaccess-desktop.exe" --mcp-stdio | Out-String
+    $OutputEncoding = New-Object System.Text.UTF8Encoding $false; [Console]::OutputEncoding = $OutputEncoding; "", '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & "$env:ProgramFiles\gameAccess\gameaccess-mcp.exe" | Out-String
+
+If that file does not exist (an older version), use `gameaccess-desktop.exe" --mcp-stdio` in its place; newer versions
+still accept it.
 
 To call a tool, replace the JSON with:
 

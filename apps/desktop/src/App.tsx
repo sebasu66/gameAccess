@@ -25,6 +25,7 @@ import { Bell, ChevronLeft, ChevronRight, Gamepad2, Info, Loader2, Pause, Play, 
 
 import { loadHome } from "./api";
 import { useCoverDiagnostics } from "./SteamCover";
+import { preloadLibraryCovers } from "./libraryCoverPreload";
 import { useCatalogSources } from "./useCatalogSources";
 import { INITIAL_CATALOG_FILTERS } from "./librarySearch";
 import { HERO_AUTOPLAY } from "./featureModes";
@@ -121,6 +122,8 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
     watchGiveaways(games, fresh => { recordFreeOnSteam(fresh.map(game => game.app_id).filter((id): id is number => typeof id === "number")); });
   }, [games]);
   useCoverDiagnostics();
+  // The player's own covers are loaded once and kept (Seba, 2026-12-17).
+  useEffect(() => { preloadLibraryCovers(libraryGames); }, [libraryGames]);
   useEffect(() => {
     const changed = () => void digitalDownloadService.refreshParallelLimit();
     window.addEventListener(ACTIVATION_CHANGED_EVENT, changed);
@@ -530,7 +533,8 @@ export default function App({ catalogNavigation, actionsTarget, dockTarget = nul
     const next = { ...preferences, [gameId]: preferences[gameId] === value ? undefined : value } as Record<number, Preference>;
     if (next[gameId] === undefined) delete next[gameId];
     setPreferences(next);
-    localStorage.setItem("gameaccess:preferences", JSON.stringify(next));
+    // A full storage must not cut the like short: the choice still shows and animates.
+    try { localStorage.setItem("gameaccess:preferences", JSON.stringify(next)); } catch (error) { console.error("[PREFERENCES] not saved", error); }
     // A liked game found in the catalog grid joins the games kept in memory, so Favoritos shows it right away.
     if (next[gameId] === 1 && !games.some(game => game.id === gameId)) {
       void digitalCatalogService.getGamesByCatalogIds([gameId])

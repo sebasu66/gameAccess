@@ -119,7 +119,7 @@ try {
     }
 
     Write-Host 'Closing Game Access (Steam, games and download workers are not stopped)...'
-    $appPaths = @($outputExe, $sourceExe)
+    $appPaths = @($outputExe, $sourceExe, (Join-Path $targetRoot 'release\gameaccess-mcp.exe'))
     # Only one Game Access runs at a time: an installed copy (C:\gameAccess) left open would take the new build's
     # place, and the build would seem to have none of its changes. It is closed too.
     $appNames = @('gameaccess-desktop', 'GameAccess-latest')

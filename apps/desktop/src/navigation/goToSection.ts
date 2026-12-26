@@ -2,7 +2,7 @@
 import { setAppScreen } from "../appScreen";
 import { openSection } from "../gameArea";
 import type { NavigationPlaceId } from "./navigationTree";
-import { CATALOG_ON_HOME, selectNavigationSection } from "./navigationSelection";
+import { CATALOG_ON_HOME, selectNavigationSection, selectNavigationTab } from "./navigationSelection";
 import { withPageTransition } from "./pageTransition";
 
 /** La sección por la que entra cada modo cuando todavía no se eligió una. */
@@ -13,6 +13,11 @@ const FIRST_SECTION: Record<NavigationPlaceId, string> = {
 /** Ir a una sección es un cambio de página: entra animada (pageTransition.ts). */
 export function goToSection(place: NavigationPlaceId, asked: string) {
   withPageTransition(() => openSectionNow(place, asked));
+}
+
+/** Va a una pestaña de Configuración (por ejemplo General › Control por IA), con la misma transición que la botonera. */
+export function goToSettingsTab(section: string, tab: string) {
+  withPageTransition(() => { openSectionNow("settings", section); selectNavigationTab("settings", section, tab); });
 }
 
 function openSectionNow(place: NavigationPlaceId, asked: string) {

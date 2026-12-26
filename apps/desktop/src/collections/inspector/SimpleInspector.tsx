@@ -9,6 +9,7 @@ import { useI18n } from "../../i18n";
 import type { CatalogGame } from "../../types";
 import { CHARACTERS, DEFAULT_CHARACTER } from "../characters";
 import CollectionPicker from "../CollectionGamePicker";
+import { pickPicture } from "../pickPicture";
 import {
   COLLECTION_ART_MAX, DEFAULT_GRID, GRID_ARTS, GRID_ORDERS, GRID_SIZES, LAYOUT_RULES, gameKey, layoutAllowsPanel,
   openCollectionStudio, setCollectionArt, setCollectionCharacter, setCollectionGames, setCollectionGrid, setCollectionPanel,
@@ -87,7 +88,7 @@ export default function SimpleInspector({ collection: first, part, games }: { co
           <input ref={file} className="ga-visually-hidden" type="file" accept="image/*" tabIndex={-1}
             onChange={event => { pickArt(event.target.files?.[0]); event.target.value = ""; }} />
           <GaPropButtons>
-            <GaPropButton icon={<ImageIcon size={14} aria-hidden="true" />} onClick={() => file.current?.click()}>{t(collection.art ? "colEditArtChange" : "colEditArtPick")}</GaPropButton>
+            <GaPropButton icon={<ImageIcon size={14} aria-hidden="true" />} onClick={() => void pickPicture(file.current, t("artImagesFilter"), pickArt)}>{t(collection.art ? "colEditArtChange" : "colEditArtPick")}</GaPropButton>
             {collection.art ? <GaPropButton onClick={() => setCollectionArt(id, undefined)}>{t("colEditArtClear")}</GaPropButton> : null}
             <GaPropButton onClick={() => { close(); editAdorn({ key: adornKey(collection, "side"), layer: null }); }}>{t("adornSideTitle")}</GaPropButton>
           </GaPropButtons>

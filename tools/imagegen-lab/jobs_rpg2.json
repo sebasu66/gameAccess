@@ -1,0 +1,11 @@
+{
+  "negative": "extra arms, four arms, extra limbs, extra hands, extra fingers, missing limbs, fused limbs, bad anatomy, deformed, mutated, static pose, standing still, stiff pose, mannequin, t-pose, bored expression, front view, lowres, blurry, watermark, signature, text, cropped, out of frame, multiple characters, duplicate",
+  "jobs": [
+    {"name": "mago", "w": 832, "h": 1216, "cut": true, "count": 4,
+     "prompt": "epic dynamic action pose, battle mage wizard casting a massive fireball spell, leaning forward mid-attack, one arm thrust forward with a swirling fireball, other hand raising a glowing staff, fierce determined expression, shouting, long robes and cape billowing in the wind, flying embers and magic sparks, motion, three-quarter view, full body, high fantasy RPG video game key art, dark fantasy, intricate detail, dramatic rim lighting, cinematic, masterpiece, best quality, digital painting, dark background"},
+    {"name": "monstruo", "w": 832, "h": 1216, "cut": true, "count": 4,
+     "prompt": "epic dynamic action pose, giant horned demon lord boss lunging forward to attack, roaring with open fangs, two muscular arms with huge claws raised to strike, bat wings spread wide, cracked obsidian skin with glowing lava veins, fire and smoke around, menacing, three-quarter view, full body, high fantasy RPG video game boss key art, dark fantasy, intricate detail, dramatic rim lighting, cinematic, masterpiece, best quality, digital painting, dark background"},
+    {"name": "logo_emblema", "w": 1024, "h": 1024, "cut": true, "count": 2,
+     "prompt": "fantasy RPG game emblem without text, ornate heraldic shield with two crossed swords and a golden dragon, gold and silver metal with engraved filigree, gemstones, game badge, intricate detail, polished metallic shine, centered, symmetrical, masterpiece, best quality, plain dark background"}
+  ]
+}

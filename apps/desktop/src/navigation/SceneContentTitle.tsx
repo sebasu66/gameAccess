@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import GaBreadcrumb from "../components/ga/Breadcrumb";
 import { useInkOver } from "./inkOver";
 import { editSlotRef } from "../components/ga/EditToggle";
+import { crumbNoteSlotRef } from "../components/ga/CrumbNote";
 import { useI18n, type TranslationKey } from "../i18n";
 import { NAVIGATION, SECONDARY, placeSections, type NavigationPlaceId } from "./navigationTree";
 import { useCollections } from "../collections/collections";
@@ -54,6 +55,8 @@ export default function SceneContentTitle({ mode, section }: { mode: NavigationP
       {/* En Game Access el camino es solo el nombre de la pantalla, pero el lugar está reservado igual que en las demás. */}
       <GaBreadcrumb className="ga-scene-content-heading" label={t("detailSheetPath")}
         trail={mode === "gameAccess" ? [] : [t(current.label)]} current={mode === "gameAccess" ? t(current.label) : chosen.text ?? t(chosen.label)} />
+      {/* La nota de la pantalla (CrumbNote.tsx): qué es lo que se ve, en la misma fila y con la misma letra. */}
+      <div className="ga-crumb-note-slot" ref={crumbNoteSlotRef} />
       <div className="ga-edit-slot" ref={editSlotRef} />
     </div>
     {/* The third level is not here: it hangs off the item of the navigation menu (§4.53, SubmodeLens.tsx). */}

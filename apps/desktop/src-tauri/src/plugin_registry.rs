@@ -47,6 +47,11 @@ pub fn plugin_shutdown_guard() -> PluginShutdownGuard {
     PluginShutdownGuard
 }
 
+/// Where a script plugin installed from a link lives: one folder per plugin (docs/PLUGIN_SCRIPT_FORMAT.md).
+pub(crate) fn script_plugins_root() -> Option<PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(|local| PathBuf::from(local).join("gameAccess").join("plugins"))
+}
+
 pub fn plugin_directories() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
 
@@ -90,6 +95,12 @@ pub fn plugin_directories() -> Vec<PathBuf> {
     let app_data_plugins = PathBuf::from(app_data).join("GameAccess").join("plugins");
     if !dirs.contains(&app_data_plugins) {
         dirs.push(app_data_plugins);
+    }
+
+    if let Some(root) = script_plugins_root() {
+        if !dirs.contains(&root) {
+            dirs.push(root);
+        }
     }
 
     dirs
@@ -156,6 +167,9 @@ pub fn get_registered_plugins_with_paths() -> Vec<(PluginManifest, PathBuf)> {
         }
     }
 
+    // A script plugin takes the place of the older program with its id: that one is neither started nor listed.
+    let scripts = crate::script_plugins::ids();
+    results.retain(|(manifest, _)| !scripts.contains(&manifest.id));
     results
 }
 
@@ -164,7 +178,7 @@ fn off_list_path() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|appdata| PathBuf::from(appdata).join("GameAccess").join("plugins-off.json"))
 }
 
-fn plugins_off() -> Vec<String> {
+pub(crate) fn plugins_off() -> Vec<String> {
     off_list_path().and_then(|path| std::fs::read_to_string(path).ok()).and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
 }
 
@@ -173,6 +187,15 @@ fn with_plugin(mut off: Vec<String>, id: &str, on: bool) -> Vec<String> {
     off.retain(|item| item != id);
     if !on { off.push(id.to_string()); off.sort(); }
     off
+}
+
+/// An installed plugin starts turned on, whatever was chosen before it was removed.
+pub(crate) fn turn_on(id: &str) {
+    let off = plugins_off();
+    if !off.iter().any(|item| item == id) { return; }
+    if let Some(path) = off_list_path() {
+        if let Ok(text) = serde_json::to_string(&with_plugin(off, id, true)) { let _ = std::fs::write(path, text); }
+    }
 }
 
 fn auto_detect_executable(manifest: &mut PluginManifest, folder: &Path) {
@@ -225,6 +248,9 @@ pub(crate) async fn set_plugin_enabled(id: String, on: bool) -> Result<(), Strin
 /// (APPDATA\GameAccess\plugins\<its folder>), never one next to the app or a development checkout.
 #[tauri::command]
 pub(crate) fn uninstall_plugin(id: String) -> Result<(), String> {
+    if let Some(folder) = crate::script_plugins::folder_of(&id) {
+        return crate::script_plugins::uninstall(&id, &folder);
+    }
     let root = std::env::var_os("APPDATA")
         .map(|appdata| PathBuf::from(appdata).join("GameAccess").join("plugins"))
         .and_then(|root| root.canonicalize().ok())
@@ -254,7 +280,7 @@ pub(crate) fn uninstall_plugin(id: String) -> Result<(), String> {
 }
 
 /// Ends every process whose program is inside `folder` (a plugin may have started its own helpers).
-fn stop_processes_in(folder: &Path) {
+pub(crate) fn stop_processes_in(folder: &Path) {
     let plain = folder.to_string_lossy().trim_start_matches(r"\\?\").replace('\'', "''");
     let script = format!("Get-Process | Where-Object {{ $_.Path -and $_.Path.StartsWith('{plain}\\', [StringComparison]::OrdinalIgnoreCase) }} | Stop-Process -Force");
     let mut command = Command::new("powershell");

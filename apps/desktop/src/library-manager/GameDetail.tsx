@@ -16,8 +16,7 @@ import { useI18n } from "../i18n";
 import DigitalGameOptions from "../DigitalGameOptions";
 import SteamCover from "../SteamCover";
 import type { CatalogGame as CatalogGameType } from "../types";
-import { GaPropButton, GaPropButtons, GaPropGroup } from "../components/ga/Props";
-import "../components/ga/inspector.css";
+import { GaButton } from "../components/ga/Buttons";
 import type { RowAction } from "./RowExpand";
 import { ArtworkFallback } from "../GameArt";
 import { digitalProcessManager, type LibraryGame } from "../catalog/DigitalProcessManager";
@@ -84,10 +83,12 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
   const log = useRef<HTMLDivElement>(null);
   const id = game?.app_id ?? null;
   useEffect(() => { log.current?.scrollTo({ top: 0 }); }, [id]);
-  if (!game) return <aside className="lm-detail-pane ga-prop-sheet" aria-label={t("lmDetailAria")}>
+  if (!game) return <aside className="lm-detail-pane" aria-label={t("lmDetailAria")}>
     {member ? <>
-      <div className="lm-detail-art"><DetailArt game={member} name={member.name} /></div>
-      <header className="lm-detail-head"><h3 className="ga-heading lm-detail-name" title={member.name}>{member.name}</h3></header>
+      <div className="lm-detail-top">
+        <div className="lm-detail-art"><DetailArt game={member} name={member.name} /></div>
+        <header className="lm-detail-head"><h3 className="ga-heading lm-detail-name" title={member.name}>{member.name}</h3></header>
+      </div>
       <p className="ga-hint">{t("lmNoFilesHint")}</p>
       <DetailActions actions={actions.filter(action => action.tone !== "danger")} />
       <DetailActions actions={actions.filter(action => action.tone === "danger")} className="lm-detail-risky" />
@@ -95,20 +96,21 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
   </aside>;
   const asCatalog = catalogGame ?? ({ id: id ?? 0, app_id: id, name: game.name } as CatalogGame);
   const hidden = id != null && isHiddenGame({ app_id: id, id }, cards);
-  return <aside className="lm-detail-pane ga-prop-sheet" aria-label={t("lmDetailAria")}>
+  return <aside className="lm-detail-pane" aria-label={t("lmDetailAria")}>
     {picked > 1 ? <p className="lm-detail-many" role="status">{t("lmDetailMany", { count: picked })}</p> : null}
-    {/* The art fills the detail's width, edge to edge, and the name sits under it. */}
-    <div className="lm-detail-art"><DetailArt game={asCatalog} name={game.name} /></div>
-    <header className="lm-detail-head">
-      <h3 className="ga-heading lm-detail-name" title={game.name}>{game.name}</h3>
-      {hidden ? <p className="lm-detail-state"><span className="lm-status" title={c.hiddenInPlayTip}><EyeSlash />{c.hiddenInPlay}</span></p> : null}
-    </header>
+    {/* The art fills the detail's width, edge to edge, and the name sits under it. Both stay put while the rest scrolls. */}
+    <div className="lm-detail-top">
+      <div className="lm-detail-art"><DetailArt game={asCatalog} name={game.name} /></div>
+      <header className="lm-detail-head">
+        <h3 className="ga-heading lm-detail-name" title={game.name}>{game.name}</h3>
+        {hidden ? <p className="lm-detail-state"><span className="lm-status" title={c.hiddenInPlayTip}><EyeSlash />{c.hiddenInPlay}</span></p> : null}
+      </header>
+    </div>
     {help ?? <DetailActions actions={actions.filter(action => action.tone !== "danger")} />}
     {!help && game.issues.length && (!game.unfinished || game.stalled) ? <div className="lm-needs"><b>{c.whatNeeds}</b>
       <ul>{game.issues.map(issue => <li key={issue.code}><AlertTriangle /><span>{issue.message}{issue.bytes ? <em>({formatBytes(issue.bytes)})</em> : null}</span></li>)}</ul></div> : null}
     <DigitalGameOptions key={id ?? game.name} game={asCatalog} layout="panel" cardOnly={!runnable(game)}
-      />
-    <GaPropGroup key={`log-${id}`} title={c.historyTitle} defaultOpen={false}><div ref={log}><GameLog game={game} c={c} /></div></GaPropGroup>
+      extra={[{ id: "history", label: c.historyTitle, content: <div ref={log}><GameLog game={game} c={c} /></div> }]} />
     <DetailActions actions={actions.filter(action => action.tone === "danger")} className="lm-detail-risky" />
   </aside>;
 }
@@ -121,10 +123,10 @@ export default function GameDetail({ game, member, catalogGame, c, picked, actio
  */
 function DetailActions({ actions, className }: { actions: RowAction[]; className?: string }) {
   if (!actions.length) return null;
-  return <div className={className ? `lm-detail-actions ${className}` : "lm-detail-actions"}><GaPropButtons>
-    {actions.map(action => <GaPropButton key={action.label} tone={action.tone === "accent" ? "primary" : action.tone === "danger" ? "danger" : undefined}
-      icon={action.icon} disabled={action.disabled} title={action.label} onClick={action.onClick}>{action.label.split(":")[0]}</GaPropButton>)}
-  </GaPropButtons></div>;
+  return <div className={className ? `lm-detail-actions ${className}` : "lm-detail-actions"}>
+    {actions.map(action => <GaButton key={action.label} variant={action.tone === "accent" ? "primary" : action.tone === "danger" ? "danger" : "secondary"}
+      icon={action.icon} disabled={action.disabled} title={action.label} onClick={action.onClick}>{action.label.split(":")[0]}</GaButton>)}
+  </div>;
 }
 
 /** The same rule as the grid's menu: language and launch only for a game whose files Game Access runs. */

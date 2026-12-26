@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DownloadCatalogPanel from "./DownloadCatalogPanel";
 import SteamCover from "./SteamCover";
-import { FeaturePanel, type FeaturePanelProps } from "./LibraryDetailPanel";
 import type { CatalogGame } from "./types";
 import type { ManagedDownloadStatus } from "./downloadTypes";
 
@@ -26,10 +25,5 @@ describe("media identity across selection and game state", () => {
   });
   it("does not remount covers for metadata or availability changes", () => {
     expect(SteamCover({ game }).key).toBe(SteamCover({ game: { ...game, copies_available: 0, capsule_image: "changed.jpg" } }).key);
-  });
-  it("discards the entire desktop media state on game change but retains it for state updates", () => {
-    const panel = (value: CatalogGame) => FeaturePanel({ game: value } as FeaturePanelProps);
-    expect(panel(game).key).not.toBe(panel({ ...game, id: 2, app_id: 43 }).key);
-    expect(panel(game).key).toBe(panel({ ...game, copies_available: 0 }).key);
   });
 });

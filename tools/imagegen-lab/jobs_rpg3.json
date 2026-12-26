@@ -1,0 +1,9 @@
+{
+  "negative": "photo, photograph, photorealistic, realistic, hyperrealistic, 3d render, cgi, unreal engine, real person, extra arms, four arms, extra limbs, extra hands, extra fingers, missing limbs, fused limbs, bad anatomy, deformed, mutated, static pose, standing still, stiff pose, mannequin, bored expression, lowres, blurry, watermark, signature, text, cropped, out of frame, multiple characters, duplicate",
+  "jobs": [
+    {"name": "mago", "w": 832, "h": 1216, "cut": true, "count": 4,
+     "prompt": "League of Legends splash art, stylized digital illustration, painterly brushstrokes, vibrant saturated colors, video game character art, battle mage wizard casting a huge fireball, leaning forward mid-attack, one arm thrust forward with a swirling fireball, other hand raising a glowing staff, fierce expression, long beard, robes and cape billowing in the wind, flying embers and magic sparks, dynamic action pose, full body, simple dark background"},
+    {"name": "monstruo", "w": 832, "h": 1216, "cut": true, "count": 4,
+     "prompt": "League of Legends splash art, stylized digital illustration, painterly brushstrokes, vibrant saturated colors, video game boss character art, giant horned demon lord lunging forward to attack, roaring with open fangs, two muscular arms with huge claws raised to strike, bat wings spread wide, dark skin with glowing lava cracks, fire and smoke, menacing villain, dynamic action pose, full body, simple dark background"}
+  ]
+}

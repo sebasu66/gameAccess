@@ -1,7 +1,7 @@
 [package]
 name = "gameaccess-desktop"
 default-run = "gameaccess-desktop"
-version = "0.23.0"
+version = "0.35.0"
 description = "gameAccess desktop launcher"
 authors = ["gameAccess"]
 edition = "2021"
@@ -32,6 +32,19 @@ rand = "=0.8.8"
 rsa = { version = "=0.9.10", features = ["sha2"] }
 unicode-normalization = "=0.1.25"
 argon2 = "=0.5.3"
+
+# Every helper is declared by hand: left to discover them in src/bin, the Tauri bundler puts only the first one in the installer.
+[[bin]]
+name = "gameaccess-mando"
+path = "src/bin/gameaccess-mando.rs"
+
+[[bin]]
+name = "gameaccess-mcp"
+path = "src/bin/gameaccess-mcp.rs"
+
+[[bin]]
+name = "gameaccess-runtime"
+path = "src/bin/gameaccess-runtime.rs"
 
 [features]
 default = ["custom-protocol"]
