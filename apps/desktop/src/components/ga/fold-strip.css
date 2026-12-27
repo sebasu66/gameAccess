@@ -1,0 +1,26 @@
+/* GaFoldStrip (docs/GUI_DESIGN.md §4.67): measures and times in templates/base.css, the shade and the accent in the flavor. */
+.ga-fold { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; container-type: size; }
+/* Each bar is a parallelogram that leans by `--ga-fold-lean`; neighbours share the slant, with a thin line of air between them.
+   The open one takes its picture's width (plus the two slants), the rest share what is left. */
+.ga-fold-item {
+  --ga-fold-open: min(var(--ga-fold-open-max), 100cqh * var(--ga-fold-aspect) + 2 * var(--ga-fold-lean));
+  --ga-fold-bar: calc((100cqw - var(--ga-fold-open)) / (var(--ga-fold-count) - 1));
+  position: absolute; top: 0; height: 100%; left: calc(var(--ga-fold-slot) * var(--ga-fold-bar) - var(--ga-fold-lean) / 2);
+  width: calc(var(--ga-fold-bar) + var(--ga-fold-lean) - var(--ga-fold-gap));
+  padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer;
+  clip-path: polygon(var(--ga-fold-lean) 0, 100% 0, calc(100% - var(--ga-fold-lean)) 100%, 0 100%);
+  transition: left var(--ga-fold-time) ease, width var(--ga-fold-time) ease;
+}
+.ga-fold-item[data-after] { left: calc((var(--ga-fold-slot) - 1) * var(--ga-fold-bar) + var(--ga-fold-open) - var(--ga-fold-lean) / 2); }
+.ga-fold-item[data-active] { left: calc(var(--ga-fold-slot) * var(--ga-fold-bar) - var(--ga-fold-lean) / 2); width: calc(var(--ga-fold-open) + var(--ga-fold-lean) - var(--ga-fold-gap)); background: var(--ga-fold-art) center / cover; }
+.ga-fold-item[data-jumps] { transition: none; }
+.ga-fold-item > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* The open picture stays whole, between the two slants; the corners outside it show the same picture behind. */
+.ga-fold-item[data-active] > img { left: calc((var(--ga-fold-lean) - var(--ga-fold-gap)) / 2); width: calc(100% - var(--ga-fold-lean) + var(--ga-fold-gap)); object-fit: contain; }
+/* The title over the open picture: at its lower left, within a share of it, readable over any art. */
+.ga-fold-title { position: absolute; z-index: 1; left: calc(var(--ga-fold-lean) + var(--ga-space-2)); bottom: var(--ga-space-2); display: flex; align-items: flex-end; width: 45%; height: 55%; pointer-events: none; text-align: left; color: var(--ga-accent); font: var(--ga-label-font); filter: var(--ga-fold-title-shadow); }
+.ga-fold-title img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left bottom; }
+.ga-fold-item::after { content: ""; position: absolute; inset: 0; background: var(--ga-fold-shade); transition: opacity var(--ga-fold-time) ease; }
+.ga-fold-item:is(:hover, :focus-visible)::after { opacity: var(--ga-fold-hover); }
+.ga-fold-item[data-active]::after { opacity: 0; }
+.ga-fold-item:focus-visible { outline: var(--ga-switch-focus-w) solid var(--ga-accent); outline-offset: calc(var(--ga-switch-focus-offset) * -1); }

@@ -1,0 +1,41 @@
+/*
+ * El editor de una plantilla de colección (CollectionStudio.tsx): solo distribución. Las medidas salen de
+ * `templates/base.css`; el color, el borde y la letra, del sabor.
+ */
+
+/* La hoja ocupa la ventana: la muestra a la izquierda, quieta, y los controles a la derecha, que se desplazan. */
+.ga-studio-root .ga-midsheet-panel { width: min(var(--ga-studio-w), 100%); height: 100%; }
+.ga-studio-root .ga-midsheet-body { flex: 1 1 auto; overflow: hidden; }
+.ga-studio { display: grid; grid-template-columns: minmax(0, 1fr) var(--ga-studio-side-w); grid-template-rows: minmax(0, 1fr); gap: var(--ga-space-4); flex: 1 1 0; min-height: 0; }
+.ga-studio-stage { display: flex; flex-direction: column; justify-content: center; gap: var(--ga-space-2); min-width: 0; min-height: 0; }
+/* La muestra guarda la proporción de la pantalla; sus textos se miden contra su ancho y no contra la ventana. */
+.ga-studio-preview {
+  position: relative; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  --ga-race-name-size: var(--ga-studio-name-size); --ga-race-flag-w: var(--ga-studio-flag-w);
+  --ga-race-slash-w: var(--ga-studio-slash-w); --ga-race-text-lines: 3;
+}
+.ga-studio-side { display: flex; flex-direction: column; gap: var(--ga-space-3); min-width: 0; min-height: 0; }
+.ga-studio-controls { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: var(--ga-space-2); }
+.ga-studio-controls > * { flex: none; }
+
+.ga-studio-tab { min-width: var(--ga-hive-chip-h); justify-content: center; }
+
+/* La lista de juegos del género: la tapa chica, el nombre y en qué franja ya está. */
+.ga-studio-games { display: flex; flex-direction: column; gap: var(--ga-space-1); max-height: var(--ga-studio-list-h); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ga-studio-games > li { flex: none; }
+.ga-studio-game { display: flex; align-items: center; gap: var(--ga-space-2); width: 100%; padding: var(--ga-space-1); text-align: left; cursor: pointer; }
+.ga-studio-cover { position: relative; flex: none; width: var(--ga-studio-cover-w); aspect-ratio: 2 / 3; overflow: hidden; }
+.ga-studio-cover > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-studio-game-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-studio-game-at { flex: none; }
+
+/* Las imágenes que vienen con la aplicación: los recortes enteros, lo demás llenando la miniatura. */
+.ga-studio-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-studio-thumb-w), 1fr)); gap: var(--ga-space-2); }
+.ga-studio-picture { position: relative; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; cursor: pointer; }
+.ga-studio-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-studio-pictures[data-kind="recortes"] img { object-fit: contain; }
+
+@media (max-width: 1100px) {
+  .ga-studio { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .ga-studio-preview { max-height: var(--ga-studio-stacked-h); width: auto; height: var(--ga-studio-stacked-h); align-self: center; max-width: 100%; }
+}

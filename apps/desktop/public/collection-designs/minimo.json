@@ -1,0 +1,20 @@
+{
+  "format": "gameaccess-collection-design",
+  "version": 1,
+  "name": "Minimal",
+  "layout": "mosaico",
+  "grid": { "order": "added", "size": "m", "art": "cover" },
+  "mosaic": {
+    "banner": {
+      "on": true, "size": 20,
+      "border": { "show": false, "color": "#ffffff", "width": 1 },
+      "bg": { "kind": "gradient", "color": "#1a1f2e", "color2": "#05070c", "angle": 160, "alpha": 1, "alpha2": 1 },
+      "adorn": { "focus": 0, "focusDepth": 50, "parallax": 1, "layers": [
+        { "id": "title", "kind": "text", "text": "MY COLLECTION", "x": 50, "y": 50, "size": 20, "depth": 70, "font": "display", "color": "#ffffff", "shadowAlpha": 0.6, "shadowBlur": 12, "shadowY": 4 }
+      ] }
+    },
+    "left":  { "on": false, "size": 15, "border": { "show": false, "color": "#ffffff", "width": 1 }, "bg": { "kind": "none" }, "adorn": { "layers": [] } },
+    "right": { "on": false, "size": 15, "border": { "show": false, "color": "#ffffff", "width": 1 }, "bg": { "kind": "none" }, "adorn": { "layers": [] } },
+    "grid": { "kind": "regular", "bg": "none" }
+  }
+}

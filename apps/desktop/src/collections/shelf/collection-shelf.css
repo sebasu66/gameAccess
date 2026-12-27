@@ -1,0 +1,83 @@
+/*
+ * La librería arcana (CollectionShelf.tsx): solo distribución. `--ga-shelf-u` es una centésima del ancho de la escena
+ * y todo se mide con ella; colores, letras, filtros y luces están en `templates/flavor-terminal.css`.
+ */
+.ga-shelf { position: relative; height: 100%; min-width: 0; overflow: hidden; isolation: isolate; }
+/* Cada plano se corre según su profundidad; mueble, libros y sujetalibros comparten uno para no patinar. */
+.ga-shelf-plane { --ga-shelf-d: 10; position: absolute; inset: -3% -4%; pointer-events: none; transition: translate .5s ease-out;
+  translate: calc(var(--ga-shelf-px, 0) * var(--ga-shelf-d) * -1px) calc(var(--ga-shelf-py, 0) * var(--ga-shelf-d) * -.35px); }
+.ga-shelf-plane[data-depth="cabinet"] { --ga-shelf-d: 22; z-index: 2; }
+.ga-shelf-plane[data-depth="front"] { --ga-shelf-d: 48; z-index: 3; }
+.ga-shelf-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-shelf-glow { position: absolute; inset: 0; }
+
+/* Las medidas del hueco están tomadas de la imagen del mueble. */
+.ga-shelf-cabinet { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--ga-shelf-u) * 2.2); width: calc(var(--ga-shelf-u) * 90); aspect-ratio: 1784 / 1002; }
+.ga-shelf-wood { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-shelf-inside { position: absolute; left: 13.2%; right: 12.9%; top: 26.5%; bottom: 16.8%; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; }
+/* La fila ocupa solo lo que miden sus tomos: así los sujetalibros quedan apoyados contra ellos, sean cuantos sean. */
+.ga-shelf-books { flex: 0 1 auto; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--ga-shelf-u) * .12); }
+/* Cada tomo tiene su propio punto de fuga: cerrado se ve de frente, igual que antes. Los vecinos le hacen lugar
+   recién cuando ya salió del estante, y se juntan de nuevo cuando el que se cierra terminó de girar. */
+.ga-shelf-book { --ga-shelf-bw: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); --ga-shelf-bc: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .667);
+  position: relative; flex: none; width: var(--ga-shelf-bw); height: calc(var(--ga-shelf-u) * var(--ga-shelf-h)); perspective: calc(var(--ga-shelf-u) * 90); transition: width .5s cubic-bezier(.45, 0, .25, 1) .15s, translate .25s; }
+.ga-shelf-book[data-open] { z-index: 2; width: var(--ga-shelf-bc); transition: width .6s cubic-bezier(.45, 0, .25, 1) .3s, translate .25s; }
+.ga-shelf-book[data-closing] { z-index: 1; }
+/* El eje de la caja está en el centro del tomo, a media tapa de profundidad: así el lomo cerrado queda en su sitio. */
+.ga-shelf-volume { position: absolute; inset-block: 0; left: 50%; width: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--ga-shelf-bc) / -2)) rotateY(0deg); }
+.ga-shelf-book[data-open] .ga-shelf-volume { animation: ga-shelf-out 1.05s both; }
+.ga-shelf-book[data-closing] .ga-shelf-volume { animation: ga-shelf-in .75s both; }
+.ga-shelf-spine, .ga-shelf-front { position: absolute; top: 0; height: 100%; overflow: hidden; backface-visibility: hidden; }
+.ga-shelf-spine { left: calc(var(--ga-shelf-bw) / -2); width: var(--ga-shelf-bw); transform: translateZ(calc(var(--ga-shelf-bc) / 2)); border: 0; padding: 0; cursor: pointer; pointer-events: auto; }
+.ga-shelf-front { left: calc(var(--ga-shelf-bc) / -2); width: var(--ga-shelf-bc); transform: translateX(calc(var(--ga-shelf-bw) / 2)) rotateY(90deg); }
+.ga-shelf-front :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover !important; }
+/* Primero sale derecho hacia afuera; ya afuera, gira y queda con la tapa al frente. */
+@keyframes ga-shelf-out {
+  0% { transform: translateZ(calc(var(--ga-shelf-bc) / -2)) rotateY(0deg); animation-timing-function: cubic-bezier(.35, 0, .3, 1); }
+  38% { transform: translateZ(calc(var(--ga-shelf-bc) / -2 + var(--ga-shelf-u) * 11)) rotateY(0deg); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { transform: translateZ(calc(var(--ga-shelf-bw) / -2 + var(--ga-shelf-u) * 3)) rotateY(-90deg); }
+}
+@keyframes ga-shelf-in {
+  0% { transform: translateZ(calc(var(--ga-shelf-bw) / -2 + var(--ga-shelf-u) * 3)) rotateY(-90deg); animation-timing-function: cubic-bezier(.5, 0, .4, 1); }
+  60% { transform: translateZ(calc(var(--ga-shelf-bc) / -2 + var(--ga-shelf-u) * 9)) rotateY(0deg); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  100% { transform: translateZ(calc(var(--ga-shelf-bc) / -2)) rotateY(0deg); }
+}
+.ga-shelf-skin { position: absolute; inset: 0; }
+/* La tapa llena el lomo, recortada. La portada común pide verse entera con un estilo en línea: de ahí el !important. */
+.ga-shelf-skin :is(img, picture, div) { width: 100%; height: 100%; object-fit: cover !important; }
+.ga-shelf-band { position: absolute; z-index: 1; inset-inline: 0; height: 5.2%; }
+.ga-shelf-band[data-edge="top"] { top: 5%; }
+.ga-shelf-band[data-edge="bottom"] { bottom: 7%; }
+/* Girado: su ancho corre a lo alto del lomo y su alto es el grueso del tomo; el logo entra entero en esa caja. */
+.ga-shelf-name { position: absolute; top: 50%; left: 50%; width: calc(var(--ga-shelf-u) * var(--ga-shelf-h) * .68); height: calc(var(--ga-shelf-u) * var(--ga-shelf-w)); translate: -50% -50%; rotate: -90deg; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
+.ga-shelf-name img { width: 92%; height: 80%; min-height: 0; object-fit: contain; }
+.ga-shelf-name span { white-space: nowrap; }
+/* Los botones aparecen cuando la tapa ya está de frente. */
+.ga-shelf-actions { position: absolute; z-index: 1; inset-inline: var(--ga-space-1); inset-block-end: var(--ga-space-1); justify-content: center; animation: ga-shelf-appear .25s .9s both; }
+@keyframes ga-shelf-appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+/* Sin movimiento: el cambio es inmediato (la animación termina igual, y avisa que terminó). */
+@media (prefers-reduced-motion: reduce) {
+  .ga-shelf-book, .ga-shelf-book[data-open] { transition: none; }
+  .ga-shelf-book .ga-shelf-volume, .ga-shelf-actions { animation-duration: 1ms !important; animation-delay: 0s !important; }
+}
+
+.ga-shelf-bookend { position: relative; flex: none; width: calc(var(--ga-shelf-u) * 9.2); height: calc(var(--ga-shelf-u) * 21); display: flex; align-items: flex-end; }
+.ga-shelf-bookend[data-side="left"] { justify-content: flex-end; }
+/* La chapa que sostiene los libros y su pie; la figura se apoya contra ella. */
+.ga-shelf-bookend::before { content: ""; position: absolute; bottom: 0; width: calc(var(--ga-shelf-u) * .8); height: 96%; }
+.ga-shelf-bookend::after { content: ""; position: absolute; bottom: 0; inset-inline: 0; height: calc(var(--ga-shelf-u) * 1.1); }
+.ga-shelf-bookend[data-side="left"]::before { right: 0; }
+.ga-shelf-bookend[data-side="right"]::before { left: 0; }
+.ga-shelf-bookend img { position: relative; z-index: 1; max-width: calc(100% - var(--ga-shelf-u) * .5); max-height: calc(100% - var(--ga-shelf-u)); margin-block-end: var(--ga-shelf-u); }
+.ga-shelf-bookend[data-side="left"] img { margin-inline-end: calc(var(--ga-shelf-u) * .45); }
+.ga-shelf-bookend[data-side="right"] img { margin-inline-start: calc(var(--ga-shelf-u) * .45); }
+
+.ga-shelf-plaque { position: absolute; left: 50%; translate: -50% 0; bottom: 3.6%; margin: 0; white-space: nowrap; }
+.ga-shelf-logo { position: absolute; left: 50%; translate: -50% 0; bottom: 1.5%; margin: 0; }
+.ga-shelf-logo img { display: block; height: calc(var(--ga-shelf-u) * 5.4); }
+.ga-shelf-candles { position: absolute; height: 24%; bottom: -1%; }
+.ga-shelf-candles[data-side="left"] { left: 1%; }
+.ga-shelf-candles[data-side="right"] { right: 1%; scale: -1 1; }
+.ga-shelf-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.ga-shelf > .ga-col-gear-corner { z-index: 5; }
+.ga-shelf-pages { position: absolute; z-index: 5; inset-block-start: var(--ga-space-2); inset-inline-end: var(--ga-space-2); display: flex; align-items: center; gap: var(--ga-space-1); }

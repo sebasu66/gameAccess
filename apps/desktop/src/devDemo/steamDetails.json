@@ -1,0 +1,500 @@
+{
+ "292030": {
+  "name": "The Witcher 3: Wild Hunt — Remastered",
+  "short_description": "The Witcher 3: Wild Hunt — Remastered moderniza el célebre título de rol con multitud de mejoras. En la piel de Geralt de Rivia, cazador de monstruos a sueldo, recorre a tus anchas un tétrico mundo a rebosar de fantasía épica en busca de Ciri, tu hija adoptiva.",
+  "about_the_game": "<p class=\"bb_paragraph\" ><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/extras/95eb19efcd103a0194474efd4b48ff18.avif?t=1797005586\" width=780 height=300 /></span><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/extras/1ef334beaeb93bbe7bb38c9e5c320b35.avif?t=1797005586\" width=780 height=300 /></span><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/extras/a5315e0bec004acbec19c5d3761a472f.avif?t=1797005586\" width=780 height=300 /></span><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/extras/d76a3a9fb8ee581799450d159f90f1a9.avif?t=1797005586\" width=780 height=300 /></span><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/extras/2275ce467d73d254533568300f02deb5.avif?t=1797005586\" width=780 height=300 /></span></p>",
+  "developers": [
+   "CD PROJEKT RED"
+  ],
+  "publishers": [
+   "CD PROJEKT RED"
+  ],
+  "genres": [
+   {
+    "id": "3",
+    "description": "Rol"
+   }
+  ],
+  "categories": [
+   {
+    "id": 2,
+    "description": "Un jugador"
+   },
+   {
+    "id": 22,
+    "description": "Logros de Steam"
+   },
+   {
+    "id": 29,
+    "description": "Cromos de Steam"
+   },
+   {
+    "id": 30,
+    "description": "Steam Workshop"
+   },
+   {
+    "id": 64,
+    "description": "Tamaño del texto ajustable"
+   },
+   {
+    "id": 67,
+    "description": "Comodidad de la cámara"
+   },
+   {
+    "id": 66,
+    "description": "Alternativas de color"
+   },
+   {
+    "id": 68,
+    "description": "Controles de volumen personalizados"
+   },
+   {
+    "id": 78,
+    "description": "Dificultad ajustable"
+   },
+   {
+    "id": 74,
+    "description": "Jugable sin restricciones de tiempo"
+   },
+   {
+    "id": 57,
+    "description": "Compatible con DualSense"
+   },
+   {
+    "id": 58,
+    "description": "Compatible con DualSense"
+   },
+   {
+    "id": 79,
+    "description": "Guardar en cualquier momento"
+   },
+   {
+    "id": 69,
+    "description": "Sonido estéreo"
+   },
+   {
+    "id": 70,
+    "description": "Sonido envolvente"
+   },
+   {
+    "id": 18,
+    "description": "Compat. parcial con mando"
+   },
+   {
+    "id": 23,
+    "description": "Steam Cloud"
+   },
+   {
+    "id": 42,
+    "description": "Remote Play en tableta"
+   },
+   {
+    "id": 43,
+    "description": "Remote Play en TV"
+   },
+   {
+    "id": 61,
+    "description": "HDR disponible"
+   },
+   {
+    "id": 62,
+    "description": "Préstamo familiar"
+   }
+  ],
+  "supported_languages": "Inglés<strong>*</strong>, Francés<strong>*</strong>, Italiano, Alemán<strong>*</strong>, Español de España, Árabe, Checo, Húngaro, Japonés<strong>*</strong>, Coreano<strong>*</strong>, Polaco<strong>*</strong>, Portugués de Brasil<strong>*</strong>, Ruso<strong>*</strong>, Chino tradicional, Turco, Chino simplificado<strong>*</strong>, Español de Hispanoamérica, Ucraniano<br><strong>*</strong>idiomas con localización de audio",
+  "release_date": {
+   "coming_soon": false,
+   "date": "18 MAY 2015"
+  },
+  "metacritic": {
+   "score": 93,
+   "url": "https://www.metacritic.com/game/pc/the-witcher-3-wild-hunt?ftag=MCD-06-10aaa1f"
+  },
+  "recommendations": {
+   "total": 868960
+  },
+  "platforms": {
+   "windows": true,
+   "mac": false,
+   "linux": false
+  },
+  "pc_requirements": {
+   "minimum": "<strong>Mínimo:</strong><br><ul class=\"bb_ul\"><li><strong>SO:</strong> 64-bit Windows 11<br></li><li><strong>Procesador:</strong> Core i5-8400 / Ryzen 5 2600<br></li><li><strong>Memoria:</strong> 12 GB de RAM<br></li><li><strong>Gráficos:</strong> GeForce GTX 1660 / Radeon RX 5500 XT 8GB / Arc A580<br></li><li><strong>Almacenamiento:</strong> 60 SSD GB de espacio disponible<br></li><li><strong>Notas adicionales:</strong> VRAM 6 GB</li></ul>",
+   "recommended": "<strong>Recomendado:</strong><br><ul class=\"bb_ul\"><li><strong>SO:</strong> 64-bit Windows 11<br></li><li><strong>Procesador:</strong> Intel Core i7 8700K / AMD Ryzen 5 3600X<br></li><li><strong>Memoria:</strong> 16 GB de RAM<br></li><li><strong>Gráficos:</strong> RTX 2060 Super / AMD Radeon RX 6600 XT / Intel Arc B580<br></li><li><strong>Almacenamiento:</strong> 60 SSD GB de espacio disponible<br></li><li><strong>Notas adicionales:</strong> VRAM 8 GB</li></ul>"
+  },
+  "achievements": {
+   "total": 78
+  },
+  "screenshots": [
+   {
+    "id": 0,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/f7f564ecedd09b3e503b071a637aeefdedbeedd8/ss_f7f564ecedd09b3e503b071a637aeefdedbeedd8.600x338.jpg?t=1797005586",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/f7f564ecedd09b3e503b071a637aeefdedbeedd8/ss_f7f564ecedd09b3e503b071a637aeefdedbeedd8.1920x1080.jpg?t=1797005586"
+   },
+   {
+    "id": 1,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/0a38e4d0d57f15934772dbe09b322d08132d5518/ss_0a38e4d0d57f15934772dbe09b322d08132d5518.600x338.jpg?t=1797005586",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/0a38e4d0d57f15934772dbe09b322d08132d5518/ss_0a38e4d0d57f15934772dbe09b322d08132d5518.1920x1080.jpg?t=1797005586"
+   },
+   {
+    "id": 2,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0/ss_19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0.600x338.jpg?t=1797005586",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0/ss_19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0.1920x1080.jpg?t=1797005586"
+   },
+   {
+    "id": 3,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e/ss_3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e.600x338.jpg?t=1797005586",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e/ss_3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e.1920x1080.jpg?t=1797005586"
+   },
+   {
+    "id": 4,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/78ecbfb8bc64b8e9d4a372f4a8ffa5069e9325d0/ss_78ecbfb8bc64b8e9d4a372f4a8ffa5069e9325d0.600x338.jpg?t=1797005586",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/78ecbfb8bc64b8e9d4a372f4a8ffa5069e9325d0/ss_78ecbfb8bc64b8e9d4a372f4a8ffa5069e9325d0.1920x1080.jpg?t=1797005586"
+   },
+   {
+    "id": 5,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/203487f667e4ac00baf482b1c93c87a2b830a6fc/ss_203487f667e4ac00baf482b1c93c87a2b830a6fc.600x338.jpg?t=1797005586",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/203487f667e4ac00baf482b1c93c87a2b830a6fc/ss_203487f667e4ac00baf482b1c93c87a2b830a6fc.1920x1080.jpg?t=1797005586"
+   }
+  ]
+ },
+ "1086940": {
+  "name": "Baldur's Gate 3",
+  "short_description": "Reúne a tu grupo y vuelve a los Reinos Olvidados en un relato de compañerismo y traición, sacrificio y supervivencia, además de la atracción de un poder absoluto.",
+  "about_the_game": "<span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/faa18f909c1176502233b9f0039695c4.poster.avif?t=1777363040\" width=600 height=502 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/faa18f909c1176502233b9f0039695c4.webm?t=1777363040\" type=\"video/webm; codecs=vp9\"><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/faa18f909c1176502233b9f0039695c4.mp4?t=1777363040\" type=\"video/mp4\"></video></span><br><br>Reúne a tu grupo y regresa a los Reinos Olvidados en una historia de compañerismo, traición, sacrificio, supervivencia y la atracción de un poder absoluto.<br><br>Unas misteriosas aptitudes empiezan a surgir en tu interior por obra de un parásito de los azotamentes que te han implantado en el cerebro. Resístete y vuelve a la oscuridad contra sí misma o abraza la corrupción y conviértete en el mal supremo.<br><br>De manos de los creadores de Divinity: Original Sin 2, llega un juego de rol para la nueva generación de consolas, ambientado en el mundo de Dungeons &amp; Dragons.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/bc63d9d8cd31a20490b255fb52da5c0e.poster.avif?t=1777363040\" width=600 height=370 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/bc63d9d8cd31a20490b255fb52da5c0e.webm?t=1777363040\" type=\"video/webm; codecs=vp9\"><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/bc63d9d8cd31a20490b255fb52da5c0e.mp4?t=1777363040\" type=\"video/mp4\"></video></span><br><br>Elige entre 12 clases y 11 razas del manual de jugador de D&amp;D para crear tu propia identidad, o bien juega con un héroe con origen, que cuenta con su propio trasfondo. También puedes abrazar tu corrupción interior como el Ansia Oscura, un héroe con un origen completamente personalizable con sus propias mecánicas e historia. Elijas a quien elijas, prepárate para vivir aventuras, saquear, combatir y vivir romances a lo largo y ancho de los Reinos Olvidados y más allá. Reúne al grupo. Disfruta de la aventura online con un grupo de hasta cuatro jugadores.<br><br><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/3a7b2cb2594e1a27c2f3f0fa61d14d7d.webp?t=1777363040\" width=616 height=27 /></span><br><br>Primero, te secuestran; luego, te infectan y, al final, te pierdes. Te estás convirtiendo en un monstruo, pero, a medida que la corrupción crece en tu interior, también crece tu poder. Ese poder puede ayudarte a sobrevivir, pero tendrás que pagar un precio. Con todo, tu mejor baza, más que cualquier habilidad, podrían ser los vínculos de confianza que establezcas con tu grupo. En medio de un conflicto entre diablos, deidades y siniestras fuerzas de otros mundos, juntos decidiréis el destino de los Reinos Olvidados.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/f4164544642a6974ba324b132712c62e.poster.avif?t=1777363040\" width=600 height=368 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/f4164544642a6974ba324b132712c62e.webm?t=1777363040\" type=\"video/webm; codecs=vp9\"><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/f4164544642a6974ba324b132712c62e.mp4?t=1777363040\" type=\"video/mp4\"></video></span><br><br>En el corazón de Baldur's Gate 3 late el nuevo motor Divinity 4.0, que te ofrecerá una libertad sin precedentes para explorar, experimentar e interactuar en un mundo próspero repleto de personajes, peligros y engaños. Una grandiosa narrativa visual te acercará a los personajes más que nunca. Desde los bosques malditos por las sombras hasta las mágicas cavernas del Underdark, pasando por la propia ciudad en expansión de Puerta de Baldur... Tus acciones definirán la aventura, serán tus elecciones las que definirán tu legado. Pasarás a la historia.<br><br><span class=\"bb_img_ctn\"><img class=\"bb_img\" src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/23bedaecaebcfc1ed6e4a9f8b8f5b896.webp?t=1777363040\" width=616 height=27 /></span><br><br>Los Reinos Olvidados son un mundo gigantesco, lleno de detalles y con una gran diversidad, en el que podrás descubrir secretos en cada rincón. La verticalidad es una parte esencial de la exploración. Ve con sigilo, lánzate al agua, empuja, trepa y salta, desde lo más profundo del Underdark hasta los resplandecientes tejados de Puerta de Baldur. Cada decisión que tomes servirá para que avance la historia, y todas ellas dejarán huella en el mundo. Define tu legado, alimenta las relaciones de amistad, gánate enemigos y resuelve los problemas a tu manera. No hay dos partidas iguales.<br><br><br><ul class=\"bb_ul\"><li>Modo multijugador online hasta para cuatro jugadores<br>Os permite combinar vuestras fuerzas en combate para atacar a los enemigos a la vez, o bien dividir el grupo para cumplir vuestras propias misiones y deseos. Trazad el plan perfecto todos juntos… o siembra el caos por tu cuenta cuando menos se lo esperen tus amigos. Las relaciones son complicadas; sobre todo, cuando tienes un parásito en el cerebro.<br><br></li><li>Personajes con origen<br>7 héroes con origen únicos que ofrecen una experiencia sumamente detallada y cuentan con rasgos, objetivos y puntos de vista sobre el mundo únicos. Sus historias se entrelazan con la narrativa general y tus elecciones determinarán si les espera la redención, la salvación, la dominación o algún otro de los muchos finales disponibles. Juega con un personaje con origen y disfruta de sus historias, o bien reclútalos para que luchen a tu lado.<br><br></li><li>Combate por turnos evolucionado<br>Basado en las reglas de la 5.ª edición de D&amp;D. Una iniciativa por equipos, ventaja y desventaja, y modificadores a las tiradas se combinan con una IA avanzada, interacciones con el entorno ampliadas y una mayor fluidez en combate que recompensa la estrategia y la previsión. Los tres ajustes de dificultad te permitirán personalizar el desafío del combate. Activa los dados trucados para ayudarte a prosperar en combate, o bien usa el modo Estratega para una experiencia más compleja.<br><br></li><li>Una profundidad sin precedentes<br>Cuenta con 31 subrazas además de las 11 razas (humano, githyanki, semiorco, enano, elfo, drow, tiefling, mediano, semielfo, gnomo, dracónido), con 46 subclases derivadas de las 12 clases. Los más de 600 conjuros y acciones ofrecen una libertad casi ilimitada a nivel de interactividad; todo ello en un mundo artesanal en el que se recompensa la exploración y la intervención del jugador define el viaje. Nuestro creador de personajes único cuenta con una profundidad sin precedentes a nivel de personajes, con reacciones que aseguran que, seas quien seas, dejarás un legado a tu paso hasta llegar al nivel 12. Las más de 174 horas de secuencias de vídeo te aseguran que, independientemente de las decisiones que tomes, la experiencia cinematográfica te acompañará en tu viaje. ¡Cada partida será un nuevo viaje cinemático!<br><br></li><li>Romances complejos y profundos<br>Con una incipiente amenaza de guerra cerniéndose sobre Puerta de Baldur y una invasión de azotamentes en el horizonte, será inevitable (aunque no necesario) forjar amistades por el camino. Lo que les pase dependerá de ti, ya que tendrás relaciones reales e intensas con la gente que conozcas en tu viaje. Cada compañero tendrá su propia brújula moral y reaccionará a las elecciones que tomes a lo largo del viaje. ¿A qué precio te ceñirás a tus ideales? ¿Permitirás que sea el amor el que determine tus acciones? Las relaciones creadas de camino a Puerta de Baldur propiciarán momentos de relajación en el campamento, pero también tendrán un gran peso en las numerosas decisiones que tomarás a lo largo de tu aventura.<br><br></li><li>Personaliza tu experiencia para los streamings<br>Así, cuando estés en directo, tu retransmisión no se verá interrumpida por un oso, una palabra malsonante o la ausencia de ropa interior. Baldur's Gate 3 tiene 3 niveles diferentes de personalización para streamers. Podréis desactivar los desnudos y el contenido explícito de forma independiente (o todo junto), así como también podréis activar la integración de Twitch para interactuar directamente con vuestro público, exactamente igual que hacemos en nuestras presentaciones de Panel From Hell. Gracias a estas opciones, podréis retransmitir Baldur's Gate 3 sin problemas, independientemente de vuestra forma de jugar.<br><br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/250678836d14352d980c5556003957e2.poster.avif?t=1777363040\" width=600 height=400 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/250678836d14352d980c5556003957e2.webm?t=1777363040\" type=\"video/webm; codecs=vp9\"><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/extras/250678836d14352d980c5556003957e2.mp4?t=1777363040\" type=\"video/mp4\"></video></span></li></ul>",
+  "developers": [
+   "Larian Studios"
+  ],
+  "publishers": [
+   "Larian Studios"
+  ],
+  "genres": [
+   {
+    "id": "25",
+    "description": "Aventura"
+   },
+   {
+    "id": "3",
+    "description": "Rol"
+   },
+   {
+    "id": "2",
+    "description": "Estrategia"
+   }
+  ],
+  "categories": [
+   {
+    "id": 2,
+    "description": "Un jugador"
+   },
+   {
+    "id": 1,
+    "description": "Multijugador"
+   },
+   {
+    "id": 9,
+    "description": "Cooperativo"
+   },
+   {
+    "id": 38,
+    "description": "Cooperativo en línea"
+   },
+   {
+    "id": 48,
+    "description": "Cooperativo en LAN"
+   },
+   {
+    "id": 27,
+    "description": "Multijugador multiplataforma"
+   },
+   {
+    "id": 22,
+    "description": "Logros de Steam"
+   },
+   {
+    "id": 28,
+    "description": "Compat. total con mando"
+   },
+   {
+    "id": 29,
+    "description": "Cromos de Steam"
+   },
+   {
+    "id": 64,
+    "description": "Tamaño del texto ajustable"
+   },
+   {
+    "id": 67,
+    "description": "Comodidad de la cámara"
+   },
+   {
+    "id": 66,
+    "description": "Alternativas de color"
+   },
+   {
+    "id": 68,
+    "description": "Controles de volumen personalizados"
+   },
+   {
+    "id": 78,
+    "description": "Dificultad ajustable"
+   },
+   {
+    "id": 74,
+    "description": "Jugable sin restricciones de tiempo"
+   },
+   {
+    "id": 55,
+    "description": "Compatible con DualShock"
+   },
+   {
+    "id": 56,
+    "description": "Compatible con DualShock"
+   },
+   {
+    "id": 57,
+    "description": "Compatible con DualSense"
+   },
+   {
+    "id": 58,
+    "description": "Compatible con DualSense"
+   },
+   {
+    "id": 79,
+    "description": "Guardar en cualquier momento"
+   },
+   {
+    "id": 69,
+    "description": "Sonido estéreo"
+   },
+   {
+    "id": 65,
+    "description": "Opciones de subtítulos"
+   },
+   {
+    "id": 70,
+    "description": "Sonido envolvente"
+   },
+   {
+    "id": 23,
+    "description": "Steam Cloud"
+   },
+   {
+    "id": 43,
+    "description": "Remote Play en TV"
+   },
+   {
+    "id": 44,
+    "description": "Remote Play Together"
+   },
+   {
+    "id": 62,
+    "description": "Préstamo familiar"
+   }
+  ],
+  "supported_languages": "Inglés<strong>*</strong>, Francés, Alemán, Español de España, Polaco, Ruso, Chino simplificado, Turco, Portugués de Brasil, Italiano, Español de Hispanoamérica, Chino tradicional, Ucraniano, Coreano, Japonés<br><strong>*</strong>idiomas con localización de audio",
+  "release_date": {
+   "coming_soon": false,
+   "date": "3 AGO 2023"
+  },
+  "metacritic": {
+   "score": 96,
+   "url": "https://www.metacritic.com/game/pc/baldurs-gate-3?ftag=MCD-06-10aaa1f"
+  },
+  "recommendations": {
+   "total": 771322
+  },
+  "platforms": {
+   "windows": true,
+   "mac": true,
+   "linux": false
+  },
+  "pc_requirements": {
+   "minimum": "<strong>Mínimo:</strong><br><ul class=\"bb_ul\"><li>Requiere un procesador y un sistema operativo de 64 bits<br></li><li><strong>SO:</strong> Windows 10 64-bit<br></li><li><strong>Procesador:</strong> Intel I5 4690 / AMD FX 8350 / Snapdragon X Elite<br></li><li><strong>Memoria:</strong> 8 GB de RAM<br></li><li><strong>Gráficos:</strong> Nvidia GTX 970 / RX 480 / Intel Arc A380 / Qualcomm Adreno X1 (4GB+ of VRAM)<br></li><li><strong>DirectX:</strong> Versión 11<br></li><li><strong>Almacenamiento:</strong> 150 GB de espacio disponible<br></li><li><strong>Notas adicionales:</strong> SSD required</li></ul>",
+   "recommended": "<strong>Recomendado:</strong><br><ul class=\"bb_ul\"><li>Requiere un procesador y un sistema operativo de 64 bits<br></li><li><strong>SO:</strong> Windows 10 64-bit<br></li><li><strong>Procesador:</strong> Intel i7 8700K / AMD r5 3600<br></li><li><strong>Memoria:</strong> 16 GB de RAM<br></li><li><strong>Gráficos:</strong> Nvidia 2060 Super / RX 5700 XT / Intel Arc A580 (8GB+ of VRAM)<br></li><li><strong>DirectX:</strong> Versión 11<br></li><li><strong>Almacenamiento:</strong> 150 GB de espacio disponible<br></li><li><strong>Notas adicionales:</strong> SSD required</li></ul>"
+  },
+  "achievements": {
+   "total": 54
+  },
+  "screenshots": [
+   {
+    "id": 0,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_c73bc54415178c07fef85f54ee26621728c77504.600x338.jpg?t=1777363040",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_c73bc54415178c07fef85f54ee26621728c77504.1920x1080.jpg?t=1777363040"
+   },
+   {
+    "id": 1,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_73d93bea842b93914d966622104dcb8c0f42972b.600x338.jpg?t=1777363040",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_73d93bea842b93914d966622104dcb8c0f42972b.1920x1080.jpg?t=1777363040"
+   },
+   {
+    "id": 2,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_cf936d31061b58e98e0c646aee00e6030c410cda.600x338.jpg?t=1777363040",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_cf936d31061b58e98e0c646aee00e6030c410cda.1920x1080.jpg?t=1777363040"
+   },
+   {
+    "id": 3,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_b6a6ee6e046426d08ceea7a4506a1b5f44181543.600x338.jpg?t=1777363040",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_b6a6ee6e046426d08ceea7a4506a1b5f44181543.1920x1080.jpg?t=1777363040"
+   },
+   {
+    "id": 4,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.600x338.jpg?t=1777363040",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.1920x1080.jpg?t=1777363040"
+   },
+   {
+    "id": 5,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_8fc5eba770b4a1639b31666908bdd2bbc1aa2ae4.600x338.jpg?t=1777363040",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_8fc5eba770b4a1639b31666908bdd2bbc1aa2ae4.1920x1080.jpg?t=1777363040"
+   }
+  ]
+ },
+ "1245620": {
+  "name": "ELDEN RING",
+  "short_description": "EL NUEVO JUEGO DE ROL Y ACCIÓN DE AMBIENTACIÓN FANTÁSTICA. Álzate, Sinluz, y que la gracia te guíe para abrazar el poder del Círculo de Elden y encumbrarte como señor del Círculo en las Tierras Intermedias.",
+  "about_the_game": "<strong>EL NUEVO JUEGO DE ROL Y ACCIÓN DE AMBIENTACIÓN FANTÁSTICA.</strong><br><i>Álzate, Sinluz, y déjate guiar por la Gracia para blandir el poder del Círculo de Elden</i><h2 class=\"bb_tag\" >• Un mundo sobrecogedor lleno de emoción y misterio</h2>Las Tierras Intermedias forman parte de un extenso continente donde magníficos campos abiertos y gigantescas mazmorras con diseños tridimensionales complejos se conectan. Mientras exploras, te espera la emoción de descubrir amenazas desconocidas y abrumadoras.<br>El dominio del terreno y conocer sus secretos pueden ayudarte a superar enemigos y a derrotar jefes formidables, o a conducir a los jugadores invasores hasta trampas.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline crossorigin=\"anonymous\" poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/b2d503549e33e6603c86b6bd7babdb38.poster.avif?t=1790290043\" width=780 height=320 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/b2d503549e33e6603c86b6bd7babdb38.webm?t=1790290043\" type=\"video/webm; codecs=vp9\"></video></span><h2 class=\"bb_tag\" >• Derrota enemigos poderosos en un intenso combate</h2>El combate de ELDEN RING es fácil de aprender, aunque hay que profundizar mucho para dominarlo por completo. Si quieres convertirte en Señor del Círculo, tendrás que probar el equilibrio entre atacar y evitar el daño, usar una gran variedad de armas, hechizos e invocaciones, y esperar el momento oportuno para aprovechar las debilidades de tu oponente.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline crossorigin=\"anonymous\" poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/61c24948423742d3f67e094fe7be4119.poster.avif?t=1790290043\" width=780 height=320 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/61c24948423742d3f67e094fe7be4119.webm?t=1790290043\" type=\"video/webm; codecs=vp9\"></video></span><h2 class=\"bb_tag\" >• Crea y construye tu propio personaje</h2>Además de personalizar la apariencia de tu personaje, hay innumerables formas de combinar las armas, armadura, consumibles y magia que equipas. Puedes desarrollar a tu personaje según tu estilo de juego.<br>No importa si prefieres una confrontación física directa, lanzar hechizos de forma táctica o el sutil arte del sigilo; siempre encontrarás equipo que se adapte a tus decisiones.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline crossorigin=\"anonymous\" poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/bb8df835b8ac3e772150d98c157e0c41.poster.avif?t=1790290043\" width=780 height=320 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/bb8df835b8ac3e772150d98c157e0c41.webm?t=1790290043\" type=\"video/webm; codecs=vp9\"></video></span><h2 class=\"bb_tag\" >• Un drama épico nacido a partir del mito creado por George R. R. Martin</h2>La mitología en la que se fundamenta Elden Ring fue escrita por George R. R. Martin y adaptada en una rica historia con muchas capas. Los deseos y objetivos de los personajes se entrelazan y crean una narrativa intensa que se desarrolla a lo largo de las Tierras Intermedias. Los eventos del juego pueden desentrañarse de varias formas dependiendo de tus intervenciones.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline crossorigin=\"anonymous\" poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/8b612e65bf3ad3c2ee96140999ce5881.poster.avif?t=1790290043\" width=780 height=320 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/8b612e65bf3ad3c2ee96140999ce5881.webm?t=1790290043\" type=\"video/webm; codecs=vp9\"></video></span><h2 class=\"bb_tag\" >• Juega junto a una enorme comunidad en todo el mundo</h2>La comunidad de Sinluz es inmensa y muy activa. Puede que tus amigos ya se encuentren por ahí. Puedes jugar con hasta otros dos Sinluz como compañeros que cooperan, ya sea usando una contraseña compartida para invitarlos o invocándolos desde un altar de miembros de la comunidad cercanos.<br>También hay muchas oportunidades para enfrentarse a otros jugadores, bien mediante invasiones en cooperativo, duelos con invitación, o mediante las múltiples opciones de batalla disponibles en los tres Coliseos.<br><br><span class=\"bb_img_ctn\"><video class=\"bb_img\" autoplay muted loop playsinline crossorigin=\"anonymous\" poster=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/8bed670f075526277b71e13a1c614f51.poster.avif?t=1790290043\" width=780 height=320 ><source src=\"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/extras/8bed670f075526277b71e13a1c614f51.webm?t=1790290043\" type=\"video/webm; codecs=vp9\"></video></span>",
+  "developers": [
+   "FromSoftware, Inc."
+  ],
+  "publishers": [
+   "FromSoftware, Inc.",
+   "Bandai Namco Entertainment"
+  ],
+  "genres": [
+   {
+    "id": "1",
+    "description": "Acción"
+   },
+   {
+    "id": "3",
+    "description": "Rol"
+   }
+  ],
+  "categories": [
+   {
+    "id": 2,
+    "description": "Un jugador"
+   },
+   {
+    "id": 1,
+    "description": "Multijugador"
+   },
+   {
+    "id": 49,
+    "description": "JcJ"
+   },
+   {
+    "id": 36,
+    "description": "JcJ en línea"
+   },
+   {
+    "id": 9,
+    "description": "Cooperativo"
+   },
+   {
+    "id": 38,
+    "description": "Cooperativo en línea"
+   },
+   {
+    "id": 22,
+    "description": "Logros de Steam"
+   },
+   {
+    "id": 28,
+    "description": "Compat. total con mando"
+   },
+   {
+    "id": 29,
+    "description": "Cromos de Steam"
+   },
+   {
+    "id": 67,
+    "description": "Comodidad de la cámara"
+   },
+   {
+    "id": 68,
+    "description": "Controles de volumen personalizados"
+   },
+   {
+    "id": 74,
+    "description": "Jugable sin restricciones de tiempo"
+   },
+   {
+    "id": 79,
+    "description": "Guardar en cualquier momento"
+   },
+   {
+    "id": 69,
+    "description": "Sonido estéreo"
+   },
+   {
+    "id": 70,
+    "description": "Sonido envolvente"
+   },
+   {
+    "id": 23,
+    "description": "Steam Cloud"
+   },
+   {
+    "id": 62,
+    "description": "Préstamo familiar"
+   }
+  ],
+  "supported_languages": "Inglés<strong>*</strong>, Francés, Italiano, Alemán, Español de España, Japonés, Coreano, Polaco, Portugués de Brasil, Ruso, Chino simplificado, Español de Hispanoamérica, Tailandés, Chino tradicional, Árabe<br><strong>*</strong>idiomas con localización de audio",
+  "release_date": {
+   "coming_soon": false,
+   "date": "24 FEB 2022"
+  },
+  "metacritic": {
+   "score": 94,
+   "url": "https://www.metacritic.com/game/pc/elden-ring?ftag=MCD-06-10aaa1f"
+  },
+  "recommendations": {
+   "total": 843327
+  },
+  "platforms": {
+   "windows": true,
+   "mac": false,
+   "linux": false
+  },
+  "pc_requirements": {
+   "minimum": "<strong>Mínimo:</strong><br><ul class=\"bb_ul\"><li>Requiere un procesador y un sistema operativo de 64 bits<br></li><li><strong>SO:</strong> Windows 10<br></li><li><strong>Procesador:</strong> INTEL CORE I5-8400 or AMD RYZEN 3 3300X<br></li><li><strong>Memoria:</strong> 12 GB de RAM<br></li><li><strong>Gráficos:</strong> NVIDIA GEFORCE GTX 1060 3 GB or AMD RADEON RX 580 4 GB<br></li><li><strong>DirectX:</strong> Versión 12<br></li><li><strong>Almacenamiento:</strong> 60 GB de espacio disponible<br></li><li><strong>Tarjeta de sonido:</strong> Windows Compatible Audio Device<br></li><li><strong>Notas adicionales:</strong> </li></ul>",
+   "recommended": "<strong>Recomendado:</strong><br><ul class=\"bb_ul\"><li>Requiere un procesador y un sistema operativo de 64 bits<br></li><li><strong>SO:</strong> Windows 10/11<br></li><li><strong>Procesador:</strong> INTEL CORE I7-8700K or AMD RYZEN 5 3600X<br></li><li><strong>Memoria:</strong> 16 GB de RAM<br></li><li><strong>Gráficos:</strong> NVIDIA GEFORCE GTX 1070 8 GB or AMD RADEON RX VEGA 56 8 GB<br></li><li><strong>DirectX:</strong> Versión 12<br></li><li><strong>Almacenamiento:</strong> 60 GB de espacio disponible<br></li><li><strong>Tarjeta de sonido:</strong> Windows Compatible Audio Device<br></li><li><strong>Notas adicionales:</strong> </li></ul>"
+  },
+  "achievements": {
+   "total": 42
+  },
+  "screenshots": [
+   {
+    "id": 0,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_943bf6fe62352757d9070c1d33e50b92fe8539f1.600x338.jpg?t=1790290043",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_943bf6fe62352757d9070c1d33e50b92fe8539f1.1920x1080.jpg?t=1790290043"
+   },
+   {
+    "id": 1,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_dcdac9e4b26ac0ee5248bfd2967d764fd00cdb42.600x338.jpg?t=1790290043",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_dcdac9e4b26ac0ee5248bfd2967d764fd00cdb42.1920x1080.jpg?t=1790290043"
+   },
+   {
+    "id": 2,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_3c41384a24d86dddd58a8f61db77f9dc0bfda8b5.600x338.jpg?t=1790290043",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_3c41384a24d86dddd58a8f61db77f9dc0bfda8b5.1920x1080.jpg?t=1790290043"
+   },
+   {
+    "id": 3,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_e0316c76f8197405c1312d072b84331dd735d60b.600x338.jpg?t=1790290043",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_e0316c76f8197405c1312d072b84331dd735d60b.1920x1080.jpg?t=1790290043"
+   },
+   {
+    "id": 4,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_ef61b771ee6b269b1f0cb484233e07a0bfb5f81b.600x338.jpg?t=1790290043",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_ef61b771ee6b269b1f0cb484233e07a0bfb5f81b.1920x1080.jpg?t=1790290043"
+   },
+   {
+    "id": 5,
+    "path_thumbnail": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_b1b91299d7e4b94201ac840aa64de54d9f5cb7f3.600x338.jpg?t=1790290043",
+    "path_full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_b1b91299d7e4b94201ac840aa64de54d9f5cb7f3.1920x1080.jpg?t=1790290043"
+   }
+  ]
+ }
+}

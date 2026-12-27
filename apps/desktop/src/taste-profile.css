@@ -1,0 +1,19 @@
+/* Taste profile screen: layout only. Pieces in components/ga (TasteOrbit, SourceTabs), looks in the flavor. */
+.ga-home-content:has(> .ga-taste) { container: taste-profile / inline-size; }
+.ga-taste { display: grid; align-content: start; gap: var(--ga-taste-gap); width: 100%; --ga-heading-size: var(--ga-taste-h2); min-width: 0; max-width: var(--ga-orbit-max-w); justify-self: center; align-self: stretch; }
+.ga-taste-panel { display: grid; gap: var(--ga-taste-gap); padding: var(--ga-taste-panel-pad); }
+.ga-taste-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ga-taste-gap); }
+.ga-taste-column { display: grid; align-content: start; gap: var(--ga-taste-gap); min-width: 0; padding: var(--ga-taste-pad); --ga-heading-size: var(--ga-taste-h3); }
+.ga-taste-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.ga-taste-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-taste-gap); padding-block: var(--ga-taste-row-pad); }
+.ga-taste .ga-taste-list button { --ga-btn-h: var(--ga-taste-btn-h); --ga-btn-pad: var(--ga-taste-row-pad); font-size: var(--ga-taste-small); }
+.ga-taste-icon { flex: none; width: var(--ga-taste-icon); height: var(--ga-taste-icon); object-fit: cover; }
+.ga-taste-name { flex: 1 1 var(--ga-taste-name-w); min-width: 0; overflow-wrap: anywhere; }
+.ga-taste-column textarea { box-sizing: border-box; width: 100%; min-height: var(--ga-taste-field-h); resize: vertical; }
+.ga-taste-count { justify-self: end; }
+.ga-taste-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ga-space-2); }
+.ga-taste-compare { display: grid; justify-items: center; gap: var(--ga-space-2); }
+.ga-taste-compare > ga-affinity-chart { width: min(100%, var(--ga-orbit-compare-w), 50vh); aspect-ratio: 1; margin-block: var(--ga-space-3); }
+/* The comparison is a small dialog, not a full page. */
+.ga-article:has(.ga-taste-compare) { --ga-smoke-w: var(--ga-taste-dialog-w); --ga-magazine-title-size: var(--ga-taste-h2); }
+@container (max-width: 700px) { .ga-taste-columns { grid-template-columns: minmax(0, 1fr); } .ga-taste-head { flex-wrap: wrap; } }

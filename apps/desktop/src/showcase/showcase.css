@@ -1,0 +1,21 @@
+/* The component showcase (Showcase.tsx): only distribution; its looks are in the flavor. */
+/* Without a bounded row the panel grows with its content and nothing scrolls. */
+.ga-showcase { grid-template-rows: minmax(0, 1fr); }
+.ga-showcase .ga-midsheet-panel { width: min(var(--ga-showcase-w), 100%); height: 100%; }
+.ga-showcase .ga-midsheet-body { flex: 1 1 auto; }
+.ga-showcase-roles { display: grid; gap: var(--ga-space-2); }
+.ga-showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ga-showcase-cell), 1fr)); gap: var(--ga-space-3); margin: 0; padding: 0; list-style: none; }
+.ga-showcase-item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ga-space-1); min-width: 0; padding: var(--ga-space-3); }
+.ga-showcase-stage { display: flex; flex: 1; flex-wrap: wrap; align-items: center; align-self: stretch; gap: var(--ga-space-2); min-height: var(--ga-showcase-stage-h); }
+.ga-showcase-stage > :is(.ga-inspector, .ga-prop-group, .ga-accordion, .ga-plate, .ga-prop-row) { flex: 1; min-width: 0; }
+/* The screens place these arrows over their own pictures; here they sit in the row. */
+.ga-showcase-stage :is(.ga-bento-strip-arrow, .ga-sheet-nav-btn) { position: relative; inset: auto; transform: none; translate: none; }
+/* The gallery shows these only when its strip has more pictures. */
+.ga-showcase-stage .ga-media-strip-arrow { display: grid; height: var(--ga-detail-wide-tool); }
+.ga-showcase-tri { display: grid; place-items: center; width: var(--ga-sheet-tri-hit-w); height: var(--ga-sheet-tri-hit-h); padding: 0; border: 0; background: none; }
+.ga-showcase-tri > .ga-tri { width: 100%; height: 100%; }
+.ga-showcase-tri > .ga-tri.is-left { rotate: -90deg; }
+.ga-showcase-tri > .ga-tri.is-right { rotate: 90deg; }
+.ga-showcase-lines { width: var(--ga-showcase-sketch-w); height: auto; }
+.ga-showcase-icon { display: grid; width: var(--ga-showcase-icon); height: var(--ga-showcase-icon); }
+.ga-showcase-icon > ga-animated-icon, .ga-showcase-icon > ga-animated-icon > svg { width: 100%; height: 100%; }

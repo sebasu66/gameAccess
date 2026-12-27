@@ -1,0 +1,6 @@
+/* TEMPLATE: small tags (Tags.tsx). Layout only; the tone's colour is a role of the flavor (--ga-tag-*). */
+.ga-tags { display: flex; flex-wrap: wrap; gap: var(--ga-space-1); margin: 0; padding: 0; list-style: none; }
+.ga-tag { display: inline-flex; align-items: center; gap: var(--ga-space-1); padding: 0 var(--ga-space-2); min-height: var(--ga-tag-h); border-radius: var(--ga-radius-m); border: 1px solid var(--ga-tag-line); background: var(--ga-tag-bg); color: var(--ga-tag-ink); font: var(--ga-tag-font); white-space: nowrap; }
+.ga-tag[data-tone="ok"] { --ga-tag-line: var(--ga-tag-ok-line); --ga-tag-bg: var(--ga-tag-ok-bg); --ga-tag-ink: var(--ga-tag-ok-ink); }
+.ga-tag[data-tone="part"] { --ga-tag-line: var(--ga-tag-part-line); --ga-tag-bg: var(--ga-tag-part-bg); --ga-tag-ink: var(--ga-tag-part-ink); }
+.ga-tag[data-tone="no"] { --ga-tag-line: var(--ga-tag-no-line); --ga-tag-bg: var(--ga-tag-no-bg); --ga-tag-ink: var(--ga-tag-no-ink); }

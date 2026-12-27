@@ -1,0 +1,15 @@
+/* The companion's orb (Pointer.tsx): drawn from the centre of what it surrounds; colours = the flavor's roles. */
+.ga-pointer { position: absolute; left: 50%; top: 50%; overflow: visible; pointer-events: none; filter: var(--ga-pointer-lift); }
+.ga-pointer stop { stop-color: var(--ga-pointer-line); }
+.ga-pointer stop.is-core { stop-color: var(--ga-bot-glow); }
+.ga-pointer-arc { fill: none; stroke-width: var(--ga-pointer-line-w); stroke-linecap: round; }
+/* A wider, faint copy under the line: the light of the arc. */
+.ga-pointer-arc.is-glow { stroke-width: calc(var(--ga-pointer-line-w) * 3); opacity: .22; }
+/* Each moulding is bevelled (light above, deep below) with a dark edge, legible over any picture. */
+.ga-pointer stop.is-hi { stop-color: var(--ga-pointer-hi); }
+.ga-pointer stop.is-low { stop-color: var(--ga-pointer-low); }
+.ga-pointer-piece { stroke: var(--ga-bot-ink); stroke-width: var(--ga-pointer-line-w); stroke-linejoin: round; paint-order: stroke; animation: ga-pointer-lit var(--ga-pointer-beat) linear infinite both; }
+@keyframes ga-pointer-lit { 0%, 100% { opacity: .75; } 25% { opacity: 1; } }
+/* The soft shade behind what is pointed at: it darkens around it, never over it. */
+.ga-spot { position: fixed; z-index: var(--ga-spot-layer); border-radius: var(--ga-spot-radius); box-shadow: var(--ga-spot-shade); pointer-events: none; transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+.ga-spot[data-round] { border-radius: 50%; }

@@ -1,0 +1,469 @@
+/* Game Access website. Tokens and materials from the app (docs/GUI_DESIGN.md, apps/desktop/src/pixel-appearance.css). */
+@font-face { font-family: "Bebas Neue"; src: url("fonts/BebasNeue-Mockup.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Manrope; src: url("fonts/Manrope[wght].ttf") format("truetype"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Audiowide; src: url("fonts/Audiowide-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+:root {
+  --ga-orange: #ff6a00; --ga-orange-hover: #ff8230; --ga-on-orange: #140a02;
+  --ga-bg: #0a0a0c; --ga-white: #f4f4f2; --ga-muted: #929ba2; --ga-line: #ffffff20;
+  --glass: .85;
+  --gutter: clamp(16px, 4vw, 48px);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; background: var(--ga-bg); color: var(--ga-white); font: 400 15px/1.55 Manrope, "Segoe UI", sans-serif; isolation: isolate; overflow-x: hidden; }
+a { color: inherit; }
+
+/* Pixel field (same as the app's #ga-pixel-field) */
+#pixel-field { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; --bg: #0a0a0c; }
+#pixel-field canvas { display: block; image-rendering: pixelated; }
+#pixel-field::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(to right, var(--bg) 1px, transparent 1px), linear-gradient(to bottom, var(--bg) 1px, transparent 1px); background-size: 4px 4px; }
+
+/* Frosted glass, the same material as the app's game detail screen (.ga-game-detail in gameaccess-theme.css) */
+.glass {
+  position: relative; border-radius: 12px;
+  background: #171c2066; border: 1px solid #ffffff2e;
+  backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: inset 0 1px 0 #ffffff26, 0 40px 110px #0006;
+}
+/* Letters on the lighter glass keep a soft shadow so they read over any cover behind */
+.glass :is(h1, h2, h3, p, li) { text-shadow: 0 1px 2px #000c, 0 0 18px #0009; }
+
+/* Orange LED button (same material as the app's .ga-led-button) */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 31px; font: 800 15px Manrope, sans-serif; text-decoration: none; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible { outline: 2px solid var(--ga-orange-hover); outline-offset: 4px; }
+.led { isolation: isolate; overflow: hidden; color: #fff; border: 0; box-shadow: 0 6px 22px rgba(255, 107, 0, .35); text-shadow: 0 1px 2px #000, 0 2px 6px #000, 0 0 3px #000; }
+.led:hover { box-shadow: 0 8px 30px rgba(255, 107, 0, .55); }
+.led canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: -2; }
+.led::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: multiply; opacity: var(--glass, .85); z-index: -1; background: radial-gradient(circle at 50% 50%, rgba(24,6,0,.02) 0%, rgba(24,6,0,.07) 38%, rgba(24,6,0,.4) 68%, rgba(10,2,0,.82) 90%, rgba(4,1,0,1) 100%); }
+.led::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; background: radial-gradient(ellipse 58% 38% at 34% 22%, rgba(255,255,255,.2), transparent 72%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.95); }
+.led > span { position: relative; z-index: 1; }
+.btn-glass { color: var(--ga-white); background: #ffffff0d; border: 1px solid #ffffff38; backdrop-filter: blur(14px); }
+.btn-glass:hover { background: #ffffff1a; border-color: #ff8a35; }
+.btn-small { height: 42px; padding: 0 18px; font-size: 14px; }
+
+/* Language switch */
+.lang-switch { display: inline-flex; padding: 3px; border: 1px solid #ffffff2e; border-radius: 999px; background: #0b0d10b3; backdrop-filter: blur(12px); }
+.lang-switch button { border: 0; border-radius: 999px; padding: 6px 11px; background: transparent; color: #aeb6bc; font: 800 12px Manrope, sans-serif; letter-spacing: .06em; cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--ga-orange); color: var(--ga-on-orange); }
+.lang-switch button:focus-visible { outline: 2px solid var(--ga-orange-hover); outline-offset: 2px; }
+
+/* The app's docking film, moved and scaled frame by frame by site.js (1920 x 1080 frame) */
+.dock-film { position: fixed; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 30; pointer-events: none; opacity: 0; visibility: hidden; }
+.dock-film.is-playing { opacity: 1; visibility: visible; }
+
+/* Header: rotating voxel logo + wordmark, like the app's corner mark */
+.site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 76px; padding: 0 var(--gutter); transition: background .3s ease, box-shadow .3s ease; }
+.site-header.is-scrolled { background: linear-gradient(140deg, #1d130ccc, #0b0c0fe6); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 10px 40px #0008, inset 0 -1px 0 #ff6a0040; }
+.brand { display: inline-flex; align-items: center; gap: 2px; text-decoration: none; pointer-events: none; }
+.site-header.show-brand .brand { pointer-events: auto; }
+/* The header logo appears when the cubes land on it, and leaves at once when they take off again. */
+.brand .logo-loop { opacity: 0; }
+.site-header.show-brand .brand .logo-loop { opacity: 1; }
+
+/* A name writes itself from left to right and erases itself from right to left: a soft mask edge slides across
+   the letters, so their metal and orange gradients stay intact. */
+.wordmark { -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%); mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 240% 100%; mask-size: 240% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0; mask-position: 0 0; transition: -webkit-mask-position .7s cubic-bezier(.4, 0, .2, 1), mask-position .7s cubic-bezier(.4, 0, .2, 1); }
+.site-header .wordmark, .wordmark-big.is-erased { -webkit-mask-position: 100% 0; mask-position: 100% 0; transition-duration: .45s; }
+.site-header.show-brand .wordmark { -webkit-mask-position: 0 0; mask-position: 0 0; transition-duration: .8s; transition-delay: .1s; }
+/* A looping logo with its still G on top: the still fades in when the page loses focus and the loop pauses. */
+.logo-loop { position: relative; display: inline-block; flex: 0 0 auto; }
+.logo-loop video, .logo-loop .logo-still { display: block; width: 100%; height: 100%; object-fit: contain; }
+.logo-loop .logo-still { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.logo-loop.is-still .logo-still { opacity: 1; }
+.brand .logo-loop { width: 64px; height: 64px; filter: drop-shadow(0 4px 14px #000c); }
+.wordmark { font: 400 25px/1.1 Audiowide, Manrope, sans-serif; letter-spacing: -.035em; filter: drop-shadow(0 3px 6px #0009); white-space: nowrap; }
+.wordmark span:first-child { background: linear-gradient(#fff 18%, #d9dde5 44%, #919bab 52%, #eef1f5 85%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.wordmark span:last-child { background: linear-gradient(#ffbb58 12%, #ff8b1b 45%, #d45806 58%, #ff9f3b 85%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.site-nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 30px); font-weight: 700; font-size: 14px; }
+.site-nav a { text-decoration: none; color: #d5d8db; }
+.site-nav a:hover { color: var(--ga-orange-hover); }
+
+/* Opening stage: pixel field, then the animated cover grid, then the hero; the grid fades out at the bottom */
+.stage { position: relative; isolation: isolate; overflow: hidden; padding-top: 76px; }
+.cover-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+.cover-grid { position: absolute; inset: -18% -12%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; align-content: start; transform: rotate(-7deg); filter: saturate(.8); }
+.cover { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 8px; background: #111318; box-shadow: 0 10px 30px #000a; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.4s ease, transform 2.4s ease; }
+.cover img.is-shown { opacity: .62; transform: none; }
+.cover-backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 50% 45%, #07090d55, #07090dd9 92%), linear-gradient(90deg, #07090d70, transparent 45%, #07090d55); }
+
+/* Hero */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: center; gap: clamp(20px, 3vw, 44px); padding: clamp(12px, 3vh, 36px) var(--gutter) clamp(90px, 14vh, 160px); max-width: 1320px; margin: 0 auto; }
+.hero-panel { padding: clamp(24px, 3vw, 40px); }
+.eyebrow { margin: 0 0 14px; color: var(--ga-orange); font: 800 12px Manrope, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+.hero h1 { margin: 0; font: 400 clamp(46px, 5.6vw, 84px)/.88 "Bebas Neue", Impact, sans-serif; letter-spacing: .01em; text-transform: uppercase; }
+.hero h1 .accent { display: block; color: var(--ga-orange); text-shadow: 0 0 36px #ff6a0055; }
+.lead { margin: 22px 0 30px; max-width: 34em; color: #c9cdd1; font-size: clamp(16px, 1.4vw, 19px); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.note { margin: 18px 0 0; color: var(--ga-muted); font-size: 13px; }
+.hero-logo { display: grid; justify-items: center; }
+.hero-logo .logo-loop { width: min(100%, 460px); aspect-ratio: 1; filter: drop-shadow(0 30px 60px #000) drop-shadow(0 0 60px #ff6a0030); }
+.hero-logo .logo-loop { transition: opacity .2s ease; }
+.hero-logo .logo-loop.is-away { opacity: 0; }
+.wordmark-big { margin: -18px 0 0; font-size: clamp(40px, 5.6vw, 82px); }
+
+/* Sections below the opening stage */
+.section { position: relative; max-width: 1320px; margin: 0 auto; padding: clamp(56px, 9vh, 110px) var(--gutter); }
+.section-title { margin: 0 0 32px; color: var(--ga-orange); font: 400 clamp(44px, 5vw, 64px)/1 "Bebas Neue", Impact, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.feature-card { display: flex; flex-direction: column; overflow: hidden; min-height: 320px; }
+.feature-media { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #0d1013, #1a2026); border-bottom: 2px solid var(--ga-orange); }
+.feature-body { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 26px; }
+.skeleton-line { display: block; height: 12px; width: 70%; border-radius: 6px; background: #ffffff14; }
+.skeleton-line.short { width: 45%; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 4px; }
+  .hero-logo { order: -1; }
+  .hero-logo .logo-loop { width: min(62vw, 280px); }
+  .wordmark-big { margin-top: -12px; }
+  .cover-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; inset: -10% -30%; }
+  .site-nav a:not(.btn) { display: none; }
+}
+@media (max-width: 480px) {
+  .site-header { padding-inline: 12px; height: 64px; }
+  .stage { padding-top: 64px; }
+  .brand .logo-loop { width: 46px; height: 46px; }
+  .site-header .wordmark { font-size: 19px; }
+  .wordmark-big { font-size: 36px; }
+  .site-nav .btn-small { display: none; } /* the opening section has its own download button */
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* Features, steps, download and questions */
+.feature-card { min-height: 0; }
+.feature-card h3, .steps h3 { margin: 0; font: 800 19px/1.25 Manrope, sans-serif; }
+.feature-card p, .steps p, .faq p { margin: 0; color: #c9cdd1; }
+.feature-card { border-top: 2px solid var(--ga-orange); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; gap: 10px; padding: 26px 24px; }
+.step-n { color: var(--ga-orange); font: 400 54px/1 "Bebas Neue", Impact, sans-serif; }
+.download { padding: clamp(28px, 4vw, 52px); text-align: center; }
+.download .actions { justify-content: center; }
+.download .lead { margin: 0 auto 26px; }
+.faq { display: grid; gap: 12px; max-width: 900px; }
+.faq details { padding: 0 24px; }
+.faq summary { padding: 18px 0; font-weight: 800; font-size: 16px; cursor: pointer; }
+.faq summary:focus-visible { outline: 2px solid var(--ga-orange-hover); outline-offset: 4px; border-radius: 4px; }
+.faq details p { padding: 0 0 20px; }
+.site-footer { padding: 30px var(--gutter) 40px; text-align: center; color: var(--ga-muted); font-size: 13px; }
+.plus-page { min-height: 100vh; display: grid; align-content: center; max-width: 820px; }
+/* Install guide (index.html, #install-guide): the installer is not signed yet (beta), so Windows may warn. An
+   expandable panel with four steps; each one draws the warning in HTML and rings the one button to press. */
+.install-guide { max-width: 980px; margin: 30px auto 0; text-align: left; border: 1px solid #ffffff24; border-radius: 18px; background: #07090d99; }
+.install-guide > summary { display: flex; align-items: center; gap: 14px; padding: 18px 22px; cursor: pointer; font-weight: 800; font-size: 16px; list-style: none; }
+.install-guide > summary::-webkit-details-marker { display: none; }
+.install-guide > summary::after { content: "+"; margin-left: auto; font: 400 26px/1 Manrope, sans-serif; color: var(--ga-orange); transition: transform .2s ease; }
+.install-guide[open] > summary::after { transform: rotate(45deg); }
+.install-guide > summary:focus-visible { outline: 2px solid var(--ga-orange-hover); outline-offset: 4px; border-radius: 14px; }
+.guide-badge { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ga-orange); color: var(--ga-on-orange); font: 800 17px/1 Manrope, sans-serif; }
+.guide-body { padding: 0 22px 24px; }
+.guide-intro { margin: 0 0 22px; color: #c9cdd1; max-width: 760px; }
+.guide-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.guide-step h3 { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 16px; }
+.guide-step p { margin: 0; color: #c9cdd1; font-size: 14px; line-height: 1.5; }
+.guide-n { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ga-orange); color: var(--ga-orange); font: 800 13px/1 Manrope, sans-serif; }
+.guide-foot { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--ga-line); color: var(--ga-muted); font-size: 14px; }
+
+/* The pictures: small drawings of each warning, not screenshots. */
+.guide-shot { position: relative; height: 180px; padding: 18px 16px 14px; border-radius: 12px; overflow: hidden; display: grid; align-content: center;
+  font: 600 11px/1.35 "Segoe UI", system-ui, sans-serif; text-shadow: none; }
+.shot-browser { background: #e9ebef; color: #1b1f24; }
+.shot-blue { background: #0b5cad; color: #fff; }
+.shot-uac { background: #1d2733; color: #e8ecf1; }
+.mock-dl, .mock-smart, .mock-uac { display: grid; gap: 6px; }
+.mock-dl { padding: 10px 12px; border-radius: 8px; background: #fff; box-shadow: 0 6px 18px #0002; }
+.mock-file { font-weight: 700; }
+.mock-warn { color: #b3261e; }
+.mock-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+.mock-dots { padding: 0 8px; border-radius: 6px; font-size: 15px; line-height: 20px; }
+.mock-menu { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 10px; color: #555c66; }
+.mock-smart b, .mock-uac b { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.mock-lines { display: grid; gap: 4px; margin: 2px 0 4px; }
+.mock-lines i { height: 5px; border-radius: 3px; background: #ffffff59; }
+.mock-lines i:nth-child(2) { width: 82%; } .mock-lines i:nth-child(3) { width: 60%; }
+.mock-link { justify-self: start; margin-top: 8px; text-decoration: underline; }
+.mock-kv { opacity: .9; }
+.mock-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.mock-btn { padding: 4px 8px; border: 1px solid #ffffffa6; font-weight: 600; white-space: nowrap; }
+.mock-right { justify-self: end; margin-top: 4px; }
+.mock-uac-head { margin: -14px -14px 6px; padding: 7px 14px; background: #0f5aa8; color: #fff; font-weight: 600; }
+.shot-uac .mock-btn { border-color: #ffffff59; background: #ffffff12; min-width: 56px; text-align: center; }
+
+/* A real capture (assets/guide/paso-N.png) replaces the drawing when it is there. */
+.guide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.guide-shot.has-img > :not(.guide-img) { visibility: hidden; }
+/* The button to press: an orange ring that breathes, with a numbered pin or a pointing hand. */
+.ga-target { position: relative; display: inline-block; border-radius: 6px; box-shadow: 0 0 0 3px var(--ga-orange), 0 0 16px #ff6a00b3; animation: guide-ring 1.6s ease-in-out infinite; }
+.ga-pin { position: absolute; top: -20px; right: -14px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ga-orange); color: var(--ga-on-orange); font: 800 12px/1 Manrope, sans-serif; font-style: normal; box-shadow: 0 2px 6px #0008; }
+.ga-pin.is-tap::before { content: "👆"; font-size: 13px; }
+@keyframes guide-ring { 50% { box-shadow: 0 0 0 5px var(--ga-orange), 0 0 26px #ff6a00e6; } }
+@media (prefers-reduced-motion: reduce) { .ga-target { animation: none; } .install-guide > summary::after { transition: none; } }
+@media (max-width: 480px) { .install-guide > summary { padding: 16px; font-size: 15px; } .guide-body { padding: 0 16px 20px; } }
+
+/* /MCP: one reading column of cards */
+.doc-page { display: grid; gap: 20px; max-width: 900px; }
+.doc-head .lead { margin-bottom: 22px; }
+.doc-card { min-width: 0; margin: 0; padding: clamp(20px, 3vw, 36px); scroll-margin-top: 20px; }
+.doc-card h2 { margin: 0 0 14px; color: var(--ga-orange); font: 400 34px/1.05 "Bebas Neue", Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.doc-card h3 { margin: 28px 0 10px; font: 800 18px/1.3 Manrope, sans-serif; }
+.doc-card :is(p, ul, ol) { margin: 0 0 14px; color: #c9cdd1; font-size: 16px; }
+.doc-card :is(ul, ol) { display: grid; gap: 10px; padding-left: 22px; }
+.doc-card > :last-child { margin-bottom: 0; }
+.doc-card code { overflow-wrap: anywhere; font: 500 14px/1.6 Consolas, "Cascadia Mono", monospace; color: var(--ga-white); }
+.doc-card pre { margin: 10px 0 14px; padding: 14px 16px; border: 1px solid var(--ga-line); border-radius: 8px; background: #07090dcc; white-space: pre-wrap; text-shadow: none; user-select: all; }
+.doc-card .note { color: var(--ga-muted); font-size: 14px; }
+.doc-warning { border-color: var(--ga-orange); }
+p.doc-card.doc-warning { color: var(--ga-white); font-weight: 700; }
+
+/* La portada muestra la app real (colección de carreras) */
+.site-header .wordmark, .site-header.show-brand .wordmark { -webkit-mask-position: 0 0; mask-position: 0 0; }
+.hero-shot video { display: block; width: 100%; height: auto; box-shadow: 0 30px 80px #000c; }
+@media (max-width: 860px) { .hero-shot { order: -1; } }
+
+/* ¿Qué es Game Access?: la frase de los verbos, justo debajo del encabezado */
+.intro { text-align: center; max-width: 1100px; }
+.intro .eyebrow { margin: 0 0 18px; }
+.intro-text { margin: 0; font: 600 clamp(26px, 3.4vw, 46px)/1.3 Manrope, sans-serif; color: #e6e9eb; text-shadow: 0 2px 18px #000a; }
+.intro-text em { font-style: normal; font-weight: 800; color: var(--ga-orange-hover); text-shadow: 0 0 14px #ff8a1f66, 0 1px 8px #000c; }
+.scroll-cue { display: grid; place-items: center; width: 68px; height: 68px; margin: 44px auto 0; border-radius: 50%; border: 1px solid #ffffff59; background: #0b0d10a8; animation: cue-beat 1.5s ease-in-out infinite; }
+.scroll-cue:hover, .scroll-cue:focus-visible { border-color: var(--ga-orange-hover); }
+.scroll-cue svg { width: 24px; height: 40px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scroll-cue .wheel { animation: cue-wheel 1.5s ease-in-out infinite; }
+.scroll-cue .arrow { animation: cue-arrow 1.5s ease-in-out infinite; }
+@keyframes cue-beat { 0%, 100% { scale: 1; box-shadow: 0 0 0 0 #ffffff66; } 50% { scale: 1.08; box-shadow: 0 0 0 12px #ffffff00; } }
+@keyframes cue-wheel { 0% { translate: 0 0; opacity: 1; } 70% { translate: 0 6px; opacity: 0; } 100% { translate: 0 0; opacity: 0; } }
+@keyframes cue-arrow { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 2px; } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue, .scroll-cue * { animation: none !important; } }
+
+
+/* «Descubrir»: la parada de un grupo del recorrido, con su misma letra, y debajo el recorrido dentro de la página */
+@font-face { font-family: "Outfit Escena"; src: url("../entrada/fonts/Outfit-variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+.chapter-stop { position: relative; display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; overflow: hidden; }
+.chapter-stop::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(90vw, 1100px); aspect-ratio: 2 / 1; translate: -50% -50%; background: radial-gradient(ellipse at center, #ff6a0033 0%, #ff6a0010 40%, transparent 70%); opacity: 0; transition: opacity 1.6s ease; pointer-events: none; }
+.chapter-title { position: relative; margin: 0 -.26em 0 0; font: 200 clamp(52px, 9vw, 160px)/1 "Outfit Escena", Manrope, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #f5f7f9; text-shadow: 0 2px 30px #000; }
+.tour-stage { position: relative; height: 100vh; height: 100dvh; }
+.tour-stage iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; }
+.tour-stage.is-live iframe { pointer-events: auto; }
+
+/* El interruptor de sonido del encabezado (el mismo del recorrido) */
+.sound-toggle { width: 68px; height: 34px; border-radius: 17px; padding: 0; cursor: pointer; background: radial-gradient(ellipse, #000000d0 0%, #00000080 60%, #00000030 100%); border: 1px solid #dfe5ea; }
+.sound-toggle[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 14px #ffffff44; }
+.sound-toggle::before { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #eef2f6; opacity: .85; transition: transform .25s var(--e-ease); }
+.sound-toggle svg { position: absolute; top: 8px; left: 8px; width: 16px; height: 16px; fill: #0b0d10; stroke: #0b0d10; stroke-width: 2.2; stroke-linecap: round; transition: transform .25s var(--e-ease); }
+.sound-toggle svg path:not(:first-child) { fill: none; }
+.sound-toggle[aria-pressed="true"]::before, .sound-toggle[aria-pressed="true"] svg { transform: translateX(34px); }
+.sound-toggle[aria-pressed="true"] .x, .sound-toggle[aria-pressed="false"] .w { display: none; }
+.site-nav .sound-toggle { position: relative; flex: none; }
+
+/* El símbolo de bajar vuelve a aparecer cuando «Descubrir» termina de armarse */
+.chapter-cue { position: absolute; left: 50%; bottom: 9vh; translate: -50% 0; margin: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
+.chapter-stop.is-done .chapter-cue { opacity: 1; visibility: visible; }
+
+/* «Descubrir» dibujado con trazos, como GAME ACCESS en el portón de la aplicación */
+.chapter-stop.is-seen::before { opacity: 1; }
+.chapter-title svg { display: block; height: clamp(64px, 10vw, 180px); width: auto; overflow: visible; }
+.word-letter, .word-ghost { stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.word-letter { stroke: #d9b26a; stroke-opacity: .85; fill: #a8782f; fill-opacity: 0; filter: drop-shadow(0 0 10px #a8782f40); }
+.word-ghost { fill: none; stroke: #e8cf9c; stroke-opacity: .3; }
+.chapter-stop.is-seen .word-letter { animation: word-line 1.4s cubic-bezier(.45, 0, .3, 1) calc(var(--i) * .1s) both, word-fill .6s ease-out calc(1.3s + var(--i) * .04s) both; }
+.chapter-stop.is-seen .word-ghost { animation: word-line 1.4s cubic-bezier(.45, 0, .3, 1) calc(var(--i) * .1s + .07s) both; }
+@keyframes word-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes word-fill { from { fill-opacity: 0; } to { fill-opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .word-letter { stroke-dashoffset: 0; fill-opacity: .25; } .word-ghost { stroke-dashoffset: 0; } }
+
+/* Dos botones fijos abajo a la derecha mientras se recorre la presentación: subir al inicio o saltar hasta donde termina */
+.page-jump { position: fixed; right: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); z-index: 700; display: grid; gap: 10px; }
+.page-jump[hidden] { display: none; }
+.page-jump button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; cursor: pointer; color: var(--ga-white); background: #0a1322cc; border: 1px solid #9db8ff40; border-radius: 50%; backdrop-filter: blur(10px); transition: background .2s ease, border-color .2s ease; }
+.page-jump button:hover { background: #12203a; border-color: #cfe0ff99; }
+.page-jump button:focus-visible { outline: 2px solid var(--ga-orange-hover); outline-offset: 3px; }
+/* El celular: en vez de las dos flechas, un menú fijo al pie con los accesos de la página */
+.tour-dock { display: none; }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .page-jump { display: none; }
+  /* Los accesos van en una columna al costado, solo con íconos: así el alto de la pantalla es todo para la presentación. */
+  .tour-dock:not([hidden]) { position: fixed; z-index: 700; right: 0; top: 50%; transform: translateY(-50%); width: 50px; display: grid; grid-template-columns: 1fr; grid-auto-rows: 46px; gap: 2px; padding: 6px 4px; background: #0a1322cc; border: 1px solid #9db8ff40; border-right: 0; border-radius: 14px 0 0 14px; box-sizing: border-box; padding-right: calc(4px + env(safe-area-inset-right)); }
+  .tour-dock button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tour-dock button { display: grid; justify-items: center; align-content: center; gap: 3px; padding: 0; border: 0; border-radius: 10px; background: none; color: #d5d8db; font: 600 11.5px var(--ga-font, inherit); cursor: pointer; }
+  .tour-dock button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tour-dock button.is-primary { color: var(--ga-orange-hover); }
+  .tour-dock button:focus-visible { outline: 2px solid var(--ga-orange-hover); outline-offset: -2px; }
+}
+.page-jump svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* «¿Qué es Game Access?»: la pregunta que abre la presentación, más grande que una etiqueta común */
+.intro .eyebrow { margin-bottom: 26px; font-size: clamp(16px, 1.7vw, 24px); letter-spacing: .24em; }
+/* El título se muestra un momento y la página sigue sola: sin botón de bajar */
+.chapter-cue, .chapter-stop.is-done .chapter-cue { display: none; }
+
+/* Botones del sistema de la aplicación (docs/GUI_DESIGN.md §4.2 y §4.3): principal naranja plano con esquinas cortadas
+   arriba a la izquierda y abajo a la derecha; secundario transparente con borde claro. */
+.btn { --cut: 10px; height: 46px; padding: 0 24px; border-radius: 0; font: 700 14px Manrope, sans-serif; letter-spacing: .02em; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+.btn.led { background: var(--ga-orange); color: var(--ga-on-orange); text-shadow: none; box-shadow: none; border: 0; overflow: visible;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.btn.led:hover { background: var(--ga-orange-hover); box-shadow: none; }
+.btn.led canvas, .btn.led::before, .btn.led::after { display: none; }
+.btn.led:focus-visible { clip-path: none; }
+.btn-glass { background: #ffffff0d; border: 1px solid #ffffff2e; border-radius: 8px; backdrop-filter: none; color: var(--ga-white); }
+.btn-glass:hover { background: #ffffff21; border-color: #ffffff4d; }
+.btn-small { height: 38px; padding: 0 16px; font-size: 13px; }
+
+/* Cartel e imagen con la misma altura; el mismo espacio entre los dos, entre ellos y la línea, y entre los botones */
+.hero { --hero-gap: clamp(16px, 1.8vw, 26px); align-items: stretch; column-gap: var(--hero-gap); row-gap: var(--hero-gap); }
+.hero-panel { display: flex; flex-direction: column; justify-content: center; }
+.hero-shot { display: flex; }
+.hero-shot video { height: 100%; object-fit: cover; }
+/* Debajo: una línea sutil; los botones a la izquierda, alineados con el cartel, y la aclaración a la derecha, en dos líneas */
+.hero-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--hero-gap); padding-top: var(--hero-gap); border-top: 1px solid #ffffff14; }
+.hero-foot .actions { display: flex; flex-wrap: nowrap; gap: var(--hero-gap); margin: 0; }
+.hero-foot .note { margin: 0; max-width: 36ch; text-align: right; font-size: 15px; line-height: 1.35; color: var(--ga-muted, #b9bec6); }
+@media (max-width: 900px) { .hero-foot { flex-direction: column; align-items: stretch; } .hero-foot .note { max-width: none; text-align: left; } }
+/* El cartel se compacta hasta la altura de la imagen (así no hay que recortar el video) */
+.hero-panel { padding: clamp(22px, 2.6vw, 34px); }
+.hero h1 { font-size: clamp(40px, 4.6vw, 68px); }
+.hero .lead { font-size: 16px; }
+
+/* Aviso de Patreon bajo los pasos de «Cómo funciona» (en construcción) */
+.patreon { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; padding: 26px 28px; }
+.patreon h3 { margin: 6px 0 8px; font: 800 19px/1.25 Manrope, sans-serif; }
+.patreon p { margin: 0; max-width: 62ch; color: #c9cdd1; }
+.badge-soon { display: inline-block; padding: 3px 10px; border: 1px solid var(--ga-orange); border-radius: 999px; color: var(--ga-orange-hover); font: 800 12px/1.4 Manrope, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; flex: none; }
+@media (max-width: 700px) { .patreon { flex-direction: column; align-items: flex-start; } }
+
+.site-footer a { color: var(--ga-orange-hover); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+#que-es { margin-inline: auto; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; justify-items: center; } /* Contenido, no slide: ocupa el alto de la ventana con el texto centrado, para no ver el portón que viene después */
+/* El celular: sin los botones de descarga ni el aviso de beta en el inicio (se muestran más abajo) */
+@media (max-width: 860px) { .stage .hero .actions, .stage .hero .note { display: none; } }
+@media (min-width: 861px) { .stage > .hero { zoom: var(--hero-zoom, 1); padding-inline: clamp(22px, 2.5vw, 70px); padding-top: clamp(22px, 2.5vw, 70px); } }
+
+/* Sin barras de desplazamiento visibles en ninguna vista (el desplazamiento sigue funcionando) */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* El celular: el inicio ocupa la pantalla y reparte sus bloques a lo largo, sin apretarlos arriba */
+@media (max-width: 860px) {
+  .stage { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+  .stage > .hero { flex: 1; align-content: space-evenly; row-gap: 0; }
+}
+@media (max-width: 860px) { .stage > .hero { padding: 16px 16px 40px; } .stage > .hero .hero-foot { display: none; } }
+@media (max-width: 860px) { .stage > .hero .hero-shot { order: 1; } }
+/* El celular: pocas portadas y grandes (dos por fila), y el fondo cubre toda la pantalla del inicio */
+@media (max-width: 860px) {
+  .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; inset: -6% -10% -30%; transform: rotate(-5deg); }
+}
+@media (max-width: 860px) {
+  .cover-backdrop::after { background: radial-gradient(ellipse 130% 100% at 50% 50%, #07090d40, #07090d8c 100%), linear-gradient(90deg, #07090d50, transparent 45%, #07090d40); }
+}
+/* Escritorio: portadas más grandes (seis por fila) y el inicio llega hasta la base de la ventana */
+@media (min-width: 861px) {
+  .cover-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; }
+  .stage { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+}
+/* Una franja azul noche detrás del encabezado, siempre, que lo separa del resto de la vista */
+.site-header, .site-header.is-scrolled { background: linear-gradient(#0a1322f5, #0a1322e8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid #9db8ff33; box-shadow: 0 8px 28px #0007; }
+/* Ultra ancho: las portadas vuelven a su tamaño de antes (ocho por fila) */
+@media (min-width: 1800px) { .cover-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; } }
+/* Escritorio: el fondo de portadas se apaga hacia la base del inicio, casi invisible, en todos los anchos */
+@media (min-width: 861px) {
+  .cover-backdrop::after { background: linear-gradient(to bottom, transparent 55%, var(--ga-bg) 97%), radial-gradient(ellipse 80% 70% at 50% 45%, #07090d55, #07090dd9 92%), linear-gradient(90deg, #07090d70, transparent 45%, #07090d55); }
+}
+@media (min-width: 861px) and (max-width: 1799px) { .stage > .hero { padding-top: var(--hero-pt, clamp(22px, 2.5vw, 70px)); } }
+/* Celular: el fondo de portadas, más oscuro y difuminado, para que no haga ruido junto a la pantalla */
+@media (max-width: 860px) {
+  .cover-grid { filter: saturate(.6) blur(3px); }
+  .cover-backdrop::after { background: radial-gradient(ellipse 130% 100% at 50% 50%, #07090d8c, #07090dc4 100%), linear-gradient(90deg, #07090d70, transparent 45%, #07090d70); }
+}
+/* El contorno del portón se oscurece recién cuando la cámara queda trabada y aparece el botón de abrir */
+.tour-stage::before { content: ""; position: absolute; inset: 0; z-index: 0; background: #000; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.tour-stage.is-live::before { opacity: .75; }
+.tour-stage iframe { position: relative; z-index: 1; }
+.tour-stage.is-live.gate-open::before { opacity: 0; transition-duration: 2.4s; transition-timing-function: linear; } /* se desvanece a la par que se abre el portón (2,4 s) */
+/* Táctil: el botón de abrir responde aunque el navegador del teléfono deje el recorrido un poco fuera de lugar */
+@media (pointer: coarse) { .tour-stage.is-near iframe { pointer-events: auto; } }
+/* Fondo animado por la música (assets/visualizador.js): detrás del contenido, sobre el campo de píxeles; invisible mientras no suena */
+#viz { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; }
+
+/* Pantalla completa en el móvil: el usuario la acepta una vez y se activa. */
+.fs-ask { position: fixed; z-index: 800; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); white-space: nowrap; display: none; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border: 1px solid #9db8ff40; border-radius: 999px; background: #0a1322f2; color: var(--ga-white); font: 600 14px var(--ga-font, inherit); box-shadow: 0 10px 30px #000a; }
+.fs-ask:not([hidden]) { display: flex; }
+.fs-ask button { padding: 8px 16px; border: 0; border-radius: 999px; background: var(--ga-orange-hover); color: #14100a; font: 700 13px var(--ga-font, inherit); cursor: pointer; }
+@media (max-width: 420px) { .fs-ask { gap: 6px; padding-left: 14px; font-size: 13px; } .fs-ask button { padding-inline: 12px; } }
+.fs-ask button.is-quiet { background: none; color: #d5d8db; font-weight: 600; }
+
+/* El celular: los accesos viven dentro de un menú, un solo botón al costado; al tocarlo se abren. */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .tour-dock:not([hidden]) .dock-toggle { display: grid; }
+  .tour-dock:not([hidden]) button[data-go] { display: none; }
+  .tour-dock.is-open:not([hidden]) button[data-go] { display: grid; }
+  .tour-dock:not([hidden]) { background: #0a1322cc; }
+}
+.dock-toggle { display: none; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: #d5d8db; cursor: pointer; }
+.dock-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tour-dock.is-open .dock-toggle { color: var(--ga-orange-hover); }
+
+/* El celular horizontal: la portada va en dos columnas, como en escritorio (texto a un lado, la aplicación al otro),
+   y el encabezado se esconde arriba; sale cuando se abre el menú del costado. */
+@media (max-width: 900px) and (orientation: landscape), (max-height: 520px) and (orientation: landscape) {
+  .stage > .hero { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-content: center; align-items: stretch; column-gap: 16px; row-gap: 0; padding: 10px 62px 10px 18px; }
+  .stage > .hero .hero-shot, .hero-shot { order: 0; }
+  .stage > .hero .hero-panel { padding: 14px 18px; }
+  .stage > .hero .hero-panel .lead { font-size: 13px; line-height: 1.4; }
+  .stage > .hero .hero-panel h1 { font-size: clamp(24px, 5.2vw, 36px); }
+  .site-header { transform: translateY(-100%); transition: transform .22s ease; }
+  body.menu-open .site-header { transform: none; }
+  .tour-dock[hidden] { position: fixed; z-index: 700; right: 0; top: 50%; transform: translateY(-50%); width: 50px; display: grid; grid-template-columns: 1fr; grid-auto-rows: 46px; gap: 2px; padding: 6px 4px; background: #0a1322cc; border: 1px solid #9db8ff40; border-right: 0; border-radius: 14px 0 0 14px; box-sizing: border-box; }
+  .tour-dock[hidden] .dock-toggle { display: grid; }
+  .tour-dock[hidden] button[data-go] { display: none; }
+  .tour-dock.is-open[hidden] button[data-go] { display: grid; }
+  .tour-dock[hidden] button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tour-dock[hidden] button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tour-dock[hidden] button { place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: #d5d8db; cursor: pointer; }
+}
+/* Teléfono acostado: el texto de la portada llena su panel, que mide lo mismo que la imagen de al lado. */
+@media (max-width: 900px) and (orientation: landscape), (max-height: 520px) and (orientation: landscape) {
+  .stage > .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: min(100%, 72vh); }
+  .stage > .hero .hero-shot { min-height: 0; overflow: hidden; }
+  .stage > .hero .hero-panel { padding: 12px 18px; min-height: 0; justify-content: space-evenly; }
+  .stage > .hero .hero-panel > * { margin-block: 0; }
+  .stage > .hero .hero-panel h1 { font-size: min(11.5vh, 5.4vw); }
+  .stage > .hero .hero-panel .lead { font-size: min(4.2vh, 1.95vw); line-height: 1.35; }
+}
+/* Menú hamburguesa en teléfono vertical (assets/menu.js). */
+.menu-toggle { display: none; }
+@media (max-width: 860px) and (orientation: portrait) {
+  /* En vertical los accesos ya están en el menú de arriba: el del costado sobra y tapaba el video. */
+  .tour-dock, .tour-dock:not([hidden]) { display: none; }
+  .menu-toggle { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 1px solid #9db8ff40; border-radius: 12px; background: none; color: #fff; cursor: pointer; }
+  .menu-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .site-header .site-nav { display: none; position: absolute; top: calc(100% + 6px); right: 12px; flex-direction: column; align-items: stretch; gap: 14px; min-width: 210px; padding: 18px; background: #0a1322f7; border: 1px solid #9db8ff33; border-radius: 14px; box-shadow: 0 18px 40px #000a; pointer-events: auto; }
+  .site-header.nav-open .site-nav { display: flex; }
+  .site-header .site-nav a:not(.btn) { display: block; font-size: 16px; }
+  .site-header .site-nav .btn-small { display: inline-flex; justify-content: center; }
+  .site-header .site-nav .sound-toggle, .site-header .site-nav .lang-switch { align-self: center; }
+}
+
+/* La integración con IA, resaltada: la pastilla de la portada y su franja. */
+.ai-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 5px 14px 5px 6px; border: 1px solid #5ac8ff88; border-radius: 999px; background: #5ac8ff1f; color: #e8f6ff; font: 800 13px Manrope, sans-serif; text-decoration: none; box-shadow: 0 0 18px #5ac8ff33; }
+.ai-chip img { width: 30px; height: 30px; object-fit: contain; }
+.ai-band { display: flex; align-items: center; gap: clamp(20px, 4vw, 56px); padding: clamp(22px, 4vw, 48px); border-top: 2px solid #5ac8ff; box-shadow: 0 0 40px #5ac8ff22; }
+.ai-band-head { width: clamp(140px, 22vw, 280px); height: auto; flex: none; filter: drop-shadow(0 18px 24px #000b) drop-shadow(0 0 22px #5ac8ff55); }
+.ai-band .eyebrow { color: #7fd4ff; }
+.ai-band .section-title { margin-top: 0; text-align: left; }
+.ai-points { margin: 0 0 22px; padding-left: 20px; color: #e6e9eb; line-height: 1.8; }
+@media (max-width: 760px) { .ai-band { flex-direction: column; } }
+/* Teléfono acostado y bajo: la pastilla de IA y el texto se achican para que entren enteros en el panel. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .stage > .hero .hero-panel .ai-chip { padding: 2px 10px 2px 4px; font-size: 11px; }
+  .stage > .hero .hero-panel .ai-chip img { width: 20px; height: 20px; }
+  .stage > .hero .hero-panel .eyebrow { font-size: 10px; }
+  .stage > .hero .hero-panel h1 { font-size: min(9.5vh, 5vw); }
+  .stage > .hero .hero-panel .lead { font-size: min(3.5vh, 1.7vw); line-height: 1.3; }
+}

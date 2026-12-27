@@ -1,0 +1,73 @@
+/* El mosaico y sus partes (CollectionMosaic.tsx, MosaicParts.tsx): solo distribución. Tonos, líneas y papel son variables de la vista. */
+.ga-mosaic { container-type: size; position: relative; display: grid; gap: var(--ga-lp-gap); width: 100%; height: 100%; min-height: 0; box-sizing: border-box; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "banner banner banner" "left grid right"; }
+.ga-mosaic[data-blueprint="true"] { padding: var(--ga-lp-gap); background-image: linear-gradient(var(--ga-lp-paper) 1px, transparent 1px), linear-gradient(90deg, var(--ga-lp-paper) 1px, transparent 1px); background-size: var(--ga-lp-cell) var(--ga-lp-cell); }
+.ga-mosaic[data-left="off"] { grid-template-columns: 0 minmax(0, 1fr) auto; }
+.ga-mosaic[data-right="off"] { grid-template-columns: auto minmax(0, 1fr) 0; }
+.ga-mosaic[data-left="off"][data-right="off"] { grid-template-columns: 0 minmax(0, 1fr) 0; }
+.ga-mosaic[data-banner="off"] { grid-template-rows: 0 minmax(0, 1fr); }
+.ga-mosaic { --ga-mosaic-uh: 1cqh; --ga-mosaic-uw: 1cqw; }
+.ga-mosaic [data-part="banner"] { grid-area: banner; height: calc(var(--ga-mosaic-banner-size) * var(--ga-mosaic-uh)); }
+.ga-mosaic [data-part="left"] { grid-area: left; width: calc(var(--ga-mosaic-left-size) * var(--ga-mosaic-uw)); }
+.ga-mosaic [data-part="right"] { grid-area: right; width: calc(var(--ga-mosaic-right-size) * var(--ga-mosaic-uw)); }
+.ga-mosaic [data-part="grid"] { grid-area: grid; min-width: 0; min-height: 0; }
+.ga-mosaic-grid { position: relative; overflow: clip; }
+
+/* A part. */
+.ga-mp { position: relative; display: block; overflow: clip; box-sizing: border-box; border-radius: var(--ga-radius-m); }
+.ga-mp-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ga-mp-art.is-ghost { opacity: var(--ga-mosaic-ghost); }
+.ga-mp-value { position: absolute; z-index: 1; margin: var(--ga-lp-pad); color: var(--ga-text-ink); font: var(--ga-wizard-title-font); font-size: var(--ga-mosaic-title-size); }
+.ga-mp-value[data-at="top"] { inset-block-start: 0; inset-inline-start: 0; }
+.ga-mp-value[data-at="bottom"] { inset-block-end: 0; inset-inline-start: 0; }
+.ga-mp-tools { position: absolute; inset-block-start: var(--ga-lp-pad); inset-inline-end: var(--ga-lp-pad); z-index: 2; display: flex; align-items: center; gap: var(--ga-space-1); }
+
+/* The plan. */
+.ga-mp[data-blueprint="true"] { --ga-lp-hue-soft: color-mix(in srgb, var(--ga-lp-hue) 9%, transparent); padding: var(--ga-lp-pad); border: var(--ga-lp-edge) dashed var(--ga-lp-line);
+  background: linear-gradient(var(--ga-lp-hue-soft), var(--ga-lp-hue-soft)), linear-gradient(var(--ga-lp-fine) 1px, transparent 1px), linear-gradient(90deg, var(--ga-lp-fine) 1px, transparent 1px);
+  background-size: auto, var(--ga-lp-fine-cell) var(--ga-lp-fine-cell), var(--ga-lp-fine-cell) var(--ga-lp-fine-cell); }
+.ga-mp[data-part="banner"] { --ga-lp-hue: var(--ga-lp-hue-b); }
+.ga-mp[data-part="left"], .ga-mp[data-part="right"] { --ga-lp-hue: var(--ga-lp-hue-c); }
+.ga-mp[data-part="grid"] { --ga-lp-hue: var(--ga-lp-hue-a); }
+.ga-mp[data-active="true"] { border-style: solid; border-color: var(--ga-lp-hue); box-shadow: 0 0 0 1px var(--ga-lp-hue); }
+.ga-mp[data-off="true"] { opacity: var(--ga-mosaic-off); }
+.ga-mp[data-off="true"] .ga-mp-tools { opacity: 1; }
+
+/* A property in its place, with its icon and its name. */
+.ga-mp-slot { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: var(--ga-space-1); max-width: calc(100% - 2 * var(--ga-lp-pad)); padding: var(--ga-lp-prop-gap) var(--ga-lp-pad); box-sizing: border-box;
+  color: var(--ga-lp-ink); font: var(--ga-lp-prop-font); letter-spacing: var(--ga-label-track); text-transform: uppercase; white-space: nowrap; overflow: clip;
+  border: 1px dotted color-mix(in srgb, var(--ga-lp-hue) 80%, transparent); border-radius: var(--ga-radius-s); background: color-mix(in srgb, var(--ga-lp-hue) 14%, transparent); }
+.ga-mp-slot > svg { flex: none; color: var(--ga-lp-hue); }
+.ga-mp-slot > em { overflow: clip; text-overflow: ellipsis; color: var(--ga-text-ink); font-style: normal; text-transform: none; }
+.ga-mp-slot[data-at="top"] { inset-block-start: var(--ga-lp-pad); inset-inline-start: var(--ga-lp-pad); }
+.ga-mp-slot[data-at="bottom"] { inset-block-end: var(--ga-lp-pad); inset-inline-start: var(--ga-lp-pad); }
+.ga-mp-slot[data-at="center"] { inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%);
+  padding: var(--ga-lp-pad) var(--ga-space-3); background-image: linear-gradient(to top right, transparent calc(50% - 1px), color-mix(in srgb, var(--ga-lp-hue) 45%, transparent), transparent calc(50% + 1px)); }
+
+/* The grid in the plan: sample cards, each with its cover and its title. */
+.ga-mp-cards { position: absolute; inset: var(--ga-mosaic-cards-top) var(--ga-lp-pad); display: grid; gap: var(--ga-lp-gap); grid-template-columns: repeat(auto-fill, minmax(var(--ga-lp-card-w), 1fr)); align-content: start; overflow: clip; }
+.ga-mp-cards > i { --ga-lp-tone: var(--ga-lp-hue); display: grid; justify-items: start; align-content: start; gap: var(--ga-lp-prop-gap); aspect-ratio: 2 / 3; padding: var(--ga-lp-prop-gap); box-sizing: border-box; font-style: normal; color: var(--ga-lp-ink); font: var(--ga-lp-prop-font);
+  border: 1px dashed color-mix(in srgb, var(--ga-lp-tone) 70%, transparent); border-radius: var(--ga-radius-s); background: color-mix(in srgb, var(--ga-lp-tone) 14%, transparent); }
+.ga-mp-cards > i:nth-child(4n+2) { --ga-lp-tone: var(--ga-lp-hue-b); }
+.ga-mp-cards > i:nth-child(4n+3) { --ga-lp-tone: var(--ga-lp-hue-c); }
+.ga-mp-cards > i:nth-child(4n) { --ga-lp-tone: var(--ga-lp-hue-d); }
+.ga-mp-cards > i > svg { color: var(--ga-lp-tone); }
+.ga-mp-cards > i > small { font: inherit; text-transform: uppercase; letter-spacing: var(--ga-label-track); }
+.ga-mp-cards[data-kind="event"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ga-mp-cards > i[data-big="true"] { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+
+/* The page of a created mosaic: its parts are drawn around the library's own grid, which makes room for them. */
+.library-room-catalog[data-col-mosaic] { position: relative; box-sizing: border-box; }
+.library-room-catalog[data-col-banner="on"] { padding-top: calc(var(--ga-mosaic-banner-size) * 1vh); }
+/* The navigation shell zeroes the page's side padding with !important, so the columns win by specificity. */
+html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-tablet) .library-room-catalog[data-col-left="on"] { padding-inline-start: calc(var(--ga-mosaic-left-size) * 1vw) !important; }
+html.ga-navigation-shell body .library-room:not(.surface-display):not(.surface-tablet) .library-room-catalog[data-col-right="on"] { padding-inline-end: calc(var(--ga-mosaic-right-size) * 1vw) !important; }
+/* Behind the page's own content, so the grid's picture (and the banner and columns) never cover the games or the toolbar. */
+.ga-mosaic-frame { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ga-mosaic-frame .ga-mosaic { --ga-mosaic-uh: 1vh; --ga-mosaic-uw: 1vw; gap: 0; }
+/* The border of a frame (its own properties); the plan keeps its dashed one. */
+.ga-mp[data-border]:not([data-blueprint="true"]) { border: var(--ga-part-border-w) solid var(--ga-part-border-c); }
+.ga-mosaic-frame .ga-mp { pointer-events: auto; border-radius: 0; }
+/* A frame whose elements reach into the grid: it stops clipping and sits over the neighbour (the background stays in its box). */
+.ga-mp[data-bleed="true"] { overflow: visible; z-index: 1; }
+.ga-mp[data-bleed="true"] .ga-adorn { overflow: visible; }

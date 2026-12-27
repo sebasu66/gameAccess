@@ -1,0 +1,17 @@
+/* The tree of parts (Tree.tsx, react-arborist): layout only. Measures in templates/base.css (--ga-prop-*, --ga-tree-*), colours in the flavor. */
+.ga-tree { width: 100%; height: var(--ga-tree-h); }
+.ga-tree-row { display: flex; align-items: center; gap: var(--ga-space-1); box-sizing: border-box; padding-inline-end: var(--ga-space-1); color: var(--ga-text-ink); font: var(--ga-label-font); cursor: pointer; }
+.ga-tree-row:hover { background: var(--ga-tree-hover); }
+.ga-tree-row[aria-selected="true"] { background: var(--ga-orange-tint); }
+.ga-tree-row[data-drop] { outline: 1px dashed var(--ga-orange); outline-offset: -1px; }
+.ga-tree-row[data-hidden] .ga-tree-name { opacity: var(--ga-prop-off); }
+.ga-tree-fold { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--ga-prop-chevron-box); height: var(--ga-prop-h); padding: 0; border: 0; background: none; color: var(--ga-muted); cursor: pointer; }
+.ga-tree-fold > svg { transition: transform .12s ease; }
+.ga-tree-fold[data-open] > svg { transform: rotate(90deg); }
+.ga-tree-name { flex: 1 1 auto; display: flex; align-items: center; gap: var(--ga-space-1); min-width: 0; }
+.ga-tree-name > span { min-width: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+.ga-tree-name > svg { flex: none; color: var(--ga-muted); }
+.ga-tree-row[aria-selected="true"] .ga-tree-name { font-weight: var(--ga-tree-selected-weight); }
+.ga-tree-actions { flex: none; display: inline-flex; align-items: center; }
+.ga-tree-eye { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--ga-prop-h); height: var(--ga-prop-h); padding: 0; border: 0; background: none; color: var(--ga-muted); cursor: pointer; }
+.ga-tree-eye[aria-pressed="true"] { color: var(--ga-text-ink); }

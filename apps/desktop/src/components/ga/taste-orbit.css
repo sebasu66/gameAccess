@@ -1,0 +1,9 @@
+/* GaTasteOrbit: layout only. The drawing is 1440 by 568 units; the radar takes its middle circle (radius 248). */
+.ga-orbit { margin: 0; overflow: hidden; min-width: 0; }
+.ga-orbit-scroll { overflow-x: auto; }
+.ga-orbit-stage { position: relative; min-width: var(--ga-orbit-min-w); aspect-ratio: 1440 / 568; }
+.ga-orbit-stage > svg { display: block; width: 100%; height: 100%; }
+.ga-orbit-center { position: absolute; left: 32.778%; top: 6.338%; width: 34.444%; height: 87.324%; }
+.ga-orbit-center > * { width: 100%; height: 100%; }
+.ga-orbit-game, .ga-orbit-more { cursor: pointer; }
+.ga-orbit-caption { padding: var(--ga-taste-caption-pad); text-align: center; }

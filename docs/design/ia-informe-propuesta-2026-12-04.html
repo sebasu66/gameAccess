@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Propuesta v4: informe de la IA</title>
+<style>
+:root{--bg:#0c0f11;--ink:#f4f4f2;--muted:#9aa5ad;--orange:#cc8333;--orange-ink:#f0b46c;--hud:#7fe3ff;--ok:#59d08a;--bad:#ff6b66;--line:#ffffff1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.03em;margin:0}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.rail{padding:24px 18px;display:grid;gap:12px;align-content:start;background:linear-gradient(90deg,#000 0,#000a 70%,transparent);position:relative;z-index:3}
+.rail h3{color:var(--orange-ink);font-size:22px}.rail small{color:var(--muted)}
+.mini{display:grid;grid-template-columns:50px 1fr;gap:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#ffffff06}
+.mini img{width:50px;height:70px;object-fit:cover;border-radius:5px}.mini b{display:block;font-size:15px}.mini span{font-size:13px;color:var(--muted)}
+.mini.on{border-color:var(--orange);background:#cc833322;box-shadow:0 0 26px #cc833335}.mini i{font-style:normal;font-size:12px;color:var(--ok)}
+/* the stage: the game's art, big, behind everything */
+.stage{position:relative;isolation:isolate;overflow:hidden;padding:28px 34px 60px;}
+.stage::before{content:"";position:absolute;inset:0;z-index:-2;background:url(https://cdn.akamai.steamstatic.com/steam/apps/105600/library_hero.jpg) 62% 0/cover no-repeat;filter:saturate(1.15)}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(1000px 640px at 70% 22%,transparent 0,#0c0f1199 62%,var(--bg) 100%),linear-gradient(90deg,#0c0f11f0 0,#0c0f1166 38%,transparent 62%),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px)}
+.top-unused{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:end;margin-bottom:34px}.cover{border-radius:10px;overflow:hidden;box-shadow:0 24px 70px #000,0 0 0 1px #ffffff33,0 0 80px #3d7fd650;transform:translate3d(0,var(--dy,0px),0)}.cover img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#1b2530}.trailer{position:relative;aspect-ratio:16/9;max-width:760px;margin-top:20px;border:1px solid #7fe3ff55;box-shadow:0 0 50px #7fe3ff22;background:#000 url(https://cdn.akamai.steamstatic.com/steam/apps/105600/header.jpg) center/cover;display:grid;place-items:center}.trailer::before,.trailer::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--hud);filter:drop-shadow(0 0 6px var(--hud))}.trailer::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.trailer::after{bottom:-2px;right:-2px;border-left:0;border-top:0}.trailer .play{width:76px;height:76px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:30px;background:#0009;backdrop-filter:blur(6px)}.trailer .bar2{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:10px;align-items:center;font-size:12px;color:#dfe6ea}.trailer .bar2 i{flex:1;height:4px;background:#ffffff40}.trailer .bar2 i::after{content:"";display:block;width:18%;height:100%;background:var(--hud)}.head{max-width:560px}
+.eyebrow{display:flex;gap:10px;align-items:center;color:var(--hud);font:700 12px/1 Manrope;letter-spacing:.24em;text-transform:uppercase}
+.new{padding:5px 9px;border-radius:5px;background:var(--orange);color:#140a02;letter-spacing:.1em}
+.title{font-size:118px;line-height:.9;margin:12px 0 8px;text-shadow:0 6px 40px #000}
+.sub{color:#d7dde1;max-width:50ch;text-shadow:0 2px 12px #000}
+/* floating panels: no box, just light edges, brackets and a faint glass */
+.hud{position:relative;padding:20px 24px;background:linear-gradient(135deg,#7fe3ff12,#0c0f1188 60%);backdrop-filter:blur(10px) saturate(1.2);border:1px solid #7fe3ff30;box-shadow:0 0 40px #7fe3ff14,inset 0 0 40px #7fe3ff08;transform:translate3d(0,var(--dy,0px),0);will-change:transform}
+.hud::before,.hud::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--hud);filter:drop-shadow(0 0 6px var(--hud))}
+.hud::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.hud::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.hud h2{font-size:26px;color:var(--hud);letter-spacing:.08em;margin-bottom:8px;display:flex;gap:10px;align-items:center}.hud h2 span{font:700 11px Manrope;color:var(--muted);letter-spacing:.2em}
+.hud p{margin:0 0 8px;color:#e6eaed;font-size:15.5px}
+.ring{--p:94;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--hud) calc(var(--p)*1%),#ffffff1a 0);filter:drop-shadow(0 0 10px #7fe3ff66)}
+.ring div{width:78px;height:78px;border-radius:50%;background:#0c0f11;display:grid;place-items:center}.ring b{font:400 34px/1 "Bebas Neue",Impact;color:var(--hud)}
+.aff{display:flex;gap:20px;align-items:center}.axes{display:grid;gap:6px;flex:1}.axis{display:grid;grid-template-columns:104px 1fr 28px;gap:8px;align-items:center;font-size:13px;color:#cfd5da}
+.bar{height:6px;background:#ffffff18}.bar i{display:block;height:100%;background:var(--hud);box-shadow:0 0 10px var(--hud)}
+.chip{display:inline-flex;gap:6px;padding:4px 11px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:6px;background:#ffffff0c;font-size:14px}
+.chip.ok{border-color:#59d08a77;color:var(--ok)}.chip.part{border-color:#cc8333aa;color:var(--orange-ink)}
+.good h2{color:var(--ok)}.bad h2{color:var(--bad)}.good{border-color:#59d08a44;background:linear-gradient(135deg,#59d08a16,#0c0f1188 60%)}.bad{border-color:#ff6b6644;background:linear-gradient(135deg,#ff6b6616,#0c0f1188 60%)}
+.good::before,.good::after{border-color:var(--ok)}.bad::before,.bad::after{border-color:var(--bad)}
+.played{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.played div{display:grid;grid-template-columns:36px auto;gap:8px;align-items:center;padding:6px 12px 6px 6px;border:1px solid var(--line);font-size:13px}
+.played img{width:36px;height:50px;object-fit:cover}.played small{display:block;color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.shot{aspect-ratio:16/9;border:1px solid #7fe3ff33;background:linear-gradient(135deg,#27405e,#161b1f);position:relative;overflow:hidden;font-size:12px;color:var(--muted);display:grid;place-items:center}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;margin-top:8px;font-size:14px}.vid .play{aspect-ratio:16/9;background:#000;border:1px solid #7fe3ff55;display:grid;place-items:center;color:#fff}.vid small{display:block;color:var(--muted)}
+.links{display:flex;gap:8px;flex-wrap:wrap}.links a{padding:8px 14px;border:1px solid #7fe3ff55;color:var(--hud);text-decoration:none;font-weight:700;font-size:14px}
+.act{position:fixed;right:28px;bottom:24px;display:flex;gap:10px;z-index:5}
+.btn{min-height:46px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:#0c0f11cc;backdrop-filter:blur(8px);color:var(--ink);font:700 15px Manrope;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--orange);color:#140a02;border-color:var(--orange)}.btn.like{border-color:#59d08a88;color:var(--ok)}.btn.dislike{border-color:#ff6b6688;color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin-top:30px}
+:root{--m:34px;--gap:24px}
+.stage{padding:var(--m)}
+.page{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);max-width:1320px}
+.page>*{min-width:0}
+.page .hud{height:100%;margin:0}
+.title-row{grid-column:1/-1}.title-row .title{margin:12px 0 8px}
+.cover{grid-column:1/4;align-self:start}.trailer-box{grid-column:4/-1}.trailer-box .trailer{margin-top:0;max-width:none}
+.s6{grid-column:span 6}.s5{grid-column:span 5}.s7{grid-column:span 7}.s12{grid-column:1/-1}
+.hud{padding:var(--gap)}.hud h2{margin-bottom:12px}.hud p:last-child{margin-bottom:0}
+.note{grid-column:1/-1;margin:0}
+@media(max-width:1000px){.cover,.trailer-box,.s5,.s6,.s7{grid-column:1/-1}}
+</style></head><body>
+<div class="app">
+  <aside class="rail">
+    <h3>Informes de tu IA</h3><small>Uno por juego que te puede gustar. Quedan guardados.</small>
+    <div class="mini on"><img src="https://cdn.akamai.steamstatic.com/steam/apps/105600/library_600x900.jpg"><div><b>Terraria</b><span>Hoy · 94%</span><br><i>● Nuevo</i></div></div>
+    <div class="mini"><img src="https://cdn.akamai.steamstatic.com/steam/apps/4000/library_600x900.jpg"><div><b>Garry's Mod</b><span>Ayer · 81%</span></div></div>
+    <div class="mini"><img src="https://cdn.akamai.steamstatic.com/steam/apps/252490/library_600x900.jpg"><div><b>Rust</b><span>2 dic · 72%</span></div></div>
+    <div class="mini"><img src="https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900.jpg"><div><b>Elden Ring</b><span>29 nov · 66%</span></div></div>
+  </aside>
+  <main class="stage"><div class="page">
+    <div class="title-row"><div class="eyebrow"><span class="new">Nuevo hoy</span><span>Informe de tu IA · 4 dic</span></div>
+      <h1 class="title">Terraria</h1><p class="sub">Exploración y construcción en 2D, cooperativo hasta 8. Re-Logic · 2011.</p></div>
+    <div class="cover"><img src="https://cdn.akamai.steamstatic.com/steam/apps/105600/library_600x900.jpg"></div>
+    <div class="trailer-box"><div class="trailer"><span class="play">▶</span><div class="bar2"><span>Tráiler oficial</span><i></i><span>0:34 / 2:10</span></div></div></div>
+
+    <section class="hud s5" data-row="1"><h2>Afinidad <span>CON TU PERFIL</span></h2>
+      <div class="aff"><div class="ring" style="--p:94"><div><b>94%</b></div></div>
+        <div class="axes"><div class="axis">Cooperativo<div class="bar"><i style="width:96%"></i></div>96</div><div class="axis">Creativo<div class="bar"><i style="width:91%"></i></div>91</div><div class="axis">Exploración<div class="bar"><i style="width:88%"></i></div>88</div><div class="axis">Dificultad<div class="bar"><i style="width:55%"></i></div>55</div></div></div></section>
+    <section class="hud s7" data-row="1"><h2>Por qué te va a gustar</h2>
+      <p>Jugás casi siempre acompañado y, cuando te dan libertad, elegís construir antes que pelear. Terraria junta las dos cosas: un mundo distinto en cada partida donde cavás, levantás una base y enfrentás jefes con amigos o con tu hijo.</p>
+      <p>Tu mes en Stardew Valley y las 62 horas de Hollow Knight indican que disfrutás de progresar de a poco y descubrir secretos sin apuro. Lo que puede costarte: al principio casi no explica nada.</p>
+      <div class="played"><div><img src="https://cdn.akamai.steamstatic.com/steam/apps/413150/library_600x900.jpg"><span>Stardew Valley<small>48 h · te gustó</small></span></div><div><img src="https://cdn.akamai.steamstatic.com/steam/apps/367520/library_600x900.jpg"><span>Hollow Knight<small>62 h · te gustó</small></span></div></div></section>
+
+    <section class="hud s6 good" data-row="2"><h2>Lo bueno</h2><p>Los críticos destacan la cantidad de contenido: jefes, biomas, eventos y objetos que se siguen sumando desde hace más de diez años. Elogian la construcción, la libertad de jugarlo como aventura, sandbox o desafío cooperativo, y la música que cambia con cada bioma.</p><p>97% de reseñas positivas sobre 1,25 millones en Steam; 83 en Metacritic.</p></section>
+    <section class="hud s6 bad" data-row="2"><h2>Lo malo</h2><p>La queja más repetida es el comienzo: no te guía y muchos abandonan antes de entenderlo. También señalan que el inventario se llena rápido y que los gráficos de píxeles no son para todos.</p></section>
+
+    <section class="hud s6" data-row="3"><h2>Cómo se juega</h2>
+      <span class="chip ok">✓ Un jugador</span><span class="chip ok">✓ Cooperativo · hasta 8</span><span class="chip ok">✓ Online</span><span class="chip part">– Pantalla dividida solo con mando</span>
+      <p style="margin-top:8px">Game Access lo tiene con cooperativo online verificado. Co-Optimus lo marca como cooperativo local y online; recomiendan empezar de a dos o tres.</p></section>
+    <section class="hud s6" data-row="3"><h2>Mirá cómo se juega</h2>
+      <div class="shots"><div class="shot"><img src="https://cdn.akamai.steamstatic.com/steam/apps/105600/header.jpg"></div><div class="shot">captura</div><div class="shot">captura</div></div>
+      <div class="vid"><div class="play">▶</div><span>Primeras horas, sin guía<small>YouTube · 24 min</small></span></div>
+      <div class="vid"><div class="play">▶</div><span>Cooperativo de a cuatro<small>YouTube · 41 min</small></span></div></section>
+
+    <section class="hud s12" data-row="4"><h2>Más información</h2><div class="links"><a href="#">Página oficial</a><a href="#">Steam</a><a href="#">Co-Optimus</a><a href="#">Metacritic</a></div></section>
+    <p class="note">Maqueta de estilo: textos, capturas y videos son de ejemplo; en la app los trae tu IA por el MCP.</p>
+  </div>
+  </main>
+</div>
+<div class="act"><span class="btn like">👍 Me gusta</span><span class="btn dislike">👎 No me gusta</span><span class="btn primary">Ver el juego</span></div>
+<script>const K={0:.05,1:.04,2:.07,3:.10,4:.13};const el=[...document.querySelectorAll(".hud,.cover,.trailer-box")];el.forEach(e=>e.dataset.k=K[e.dataset.row||0]);let t=0;function f(){t=0;const y=scrollY;el.forEach(e=>e.style.setProperty("--dy",(-y*e.dataset.k)+"px"))}addEventListener("scroll",()=>{if(!t)t=requestAnimationFrame(f)},{passive:true})</script></body></html>

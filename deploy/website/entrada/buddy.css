@@ -1,0 +1,31 @@
+/* La cabeza robot flotante del recorrido (buddy.js). */
+.buddy { position: fixed; z-index: 620; left: clamp(10px, 2vw, 32px); bottom: clamp(10px, 3vh, 28px); display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
+.buddy[hidden] { display: none; }
+.buddy-head { order: -1; width: clamp(84px, 9vw, 150px); height: auto; filter: drop-shadow(0 14px 18px #000b) drop-shadow(0 0 14px #5ac8ff55); animation: buddy-float 4s ease-in-out infinite; }
+.buddy-say { margin: 0 0 clamp(40px, 6vw, 92px); max-width: min(300px, 56vw); padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: #e8f4fb; color: #0d1b26; font: 700 15px/1.4 Manrope, "Segoe UI", sans-serif; box-shadow: 0 10px 30px #000a; }
+.buddy-say.is-new { animation: buddy-say .35s ease-out; }
+@keyframes buddy-float { 50% { transform: translateY(-10px) rotate(-2deg); } }
+@keyframes buddy-say { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+@media (max-width: 760px) { .buddy-head { width: 68px; } .buddy-say { margin-bottom: 30px; font-size: 13px; padding: 9px 12px; max-width: 62vw; } }
+@media (prefers-reduced-motion: reduce) { .buddy-head, .buddy-say.is-new { animation: none; } }
+/* Teléfono en vertical: el robot queda pegado debajo del video y el texto ocupa el ancho. */
+@media (max-aspect-ratio: 1/1) {
+  .buddy { left: 10px; right: 10px; bottom: auto; top: calc(50dvh + 100vw / 1.885 * .62 + 12px); align-items: flex-start; }
+  .buddy-head { width: 76px; }
+  .buddy-say { flex: 1; max-width: none; margin: 0; font-size: 18px; line-height: 1.4; padding: 14px 16px; border-radius: 4px 18px 18px 18px; }
+}
+/* Teléfono acostado: el robot, chico, en la esquina. */
+@media (min-aspect-ratio: 1001/1000) and (max-height: 520px) {
+  .buddy { left: 6px; bottom: 4px; gap: 6px; }
+  .buddy-head { width: 48px; }
+  .buddy-say { margin-bottom: 4px; max-width: 36vw; font-size: 12px; padding: 6px 10px; }
+}
+/* El dato flotante: una cifra suelta que acompaña lo que dice el robot. */
+.buddy-fact { position: fixed; z-index: 615; right: clamp(12px, 3vw, 48px); top: clamp(76px, 12vh, 130px); max-width: min(320px, 30vw); padding: 14px 18px; border: 1px solid #ff8a3d88; border-radius: 14px; background: #0a1322f2; color: #fff; font: 800 18px/1.35 Manrope, "Segoe UI", sans-serif; box-shadow: 0 14px 34px #000a; pointer-events: none; animation: buddy-say .4s ease-out, buddy-fact 5s ease-in-out .4s infinite; }
+.buddy-fact[hidden] { display: none; }
+.buddy-fact p { margin: 0; }
+.buddy-fact small { display: block; margin-top: 6px; opacity: .65; font-size: 11px; font-weight: 600; }
+@keyframes buddy-fact { 50% { transform: translateY(-8px); } }
+@media (max-aspect-ratio: 1/1) { .buddy-fact { left: 20px; right: 20px; top: auto; bottom: 18px; max-width: none; font-size: 16px; text-align: center; } }
+@media (min-aspect-ratio: 1001/1000) and (max-height: 520px) { .buddy-fact { right: 8px; top: 8px; max-width: 34vw; font-size: 12px; padding: 8px 10px; } }
+@media (prefers-reduced-motion: reduce) { .buddy-fact { animation: none; } }

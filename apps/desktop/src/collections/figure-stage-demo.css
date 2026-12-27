@@ -1,0 +1,7 @@
+/* Solo reparte el espacio para mirar el escenario: ni un color ni una medida de diseño escritos acá. */
+.ga-figure-demo { position: fixed; inset: 0; background: var(--ga-scene-surround); color: var(--ga-nav-shell-ink); }
+.ga-figure-demo .ga-figure-stage { width: 100%; height: 100%; align-content: end; }
+.ga-figure-demo-sign {
+  margin: var(--ga-scene-inner); padding: var(--ga-scene-inner);
+  background: var(--ga-scene-surface); color: var(--ga-scene-menu-ink); border-radius: var(--ga-radius-m);
+}

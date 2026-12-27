@@ -1,0 +1,735 @@
+/*
+ * Nueva vista de detalle inmersiva (DetailStage.tsx): capa de pantalla, solo distribución y transiciones.
+ * Medidas en templates/base.css (--ga-stage-*); colores, vidrio y tipografías en templates/flavor-terminal.css.
+ */
+.ga-detail-overlay:has(.ga-stage-detail) { padding: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.ga-detail-overlay:has(.ga-stage-detail) > .ga-screen-dimmer { display: none; }
+.ga-detail-overlay:has(.ga-stage-detail) .ga-detail-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ga-stage-detail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ga-stage-void);
+  color: var(--ga-stage-ink);
+  font: var(--ga-stage-body-font);
+  isolation: isolate;
+}
+
+/* Multimedia principal a pantalla completa, detrás de las dos molduras, sin deformar el video ni las capturas. */
+.ga-stage-media-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ga-stage-void);
+}
+.ga-stage-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ga-stage-ambient img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(var(--ga-stage-ambient-blur)) saturate(1.1) brightness(.38);
+  transform: scale(1.08);
+  opacity: 0;
+  transition: opacity var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-ambient img.is-active { opacity: 1; }
+
+.ga-stage-media-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ga-stage-media-frame > img,
+.ga-stage-media-frame > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.ga-stage-media-frame > img {
+  opacity: 0;
+  transition: opacity var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-media-frame > img.is-active { opacity: 1; }
+.ga-stage-media-frame > video {
+  opacity: 0;
+  transition: opacity var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-media-frame > video[data-on="true"] { opacity: 1; }
+
+/* Botón Play central estilo Doble dial. */
+.ga-stage-play-hero {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: var(--ga-stage-hero-play);
+  height: var(--ga-stage-hero-play);
+  padding: 0;
+  border: var(--ga-stage-line-w) solid var(--ga-stage-trim-stroke);
+  border-radius: 50%;
+  background: var(--ga-stage-play-bg);
+  color: var(--ga-stage-play-ink);
+  backdrop-filter: blur(var(--ga-stage-blur));
+  box-shadow: var(--ga-stage-card-shadow);
+  cursor: pointer;
+  transition: background var(--ga-stage-time) var(--ga-stage-ease), color var(--ga-stage-time) var(--ga-stage-ease), transform var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-play-hero:hover,
+.ga-stage-play-hero:focus-visible {
+  background: var(--ga-stage-play-hover);
+  color: var(--ga-stage-play-ink-hover);
+  transform: scale(1.08);
+  outline: none;
+}
+
+.ga-stage-next-countdown {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--ga-stage-pad) * 4.5);
+  translate: -50% 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  margin: 0;
+  padding: var(--ga-space-1) var(--ga-space-3);
+  border: var(--ga-stage-line-w) solid var(--ga-stage-card-edge-open);
+  border-radius: var(--ga-stage-radius);
+  background: var(--ga-stage-card-bg-open);
+  color: var(--ga-stage-ink);
+  font: var(--ga-stage-compact-font);
+  backdrop-filter: blur(var(--ga-stage-blur));
+}
+.ga-stage-next-countdown b {
+  color: var(--ga-stage-accent);
+  font: var(--ga-stage-score-font);
+}
+
+/* Dos molduras tecnológicas irregulares (coherentes con Bienvenida, sin secciones interactivas). */
+.ga-stage-moulding {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.ga-stage-moulding.is-left {
+  left: 0;
+  width: var(--ga-stage-left-w);
+}
+.ga-stage-moulding.is-right {
+  right: 0;
+  width: var(--ga-stage-right-w);
+}
+.ga-stage-moulding-fill {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(var(--ga-stage-blur));
+}
+.ga-stage-moulding.is-left .ga-stage-moulding-fill {
+  background: var(--ga-stage-mould-fill-l);
+  clip-path: polygon(0 0, 100% 0, 100% 11%, 52% 69%, 52% 100%, 0 100%);
+}
+.ga-stage-moulding.is-right .ga-stage-moulding-fill {
+  background: var(--ga-stage-mould-fill-r);
+  clip-path: polygon(32% 0, 100% 0, 100% 100%, 0 100%, 0 69%, 32% 11%);
+}
+.ga-stage-moulding-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ga-stage-moulding-svg path {
+  fill: none;
+  stroke: var(--ga-stage-trim-stroke);
+  stroke-width: var(--ga-stage-line-w);
+  vector-effect: non-scaling-stroke;
+}
+.ga-stage-moulding-svg path[data-soft] {
+  stroke: var(--ga-stage-trim-soft);
+}
+.ga-stage-moulding-svg line {
+  stroke: var(--ga-stage-trim-hatch);
+  stroke-width: var(--ga-stage-line-w);
+  vector-effect: non-scaling-stroke;
+}
+
+/* Barra superior: ruta, refrescar, cambiar vista, más opciones y cerrar. */
+.ga-stage-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: var(--ga-stage-gap);
+  min-height: var(--ga-stage-bar-h);
+  padding: var(--ga-stage-pad) var(--ga-stage-pad) var(--ga-space-2);
+  background: var(--ga-stage-top-bg);
+  pointer-events: none;
+}
+.ga-stage-topbar > * { pointer-events: auto; }
+.ga-stage-topbar-tools {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ga-detail-wide-tool-gap);
+}
+.ga-stage-topbar-tools button {
+  display: grid;
+  place-items: center;
+  width: var(--ga-detail-wide-tool);
+  height: var(--ga-detail-wide-tool);
+  padding: 0;
+  border: var(--ga-stage-line-w) solid var(--ga-stage-card-edge);
+  border-radius: 50%;
+  background: var(--ga-stage-card-bg);
+  color: var(--ga-stage-ink);
+  cursor: pointer;
+  transition: background var(--ga-stage-time) var(--ga-stage-ease), color var(--ga-stage-time) var(--ga-stage-ease), border-color var(--ga-stage-time) var(--ga-stage-ease), transform var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-topbar-tools button:hover:not(:disabled) {
+  border-color: var(--ga-stage-accent);
+  transform: scale(1.06);
+}
+.ga-stage-topbar-tools button.ga-wide-close {
+  border-color: transparent;
+  background: var(--ga-close-bg);
+  color: var(--ga-close-ink);
+}
+.ga-stage-topbar-tools button.ga-wide-close:hover {
+  background: var(--ga-close-bg-hover);
+}
+.ga-stage-topbar-tools button svg {
+  width: var(--ga-detail-wide-tool-icon);
+  height: var(--ga-detail-wide-tool-icon);
+}
+
+/* Logo real grande, anclado a la derecha, con tamaño máximo y proporción conservada. */
+.ga-stage-logo-anchor {
+  position: absolute;
+  top: calc(var(--ga-stage-bar-h) + var(--ga-stage-pad));
+  right: var(--ga-stage-pad);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ga-space-1);
+  max-width: var(--ga-stage-logo-max-w);
+  pointer-events: none;
+}
+.ga-stage-logo-title {
+  margin: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  max-width: 100%;
+  color: var(--ga-stage-ink);
+  font: var(--ga-stage-title-font);
+  text-align: right;
+  text-transform: uppercase;
+  text-shadow: var(--ga-stage-title-shadow);
+}
+.ga-stage-logo-title img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: var(--ga-stage-logo-max-w);
+  max-height: var(--ga-stage-logo-max-h);
+  object-fit: contain;
+  object-position: right top;
+  filter: drop-shadow(var(--ga-stage-logo-shadow));
+}
+.ga-stage-maker {
+  margin: 0;
+  padding: var(--ga-space-1) var(--ga-space-2);
+  border-radius: var(--ga-stage-radius-s);
+  background: var(--ga-stage-card-bg);
+  color: var(--ga-stage-soft);
+  font: var(--ga-stage-label-font);
+  letter-spacing: var(--ga-stage-label-track);
+  text-transform: uppercase;
+}
+
+/* Columna izquierda: descripción arriba, Co-Optimus, idiomas/edad y reseñas Steam en el borde. */
+.ga-stage-left-dock {
+  position: absolute;
+  top: calc(var(--ga-stage-bar-h) + var(--ga-stage-pad));
+  left: var(--ga-stage-pad);
+  bottom: var(--ga-stage-pad);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ga-stage-gap);
+  max-width: calc(100vw - 2 * var(--ga-stage-pad));
+  pointer-events: none;
+}
+.ga-stage-left-dock > * { pointer-events: auto; }
+
+/* Tarjetas expandibles/compactables con transición animada. */
+.ga-stage-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  border: var(--ga-stage-line-w) solid var(--ga-stage-card-edge);
+  border-radius: var(--ga-stage-radius);
+  background: var(--ga-stage-card-bg);
+  backdrop-filter: blur(var(--ga-stage-blur));
+  box-shadow: var(--ga-stage-card-shadow);
+  overflow: hidden;
+  transition: width var(--ga-stage-time) var(--ga-stage-ease), max-height var(--ga-stage-time) var(--ga-stage-ease), background var(--ga-stage-time) var(--ga-stage-ease), border-color var(--ga-stage-time) var(--ga-stage-ease), opacity var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-card.is-desc { width: var(--ga-stage-desc-w); }
+.ga-stage-card.is-desc[data-expanded="true"] {
+  width: var(--ga-stage-desc-open-w);
+  max-height: var(--ga-stage-desc-open-h);
+  background: var(--ga-stage-card-bg-open);
+  border-color: var(--ga-stage-card-edge-open);
+}
+.ga-stage-card.is-coop { width: var(--ga-stage-coop-w); }
+.ga-stage-card.is-coop[data-expanded="true"] {
+  width: var(--ga-stage-coop-open-w);
+  background: var(--ga-stage-card-bg-open);
+  border-color: var(--ga-stage-card-edge-open);
+}
+.ga-stage-card[data-compacted="true"] {
+  opacity: .72;
+}
+
+.ga-stage-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-2);
+  width: 100%;
+  padding: var(--ga-space-2) var(--ga-stage-card-pad);
+  border: 0;
+  background: none;
+  color: var(--ga-stage-accent);
+  font: var(--ga-stage-label-font);
+  letter-spacing: var(--ga-stage-label-track);
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.ga-stage-card-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+}
+.ga-stage-card-head-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+  color: var(--ga-stage-soft);
+}
+.ga-stage-card-head svg {
+  width: var(--ga-stage-chip-icon);
+  height: var(--ga-stage-chip-icon);
+}
+
+/* Animación de expansión/compactación con grid-template-rows. */
+.ga-stage-card-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-height: 0;
+  transition: grid-template-rows var(--ga-stage-time) var(--ga-stage-ease), opacity var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-card[data-compacted="true"] .ga-stage-card-collapse {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.ga-stage-card-body {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--ga-stage-card-pad) var(--ga-stage-card-pad);
+}
+.ga-stage-card[data-compacted="true"] .ga-stage-card-body {
+  padding-bottom: 0;
+}
+
+.ga-stage-desc-clamp {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--ga-stage-ink);
+  font: var(--ga-stage-compact-font);
+}
+.ga-stage-card.is-desc[data-expanded="true"] .ga-stage-card-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: calc(var(--ga-stage-desc-open-h) - var(--ga-stage-bar-h));
+  scrollbar-width: thin;
+  scrollbar-color: var(--ga-stage-card-edge) transparent;
+}
+
+/* Formato enriquecido y tablas anchas legibles dentro de la descripción expandida. */
+.ga-stage-rich {
+  color: var(--ga-stage-soft);
+  font: var(--ga-stage-body-font);
+}
+.ga-stage-rich > * + * { margin-top: var(--ga-space-2); }
+.ga-stage-rich .steam-heading {
+  color: var(--ga-stage-accent);
+  letter-spacing: var(--ga-stage-label-track);
+  text-transform: uppercase;
+}
+.ga-stage-rich :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: var(--ga-space-4);
+}
+.ga-stage-rich li + li { margin-top: var(--ga-space-1); }
+.ga-stage-rich strong,
+.ga-stage-rich b { color: var(--ga-stage-ink); }
+.ga-stage-rich a { color: var(--ga-stage-accent); text-decoration: underline; }
+.ga-stage-rich img { max-width: 100%; height: auto; border-radius: var(--ga-stage-radius-s); }
+
+.ga-stage-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--ga-stage-line-w) solid var(--ga-stage-table-rule);
+  border-radius: var(--ga-stage-radius-s);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ga-stage-card-edge) transparent;
+}
+.ga-stage-table-wrap table {
+  width: 100%;
+  min-width: var(--ga-stage-table-min-w);
+  border-collapse: collapse;
+  font: var(--ga-stage-compact-font);
+}
+.ga-stage-table-wrap th,
+.ga-stage-table-wrap td {
+  padding: var(--ga-stage-table-cell-pad);
+  border-bottom: var(--ga-stage-line-w) solid var(--ga-stage-table-rule);
+  text-align: left;
+  vertical-align: top;
+}
+.ga-stage-table-wrap th {
+  background: var(--ga-stage-table-head);
+  color: var(--ga-stage-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ga-stage-table-wrap tr:nth-child(even) td {
+  background: var(--ga-stage-table-row);
+}
+
+/* Co-Optimus compacto y expandido. */
+.ga-stage-coop-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+}
+.ga-stage-coop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+  margin-top: var(--ga-space-2);
+  color: var(--ga-stage-accent);
+  font: var(--ga-stage-label-font);
+  letter-spacing: var(--ga-stage-label-track);
+  text-transform: uppercase;
+  text-decoration: underline;
+}
+
+/* Datos compactos inferiores izquierda (idiomas ES/EN, clasificación por edad) y reseñas Steam en el borde. */
+.ga-stage-left-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ga-space-2);
+}
+.ga-stage-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+}
+.ga-stage-edge-score {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  padding: var(--ga-space-2) var(--ga-space-2) var(--ga-space-2) var(--ga-stage-card-pad);
+  border: var(--ga-stage-line-w) solid var(--ga-stage-card-edge);
+  border-radius: var(--ga-stage-radius);
+  background: var(--ga-stage-card-bg);
+  backdrop-filter: blur(var(--ga-stage-blur));
+}
+.ga-stage-edge-score.is-good { --ga-stage-score-ink: var(--ga-sheet-score-good); }
+.ga-stage-edge-score.is-mixed { --ga-stage-score-ink: var(--ga-sheet-score-mixed); }
+.ga-stage-edge-score.is-poor { --ga-stage-score-ink: var(--ga-sheet-score-poor); }
+.ga-stage-edge-score-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-1);
+}
+.ga-stage-edge-score-label {
+  color: var(--ga-stage-soft);
+  font: var(--ga-stage-label-font);
+  letter-spacing: var(--ga-stage-label-track);
+  text-transform: uppercase;
+}
+.ga-stage-edge-score-value {
+  color: var(--ga-stage-score-ink);
+  font: var(--ga-stage-score-font);
+}
+.ga-stage-edge-score-count {
+  color: var(--ga-stage-muted);
+  font: var(--ga-stage-label-font);
+}
+.ga-stage-edge-meter {
+  position: relative;
+  width: var(--ga-stage-score-bar-w);
+  height: var(--ga-stage-score-bar-h);
+  border-radius: var(--ga-stage-radius-s);
+  background: var(--ga-stage-score-track);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.ga-stage-edge-meter i {
+  display: block;
+  width: 100%;
+  background: var(--ga-stage-score-ink);
+  box-shadow: var(--ga-sheet-score-glow);
+  transition: height var(--ga-stage-time) var(--ga-stage-ease);
+}
+
+/* Columna derecha: miniaturas compactas, proporcionadas (16:9), más grandes al hover. */
+.ga-stage-right-dock {
+  position: absolute;
+  right: var(--ga-stage-pad);
+  bottom: var(--ga-stage-pad);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ga-stage-thumb-gap);
+  max-height: 62%;
+  pointer-events: none;
+}
+.ga-stage-thumbs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ga-stage-thumb-gap);
+  padding: var(--ga-space-2) var(--ga-space-1) var(--ga-space-2) var(--ga-space-4);
+  overflow-y: auto;
+  overflow-x: visible;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+.ga-stage-thumbs::-webkit-scrollbar { display: none; }
+.ga-stage-thumb {
+  position: relative;
+  flex: none;
+  width: var(--ga-stage-thumb-w);
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: var(--ga-stage-line-w) solid var(--ga-stage-thumb-edge);
+  border-radius: var(--ga-stage-radius-s);
+  background: var(--ga-stage-void);
+  overflow: hidden;
+  cursor: pointer;
+  transform-origin: right center;
+  box-shadow: var(--ga-stage-thumb-shadow);
+  transition: transform var(--ga-stage-time) var(--ga-stage-ease), border-color var(--ga-stage-time) var(--ga-stage-ease), box-shadow var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ga-stage-thumb:hover,
+.ga-stage-thumb:focus-visible {
+  z-index: 4;
+  transform: scale(var(--ga-stage-thumb-hover));
+  border-color: var(--ga-stage-thumb-active);
+  outline: none;
+}
+.ga-stage-thumb[aria-pressed="true"] {
+  border-color: var(--ga-stage-thumb-active);
+  box-shadow: 0 0 0 var(--ga-stage-line-w) var(--ga-stage-thumb-active), var(--ga-stage-thumb-shadow);
+}
+.ga-stage-thumb-badge {
+  position: absolute;
+  left: var(--ga-space-1);
+  bottom: var(--ga-space-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+  padding: 0 var(--ga-space-1);
+  border-radius: var(--ga-stage-radius-s);
+  background: var(--ga-stage-play-bg);
+  color: var(--ga-stage-ink);
+  font: var(--ga-stage-label-font);
+}
+
+/* Barra inferior central: géneros y modos en secciones separadas y flexibles, controles de video y acciones JUGAR + Me gusta / No me gusta. */
+.ga-stage-bottom-dock {
+  position: absolute;
+  left: calc(var(--ga-stage-left-w) * .56);
+  right: calc(var(--ga-stage-right-w) + var(--ga-stage-pad));
+  bottom: var(--ga-stage-pad);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-2);
+  pointer-events: none;
+}
+.ga-stage-bottom-dock > * { pointer-events: auto; }
+
+.ga-stage-media-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ga-space-2);
+  align-self: center;
+  padding: var(--ga-space-1) var(--ga-space-2);
+  border-radius: var(--ga-stage-radius);
+  background: var(--ga-stage-bar-bg);
+  backdrop-filter: blur(var(--ga-stage-blur));
+}
+.ga-stage-media-bar .ga-juke-controls {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+  padding: 0;
+  background: none;
+}
+
+.ga-stage-bottom-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ga-stage-gap);
+  transition: opacity var(--ga-stage-time) var(--ga-stage-ease), transform var(--ga-stage-time) var(--ga-stage-ease);
+}
+.ga-stage-bottom-row[data-compacted="true"] {
+  opacity: .58;
+}
+
+.ga-stage-taxonomies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ga-stage-gap);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ga-stage-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-1);
+  padding: var(--ga-space-2) var(--ga-stage-card-pad);
+  border: var(--ga-stage-line-w) solid var(--ga-stage-card-edge);
+  border-radius: var(--ga-stage-radius);
+  background: var(--ga-stage-card-bg);
+  backdrop-filter: blur(var(--ga-stage-blur));
+}
+.ga-stage-group-label {
+  color: var(--ga-stage-accent);
+  font: var(--ga-stage-label-font);
+  letter-spacing: var(--ga-stage-label-track);
+  text-transform: uppercase;
+}
+.ga-stage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ga-space-1);
+}
+.ga-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-1);
+  min-height: var(--ga-stage-chip-h);
+  padding: 0 var(--ga-stage-chip-pad);
+  border: var(--ga-stage-line-w) solid var(--ga-stage-chip-edge);
+  border-radius: var(--ga-stage-radius-s);
+  background: var(--ga-stage-chip-bg);
+  color: var(--ga-stage-ink);
+  font: var(--ga-stage-chip-font);
+  white-space: nowrap;
+}
+.ga-stage-chip.is-genre { border-color: var(--ga-stage-chip-genre-edge); }
+.ga-stage-chip.is-mode { border-color: var(--ga-stage-chip-mode-edge); }
+.ga-stage-chip svg {
+  width: var(--ga-stage-chip-icon);
+  height: var(--ga-stage-chip-icon);
+  color: var(--ga-stage-accent);
+  flex: none;
+}
+
+/* Acciones: JUGAR grande, con Me gusta y No me gusta más pequeños y apilados a su lado. */
+.ga-stage-actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ga-space-2);
+  flex: none;
+  margin-inline-start: auto;
+  --ga-pad-color: var(--ga-detail-pad-color);
+}
+.ga-stage-play-slot {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ga-space-2);
+  --ga-pad-size: var(--ga-stage-play-h);
+}
+.ga-stage-play-slot .library-room-actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ga-space-2);
+}
+.ga-stage-votes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ga-stage-vote-gap);
+  --ga-pad-size: var(--ga-stage-vote-h);
+}
+.ga-stage-votes .ga-pad {
+  width: var(--ga-stage-vote-h);
+  height: var(--ga-stage-vote-h);
+}

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
+import { resetAppScreen } from "./appScreen";
 
 import LibraryRoom from "./LibraryRoom";
 import type { CatalogGame } from "./types";
@@ -18,12 +19,16 @@ const games: CatalogGame[] = Array.from({ length: 60 }, (_, index) => ({
 }));
 
 describe("desktop regression scale guard", () => {
-  it("renders a 60-game catalog without an artificial card cutoff", () => {
+  beforeEach(() => resetAppScreen("games"));
+  it("renders a bounded initial batch, a spacer for the rest, and the full result count", () => {
     const markup = renderToStaticMarkup(
       <LibraryRoom games={games} downloads={{}} busy={false} onPlay={() => undefined} onDownload={() => undefined} />,
     );
-    expect((markup.match(/library-room-card(?:\s|\")/g) ?? []).length).toBe(60);
-    expect(markup).toContain("60 juegos");
+    // The first paint is a preview: the remaining rows are reserved by the
+    // spacer instead of being mounted, and the true total stays visible.
+    expect((markup.match(/library-room-card(?:\s|\")/g) ?? []).length).toBe(16);
+    expect(markup).toContain(">60</small>");
+    expect(markup).toMatch(/padding-bottom:\s*\d+px/);
   });
 
   it("does not restore the old startup detail preload or 24-game installation cutoff", () => {

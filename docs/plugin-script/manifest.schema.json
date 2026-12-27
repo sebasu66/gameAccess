@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game Access: manifest.json de un plugin de fuentes (schema 1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "version", "type", "script", "hosts", "refreshMinutes"],
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "type": { "const": "source_provider" },
+    "script": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.js$" },
+    "description": { "$ref": "#/$defs/text" },
+    "homepage": { "type": "string", "pattern": "^https://" },
+    "hosts": { "type": "array", "uniqueItems": true, "maxItems": 128, "items": { "type": "string", "pattern": "^(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+$" } },
+    "refreshMinutes": { "type": "integer", "minimum": 30, "maximum": 10080 },
+    "settings": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/list" } }
+  },
+  "$defs": {
+    "text": { "type": "object", "required": ["es", "en"], "additionalProperties": false, "properties": { "es": { "type": "string" }, "en": { "type": "string" } } },
+    "list": {
+      "type": "object", "additionalProperties": false, "required": ["type", "id", "title"],
+      "properties": {
+        "type": { "const": "list" },
+        "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{0,31}$" },
+        "title": { "$ref": "#/$defs/text" },
+        "hint": { "$ref": "#/$defs/text" },
+        "default": { "type": "array", "items": { "type": "string" } },
+        "grantsHosts": { "type": "boolean" },
+        "acceptsFiles": { "type": "string" }
+      }
+    }
+  }
+}

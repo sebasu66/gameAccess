@@ -1,0 +1,6 @@
+/* The shadow of <ga-animated-icon>: the icon and the glyph share one cell, so the box never changes size between frames. */
+:host { display: inline-grid; place-items: center; }
+::slotted(*) { grid-area: 1 / 1; }
+svg { grid-area: 1 / 1; width: 100%; height: 100%; visibility: hidden; }
+:host([data-frame]) svg { visibility: visible; }
+:host([data-frame]) ::slotted(*) { visibility: hidden !important; }

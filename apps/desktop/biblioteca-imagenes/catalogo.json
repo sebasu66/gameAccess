@@ -1,0 +1,251 @@
+{
+  "rpg": {
+    "nombre": "RPG",
+    "generos": [
+      "rpg",
+      "fantasy",
+      "hack_and_slash"
+    ],
+    "piezas": {
+      "heroe": "gallery:rpg/personajes/heroe",
+      "heroe-2": "gallery:rpg/personajes/heroe-2",
+      "antagonista": "gallery:rpg/personajes/antagonista",
+      "antagonista-2": "gallery:rpg/personajes/antagonista-2",
+      "banner": "gallery:rpg/fondos/banner",
+      "columna": "gallery:rpg/fondos/columna",
+      "grilla": "gallery:rpg/fondos/grilla",
+      "emblema": "gallery:rpg/iconos/emblema",
+      "titulo": "gallery:rpg/varios/titulo"
+    }
+  },
+  "scifi": {
+    "nombre": "Ciencia ficción",
+    "generos": [
+      "sci_fi"
+    ],
+    "piezas": {
+      "heroe": "gallery:scifi/personajes/heroe",
+      "heroe-2": "gallery:scifi/personajes/heroe-2",
+      "antagonista": "gallery:scifi/personajes/antagonista",
+      "antagonista-2": "gallery:scifi/personajes/antagonista-2",
+      "banner": "gallery:scifi/fondos/banner",
+      "columna": "gallery:scifi/fondos/columna",
+      "grilla": "gallery:scifi/fondos/grilla",
+      "emblema": "gallery:scifi/iconos/emblema",
+      "titulo": "gallery:scifi/varios/titulo"
+    }
+  },
+  "terror": {
+    "nombre": "Terror",
+    "generos": [
+      "horror"
+    ],
+    "piezas": {
+      "heroe": "gallery:terror/personajes/heroe",
+      "heroe-2": "gallery:terror/personajes/heroe-2",
+      "antagonista": "gallery:terror/personajes/antagonista",
+      "antagonista-2": "gallery:terror/personajes/antagonista-2",
+      "banner": "gallery:terror/fondos/banner",
+      "columna": "gallery:terror/fondos/columna",
+      "grilla": "gallery:terror/fondos/grilla",
+      "emblema": "gallery:terror/iconos/emblema",
+      "titulo": "gallery:terror/varios/titulo"
+    }
+  },
+  "shooter": {
+    "nombre": "Shooter",
+    "generos": [
+      "shooter",
+      "action"
+    ],
+    "piezas": {
+      "heroe": "gallery:shooter/personajes/heroe",
+      "heroe-2": "gallery:shooter/personajes/heroe-2",
+      "antagonista": "gallery:shooter/personajes/antagonista",
+      "antagonista-2": "gallery:shooter/personajes/antagonista-2",
+      "banner": "gallery:shooter/fondos/banner",
+      "columna": "gallery:shooter/fondos/columna",
+      "grilla": "gallery:shooter/fondos/grilla",
+      "emblema": "gallery:shooter/iconos/emblema",
+      "titulo": "gallery:shooter/varios/titulo"
+    }
+  },
+  "tactico": {
+    "nombre": "Táctico",
+    "generos": [
+      "tactical",
+      "stealth"
+    ],
+    "piezas": {
+      "heroe": "gallery:tactico/personajes/heroe",
+      "heroe-2": "gallery:tactico/personajes/heroe-2",
+      "antagonista": "gallery:tactico/personajes/antagonista",
+      "antagonista-2": "gallery:tactico/personajes/antagonista-2",
+      "banner": "gallery:tactico/fondos/banner",
+      "columna": "gallery:tactico/fondos/columna",
+      "grilla": "gallery:tactico/fondos/grilla",
+      "emblema": "gallery:tactico/iconos/emblema",
+      "titulo": "gallery:tactico/varios/titulo"
+    }
+  },
+  "moba": {
+    "nombre": "MOBA / eSports",
+    "generos": [
+      "moba"
+    ],
+    "piezas": {
+      "heroe": "gallery:moba/personajes/heroe",
+      "heroe-2": "gallery:moba/personajes/heroe-2",
+      "antagonista": "gallery:moba/personajes/antagonista",
+      "antagonista-2": "gallery:moba/personajes/antagonista-2",
+      "banner": "gallery:moba/fondos/banner",
+      "columna": "gallery:moba/fondos/columna",
+      "grilla": "gallery:moba/fondos/grilla",
+      "emblema": "gallery:moba/iconos/emblema",
+      "titulo": "gallery:moba/varios/titulo"
+    }
+  },
+  "supervivencia": {
+    "nombre": "Supervivencia",
+    "generos": [
+      "survival",
+      "sandbox",
+      "open_world"
+    ],
+    "piezas": {
+      "heroe": "gallery:supervivencia/personajes/heroe",
+      "heroe-2": "gallery:supervivencia/personajes/heroe-2",
+      "antagonista": "gallery:supervivencia/personajes/antagonista",
+      "antagonista-2": "gallery:supervivencia/personajes/antagonista-2",
+      "banner": "gallery:supervivencia/fondos/banner",
+      "columna": "gallery:supervivencia/fondos/columna",
+      "grilla": "gallery:supervivencia/fondos/grilla",
+      "emblema": "gallery:supervivencia/iconos/emblema",
+      "titulo": "gallery:supervivencia/varios/titulo"
+    }
+  },
+  "carreras": {
+    "nombre": "Carreras",
+    "generos": [
+      "racing"
+    ],
+    "piezas": {
+      "heroe": "gallery:carreras/personajes/heroe",
+      "heroe-2": "gallery:carreras/personajes/heroe-2",
+      "antagonista": "gallery:carreras/personajes/antagonista",
+      "antagonista-2": "gallery:carreras/personajes/antagonista-2",
+      "banner": "gallery:carreras/fondos/banner",
+      "columna": "gallery:carreras/fondos/columna",
+      "grilla": "gallery:carreras/fondos/grilla",
+      "emblema": "gallery:carreras/iconos/emblema",
+      "titulo": "gallery:carreras/varios/titulo"
+    }
+  },
+  "deportes": {
+    "nombre": "Deportes",
+    "generos": [
+      "sports"
+    ],
+    "piezas": {
+      "heroe": "gallery:deportes/personajes/heroe",
+      "heroe-2": "gallery:deportes/personajes/heroe-2",
+      "antagonista": "gallery:deportes/personajes/antagonista",
+      "antagonista-2": "gallery:deportes/personajes/antagonista-2",
+      "banner": "gallery:deportes/fondos/banner",
+      "columna": "gallery:deportes/fondos/columna",
+      "grilla": "gallery:deportes/fondos/grilla",
+      "emblema": "gallery:deportes/iconos/emblema",
+      "titulo": "gallery:deportes/varios/titulo"
+    }
+  },
+  "plataformas": {
+    "nombre": "Plataformas",
+    "generos": [
+      "platformer",
+      "casual"
+    ],
+    "piezas": {
+      "heroe": "gallery:plataformas/personajes/heroe",
+      "heroe-2": "gallery:plataformas/personajes/heroe-2",
+      "antagonista": "gallery:plataformas/personajes/antagonista",
+      "antagonista-2": "gallery:plataformas/personajes/antagonista-2",
+      "banner": "gallery:plataformas/fondos/banner",
+      "columna": "gallery:plataformas/fondos/columna",
+      "grilla": "gallery:plataformas/fondos/grilla",
+      "emblema": "gallery:plataformas/iconos/emblema",
+      "titulo": "gallery:plataformas/varios/titulo"
+    }
+  },
+  "arcade": {
+    "nombre": "Arcade",
+    "generos": [
+      "arcade",
+      "fighting"
+    ],
+    "piezas": {
+      "heroe": "gallery:arcade/personajes/heroe",
+      "heroe-2": "gallery:arcade/personajes/heroe-2",
+      "antagonista": "gallery:arcade/personajes/antagonista",
+      "antagonista-2": "gallery:arcade/personajes/antagonista-2",
+      "banner": "gallery:arcade/fondos/banner",
+      "columna": "gallery:arcade/fondos/columna",
+      "grilla": "gallery:arcade/fondos/grilla",
+      "emblema": "gallery:arcade/iconos/emblema",
+      "titulo": "gallery:arcade/varios/titulo"
+    }
+  },
+  "estrategia": {
+    "nombre": "Estrategia",
+    "generos": [
+      "strategy",
+      "real_time_strategy",
+      "turn_based_strategy"
+    ],
+    "piezas": {
+      "heroe": "gallery:estrategia/personajes/heroe",
+      "heroe-2": "gallery:estrategia/personajes/heroe-2",
+      "antagonista": "gallery:estrategia/personajes/antagonista",
+      "antagonista-2": "gallery:estrategia/personajes/antagonista-2",
+      "banner": "gallery:estrategia/fondos/banner",
+      "columna": "gallery:estrategia/fondos/columna",
+      "grilla": "gallery:estrategia/fondos/grilla",
+      "emblema": "gallery:estrategia/iconos/emblema",
+      "titulo": "gallery:estrategia/varios/titulo"
+    }
+  },
+  "retro": {
+    "nombre": "Retro",
+    "generos": [
+      "roguelike",
+      "metroidvania"
+    ],
+    "piezas": {
+      "heroe": "gallery:retro/personajes/heroe",
+      "heroe-2": "gallery:retro/personajes/heroe-2",
+      "antagonista": "gallery:retro/personajes/antagonista",
+      "antagonista-2": "gallery:retro/personajes/antagonista-2",
+      "banner": "gallery:retro/fondos/banner",
+      "columna": "gallery:retro/fondos/columna",
+      "grilla": "gallery:retro/fondos/grilla",
+      "emblema": "gallery:retro/iconos/emblema",
+      "titulo": "gallery:retro/varios/titulo"
+    }
+  },
+  "anime": {
+    "nombre": "Anime",
+    "generos": [
+      "visual_novel"
+    ],
+    "piezas": {
+      "heroe": "gallery:anime/personajes/heroe",
+      "heroe-2": "gallery:anime/personajes/heroe-2",
+      "antagonista": "gallery:anime/personajes/antagonista",
+      "antagonista-2": "gallery:anime/personajes/antagonista-2",
+      "banner": "gallery:anime/fondos/banner",
+      "columna": "gallery:anime/fondos/columna",
+      "grilla": "gallery:anime/fondos/grilla",
+      "emblema": "gallery:anime/iconos/emblema",
+      "titulo": "gallery:anime/varios/titulo"
+    }
+  }
+}

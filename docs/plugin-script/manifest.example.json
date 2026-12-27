@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "example-provider",
+  "name": "Example Provider",
+  "version": "2.0.0",
+  "type": "source_provider",
+  "script": "provider.js",
+  "description": { "es": "Lee las listas que agregues.", "en": "Reads the lists you add." },
+  "homepage": "https://example.com/provider",
+  "hosts": ["gofile.io", "*.gofile.io", "datanodes.to"],
+  "refreshMinutes": 360,
+  "settings": [
+    {
+      "type": "list",
+      "id": "lists",
+      "title": { "es": "Listas de descarga", "en": "Download lists" },
+      "default": [],
+      "grantsHosts": true,
+      "acceptsFiles": ".json"
+    }
+  ]
+}

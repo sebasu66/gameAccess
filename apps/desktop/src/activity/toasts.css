@@ -1,0 +1,23 @@
+/*
+ * La pila de avisos (ActivityToasts.tsx): dónde se apila y cómo entra cada uno. La tarjeta la dibuja
+ * `activity-card.css`; acá no hay ni un color.
+ */
+
+.ga-toasts {
+  position: fixed; z-index: var(--ga-toast-layer);
+  top: calc(var(--ga-frame-offset, 0px) + var(--ga-toast-edge));
+  right: calc(var(--ga-frame-right, 0px) + var(--ga-toast-edge));
+  width: var(--ga-toast-w); max-width: calc(100vw - 2 * var(--ga-toast-edge));
+  display: flex; flex-direction: column; gap: var(--ga-note-gap-out);
+  /* La columna vacía no tapa nada: solo sus tarjetas reciben el puntero. */
+  pointer-events: none;
+}
+/* La columna va por encima de todo: pantallas, paneles y diálogos (Seba, 2026-11-30). La única excepción es la
+   compuerta de apertura, que protege el equipo: hasta que abre no se muestra nada. */
+body.ga-splash-active .ga-toasts { visibility: hidden; }
+.ga-toasts-card, .ga-toasts-list { display: flex; flex-direction: column; gap: var(--ga-note-gap-out); margin: 0; padding: 0; list-style: none; }
+.ga-toasts-card:empty { display: none; }
+.ga-toasts-card > *, .ga-toasts-item { pointer-events: auto; }
+/* Entrar y salir los anima GSAP (ActivityToasts.tsx, `Slot`), como el resto de la aplicación: acá no hay
+   animación de CSS que se le cruce. */
+.ga-toasts-item { will-change: transform, opacity; }

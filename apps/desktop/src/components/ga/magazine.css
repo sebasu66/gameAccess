@@ -1,0 +1,39 @@
+/*
+ * La nota abierta sobre el humo y sus notas cortas (Magazine.tsx): solo distribución. Las medidas salen de
+ * `templates/base.css`; los fondos y letras, del sabor.
+ */
+
+.ga-magazine-title { margin: 0; }
+/* Las notas cortas: una columna; el número, en su propio margen. */
+.ga-magazine-points { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ga-magazine-point { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ga-space-3); align-items: start; min-width: 0; padding-block: var(--ga-space-3); }
+.ga-magazine-points[data-numbered] > .ga-magazine-point { grid-template-columns: var(--ga-point-number-w) minmax(0, 1fr); align-items: baseline; }
+/* Datos: el nombre a la izquierda y el valor al lado, todos en la misma línea de arranque. */
+.ga-facts { display: flex; flex-direction: column; margin: 0; }
+.ga-facts > div { display: grid; grid-template-columns: var(--ga-facts-label-w) minmax(0, 1fr); gap: var(--ga-space-3); align-items: baseline; padding-block: var(--ga-space-2); }
+.ga-facts dt, .ga-facts dd { margin: 0; }
+/* Elegir una de dos o tres: todas del mismo ancho, juntas. */
+.ga-segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ga-space-1); }
+.ga-segmented > button { height: var(--ga-control-h); padding: 0 var(--ga-space-2); cursor: pointer; }
+
+/* La grilla de la nota: una columna de alto fijo con tres filas —encabezado, contenido y pie— que comparten los dos
+   bordes. Así el título, el cerrar y los botones están siempre en el mismo lugar y alineados con lo que muestran. */
+/* El humo cubre la ventana entera; la columna se queda dentro de la barra de título y del marco, que van por encima. */
+.ga-article { --ga-smoke-w: var(--ga-article-w-wide); grid-template-rows: minmax(0, 1fr); padding-block: var(--ga-article-clear-top) var(--ga-article-clear-bottom); }
+.ga-article.is-regular { --ga-smoke-w: var(--ga-article-w-regular); }
+.ga-article.is-narrow { --ga-smoke-w: var(--ga-article-w-narrow); }
+.ga-article .ga-smoke-body { z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: min(100%, var(--ga-article-h)); overflow: hidden; }
+.ga-article-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ga-space-3); padding-bottom: var(--ga-space-3); }
+.ga-article-body { min-height: 0; overflow: auto; padding-block: var(--ga-space-4); }
+.ga-article-content { width: 100%; }
+/* La principal es la primera que llega al pie y queda a la derecha, al borde. */
+.ga-article-foot { display: flex; flex-flow: row-reverse wrap; justify-content: flex-start; align-items: center; gap: var(--ga-space-2); padding-top: var(--ga-space-3); }
+.ga-article-foot:empty { display: none; }
+/* Los campos ocupan la columna entera. */
+.ga-article .ga-field, .ga-article .ga-field input, .ga-article .ga-field textarea { width: 100%; box-sizing: border-box; }
+/* La ilustración: su esquina de arriba a la derecha es la de la columna (la del cerrar), detrás de todo. */
+.ga-article-art { position: absolute; top: 0; right: 0; z-index: -1; width: var(--ga-article-art-w); height: var(--ga-article-art-tall); pointer-events: none; }
+.ga-article-art > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right top; }
+/* Un dibujo trae aire alrededor: se corre hacia la esquina para que su trazo llegue hasta ella. */
+.ga-article-mark { position: absolute; top: 0; right: 0; display: block; height: 100%; aspect-ratio: 1; translate: 16% -9%; }
+.ga-article-mark svg { display: block; width: 100%; height: 100%; }
