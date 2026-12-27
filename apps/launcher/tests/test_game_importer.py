@@ -73,7 +73,7 @@ def test_plan_lists_every_action_before_anything_runs_and_adopt_follows_it(messy
     plan = lib.plan([7])[0]
     codes = [a["code"] for a in plan["actions"]]
     assert codes == ["create_log", "find_executable", "delete_source", "rename"] and plan["freed_bytes"] == 800
-    assert any("Gamma_backup.rar" in a["label"] for a in plan["actions"]) and any(a["label"].endswith("7-Gamma-ready") for a in plan["actions"])
+    assert any("Gamma_backup.rar" in a["label"] for a in plan["actions"]) and any(a["label"].startswith("⟦lxPlanRename") and "7-Gamma" in a["label"] for a in plan["actions"])
     assert (storage.root / "7-Gamma" / "Gamma_backup.rar").exists()               # planning changes nothing
     assert lib.batch("adopt", [7])[0]["freed_bytes"] == 800
 
@@ -153,7 +153,7 @@ def test_discarding_a_leftover_download_frees_the_temporary_folder(messy):
     live.mkdir(parents=True, exist_ok=True)
     (storage.launcher / ".cache" / "digital_transfers" / "10-Zeta").mkdir()
     (live / "10.json").write_text("{}")
-    assert "en curso" in lib.batch("discard_transfer", [10])[0]["error"]
+    assert "lxDiscardBusy" in lib.batch("discard_transfer", [10])[0]["error"]
 
 
 def test_manager_actions_and_errors_reach_the_general_log_and_it_stays_bounded(messy, tmp_path):

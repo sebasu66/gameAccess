@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 from atomic_json import write_json
 from launcher_data import data_dir
+from game_download_manager.ui_text import ui
 LOG = logging.getLogger("DigitalExecution")
 
 def profile_path(launcher, app_id):
@@ -14,35 +15,35 @@ def profile_path(launcher, app_id):
 
 def validate_profile(value):
     if not isinstance(value, dict):
-        raise ValueError("El perfil debe ser un objeto JSON.")
+        raise ValueError(ui("txProfileNotObject"))
     passwords = value.get("archivePasswords", [])
     steps = value.get("beforePlay", [])
     if not isinstance(passwords, list) or len(passwords) > 5000 or any(not isinstance(p, str) or len(p) > 1024 for p in passwords):
-        raise ValueError("Lista de contraseñas inválida.")
+        raise ValueError(ui("lxProfilePasswordList"))
     if not isinstance(steps, list) or len(steps) > 32:
-        raise ValueError("Máximo 32 pasos de preparación.")
+        raise ValueError(ui("lxProfileMaxSteps"))
     for step in steps:
         if not isinstance(step, dict) or step.get("type") not in ("ini-set", "run"):
-            raise ValueError("Operación de perfil no soportada.")
+            raise ValueError(ui("lxProfileOperation"))
         if step["type"] == "run" and (not isinstance(step.get("arguments", []), list) or any(not isinstance(arg, str) for arg in step.get("arguments", []))):
-            raise ValueError("Los argumentos del ejecutable deben ser una lista.")
+            raise ValueError(ui("lxProfileArgsList"))
     decompress_file = value.get("decompressFile", "")
     if not isinstance(decompress_file, str) or len(decompress_file) > 512 or ".." in Path(decompress_file).parts or Path(decompress_file).is_absolute():
-        raise ValueError("El archivo a descomprimir debe ser una ruta dentro de la carpeta del juego.")
+        raise ValueError(ui("lxProfileArchivePath"))
     patterns = value.get("executablePatterns", [])
     if not isinstance(patterns, list) or len(patterns) > 32 or any(not isinstance(p, str) or not p.strip() or len(p) > 260 or re.search(r"[\\/:]|\.\.", p) for p in patterns):
-        raise ValueError("Los archivos a probar deben ser nombres o patrones como GAME.EXE o *LAUNCHER*.EXE.")
+        raise ValueError(ui("lxProfileCandidateNames"))
     setup_pattern = value.get("setupPattern", "")
     if not isinstance(setup_pattern, str) or len(setup_pattern) > 260 or re.search(r"[\\/:]|\.\.", setup_pattern):
-        raise ValueError("El patrón del instalador debe ser un nombre como setup*.exe.")
+        raise ValueError(ui("lxProfileSetupPattern"))
     setup_args = value.get("setupArguments", [])
     if not isinstance(setup_args, list) or len(setup_args) > 32 or any(not isinstance(a, str) or len(a) > 260 or re.search(r"[\r\n\x00]", a) for a in setup_args):
-        raise ValueError("Los argumentos del instalador deben ser una lista de texto.")
+        raise ValueError(ui("lxProfileSetupArgs"))
     if "runSetup" in value and value["runSetup"] is not None and not isinstance(value["runSetup"], bool):
-        raise ValueError("El campo runSetup debe ser verdadero, falso o vacío.")
+        raise ValueError(ui("lxProfileRunSetup"))
     for flag in ("decompressEachRun", "runAsAdmin"):
         if flag in value and not isinstance(value[flag], bool):
-            raise ValueError(f"El campo {flag} debe ser verdadero o falso.")
+            raise ValueError(ui("lxProfileFlag", field=str(flag)))
     from .requirements import clean as clean_requires
     learned = clean_learned_fix(value.get("learnedFix"))
     requires = clean_requires(value.get("requires"))
@@ -82,13 +83,13 @@ def apply_before_play(folder, profile):
         if step["type"] == "ini-set":
             pattern = step.get("glob", "*.ini")
             if not isinstance(pattern, str) or ".." in pattern or Path(pattern).is_absolute():
-                raise ValueError("Ruta de perfil fuera de la carpeta del juego.")
+                raise ValueError(ui("lxProfilePathOutside"))
             section, key, value = (step.get(k, "") for k in ("section", "key", "value"))
             if not all(isinstance(v, str) and "\n" not in v and "\r" not in v for v in (section, key, value)) or not section or not key:
-                raise ValueError("Configuración INI inválida.")
+                raise ValueError(ui("lxProfileIni"))
             for file in root.rglob(pattern):
                 if not file.resolve().is_relative_to(root) or not file.is_file():
-                    raise ValueError("Ruta de perfil fuera de la carpeta del juego.")
+                    raise ValueError(ui("lxProfilePathOutside"))
                 content = file.read_text(encoding="utf-8", errors="ignore")
                 marker = "[" + section + "]"
                 match = re.search(r"(?im)^" + re.escape(marker) + r"\s*$", content)
@@ -107,7 +108,7 @@ def apply_before_play(folder, profile):
         else:
             executable = (root / str(step.get("executable", ""))).resolve()
             if not executable.is_relative_to(root) or not executable.is_file() or executable.suffix.lower() != ".exe":
-                raise ValueError("Selecciona un ejecutable del juego para el paso de preparación.")
+                raise ValueError(ui("lxProfilePickExe"))
             LOG.info("Profile preparation: starting %s", executable.relative_to(root))
             subprocess.run([str(executable), *step.get("arguments", [])], cwd=executable.parent, shell=False, check=True, timeout=60)
             LOG.info("Profile preparation: process completed")

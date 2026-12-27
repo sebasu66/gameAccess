@@ -29,7 +29,7 @@ class NotAGameError(RuntimeError):
     """The download holds no executable or installer at all (only music, artwork, documents...)."""
     def __init__(self, kinds: list[str]):
         self.kinds = kinds
-        super().__init__("Lo que se descargó no es un juego: no tiene ningún ejecutable ni instalador.")
+        super().__init__(ui("lxNotAGame"))
 
 
 def drive_of(path):
@@ -39,9 +39,15 @@ def drive_of(path):
 
 
 def room_facts(room):
-    """What the player sees in the step that checked the space: free and needed; when short, which folder and disk."""
-    return {"freeBytes": int(room.get("free_bytes") or 0), "neededBytes": int(room.get("needed_bytes") or 0),
+    """What the player sees in the step that checked the space: each disk with its own free and needed space (the
+    download and the install may be on two); when short, which folder and disk."""
+    return {"rooms": [{"drive": row["drive"], "freeBytes": int(row["free_bytes"]), "neededBytes": int(row["needed_bytes"])} for row in room.get("disks") or []],
             **({"folder": room["folder"], "drive": room["drive"]} if not room.get("ok") and room.get("folder") else {})}
+
+
+def room_note(room):
+    """The free space of each disk, for the game's log."""
+    return ", ".join(f"{row['drive']} {row['free_bytes']}" for row in room.get("disks") or [])
 
 
 class NoSpaceError(RuntimeError):
@@ -395,7 +401,7 @@ class DownloadPipeline:
             # its files): what the temporary folder really takes on disk counts as well.
             on_disk_bytes = max(int(on_disk_bytes or 0), min(allocated_size(Path(dest_dir)), int(total_bytes)))
             room = check_download(total_bytes, on_disk_bytes, Path(game_dir).parent, Path(dest_dir))
-            journal.note(game_dir, "espacio", f"descarga de {total_bytes} bytes ({on_disk_bytes} ya en disco); libre {room['free_bytes']}; " + ("alcanza" if room["ok"] else "no alcanza"))
+            journal.note(game_dir, "espacio", f"descarga de {total_bytes} bytes ({on_disk_bytes} ya en disco); libre {room_note(room)}; " + ("alcanza" if room["ok"] else "no alcanza"))
             self.step("facts", room_facts(room), "download")
             if not room["ok"]:
                 raise NoSpaceError(room)
@@ -437,12 +443,12 @@ class DownloadPipeline:
             total_bytes=0,
             speed_bps=0,
             eta_seconds=0,
-            status_text="Preparando instalación y verificando espacio en disco..."
+            status_text=ui("lxPreparingSpace")
         )
 
         download_source = (args.download_source or "").strip()
         if not args.extract_only and (not download_source or download_source.lower() == "auto"):
-            context.emit_error(app_id, "Añade un enlace manual o selecciona una fuente de un plugin.")
+            context.emit_error(app_id, ui("lxAddSource"))
             sys.exit(1)
 
         if args.extract_only:
@@ -482,13 +488,13 @@ class DownloadPipeline:
         try:
             if args.extract_only:
                 if not os.path.exists(target_content_path):
-                    raise RuntimeError("No se encontró el archivo descargado para descomprimir.")
+                    raise RuntimeError(ui("lxArchiveMissing"))
             else:
                 if args.source_delivery == "browser" and not is_direct_file_link(download_source):
                     import webbrowser
                     webbrowser.open(download_source)
                     context.logger.info("AppID %s: selected plugin source requires browser download.", app_id)
-                    context.emit_progress(app_id, "external", 0, status_text="Fuente abierta en el navegador; el juego todavía no está instalado.")
+                    context.emit_progress(app_id, "external", 0, status_text=ui("lxSourceInBrowser"))
                     return
                 if is_torrent:
                     picked = self.pick_source(args, download_source, dest_dir, app_id, game_name, prior)
@@ -540,7 +546,7 @@ class DownloadPipeline:
                         app_id=app_id,
                         phase="downloading",
                         progress_percent=0.0,
-                        status_text="Iniciando descarga de alta velocidad..."
+                        status_text=ui("lxStartingFast")
                     )
 
                     ok = self.download_http(
@@ -570,7 +576,7 @@ class DownloadPipeline:
                 app_id=app_id,
                 phase="downloading",
                 progress_percent=100.0,
-                status_text="Descarga finalizada. Preparando instalación..."
+                status_text=ui("lxDownloadDonePreparing")
             )
             set_status("installing")
 
@@ -593,7 +599,7 @@ class DownloadPipeline:
             room = check_download(downloaded_bytes, downloaded_bytes, Path(game_dir).parent, Path(dest_dir))
             # The download ends here; unpacking it is the install, a process of its own (the game's log says where one ends).
             journal.note(game_dir, "descarga", f"terminada; {downloaded_bytes} bytes")
-            journal.note(game_dir, "espacio", f"descargado {downloaded_bytes} bytes; libre {room['free_bytes']}; " + ("alcanza" if room["ok"] else "no alcanza"))
+            journal.note(game_dir, "espacio", f"descargado {downloaded_bytes} bytes; libre {room_note(room)}; " + ("alcanza" if room["ok"] else "no alcanza"))
             self.step("facts", room_facts(room))
             if not room["ok"]:
                 raise NoSpaceError(room)
@@ -613,7 +619,7 @@ class DownloadPipeline:
                 if context.cancelled.is_set():
                     raise
                 archive_name = os.path.basename(target_content_path or dest_dir)
-                raise RuntimeError(f"error intentando descomprimir {archive_name}: {extraction_error}") from extraction_error
+                raise RuntimeError(ui("lxUnpackError", archive=str(archive_name), error=str(extraction_error))) from extraction_error
 
             if context.cancelled.is_set():
                 self.cleanup_on_cancel()
@@ -622,7 +628,7 @@ class DownloadPipeline:
                 for item in Path(dest_dir).iterdir():
                     target = Path(game_dir) / item.name
                     if target.exists():
-                        raise RuntimeError(f"Ya existe el archivo de destino: {target.name}")
+                        raise RuntimeError(ui("lxTargetExists", name=str(target.name)))
                     shutil.move(str(item), str(target))
             if dest_dir != game_dir and Path(dest_dir).is_dir():
                 # Only empty folders go: a download by pieces leaves its content folder empty inside the temporary one.
@@ -637,7 +643,7 @@ class DownloadPipeline:
             if context.cancelled.is_set():
                 self.cleanup_on_cancel()
             if not args.destination_dir and not any(storage.has_content(Path(game_dir))):
-                raise RuntimeError("La descarga terminó pero no se obtuvo ningún archivo del juego.")
+                raise RuntimeError(ui("lxNoGameFiles"))
             # Music, artwork or a manual is not a game: no executable at all (not even an installer) and nothing to unpack.
             if not args.destination_dir:
                 from game_execution_manager.executables import not_a_game
@@ -674,7 +680,7 @@ class DownloadPipeline:
                 total_bytes=final_size,
                 speed_bps=0,
                 eta_seconds=0,
-                status_text=f"¡{game_name} listo para jugar!"
+                status_text=ui("lxReadyToPlay", game=str(game_name))
             )
             context.logger.info(f"=== DESCARGA COMPLETADA EXITOSAMENTE: '{game_name}' ===")
             self.report("finished", size=final_size, wait=True)

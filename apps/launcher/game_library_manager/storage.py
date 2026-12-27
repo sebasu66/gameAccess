@@ -22,6 +22,7 @@ STATUSES = ("preparing", "downloading", "installing", "ready", "ERROR")
 ERROR_FILE = "error.txt"
 import game_journal as journal
 from game_journal import JOURNAL_FILE
+from game_download_manager.ui_text import ui
 BACKUP_MARKER = ".digital-backup.json"
 
 def _is_link(path) -> bool:
@@ -123,7 +124,7 @@ class DigitalGameStorage:
             return Path(linked["path"])
         matches = [p for root in self.roots if root.is_dir() for p in root.glob(f"{int(app_id)}-*") if p.is_dir()]
         if len(matches) > 1:
-            raise ValueError("Hay varias carpetas para este AppID; se necesita un registro de instalación.")
+            raise ValueError(ui("lxSeveralFolders"))
         if matches:
             return self.checked(matches[0])
         record = self.registry / f"{int(app_id)}.json"
@@ -146,9 +147,9 @@ class DigitalGameStorage:
         folders = self.app_folders(app_id)
         target = next((item for item in folders if str(item) == folder), None)
         if target is None:
-            raise ValueError("Esa carpeta ya no está: actualizá la biblioteca.")
+            raise ValueError(ui("lxFolderNotThere"))
         if len(folders) < 2:
-            raise ValueError("Es la única carpeta del juego: para borrarla, desinstalalo.")
+            raise ValueError(ui("lxOnlyFolder"))
         delete_tree(target)
         left = [item for item in folders if item != target]
         if len(left) == 1:
@@ -280,9 +281,9 @@ class DigitalGameStorage:
         root = self.root.resolve()
         resolved = folder.resolve()
         if not any(resolved != allowed and resolved.is_relative_to(allowed) for allowed in self.roots):
-            raise ValueError("La carpeta Digital está fuera del directorio de juegos.")
+            raise ValueError(ui("lxDigitalOutside"))
         if folder.is_symlink() or (hasattr(folder, "is_junction") and folder.is_junction()):
-            raise ValueError("La carpeta Digital no puede ser un enlace.")
+            raise ValueError(ui("lxDigitalIsLink"))
         return resolved
 
     def _record(self, app_id: int) -> dict:
@@ -317,7 +318,7 @@ class DigitalGameStorage:
         """Remember the step an unfinished download is at, with what is needed to go on from there without the
         plugin: the source it came from and, once transferred, the downloaded archive."""
         if step not in self.RESUME_STEPS:
-            raise ValueError(f"Paso desconocido: {step}")
+            raise ValueError(ui("lxUnknownStep", step=str(step)))
         record = self._record(app_id)
         if not record:
             return
@@ -354,7 +355,7 @@ class DigitalGameStorage:
         if not record:
             folder = self.folder(app_id, name)
             if not folder.is_dir():
-                raise ValueError("El juego no está en la biblioteca.")
+                raise ValueError(ui("lxNotInLibrary"))
             record = {"folder": str(folder), "name": name}
         if label:
             record["label"] = label
@@ -390,7 +391,7 @@ class DigitalGameStorage:
         """Rename '<id>-<title>[-<old>]' to '<id>-<title>-<status>' and keep the
         registry pointing at it. Returns the (possibly unchanged) folder."""
         if status not in STATUSES:
-            raise ValueError(f"Estado desconocido: {status}")
+            raise ValueError(ui("lxUnknownState", state=str(status)))
         folder = self.folder(app_id, name)
         if self.linked.get(app_id):
             return folder                # linked folders are never renamed
@@ -400,7 +401,7 @@ class DigitalGameStorage:
         target = self.checked(folder.with_name(f"{int(app_id)}-{title}-{status}"))
         if target != folder:
             if target.exists():
-                raise ValueError("Ya existe una carpeta con ese estado para este juego.")
+                raise ValueError(ui("lxStateFolderExists"))
             folder.rename(target)
         self.registry.mkdir(parents=True, exist_ok=True)
         self._write_record(app_id, target, name)
@@ -497,7 +498,7 @@ class DigitalGameStorage:
         """Remove a game folder that holds nothing (the temporary download, if any, is left alone)."""
         folder = self.checked(folder)
         if any(self.has_content(folder)):
-            raise ValueError("La carpeta no está vacía.")
+            raise ValueError(ui("lxFolderNotEmpty"))
         shutil.rmtree(folder)  # only bookkeeping files (log, backup marker) can be left in it
         (self.registry / f"{int(app_id)}.json").unlink(missing_ok=True)
 
@@ -546,20 +547,20 @@ class DigitalGameStorage:
         temporaries = self.temporary_roots()
         targets = [t for t in self.transfers() if t["app_id"] == int(app_id)]
         if any(t["active"] for t in targets):
-            raise ValueError("La descarga está en curso; cancélala antes de descartarla.")
+            raise ValueError(ui("lxDiscardBusy"))
         for target in targets:
             folder = Path(target["folder"]).resolve()
             if not any(folder != temporary and folder.is_relative_to(temporary) for temporary in temporaries):
-                raise ValueError("La carpeta está fuera del directorio permitido.")
+                raise ValueError(ui("lxFolderNotAllowed"))
             if any(item.is_symlink() or (hasattr(item, "is_junction") and item.is_junction()) for item in [folder, *folder.rglob("*")]):
-                raise ValueError("La carpeta contiene enlaces; no se pudo eliminar de forma segura.")
+                raise ValueError(ui("lxFolderHasLinks"))
             shutil.rmtree(folder)
         game_folders = [] if not game_folder else [p for root in self.roots if root.is_dir() for p in root.glob(f"{int(app_id)}-*") if p.is_dir()]
         unfinished = [p for p in game_folders if split_folder_name(p.name)[2] != "ready"]
         for folder in unfinished:
             self.checked(folder)
             if any(item.is_symlink() or (hasattr(item, "is_junction") and item.is_junction()) for item in [folder, *folder.rglob("*")]):
-                raise ValueError("La carpeta contiene enlaces; no se pudo eliminar de forma segura.")
+                raise ValueError(ui("lxFolderHasLinks"))
             shutil.rmtree(folder)
         if unfinished and len(unfinished) == len(game_folders):
             (self.registry / f"{int(app_id)}.json").unlink(missing_ok=True)   # nothing of the game is left

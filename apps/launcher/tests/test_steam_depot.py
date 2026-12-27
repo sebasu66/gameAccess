@@ -54,7 +54,7 @@ def test_refuses_a_tool_that_is_not_the_pinned_release(tmp_path):
     with zipfile.ZipFile(bundle, "w") as archive:
         archive.writestr("DepotDownloader.exe", b"not the real tool")
     bundle.seek(0)
-    with pytest.raises(RuntimeError, match="pinned release"):
+    with pytest.raises(RuntimeError, match="lxDepotMismatch"):
         depot_tool.ensure_tool(tmp_path, fetch=lambda *_args, **_kw: bundle)
     assert not (tmp_path / "DepotDownloader.exe").exists()
 

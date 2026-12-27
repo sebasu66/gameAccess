@@ -16,6 +16,7 @@ from pathlib import Path
 
 from atomic_json import write_json
 from launcher_data import data_dir
+from game_download_manager.ui_text import ui
 
 STORES = ("steam",)
 
@@ -38,7 +39,7 @@ class AccountRegistry:
 
     def add(self, store: str, account_id: str, name: str = "") -> dict:
         if store not in STORES:
-            raise ValueError(f"Tienda no soportada: {store}")
+            raise ValueError(ui("lxStoreUnsupported", store=str(store)))
         rows = self.all()
         found = next((r for r in rows if r["store"] == store and str(r["account_id"]) == str(account_id)), None)
         if found:

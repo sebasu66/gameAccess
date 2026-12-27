@@ -92,7 +92,7 @@ export const libraryTools: McpTool[] = [
   {
     name: "storage_overview",
     title: "Disk space",
-    description: "How much room the disks have and where it goes: each disk (free, total, what it is used for), free and total space of the games disk, what the library uses, what compression already saved, what can be reclaimed (leftover files, unfinished downloads), and the biggest and the longest-unplayed installed games. Use it when the player is short of space, show them the page (app_navigate manage.space), then suggest compressing (freeze_game: keeps the game, still playable), moving a game to a disk with room (move_game) or uninstalling.",
+    description: "How much room the disks have and where it goes: each disk on its own (free, total, what it is used for, and which one gets the next install and the next download: they may be two, so never give one disk's figures as another's), what the library uses, what compression already saved, what can be reclaimed (leftover files, unfinished downloads), and the biggest and the longest-unplayed installed games. Use it when the player is short of space, show them the page (app_navigate manage.space), then suggest compressing (freeze_game: keeps the game, still playable), moving a game to a disk with room (move_game) or uninstalling.",
     inputSchema: { type: "object", properties: { refresh: { type: "boolean", description: "Scan the games folder again first." } }, additionalProperties: false },
     annotations: { readOnlyHint: true },
     run: async args => {
@@ -103,7 +103,6 @@ export const libraryTools: McpTool[] = [
       const disks = await loadDrives().then(list => list.map(diskView)).catch(() => []);
       return {
         disks,
-        disk: { free_gb: gb(summary?.disk_free_bytes), total_gb: gb(summary?.disk_total_bytes) },
         library: {
           games: installed.length,
           used_gb: gb(summary?.used_bytes),

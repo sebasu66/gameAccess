@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 from typing import Optional
+from game_download_manager.ui_text import ui
 
 ARCHIVE_EXTENSIONS = (
     ".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz",
@@ -113,7 +114,7 @@ class ArchiveExtractor:
         passwords = load_profile(context.launcher_dir, context.app_id)["archivePasswords"]
         context.logger.info("AppID %s: archive extraction using optional local profile; credentials are not logged", context.app_id)
         if not passwords:
-            raise RuntimeError("El archivo requiere contraseña. Añade un perfil o contraseña en las opciones de descarga.")
+            raise RuntimeError(ui("lxNeedsPassword"))
         return list(dict.fromkeys(p for p in passwords if p))
 
 
@@ -128,7 +129,7 @@ class ArchiveExtractor:
             return ""
         parts = [name.replace("\\", "/").strip("/").split("/") for name in names]
         if any(".." in path or path[0].endswith(":") for path in parts):
-            raise RuntimeError("El archivo contiene rutas fuera de la carpeta del juego.")
+            raise RuntimeError(ui("lxPathOutside"))
         first = parts[0][0]
         is_hoisted = all(len(path) > 1 and path[0] == first for path in parts)
 
@@ -207,7 +208,7 @@ class ArchiveExtractor:
                 app_id=context.app_id,
                 phase="decompressing",
                 progress_percent=round((idx / total) * 100.0, 1),
-                status_text=f"Organizando archivos de {arc_name} ({idx+1}/{total})..."
+                status_text=ui("lxOrganizing", archive=str(arc_name), index=str(idx + 1), total=str(total))
             )
 
             success = False
@@ -219,7 +220,7 @@ class ArchiveExtractor:
                         context.emit_progress(
                             app_id=context.app_id, phase="decompressing",
                             progress_percent=(idx / total) * 100,
-                            status_text=f"Probando contraseña {attempt+1}/{len(passwords)} para {arc_name}..."
+                            status_text=ui("lxTryingPassword", attempt=str(attempt + 1), total=str(len(passwords)), archive=str(arc_name))
                         )
                     enclosing = context.archive_enclosing_folder(arc, seven_zip, candidate_password)
                     extraction_dir = game_subfolder if not auto_installed and idx == total - 1 and total > 1 and enclosing == "" else os.path.abspath(dest_dir)
@@ -256,7 +257,7 @@ class ArchiveExtractor:
                                     context.emit_progress(
                                         app_id=context.app_id, phase="decompressing",
                                         progress_percent=((idx + percent / 100) / total) * 100,
-                                        status_text=f"Descomprimiendo {arc_name} ({idx+1}/{total}) · {percent}%"
+                                        status_text=ui("lxExtracting", archive=str(arc_name), index=str(idx + 1), total=str(total), percent=str(percent))
                                     )
                         if character in "\r\n":
                             token = ""
@@ -275,8 +276,8 @@ class ArchiveExtractor:
                             if attempt + 1 < len(passwords):
                                 attempt += 1
                                 continue
-                            raise RuntimeError(f"No se pudo descomprimir {arc_name}: ninguna contraseña del perfil funcionó. El archivo requiere una contraseña válida. La descarga se conserva.")
-                        raise RuntimeError(f"Error al descomprimir {arc_name}: {output_tail.strip()[-300:]}")
+                            raise RuntimeError(ui("lxNoPasswordWorked", archive=str(arc_name)))
+                        raise RuntimeError(ui("lxExtractError", archive=str(arc_name), detail=str(output_tail.strip()[-300:])))
                     break
                 success = True
             else:
@@ -298,9 +299,9 @@ class ArchiveExtractor:
                             tf.extractall(extraction_dir, members=members)
                         success = True
                 except Exception as e:
-                    raise RuntimeError(f"Error extrayendo {arc_name}: {e}") from e
+                    raise RuntimeError(ui("lxExtractFailed", archive=str(arc_name), error=str(e))) from e
                 if not success:
-                    raise RuntimeError(f"No hay un extractor disponible para {arc_name}")
+                    raise RuntimeError(ui("lxNoExtractor", archive=str(arc_name)))
 
             if success and is_fix(arc) and retain_backup and not auto_installed:
                 from game_execution_manager.fix_backup import DigitalArchiveBackup
@@ -315,6 +316,6 @@ class ArchiveExtractor:
             app_id=context.app_id,
             phase="decompressing",
             progress_percent=100.0,
-            status_text="Archivos organizados y listos."
+            status_text=ui("lxFilesReady")
         )
         return True

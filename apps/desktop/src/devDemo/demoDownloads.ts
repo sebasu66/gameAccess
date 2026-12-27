@@ -66,7 +66,7 @@ export function demoDownloadService(): DigitalDownloadService {
     error: "No hay espacio libre suficiente: hacen falta 128.4 GB libres en la carpeta de juegos y hay 41.0 GB. Liberá espacio y continuá.",
     statusText: "No hay espacio libre suficiente", step: null, steps: [{ id: "download", state: "done", result: "Descargado", ms: 0, facts: { folder: "E:\\GameAccess\\Temp\\Red Dead Redemption 2", drive: "E:" } },
       { id: "extract", state: "failed", result: "No hay espacio libre suficiente en D:", ms: 0,
-        facts: { from: "rdr2.part01.rar", folder: "D:\\Juegos\\Red Dead Redemption 2", drive: "D:", freeBytes: 41e9, neededBytes: 128.4e9 } }] } as DownloadProgressSnapshot;
+        facts: { from: "rdr2.part01.rar", folder: "D:\\Juegos\\Red Dead Redemption 2", drive: "D:", rooms: [{ drive: "D:", freeBytes: 41e9, neededBytes: 128.4e9 }] } }] } as DownloadProgressSnapshot;
   const stoppedLog = appendEvents([], undefined, stoppedAt, begun - 60000);
   // A torrent the server was accelerating, stopped because the server did not answer: retry accelerated, or the normal
   // download with this PC's own torrent client.

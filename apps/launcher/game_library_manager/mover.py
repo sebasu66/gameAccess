@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 from .freeze_control import FreezeCancelled
+from game_download_manager.ui_text import ui
 
 CHUNK = 8 * 1024 * 1024
 # A file this big gets its own line in the game's log when it is done (smaller ones would flood it).
@@ -77,9 +78,9 @@ def _verify(files: list[Path], source: Path, copy: Path) -> None:
         twin = copy / path.relative_to(source)
         try:
             if twin.stat().st_size != path.stat().st_size:
-                raise RuntimeError(f"La copia de {path.relative_to(source)} quedó incompleta.")
+                raise RuntimeError(ui("lxCopyIncomplete", file=str(path.relative_to(source))))
         except FileNotFoundError:
-            raise RuntimeError(f"Falta {path.relative_to(source)} en la copia.") from None
+            raise RuntimeError(ui("lxCopyMissing", file=str(path.relative_to(source)))) from None
 
 
 def move_folder(source: Path, target: Path, progress=None, checkpoint=lambda: None, clock=time.time, resume: bool = False) -> dict:

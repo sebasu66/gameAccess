@@ -31,7 +31,8 @@ export type DownloadStepId = "pick" | "route" | "probe" | "server" | "download" 
 /** One torrent in the race at the start of a download (the launcher's source_race.py). */
 export interface RaceLane { title: string; provider: string; done: number; total: number; speed: number; seeds: number; state: "racing" | "out" | "won" }
 /** What a step works with (game_download_manager/steps.py `facts`): its folder and disk, the space it found, the account… */
-export interface StepFacts { folder?: string; drive?: string; from?: string; freeBytes?: number; neededBytes?: number; account?: string; library?: string }
+export interface DiskRoom { drive: string; freeBytes: number; neededBytes: number }
+export interface StepFacts { folder?: string; drive?: string; from?: string; rooms?: DiskRoom[]; account?: string; library?: string }
 export interface DownloadStepNow { id: DownloadStepId; detail: string; startedAt: number; facts?: StepFacts }
 export interface DownloadStepDone { id: DownloadStepId; state: "done" | "skipped" | "failed"; result: string; ms: number; facts?: StepFacts }
 

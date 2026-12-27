@@ -129,7 +129,7 @@ def emit_json(payload: dict):
         g_last_payload = dict(payload)
         payload = dict(payload, workerPid=os.getpid())
         if g_paused.is_set() and payload.get("phase") in ("preparing", "downloading"):
-            payload.update(phase="paused", statusText="Descarga pausada", speedBps=0, etaSeconds=0)
+            payload.update(phase="paused", statusText=ui("lxPaused"), speedBps=0, etaSeconds=0)
         _write_status(payload)
 
 def _write_status(payload: dict):
@@ -282,7 +282,7 @@ def cleanup_on_cancel(signum=None, frame=None, error_message=None, error_code=""
                 hook()
             except Exception:
                 logger.warning("AppID %s: cancel cleanup failed", g_app_id, exc_info=True)
-        emit_progress(g_app_id, "cancelled", 0, status_text="Descarga cancelada")
+        emit_progress(g_app_id, "cancelled", 0, status_text=ui("lxCancelled"))
     sys.exit(1 if error_message else 130)
 
 # Register signal handlers
@@ -297,6 +297,7 @@ from game_download_manager.source_validation import normalize_download_source, i
 from game_download_manager.http_transport import HttpDownloadTransport
 from game_download_manager.torrent_transport import TorrentDownloadTransport
 from game_download_manager.context import DownloadContext
+from game_download_manager.ui_text import ui
 
 
 def _set_process(value):

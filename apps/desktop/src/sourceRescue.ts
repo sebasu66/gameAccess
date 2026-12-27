@@ -39,7 +39,9 @@ export async function findAnotherSource(game: CatalogGame): Promise<void> {
   const failed = digitalDownloadService.getRecord(game.id) ?? digitalDownloadService.getRecord(id);
   const failedSnapshot = digitalDownloadService.getDownloads().find(entry => entry.snapshot.gameId === id)?.snapshot ?? null;
   const card = noticeGame(game);
-  const notice = showNotice({ game: card, tone: "info", title: translate("rescueTitle"), text: translate("rescueLooking"), progress: null });
+  // One history entry for the whole search: its result changes it, or it stays there as still running.
+  const activity = { key: `rescue:${id}:${Date.now()}` };
+  const notice = showNotice({ game: card, tone: "info", title: translate("rescueTitle"), text: translate("rescueLooking"), progress: null, activity });
   try {
     const sources = (await digitalCatalogService.getSources(game).catch(() => [] as PluginSource[]))
       // A source players learned to avoid is not tried again.
@@ -62,14 +64,14 @@ export async function findAnotherSource(game: CatalogGame): Promise<void> {
     // The row goes back to the failed download so it can start again (or stay as it was).
     digitalDownloadService.endSourceSearch(id, failedSnapshot);
     if (!best) {
-      showNotice({ game: card, tone: "error", title: translate("rescueNoneTitle"), text: translate("rescueNoneText"), actions: [{ label: translate("close"), kind: "secondary", run: () => hideNotice() }] });
+      showNotice({ game: card, activity, tone: "error", title: translate("rescueNoneTitle"), text: translate("rescueNoneText"), actions: [{ label: translate("close"), kind: "secondary", run: () => hideNotice() }] });
       return;
     }
-    showNotice({ game: card, tone: "ok", title: translate("rescueFoundTitle"), text: translate("rescueFoundText", { source: best.source.sourceName || best.source.title }) });
+    showNotice({ game: card, activity, tone: "ok", title: translate("rescueFoundTitle"), text: translate("rescueFoundText", { source: best.source.sourceName || best.source.title }) });
     await digitalCatalogService.download(game, best.source);
   } catch (error) {
     digitalDownloadService.endSourceSearch(id, failedSnapshot);
-    showNotice({ game: card, tone: "error", title: translate("rescueNoneTitle"), text: String(error instanceof Error ? error.message : error), actions: [{ label: translate("close"), kind: "secondary", run: () => hideNotice() }] });
+    showNotice({ game: card, activity, tone: "error", title: translate("rescueNoneTitle"), text: String(error instanceof Error ? error.message : error), actions: [{ label: translate("close"), kind: "secondary", run: () => hideNotice() }] });
   } finally {
     searching.delete(id);
   }

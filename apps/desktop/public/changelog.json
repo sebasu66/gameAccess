@@ -3,6 +3,17 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.38.0", "date": "2026-12-27",
+      "summary": {
+        "es": "Más textos en tu idioma y el espacio libre con el disco correcto.",
+        "en": "More text in your language, and free space shown for the right drive."
+      },
+      "changes": [
+        {"kind": "improved", "es": "**Idioma**: «Listo para jugar» y los mensajes de descargas, instalación y biblioteca salen en el idioma de la app.", "en": "**Language**: “Ready to play” and the download, install and library messages now show in the app's language."},
+        {"kind": "fixed", "es": "**Espacio en disco**: el espacio libre se muestra con la letra del disco al que corresponde.", "en": "**Disk space**: free space is now shown with the letter of the drive it belongs to."}
+      ]
+    },
+    {
       "version": "0.37.0", "date": "2026-12-27",
       "summary": {
         "es": "Descargas sin límite en BASE y la prueba de PLUS con tu cuenta.",

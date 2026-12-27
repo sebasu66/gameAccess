@@ -25,7 +25,7 @@ def test_list_reports_state_size_warning_and_plays(tmp_path):
     games = {g["app_id"]: g for g in lib.list_games()}
     assert games[1]["state"] == "ready" and games[1]["installed"] and games[1]["warning"] == ""
     assert games[1]["size_bytes"] >= 1000 and games[1]["plays"] == 2 and games[1]["last_played"]
-    assert games[2]["state"] == "legacy" and games[2]["needs_repair"] and "comprimidos" in games[2]["warning"]
+    assert games[2]["state"] == "legacy" and games[2]["needs_repair"] and "lxPendingArchives" in games[2]["warning"]
     summary = lib.summary()
     assert summary["count"] == 2 and summary["needs_repair"] == 1 and summary["disk_free_bytes"] > 0
     assert summary["used_bytes"] >= 1010 and summary["by_state"]["ready"] == 1
@@ -37,12 +37,12 @@ def test_space_check_blocks_when_unpacking_would_not_fit(tmp_path):
     with patch("disk_space.shutil.disk_usage", return_value=Usage), patch("game_library_manager.storage.shutil.disk_usage", return_value=Usage):
         assert lib.check_space(2 * GIB)["ok"]                      # 2*2 + 1 + 5 reserved = 10 GB <= 10
         refused = lib.check_space(6 * GIB)                          # 6*2 + 1 + 5 = 18 GB > 10
-    assert not refused["ok"] and "Ningún disco" in refused["message"]
+    assert not refused["ok"] and "lxNoDiskHasRoom" in refused["message"]
 
 def test_batch_uninstall_and_repair_continue_after_failures(tmp_path):
     storage, lib = library(tmp_path)
     results = lib.batch("repair", [2, 99])
-    assert results[0]["ok"] is False and "comprimidos" in results[0]["error"] and results[1]["error"].startswith("El juego no")
+    assert results[0]["ok"] is False and "lxPendingArchives" in results[0]["error"] and results[1]["error"].startswith("⟦lxNotInLibrary")
     removed = lib.batch("uninstall", [1, 2])
     assert all(r["ok"] for r in removed) and lib.list_games() == []
     with pytest.raises(ValueError):
@@ -73,9 +73,9 @@ def test_unfinished_download_is_never_offered_a_fix(tmp_path):
     games = {g["app_id"]: g for g in lib.list_games()}
     assert games[2]["unfinished"] and games[2]["transfer_kind"] == "pieces" and not games[1]["unfinished"]
     plan = lib.plan([2])[0]
-    assert plan["actions"] == [] and "descarga" in plan["error"]
+    assert plan["actions"] == [] and "lxFinishDownloadFirst" in plan["error"]
     result = lib.batch("adopt", [2])[0]
-    assert not result["ok"] and "descarga" in result["error"]
+    assert not result["ok"] and "lxFinishDownloadFirst" in result["error"]
     assert pieces.exists()
     (pieces / ".ga-state-abcd1234.json").unlink()
     assert {g["app_id"]: g for g in lib.list_games()}[2]["transfer_kind"] == "other"
@@ -287,7 +287,7 @@ def test_fixed_by_hand_skips_unpacking_and_needs_the_game_executable(tmp_path):
     storage.set_status(2, "Beta", "ERROR")
     storage.set_resume(2, "extract", source="https://example.invalid/beta", error="ninguna contraseña del perfil funcionó")
     not_yet = lib.batch("manual_fixed", [2])[0]
-    assert not not_yet["ok"] and "comprimidos" in not_yet["error"] and storage.resume_point(2) != {}
+    assert not not_yet["ok"] and "lxPendingArchives" in not_yet["error"] and storage.resume_point(2) != {}
     (storage.folder(2, "Beta") / "Beta.exe").write_bytes(b"z" * 100)   # the player unpacked it by hand
     fixed = lib.batch("manual_fixed", [2])[0]
     assert fixed["ok"] and fixed["analysis"]["executable"] == "Beta.exe"
@@ -307,7 +307,7 @@ def test_fixed_by_hand_with_the_folder_in_use_changes_nothing(tmp_path, monkeypa
         raise PermissionError(5, "Acceso denegado")
     monkeypatch.setattr(storage, "set_status", in_use)
     result = lib.batch("manual_fixed", [2])[0]
-    assert not result["ok"] and "abierta en otro programa" in result["error"]
+    assert not result["ok"] and "lxFolderOpenElsewhere" in result["error"]
     assert storage.resume_point(2) != {} and storage.folder(2, "Beta").name.endswith("-ERROR")
 
 

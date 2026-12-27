@@ -204,7 +204,7 @@ interface CatalogPanelProps {
 export function CatalogPanel(props: CatalogPanelProps) {
   return (
     <section className="library-room-catalog">
-      <header className="library-room-heading"><small>{props.games.length} juegos</small></header>
+      <header className="library-room-heading"><small>{translate("txGamesCount", { count: props.games.length })}</small></header>
       <div ref={props.gridRef} className="library-room-grid">
         {props.games.map((game, index) => (
           <button

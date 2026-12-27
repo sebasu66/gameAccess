@@ -36,6 +36,7 @@ from . import wof
 from .freeze_control import FreezeBusy, FreezeCancelled, FreezeControl, lower_priority, pid_alive, resume, suspend
 from .mover import staging_of
 from .storage import BACKUP_MARKER, ERROR_FILE, split_folder_name
+from game_download_manager.ui_text import ui
 
 LEVELS = ("freeze", "deep")
 # The deep freeze's archive is named after its game, so it says what it is wherever it ends up (Seba, 2026-10-30):
@@ -282,24 +283,24 @@ class GameFreezer:
     # -- checks --------------------------------------------------------------------------------
     def _target(self, app_id: int, name: str) -> Path:
         if self.storage.linked.get(app_id):
-            raise ValueError("Es un juego vinculado: Game Access no modifica sus archivos, así que no se puede comprimir.")
+            raise ValueError(ui("lxFreezeLinked"))
         folder = self.storage.folder(app_id, name)
         if split_folder_name(folder.name)[2] != "ready" or not folder.is_dir():
-            raise ValueError("Solo se comprimen juegos instalados y listos para jugar.")
+            raise ValueError(ui("lxFreezeOnlyReady"))
         if self._is_running(folder):
-            raise ValueError("El juego está abierto: cerralo antes de comprimirlo o descomprimirlo.")
+            raise ValueError(ui("lxFreezeGameOpen"))
         return folder
 
     def _tool(self) -> str:
         tool = self.seven_zip or find_portable_7z()
         if not tool:
-            raise RuntimeError("No se encontró 7-Zip para la compresión profunda.")
+            raise RuntimeError(ui("lxNo7zip"))
         return tool
 
     def _exec(self, args: list[str], what: str, cwd: Path | None = None) -> str:
         done = self._run(args, cwd=str(cwd) if cwd else None, capture_output=True, text=True, errors="replace", creationflags=NO_WINDOW)
         if done.returncode != 0:
-            raise RuntimeError(f"{what} terminó con código {done.returncode}: {(done.stderr or done.stdout or '').strip()[-300:]}")
+            raise RuntimeError(ui("lxToolExit", what=str(what), code=str(done.returncode), detail=str((done.stderr or done.stdout or '').strip()[-300:])))
         return done.stdout or ""
 
     def _stream(self, args: list[str], what: str, progress: FreezeProgress, total: int, cwd: Path | None = None,
@@ -348,19 +349,19 @@ class GameFreezer:
             watcher.join()
         reader.join()
         if stopped["cancelled"]:
-            raise FreezeCancelled("Cancelado: el juego quedó como estaba.")
+            raise FreezeCancelled(ui("lxCancelledUntouched"))
         if process.returncode != 0:
             text = b"".join(errors).decode("utf-8", "replace").strip()
-            raise RuntimeError(f"{what} terminó con código {process.returncode}: {text[-300:]}")
+            raise RuntimeError(ui("lxToolExit", what=str(what), code=str(process.returncode), detail=str(text[-300:])))
 
     def _listed_bytes(self, tool: str, archive: Path) -> int:
         """Total size of the files the archive holds, from 7-Zip's own listing (its last line sums them)."""
-        listing = self._exec([tool, "l", "-y", str(archive)], "El listado del archivo")
+        listing = self._exec([tool, "l", "-y", str(archive)], ui("lxWhatListing"))
         for line in reversed(listing.splitlines()):
             match = re.search(r"(\d+)\s+(\d+)\s+\d+\s+files?", line)
             if match:
                 return int(match.group(1))
-        raise RuntimeError("7-Zip no informó el tamaño del archivo.")
+        raise RuntimeError(ui("lxNo7zipSize"))
 
     def _note(self, folder: Path, text: str) -> None:
         journal.note(folder, "freeze", text)
@@ -415,7 +416,7 @@ class GameFreezer:
         already compressed (a freeze cut short) are skipped. Cancelled, what was compressed is decompressed again."""
         folder = self._target(app_id, name)
         if self.is_deep(app_id):
-            raise ValueError("El juego ya tiene compresión profunda.")
+            raise ValueError(ui("lxAlreadyDeep"))
         control = self._control(app_id)
         control.acquire("freeze")
         progress = self._progress(app_id, "freeze", folder)
@@ -437,7 +438,7 @@ class GameFreezer:
                     self.log and self.log.info("%s: %s files left uncompressed (in use or protected)", folder.name, len(refused))
             else:
                 # /i keeps going past files in use; Windows skips files that would not shrink.
-                self._exec(["compact.exe", "/c", f"/s:{folder}", "/i", "/q", "/exe:LZX"], "La compresión de Windows")
+                self._exec(["compact.exe", "/c", f"/s:{folder}", "/i", "/q", "/exe:LZX"], ui("lxWhatCompact"))
             stored = folder_on_disk(folder)
             record = {"level": "freeze", "folder": str(folder), "original_bytes": original, "stored_bytes": stored,
                       "frozen_at": datetime.now().isoformat(timespec="seconds")}
@@ -493,7 +494,7 @@ class GameFreezer:
         last step (removing the files) is not cancelled: it takes seconds and the archive is already complete."""
         folder = self._target(app_id, name)
         if self.is_deep(app_id):
-            raise ValueError("El juego ya tiene compresión profunda.")
+            raise ValueError(ui("lxAlreadyDeep"))
         tool = self._tool()
         # Worth it? A game whose files are already compressed (most big ones) hardly shrinks: it is said, and nothing is
         # touched (Seba, 2026-10-30: 117.6 GB -> 117.4 GB after 40 minutes).
@@ -502,8 +503,7 @@ class GameFreezer:
         if saving is not None and saving < MIN_DEEP_SAVING:
             gain = sum(size for _, size in files) * max(saving, 0)
             self._note(folder, f"compresión profunda no hecha: la muestra se reduce {max(saving, 0):.0%} (unos {gain / 1e9:.1f} GB)")
-            raise ValueError(f"Este juego casi no se comprime: la compresión profunda ahorraría alrededor de {max(saving, 0):.0%} "
-                             f"({gain / 1e9:.1f} GB). No conviene, así que no se comprimió.")
+            raise ValueError(ui("lxBarelyCompresses", percent=format(max(saving, 0), ".0%"), gain=format(gain / 1000000000.0, ".1f")))
         control = self._control(app_id)
         control.acquire("deep")
         progress = self._progress(app_id, "deep", folder)
@@ -518,7 +518,7 @@ class GameFreezer:
             progress.event("files", count=len(files), bytes=original)
             free = shutil.disk_usage(folder).free
             if free < original:
-                raise ValueError(f"No hay espacio para el archivo temporal: hacen falta {original / 1e9:.1f} GB libres y hay {free / 1e9:.1f} GB.")
+                raise ValueError(ui("lxNoTempSpace", needed=format(original / 1000000000.0, ".1f"), free=format(free / 1000000000.0, ".1f")))
             partial.unlink(missing_ok=True)
             excluded = [f"-x!{kept}" for kept in (*KEEP, *deep_archive_names(folder))]  # top level only
             progress.step("compress")
@@ -528,10 +528,10 @@ class GameFreezer:
                               str(partial), "*", *excluded], "7-Zip", progress, original, cwd=folder, control=control)
                 progress.event("archived", bytes=partial.stat().st_size)
                 progress.step("verify")
-                self._stream([tool, "t", "-y", "-sccUTF-8", "-bso0", "-bsp1", str(partial)], "La prueba del archivo", progress, original, control=control)
+                self._stream([tool, "t", "-y", "-sccUTF-8", "-bso0", "-bsp1", str(partial)], ui("lxWhatTest"), progress, original, control=control)
                 listed = self._listed_bytes(tool, partial)
                 if listed != original:
-                    raise RuntimeError(f"El archivo guarda {listed} bytes y el juego tiene {original}: no se borra nada.")
+                    raise RuntimeError(ui("lxArchiveMismatch", listed=str(listed), total=str(original)))
                 progress.event("verified")
             except BaseException:
                 partial.unlink(missing_ok=True)
@@ -595,13 +595,13 @@ class GameFreezer:
             if deep:
                 archive = deep_archive(folder)
                 if archive is None:
-                    raise RuntimeError("Falta el archivo de la compresión profunda: el juego no se puede recuperar desde acá.")
+                    raise RuntimeError(ui("lxArchiveLost"))
                 if record.get("phase") == "clearing":
                     self._clear(folder)    # a deep freeze cut short while removing the files: its archive is complete
                 needed = record["original_bytes"] - _payload_size(folder)
                 free = shutil.disk_usage(folder).free
                 if free < needed:
-                    raise ValueError(f"No hay espacio para descomprimir: hacen falta {needed / 1e9:.1f} GB libres y hay {free / 1e9:.1f} GB.")
+                    raise ValueError(ui("lxNoThawSpace", needed=format(needed / 1000000000.0, ".1f"), free=format(free / 1000000000.0, ".1f")))
                 progress.total(record["original_bytes"])
                 progress.event("threads", count=self.workers)
                 self._stream([self._tool(), "x", "-y", "-aoa", f"-mmt{self.workers}", "-sccUTF-8", "-bso0", "-bsp1", f"-o{folder}", str(archive)],
@@ -609,7 +609,7 @@ class GameFreezer:
                 progress.step("check")
                 restored = _payload_size(folder)
                 if restored != record["original_bytes"]:
-                    raise RuntimeError(f"Se recuperaron {restored} bytes de {record['original_bytes']}: el archivo se conserva.")
+                    raise RuntimeError(ui("lxPartialRestore", restored=str(restored), total=str(record['original_bytes'])))
                 archive.unlink()
                 progress.advance(1)
             else:
@@ -622,7 +622,7 @@ class GameFreezer:
                     refused = files
                 if refused:
                     # What could not be opened for writing (read-only files...) goes through compact, which handles it.
-                    self._exec(["compact.exe", "/u", f"/s:{folder}", "/i", "/q", "/exe"], "La descompresión de Windows")
+                    self._exec(["compact.exe", "/u", f"/s:{folder}", "/i", "/q", "/exe"], ui("lxWhatUncompact"))
             self.forget(app_id)
             seconds = self.now() - started
             self._note(folder, f"descomprimido ({'compresión profunda' if deep else 'compresión de Windows'}) en {seconds:.0f} s")

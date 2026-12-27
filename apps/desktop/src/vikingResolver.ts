@@ -2,6 +2,7 @@ import { getActivationTier, getInstallationId, readActivationSession } from "./a
 import { narrate } from "./narrationLog";
 import { getApiBaseUrl } from "./settings";
 import { downloadSessionToken } from "./trial";
+import { translate } from "./i18n";
 
 declare const __BUILD_TIMESTAMP__: string;
 
@@ -50,7 +51,7 @@ async function readError(response: Response): Promise<string> {
   } catch {
     // The body was not JSON; fall through to the status line.
   }
-  return `el servidor respondió con el código ${response.status}`;
+  return translate("txServerCode", { code: response.status });
 }
 
 /**

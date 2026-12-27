@@ -4,6 +4,7 @@ import { queryCatalogCache, syncCatalogCache, type CatalogCacheSyncResult } from
 import type { CatalogGame } from "../types";
 import { narrate } from "../narrationLog";
 import { invalidateCatalogMatchingCache } from "./PluginSources";
+import { translate } from "../i18n";
 
 export interface DiscoveryCatalogSummary {
   updated: boolean;
@@ -73,6 +74,6 @@ export async function loadDiscoveryCatalog(requireRemote: boolean, language?: st
   }
 
   // The full catalog is never downloaded as JSON from the server: only GitHub packages are used.
-  if (requireRemote) throw new Error("El catálogo remoto no está disponible.");
+  if (requireRemote) throw new Error(translate("txRemoteCatalogDown"));
   return null;
 }

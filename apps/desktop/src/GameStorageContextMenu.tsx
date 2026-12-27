@@ -111,24 +111,24 @@ export default function GameStorageContextMenu({ request, onClose, onInstall, on
     <>
     {!dialog ? <div
       role="menu"
-      aria-label={`Opciones de ${request.game.name}`}
+      aria-label={translate("txOptionsFor", { name: request.game.name })}
       style={contextMenuStyle(request.x, request.y)}
       onPointerDown={(event) => event.stopPropagation()}
     >
       <button type="button" role="menuitem" style={{ ...contextItemStyle, opacity: canInstall ? 1 : 0.5 }} disabled={!canInstall} onClick={install}>
-        <Download size={16} /> Instalar
+        <Download size={16} /> {translate("txInstall")}
       </button>
       <button type="button" role="menuitem" style={{ ...contextItemStyle, opacity: canPlay ? 1 : 0.5 }} disabled={!canPlay} onClick={play}>
-        <Play size={16} /> Jugar
+        <Play size={16} /> {translate("txPlay")}
       </button>
       <button type="button" role="menuitem" style={{ ...contextItemStyle, opacity: canInstalledAction ? 1 : 0.5 }} disabled={!canInstalledAction} onClick={() => void openInstallFolder()}>
-        <FolderOpen size={16} /> Abrir carpeta de instalación
+        <FolderOpen size={16} /> {translate("txOpenInstallFolder")}
       </button>
       <button type="button" role="menuitem" style={{ ...contextItemStyle, opacity: state.canUninstall ? 1 : 0.5 }} disabled={!state.canUninstall} onClick={uninstallSelected}>
-        <Trash2 size={16} /> Desinstalar
+        <Trash2 size={16} /> {translate("txUninstall")}
       </button>
     </div> : null}
-    {dialog ? <AppDialog title={dialog.title} message={dialog.message} tone={dialog.tone} onClose={uninstalling ? () => undefined : onClose} progress={progress ?? undefined} onConfirm={dialog.title.startsWith("¿Desinstalar") ? () => void confirmUninstall() : undefined} confirmDisabled={uninstalling} confirmLabel="Desinstalar" cancelLabel="No, volver" /> : null}
+    {dialog ? <AppDialog title={dialog.title} message={dialog.message} tone={dialog.tone} onClose={uninstalling ? () => undefined : onClose} progress={progress ?? undefined} onConfirm={dialog.tone === "warning" ? () => void confirmUninstall() : undefined} confirmDisabled={uninstalling} confirmLabel="Desinstalar" cancelLabel="No, volver" /> : null}
     </>
   );
 }

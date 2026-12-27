@@ -170,7 +170,7 @@ export default function DigitalGameContextMenu({
         <div
           className="ga-game-options"
           role="menu"
-          aria-label={`Opciones de ${request.game.name}`}
+          aria-label={translate("txOptionsFor", { name: request.game.name })}
           style={contextMenuStyle(request.x, request.y)}
           onPointerDown={(event) => event.stopPropagation()}
         >
@@ -180,7 +180,7 @@ export default function DigitalGameContextMenu({
             disabled={!canInstall}
             onClick={() => void install()}
           >
-            <Download size={16} /> Instalar
+            <Download size={16} /> {translate("txInstall")}
           </button>
           <button
             type="button"
@@ -188,7 +188,7 @@ export default function DigitalGameContextMenu({
             disabled={!canPlay}
             onClick={() => void play()}
           >
-            <Play size={16} /> Jugar
+            <Play size={16} /> {translate("txPlay")}
           </button>
           <button
             type="button"
@@ -196,7 +196,7 @@ export default function DigitalGameContextMenu({
             disabled={!canInstalledAction}
             onClick={() => void openInstallFolder()}
           >
-            <FolderOpen size={16} /> Abrir carpeta de instalación
+            <FolderOpen size={16} /> {translate("txOpenInstallFolder")}
           </button>
           <button type="button" role="menuitem" disabled={!canUninstall} onClick={() => setConfiguring(true)}>{label.options}</button>
           <button type="button" role="menuitem" disabled={!entry || libraryBusy} onClick={() => setRenaming(true)}>{t("renameMenu")}</button>

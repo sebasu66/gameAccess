@@ -50,20 +50,20 @@ def checked_command(command: str) -> str:
     (the game's own, or steam.exe -shutdown / -login / -applaunch) or `wait N` (seconds). "" = the default one."""
     from game_execution_manager.launch import parse_arguments
     if "\x00" in str(command or ""):
-        raise ValueError("El comando tiene caracteres no válidos.")
+        raise ValueError(ui("lxBadCommandChars"))
     lines = command_lines(command)
     for line in lines:
         wait = WAIT_LINE.match(line)
         if wait:
             if not 0 < int(wait.group(1)) <= MAX_WAIT:
-                raise ValueError(f"La espera va de 1 a {MAX_WAIT} segundos.")
+                raise ValueError(ui("lxWaitRange", max=str(MAX_WAIT)))
             continue
         if line.lower().startswith("steam://"):
             continue
         parts = parse_arguments(line)
         exe = Path(parts[0]) if parts else None
         if exe is None or exe.suffix.lower() != ".exe" or not exe.is_file():
-            raise ValueError(f"Cada línea tiene que ser una dirección steam://, un .exe que exista con sus argumentos o «wait N»: {masked(line)}")
+            raise ValueError(ui("lxBadCommandLine", line=str(masked(line))))
     return "\n".join(lines)
 
 
@@ -123,10 +123,10 @@ class LinkedGames:
 
     def link(self, app_id: int, name: str, path: str, kind: str = "folder", executable: str = "") -> dict:
         if kind not in KINDS:
-            raise ValueError("Tipo de vínculo desconocido.")
+            raise ValueError(ui("lxLinkKind"))
         folder = Path(path)
         if not folder.is_dir():
-            raise ValueError("La carpeta del juego no existe.")
+            raise ValueError(ui("lxImportNoFolder"))
         record = {"app_id": int(app_id), "name": name, "path": str(folder.resolve()), "kind": kind, "executable": whole_path(executable)}
         self.dir.mkdir(parents=True, exist_ok=True)
         write_json(self.dir / f"{int(app_id)}.json", record)
@@ -138,7 +138,7 @@ class LinkedGames:
         """Keeps the launch command of a linked game ("" goes back to the default one)."""
         record = self.get(app_id)
         if not record:
-            raise ValueError("El juego no está vinculado.")
+            raise ValueError(ui("lxNotLinked"))
         record["command"] = checked_command(command)
         write_json(self.dir / f"{int(app_id)}.json", record)
         self.log_dir(app_id).mkdir(parents=True, exist_ok=True)
@@ -151,7 +151,7 @@ class LinkedGames:
         from game_execution_manager.launch import checked_executable, parse_arguments
         record = self.get(app_id)
         if not record:
-            raise ValueError("El juego no está vinculado.")
+            raise ValueError(ui("lxNotLinked"))
         folder = Path(record["path"])
         chosen = str(values.get("executable") or "").strip()
         arguments = str(values.get("arguments") or "").strip()
@@ -179,7 +179,7 @@ class LinkedGames:
         folder = Path(record["path"])
         present = folder.is_dir()
         return {"folder": str(folder), "installed": present, "state": "linked", "linked": True, "link_kind": record["kind"],
-                "needs_repair": False, **({} if present else {"error": "La carpeta vinculada ya no existe."})}
+                "needs_repair": False, **({} if present else {"error": ui("lxLinkedGone")})}
 
 
 def whole_path(executable: str) -> str:
@@ -250,7 +250,7 @@ def run_linked(action: str, record: dict, linked: LinkedGames, logger, find_cand
         if record.get("kind") == "steam":
             # A Steam game is deleted from disk for real (it stays in its account's library), as the Library Manager does.
             if steam is None:
-                raise ValueError("No es un juego de Steam instalado.")
+                raise ValueError(ui("lxNotSteamInstalled"))
             logger.info("AppID %s: uninstalling the Steam game from disk (%s)", app_id, folder)
             return {"exit_code": 0, "folder": str(folder), **steam.uninstall(app_id, linked)}
         linked.unlink(app_id)
@@ -258,7 +258,7 @@ def run_linked(action: str, record: dict, linked: LinkedGames, logger, find_cand
         return {"exit_code": 0, "unlinked": True}
     if action == "open-folder":
         if not folder.is_dir():
-            raise ValueError("No existe la carpeta del juego.")
+            raise ValueError(ui("lxNoGameFolder"))
         os.startfile(str(folder))
         return {}
     if action == "game-log":
@@ -269,7 +269,7 @@ def run_linked(action: str, record: dict, linked: LinkedGames, logger, find_cand
         return {"ok": True}
     if action == "play":
         if not folder.is_dir():
-            raise ValueError("La carpeta vinculada ya no existe.")
+            raise ValueError(ui("lxLinkedGone"))
         custom = str(record.get("command") or "").strip()
         steps = command_lines(custom)
         if steps and not (len(steps) == 1 and steps[0].lower().startswith("steam://")):
@@ -295,7 +295,7 @@ def run_linked(action: str, record: dict, linked: LinkedGames, logger, find_cand
             candidates = find_candidates(folder, record["name"]) if find_candidates else []
             exe = candidates[0][0] if candidates else None
         if exe is None:
-            raise ValueError("No se encontró el ejecutable del juego vinculado.")
+            raise ValueError(ui("lxLinkedNoExe"))
         from game_execution_manager.launch import parse_arguments
         arguments = parse_arguments(str(record.get("arguments") or ""))
         if record.get("administrator"):
@@ -322,4 +322,4 @@ def run_linked(action: str, record: dict, linked: LinkedGames, logger, find_cand
         journal.note(linked.log_dir(app_id), "play", f"lanzado: {exe.name}" + (f" {' '.join(arguments)}" if arguments else "") + f" (pid {process.pid})")
         logger.info("AppID %s: linked game launched; executable=%s; pid=%s", app_id, exe, process.pid)
         return {"pid": process.pid, "command": str(exe)}
-    raise ValueError("Esta acción no está disponible para juegos vinculados: sus archivos no se modifican.")
+    raise ValueError(ui("lxLinkedNoChanges"))

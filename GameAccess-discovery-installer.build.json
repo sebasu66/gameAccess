@@ -1,8 +1,8 @@
 ﻿{
-    "commit":  "ef93161bde4e460c9dc557a10d755dc40441d076",
-    "catalog_revision":  "1ec766d74f99d827",
-    "installer":  "C:\\DEV\\game access dev\\apps\\desktop\\src-tauri\\target\\release\\bundle\\nsis\\gameAccess_0.23.0_x64-setup.exe",
-    "sha256":  "955D27B2F1F7D77439440B552B6178C15002B13E92C65C776D7F6336B1E7B74F",
-    "built_at_utc":  "2026-12-12T19:47:05.806Z",
-    "catalog_count":  75148
+    "commit":  "b6a7e029b4dfa453d5318bac17cf31cee5f02fd0",
+    "catalog_revision":  "752c28cc23f424e6",
+    "installer":  "C:\\DEV\\Game Access Dev\\apps\\desktop\\src-tauri\\target\\release\\bundle\\nsis\\gameAccess_0.38.0_x64-setup.exe",
+    "sha256":  "F4930E9A330E1400BE03240548B71A55C7CF54173E3783CD7469F6434FC68109",
+    "built_at_utc":  "2026-12-27T15:16:48.879Z",
+    "catalog_count":  76446
 }

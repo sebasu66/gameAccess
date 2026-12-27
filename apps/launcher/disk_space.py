@@ -72,23 +72,33 @@ def disk_info(path: Path) -> dict:
     return {"disk_total_bytes": usage.total, "disk_free_bytes": usage.free}
 
 
+def _disk_row(drive: str, free: int, needed: int) -> dict:
+    return {"drive": drive, "free_bytes": free, "needed_bytes": needed}
+
+
 def check_space(download_bytes: int, games_root: Path, temporary_root: Path, factor: float = EXTRACTION_FACTOR) -> dict:
     """Can `download_bytes` be downloaded and unpacked? Each disk is asked only for what lands on it (Seba,
     2026-11-18): the download in the temporary folder, the unpacked game (`factor` - 1 times it, at least once) in the
     games folder; on one disk both add up. `factor` 1 is a game moved in as it is: only the games folder is written."""
     size = int(download_bytes)
     wanted: dict[str, list] = {}
-    pieces = (("descargas", temporary_root, size if factor > 1 else 0), ("juegos", games_root, int(size * max(1.0, factor - 1))))
+    pieces = ((ui("lxFolderDownloads"), temporary_root, size if factor > 1 else 0), (ui("lxFolderGames"), games_root, int(size * max(1.0, factor - 1))))
     for label, path, bytes_ in pieces:
         resolved = Path(path).resolve()
         drive = os.path.splitdrive(str(resolved))[0] or str(resolved.anchor)
         entry = wanted.setdefault(drive, [label, disk_info(path)["disk_free_bytes"], SAFETY_MARGIN])
         entry[2] += bytes_
-    for label, free, needed in wanted.values():
+    for drive, (label, free, needed) in wanted.items():
         if free < needed:
-            return {"ok": False, "needed_bytes": needed, "free_bytes": free,
-                    "message": f"No hay espacio para descargar y descomprimir este juego: hacen falta {needed / GIB:.1f} GB libres en la carpeta de {label} y hay {free / GIB:.1f} GB."}
-    return {"ok": True, "needed_bytes": max(entry[2] for entry in wanted.values()), "free_bytes": min(entry[1] for entry in wanted.values()), "message": ""}
+            return {"ok": False, "needed_bytes": needed, "free_bytes": free, "disks": [_disk_row(drive, free, needed)],
+                    "message": ui("lxNoSpaceFolder", needed=format(needed / GIB, ".1f"), folder=str(label), free=format(free / GIB, ".1f"))}
+    return _fits([_disk_row(drive, free, needed) for drive, (_label, free, needed) in wanted.items()])
+
+
+def _fits(disks: list[dict]) -> dict:
+    """Room on every disk. `disks` keeps each disk with its own numbers, and is what the player is shown: the two
+    totals are the tightest figures, possibly from different disks, so they never go next to a drive letter."""
+    return {"ok": True, "needed_bytes": max(row["needed_bytes"] for row in disks), "free_bytes": min(row["free_bytes"] for row in disks), "disks": disks, "message": ""}
 
 
 def check_download(total_bytes: int, on_disk_bytes: int, games_root: Path, temporary_root: Path) -> dict:
@@ -105,6 +115,7 @@ def check_download(total_bytes: int, on_disk_bytes: int, games_root: Path, tempo
         if free < needed:
             # Which folder and disk ran short: a library can span several disks, the player has to know which one.
             return {"ok": False, "needed_bytes": needed, "free_bytes": free, "folder": folder, "drive": drive,
+                    "disks": [_disk_row(drive, free, needed)],
                     # A key of the app's translations (game_download_manager.ui_text): the app says it in its language.
                     "message": ui(label, needed=f"{needed / GIB:.1f}", free=f"{free / GIB:.1f}")}
-    return {"ok": True, "needed_bytes": max(entry[2] for entry in wanted.values()), "free_bytes": min(entry[1] for entry in wanted.values()), "message": ""}
+    return _fits([_disk_row(drive, free, needed) for _label, free, needed, _folder, drive in wanted.values()])

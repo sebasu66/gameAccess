@@ -21,6 +21,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol
+from game_download_manager.ui_text import ui
 
 ACTIVE_PHASES = ("preparing", "downloading", "decompressing", "installing", "cancelling")
 TERMINAL_PHASES = ("completed", "error", "cancelled", "interrupted", "external")
@@ -128,7 +129,7 @@ class DownloadQueue:
         with self.lock:
             source = (source or "").strip()
             if not source:
-                raise QueueError(f"El juego '{name}' no tiene fuentes de descarga disponibles.")
+                raise QueueError(ui("lxNoSourcesFor", name=str(name)))
             current = self.jobs.get(app_id)
             if current and current.state != "done":
                 return current  # already queued or running: asking again changes nothing
@@ -156,7 +157,7 @@ class DownloadQueue:
                                     job.source_title, job.source_provider, direct_only=direct_only)
             point = self.resume_point(app_id) or {}
             if not point.get("source"):
-                raise QueueError("No hay una descarga sin terminar para continuar; descargalo de nuevo.")
+                raise QueueError(ui("lxNothingToResume"))
             return self.enqueue(app_id, str(point.get("name") or ""), str(point["source"]), str(point.get("delivery") or "download"),
                                 bool(point.get("auto_installed")), False, str(point.get("source_title") or ""),
                                 str(point.get("source_provider") or ""), direct_only=direct_only)
@@ -168,7 +169,7 @@ class DownloadQueue:
         with self.lock:
             job = self.jobs.get(app_id)
             if job and (job.state != "done" or job.phase not in STOPPED_PHASES):
-                raise QueueError("Solo se puede dar por terminada una descarga que se detuvo.")
+                raise QueueError(ui("lxOnlyStopped"))
             name = job.name if job else str((self.resume_point(app_id) or {}).get("name") or "")
             self.accept_executable(app_id, name, executable)
             if job:
@@ -242,7 +243,7 @@ class DownloadQueue:
             if job is None:
                 return
             if job.state != "done":
-                raise QueueError("Cancelá la descarga antes de quitarla de la lista.")
+                raise QueueError(ui("lxCancelBeforeRemove"))
             del self.jobs[app_id]
             self._save()
 
@@ -265,7 +266,7 @@ class DownloadQueue:
                         self.workers.start(job, self._session_for(job))
                         job.worker_alive = True
                     except Exception as exc:  # noqa: BLE001 - shown to the player
-                        self._finish(job, "error", f"No se pudo iniciar la descarga: {exc}")
+                        self._finish(job, "error", ui("lxCouldNotStart", error=str(exc)))
             self._save()
 
     def _session_for(self, job: Job) -> str | None:
@@ -307,14 +308,14 @@ class DownloadQueue:
                     if job.state == "cancelling":
                         self._finish(job, "cancelled")
                     else:
-                        self._finish(job, "interrupted", "El proceso de descarga se cerró sin terminar. Reintentá la descarga.")
+                        self._finish(job, "interrupted", ui("lxProcessClosed"))
                 elif job.state == "cancelling" and age is not None and age > STALE_SECONDS:
                     # A worker that stopped answering while cancelling would hold its place for ever.
                     self.workers.stop(job.app_id)
                     self._finish(job, "cancelled")
                 elif job.state == "active" and age is not None and age > STALE_SECONDS:
                     self.workers.stop(job.app_id)
-                    self._finish(job, "interrupted", "El motor dejó de actualizar su estado. Reintentá la descarga.")
+                    self._finish(job, "interrupted", ui("lxEngineStalled"))
             self.pump()
 
     def _finish(self, job: Job, phase: str, error: str = "") -> None:
@@ -326,7 +327,7 @@ class DownloadQueue:
     def _job(self, app_id: int) -> Job:
         job = self.jobs.get(app_id)
         if job is None:
-            raise QueueError("Esa descarga no existe.")
+            raise QueueError(ui("lxNoSuchDownload"))
         return job
 
     # ------------------------------------------------------------------ state

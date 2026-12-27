@@ -1,9 +1,9 @@
 /**
  * The detail's Downloads tab (Seba, 2026-11-17): a direct download starts only here. Every source the plugins found is
  * a row with what it is (title, origin, size) and its own Download button; the first one is the recommended. Pressing
- * Download asks first, in a dialog with the game, the source, its size and the room left on the games disk.
+ * Download asks first, in a dialog with the game, the source, its size and the room on the disks it would go to.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, Link2, Loader2 } from "lucide-react";
 import AppDialog from "./AppDialog";
@@ -12,8 +12,8 @@ import { useI18n } from "./i18n";
 import { digitalCatalogService, GameAlreadyInstalledError } from "./catalog/DigitalCatalog";
 import { digitalDownloadService } from "./catalog/DigitalDownloadService";
 import type { PluginSource } from "./catalog/PluginSources";
+import { digitalProcessManager, type LibrarySpace } from "./catalog/DigitalProcessManager";
 import { formatDownloadBytes, parseDownloadSize } from "./downloadSize";
-import { useLibraryScan } from "./libraryScan";
 import { sourceLessonText } from "./PluginDownloadButton";
 import ManualLinkDialog from "./library-manager/ManualLinkDialog";
 import { notify } from "./toasts";
@@ -21,9 +21,16 @@ import type { CatalogGame } from "./types";
 
 function ConfirmDownload({ game, source, onClose }: { game: CatalogGame; source: PluginSource; onClose: () => void }) {
   const { t } = useI18n();
-  const free = useLibraryScan().summary?.disk_free_bytes;
   const bytes = parseDownloadSize(source.size);
-  const short = bytes != null && free != null && bytes > free;
+  // The disks this download and its install would go to, as the download itself checks them: they may be two.
+  const [room, setRoom] = useState<LibrarySpace>();
+  useEffect(() => {
+    let live = true;
+    void digitalProcessManager.librarySpace(bytes ?? 0, game.id, game.name)
+      .then(result => { if (live) setRoom(result.space); }, () => undefined);
+    return () => { live = false; };
+  }, [bytes, game.id, game.name]);
+  const short = room?.ok === false;
   const [working, setWorking] = useState(false);
   const start = async () => {
     setWorking(true);
@@ -44,7 +51,8 @@ function ConfirmDownload({ game, source, onClose }: { game: CatalogGame; source:
       <div><dt>{t("detailDownloadFile")}</dt><dd>{source.title}</dd></div>
       <div><dt>{t("detailDownloadOrigin")}</dt><dd>{source.sourceName}{source.delivery === "browser" ? ` · ${t("detailDownloadBrowser")}` : ""}</dd></div>
       <div><dt>{t("detailDownloadSize")}</dt><dd>{source.size || t("downloadsSizeUnknown")}</dd></div>
-      {free != null ? <div><dt>{t("detailDownloadFree")}</dt><dd>{formatDownloadBytes(free)}</dd></div> : null}
+      {room?.disks?.map(disk => <div key={disk.drive}><dt>{t("detailDownloadDisk", { drive: disk.drive })}</dt>
+        <dd>{t(bytes != null ? "detailDownloadDiskRoom" : "detailDownloadDiskFree", { free: formatDownloadBytes(disk.free_bytes), needed: formatDownloadBytes(disk.needed_bytes) })}</dd></div>)}
     </dl>
     {short ? <p className="ga-status is-warn">{t("detailDownloadNoRoom")}</p> : null}
     {source.lesson ? <p className="ga-status is-warn">{sourceLessonText(source, t)}</p> : null}

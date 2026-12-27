@@ -50,19 +50,19 @@ class GameImporter:
         """What keeps this folder from being standard: [{code, message, bytes?}]."""
         found = []
         if app_id is None:
-            return [{"code": "bad_name", "message": "El nombre de la carpeta no sigue el formato <AppID>-<juego>-<estado>."}]
+            return [{"code": "bad_name", "message": ui("lxCheckName")}]
         if analysis and analysis["state"] == "empty":
-            return [{"code": "empty", "message": "La carpeta está vacía."}]
+            return [{"code": "empty", "message": ui("lxCheckEmpty")}]
         if analysis and not analysis["ready"]:
             found.append({"code": analysis["state"], "message": analysis["warning"]})
         if state is None:
-            found.append({"code": "no_status", "message": "Carpeta con formato anterior: no tiene estado en el nombre."})
+            found.append({"code": "no_status", "message": ui("lxCheckOldFormat")})
         if not (folder / journal.JOURNAL_FILE).is_file():
-            found.append({"code": "no_log", "message": "No tiene registro de historial."})
+            found.append({"code": "no_log", "message": ui("lxCheckNoLog")})
         if analysis and analysis["ready"] and self.delete_sources():
             duplicated = obsolete_backups(self.storage.launcher, app_id, folder)
             if duplicated:
-                found.append({"code": "obsolete_backup", "message": "Guarda una copia comprimida que duplica el juego entero.", "bytes": _size(duplicated)})
+                found.append({"code": "obsolete_backup", "message": ui("lxCheckDuplicateCopy"), "bytes": _size(duplicated)})
         return found
 
     # -- what fixing would do (shown to the user before anything runs) -----------------------------
@@ -70,37 +70,37 @@ class GameImporter:
         """The ordered actions `adopt` will carry out: [{code, label, bytes?}] plus the space it frees."""
         folder = self.storage.folder(app_id, name)
         if not folder.is_dir() or not any(self.storage.has_content(folder)):
-            return {"app_id": app_id, "name": name, "actions": [{"code": "remove_empty", "label": "Borrar la carpeta vacía"}], "freed_bytes": 0}
+            return {"app_id": app_id, "name": name, "actions": [{"code": "remove_empty", "label": ui("lxPlanDeleteEmpty")}], "freed_bytes": 0}
         actions, freed = [], 0
         profile = load_profile(self.storage.launcher, app_id)
         analysis = self.manager.analyze(app_id, name)
         delete = self.delete_sources()
         if not (folder / journal.JOURNAL_FILE).is_file():
-            actions.append({"code": "create_log", "label": "Crear el registro del juego (su historial empieza ahora)"})
+            actions.append({"code": "create_log", "label": ui("lxPlanCreateLog")})
         archives = pending_archives(folder)
         for archive in archives:
-            actions.append({"code": "extract", "label": f"Descomprimir {archive.name}", "bytes": archive.stat().st_size})
+            actions.append({"code": "extract", "label": ui("lxPlanUnpack", name=str(archive.name)), "bytes": archive.stat().st_size})
             if delete:
-                actions.append({"code": "delete_source", "label": f"Borrar {archive.name} una vez descomprimido", "bytes": archive.stat().st_size})
+                actions.append({"code": "delete_source", "label": ui("lxPlanDeleteAfterUnpack", name=str(archive.name)), "bytes": archive.stat().st_size})
                 freed += archive.stat().st_size
         setup = find_setup(folder, profile.get("setupPattern") or "setup*.exe") if analysis["state"] == "setup" else None
         if setup is not None:
             parts = [setup, *[p for p in setup.parent.iterdir() if p.suffix.lower() == ".bin" and p.name.startswith(setup.stem + "-")]]
-            actions.append({"code": "setup", "label": f"Ejecutar el instalador {setup.name} en silencio", "bytes": _size(parts)})
+            actions.append({"code": "setup", "label": ui("lxPlanRunSetup", name=str(setup.name)), "bytes": _size(parts)})
             if delete:
-                actions.append({"code": "delete_source", "label": f"Borrar el instalador y sus archivos .bin ({len(parts)} archivos)", "bytes": _size(parts)})
+                actions.append({"code": "delete_source", "label": ui("lxPlanDeleteInstaller", count=str(len(parts))), "bytes": _size(parts)})
                 freed += _size(parts)
         if analysis["state"] == "ready" or archives or setup is not None:
-            actions.append({"code": "find_executable", "label": "Detectar el ejecutable del juego"})
+            actions.append({"code": "find_executable", "label": ui("lxPlanDetectExe")})
         for backup in (obsolete_backups(self.storage.launcher, app_id, folder) if delete else []):
-            actions.append({"code": "delete_source", "label": f"Borrar {backup.name} (copia comprimida que duplica el juego)", "bytes": backup.stat().st_size})
+            actions.append({"code": "delete_source", "label": ui("lxPlanDeleteCopy", name=str(backup.name)), "bytes": backup.stat().st_size})
             freed += backup.stat().st_size
         kept = declared_fix_archive(profile)
         if kept and (folder / kept).is_file():
-            actions.append({"code": "keep", "label": f"Conservar {kept} (fix que se reaplica al jugar)"})
+            actions.append({"code": "keep", "label": ui("lxPlanKeepFix", name=str(kept))})
         _, _, state = self._split(folder)
         if state != "ready":
-            actions.append({"code": "rename", "label": f"Renombrar la carpeta a {self._split(folder)[1]}-ready"})
+            actions.append({"code": "rename", "label": ui("lxPlanRename", name=str(self._split(folder)[1]))})
         return {"app_id": app_id, "name": name, "actions": actions, "freed_bytes": freed, "delete_sources": delete}
 
     @staticmethod
@@ -120,9 +120,9 @@ class GameImporter:
         `resume`: a move cut short goes on with the half-made copy already in the games folder."""
         source = Path(path)
         if not source.is_dir() or source.is_symlink():
-            raise ValueError("La carpeta del juego no existe.")
+            raise ValueError(ui("lxImportNoFolder"))
         if any(source.resolve() == r or source.resolve().is_relative_to(r) for r in self.storage.roots):
-            raise ValueError("Ese juego ya está dentro de la biblioteca.")
+            raise ValueError(ui("lxImportInside"))
         linked = self.storage.linked.get(app_id)
         if linked and not Path(linked["path"]).is_dir():
             linked = None  # the folder it pointed at is gone (moved or renamed): this import takes its place
@@ -131,19 +131,19 @@ class GameImporter:
             if Path(linked["path"]).resolve() == source.resolve():
                 self.log.info("AppID %s (%s): already linked at %s", app_id, name, source)
                 return {"ok": True, "mode": "link", "already": True}
-            raise ValueError(f"Este juego ya está vinculado desde otra carpeta: {linked['path']}")
+            raise ValueError(ui("lxImportLinked", path=str(linked['path'])))
         target = self.storage.install_root() / f"{int(app_id)}-{self.storage.folder_name(name)}"
         in_library = next((folder for root in self.storage.roots if root.is_dir() for folder in root.glob(f"{int(app_id)}-*")), None)
         from game_library_manager.mover import staging_of   # here: the package imports this module at load time
         half_made = staging_of(target).is_dir() or (in_library is not None and in_library.resolve() == target.resolve())
         resuming = resume and mode == "move" and half_made
         if in_library is not None and not resuming:
-            raise ValueError(f"Este juego ya está en la biblioteca: {in_library}")
+            raise ValueError(ui("lxImportInLibrary", path=str(in_library)))
         steam = kind == "steam" or is_steam_path(source)
         if mode not in ("link", "move"):
-            raise ValueError("Modo de importación desconocido.")
+            raise ValueError(ui("lxImportMode"))
         if mode == "move" and steam:
-            raise ValueError("Los juegos de Steam solo se pueden vincular: moverlos rompería Steam.")
+            raise ValueError(ui("lxImportSteamLinkOnly"))
         if mode == "link":
             self.storage.linked.link(app_id, name, str(source), "steam" if steam else "folder", executable)
             self.log.info("AppID %s (%s): linked in place at %s", app_id, name, source)
@@ -154,11 +154,11 @@ class GameImporter:
         library_root.mkdir(parents=True, exist_ok=True)
         same_disk = source.resolve().drive.lower() == library_root.drive.lower() and (os.name == "nt" or source.stat().st_dev == library_root.stat().st_dev)
         if not same_disk and disk_info(library_root)["disk_free_bytes"] < size + GIB:
-            message = "No hay espacio suficiente en el disco de juegos para mover este juego."
+            message = ui("lxImportNoSpace")
             self.log.error("AppID %s: move refused, %s", app_id, message)
             return {"ok": False, "error": message}
         if target.exists() and not resuming:
-            raise ValueError("Ya existe una carpeta con ese nombre en la biblioteca.")
+            raise ValueError(ui("lxImportNameTaken"))
         # Its deepest file must still fit under Windows' path limit at the new place (with the "-ready" the folder
         # gets once adopted), or the game would not run (or not even move) from there.
         longest = longest_inside(source)
@@ -195,7 +195,7 @@ class GameImporter:
         target) and carry on as any install does."""
         sources = self.unpack_sources(app_id, name)
         if not sources:
-            return {"ok": False, "error": "Los archivos de instalación ya no están en el disco."}
+            return {"ok": False, "error": ui("lxImportSourcesGone")}
         folder = self.storage.folder(app_id, name)
         folder.mkdir(parents=True, exist_ok=True)
         journal.note(folder, "reparación", f"descomprimir de cero: {', '.join(source.name for source in sources)}")

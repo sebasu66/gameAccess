@@ -29,6 +29,7 @@ import logging
 from flow_diagnostics import FlowDiagnostics
 
 import app_log
+from game_download_manager.ui_text import ui
 logger = app_log.configure()
 
 
@@ -237,7 +238,7 @@ class DigitalProcessRunner:
             if (folder is None or not folder.is_dir()) and chosen and Path(chosen).is_dir():
                 folder = Path(chosen)
             if folder is None or not folder.is_dir():
-                raise ValueError(f"No está la carpeta del juego ({chosen or folder}).")
+                raise ValueError(ui("lxNoFolderNamed", folder=str(chosen or folder)))
         options = DigitalGameOptions(self.storage).load(app_id)
         profile = load_profile(self.storage.launcher, app_id)
         try:
@@ -523,7 +524,7 @@ class DigitalProcessRunner:
                                     self.storage.set_status(of, title, "ready")
                                     (self.storage.folder(of, title) / "error.txt").unlink(missing_ok=True)
                                 else:
-                                    self.storage.write_error(of, title, str(request.get("error") or "El juego no abre."))
+                                    self.storage.write_error(of, title, str(request.get("error") or ui("lxDoesNotOpen")))
                                 outcome = {"app_id": of, "ok": True}
                         except (OSError, ValueError, RuntimeError) as error:
                             outcome = {"app_id": of, "ok": False, "error": str(error)}
@@ -574,7 +575,7 @@ class DigitalProcessRunner:
             # While a game is being frozen or thawed, nothing else touches it (play, uninstall, repair...).
             owner = freeze_holder(freezer.records)
             if owner and int(owner.get("app_id", -1)) == int(app_id) and action not in ("status", "snapshot", "game-log", "open-folder", "game-options", "launch-diagnose"):
-                raise ValueError("Se está comprimiendo o descomprimiendo este juego: esperá a que termine o cancelalo.")
+                raise ValueError(ui("lxBusyFreezing"))
             linked_record = self.storage.linked.get(app_id)
             if action == "kid-entry":
                 chosen = str(json.loads(command or "{}").get("folder") or "")
@@ -598,7 +599,7 @@ class DigitalProcessRunner:
                 folders = self.storage.app_folders(app_id) if app_id else [p for root in self.storage.roots if root.is_dir() for p in root.iterdir() if p.is_dir()]
                 chosen = next((path for path in folders if str(path) == command), None)
                 if chosen is None:
-                    raise ValueError("Esa carpeta ya no existe.")
+                    raise ValueError(ui("lxFolderGone"))
                 os.startfile(str(chosen))
                 return {**result, "ok": True, "folder": str(chosen)}
             folder = self.storage.folder(app_id, name)
@@ -637,7 +638,7 @@ class DigitalProcessRunner:
                     raise ValueError("Unknown launcher")
                 exe = store_launchers.program(command)
                 if exe is None:
-                    raise ValueError(f"{store_launchers.LAUNCHERS[command]['name']} is not installed")
+                    raise ValueError(ui("lxStoreNotInstalled", name=str(store_launchers.LAUNCHERS[command]['name'])))
                 os.startfile(str(exe))
                 return {**result, "ok": True, "launcher": command}
             if action == "auto-fix":
@@ -686,7 +687,7 @@ class DigitalProcessRunner:
                     if transfer is not None and transfer.is_dir():
                         folder = transfer
                 if not folder.is_dir():
-                    raise ValueError("No existe la carpeta descargada.")
+                    raise ValueError(ui("lxNoDownloadedFolder"))
                 if command == "exe":
                     # The folder of the executable the game runs (the one Play remembered), else the game's folder.
                     marker = folder / ".gameaccess_exe"
@@ -720,7 +721,7 @@ class DigitalProcessRunner:
             elif not reapply:
                 logger.info("AppID %s: fix re-apply disabled in the execution profile/options", app_id)
             if not self.storage.status(app_id, name)["installed"]:
-                raise ValueError("El juego no esta descargado y descomprimido en su carpeta Digital.")
+                raise ValueError(ui("lxNotUnpacked"))
                 
             # Apply optional local profile before executable discovery.
             logger.info("AppID %s: applying optional execution profile; steps=%s", app_id, len(profile["beforePlay"]))
@@ -763,7 +764,7 @@ class DigitalProcessRunner:
             if administrator:
                 executable, arguments = candidates[0]
                 if executable.suffix.lower() != ".exe":
-                    raise ValueError("Selecciona el archivo .exe del juego para ejecutar como administrador.")
+                    raise ValueError(ui("lxPickAdminExe"))
                 pid = launch_as_administrator(executable, arguments, executable.parent)
                 journal.note(folder, "play", f"lanzado como administrador: {executable.relative_to(folder)} (pid {pid})")
                 logger.info("AppID %s: Windows accepted administrator launch; pid=%s; executable=%s", app_id, pid, executable)
@@ -789,7 +790,7 @@ class DigitalProcessRunner:
                         process.wait(timeout=3.5)
                         if process.returncode != 0:
                             logger.warning(f"Ejecutable fallo rapido con codigo {process.returncode}: {executable}")
-                            last_error = f"El proceso cerro con codigo {process.returncode}"
+                            last_error = ui("lxExitCode", code=str(process.returncode))
                             journal.note(folder, "play", f"{executable.name} falló al arrancar: código {process.returncode}")
                             continue
                     except subprocess.TimeoutExpired:
@@ -844,7 +845,7 @@ class DigitalProcessRunner:
                     last_error = str(e)
                     continue
                     
-            raise ValueError(f"Ningun ejecutable candidato funciono. Ultimo error: {last_error}")
+            raise ValueError(ui("lxNoCandidateWorked", error=str(last_error)))
 
         except Exception as error:
             logger.error(f"Error general en run(): {error}")

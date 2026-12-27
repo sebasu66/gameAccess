@@ -97,13 +97,13 @@ class TorrentDownloadTransport:
             if torrent_source.startswith("http://") or torrent_source.startswith("https://"):
                 temp_torrent_path = path = os.path.join(save_path, temp_name)
                 context.temp_files.append(temp_torrent_path)
-                context.emit_progress(app_id, "preparing", 14.0, status_text="Descargando manifiesto de instalación...")
+                context.emit_progress(app_id, "preparing", 14.0, status_text=ui("lxManifest"))
                 r = requests.get(torrent_source, timeout=30)
                 r.raise_for_status()
                 with open(temp_torrent_path, "wb") as f:
                     f.write(r.content)
             elif not os.path.isfile(torrent_source):
-                raise ValueError(f"Fuente de descarga inválida: {torrent_source}")
+                raise ValueError(ui("lxBadTorrentSource", source=str(torrent_source)))
             info = lt.torrent_info(path)
             params = lt.add_torrent_params()
             params.ti = info
@@ -139,7 +139,7 @@ class TorrentDownloadTransport:
         try:
             import libtorrent as lt
         except ImportError:
-            raise RuntimeError("El módulo libtorrent no está instalado. Ejecute: pip install libtorrent")
+            raise RuntimeError(ui("lxNoLibtorrent"))
         context.emit_progress(app_id, "preparing", 1.0, status_text=ui("dlPickRacing", n=len(plan.racers)))
         ses = self._open_session(lt)
         entries = []  # (racer, handle or None, folder, temp file)
@@ -273,7 +273,7 @@ class TorrentDownloadTransport:
         try:
             import libtorrent as lt
         except ImportError:
-            raise RuntimeError("El módulo libtorrent no está instalado. Ejecute: pip install libtorrent")
+            raise RuntimeError(ui("lxNoLibtorrent"))
 
         temp_torrent_path = None
         taken = take_race_winner(torrent_source)
@@ -285,7 +285,7 @@ class TorrentDownloadTransport:
                 app_id=app_id,
                 phase="preparing",
                 progress_percent=12.0,
-                status_text=f"Conectando con la red para preparar {game_name}..."
+                status_text=ui("lxConnectingNetwork", game=str(game_name))
             )
             ses = self._open_session(lt)
             handle, temp_torrent_path = self._add_torrent(ses, lt, torrent_source, dest_dir, app_id, f"{app_id}_temp.torrent")
@@ -306,14 +306,14 @@ class TorrentDownloadTransport:
                 ses.remove_torrent(handle)
                 if probe is not None:
                     raise SwitchToServer("el torrent no encontró fuentes")
-                err_msg = f"No se pudo conectar con las fuentes de descarga para '{game_name}' (sin pares activos disponibles)."
+                err_msg = ui("lxNoPeers", game=str(game_name))
                 context.emit_error(app_id, err_msg)
                 raise TimeoutError(err_msg)
             context.emit_progress(
                 app_id=app_id,
                 phase="preparing",
                 progress_percent=min(14.0 + (elapsed * 0.4), 35.0),
-                status_text="Conectando con fuentes de descarga..."
+                status_text=ui("lxConnectingSources")
             )
             time.sleep(1)
 
@@ -333,7 +333,7 @@ class TorrentDownloadTransport:
             checking = handle.status()
             context.emit_progress(app_id=app_id, phase="preparing", progress_percent=checking.progress * 100.0,
                                   total_bytes=total_wanted, check_percent=checking.progress * 100.0,
-                                  status_text=f"Verificando archivos existentes ({checking.progress * 100.0:.1f}%)")
+                                  status_text=ui("lxCheckingFiles", percent=format(checking.progress * 100.0, ".1f")))
             time.sleep(0.5)
         # Now the size is known: stop before downloading what would not fit (what is already here counts).
         getattr(context, "ensure_room", lambda *_: None)(total_wanted, handle.status().total_wanted_done)
@@ -349,7 +349,7 @@ class TorrentDownloadTransport:
             progress_percent=0.0,
             bytes_downloaded=0,
             total_bytes=total_wanted,
-            status_text=f"Iniciando descarga de {game_name}..."
+            status_text=ui("lxStartingDownload", game=str(game_name))
         )
 
         last_emit = 0
@@ -381,7 +381,7 @@ class TorrentDownloadTransport:
             if now - last_emit >= 0.5:
                 last_emit = now
                 if s.state == lt.torrent_status.checking_files:
-                    status_text = f"Verificando archivos existentes ({progress:.1f}%)"
+                    status_text = ui("lxCheckingFiles", percent=format(progress, ".1f"))
                 else:
                     status_text = f"Descargando {game_name} ({progress:.1f}%)"
 

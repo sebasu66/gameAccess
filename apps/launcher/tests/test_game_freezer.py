@@ -83,7 +83,7 @@ def test_deep_freeze_keeps_only_the_archive_and_the_log_and_thaws_back_byte_for_
     lib = GameLibraryManager(storage, freezer=freezer(storage))
     entry = next(g for g in lib.list_games() if g["app_id"] == 1)
     assert entry["frozen"] == "deep" and entry["issues"] == [] and entry["size_bytes"] == record["original_bytes"]
-    assert lib.batch("repair", [1])[0]["error"].startswith("Tiene compresión profunda")
+    assert lib.batch("repair", [1])[0]["error"].startswith("⟦lxThawFirst")
     assert freezer(storage).ensure_thawed(1, "Alpha") is True
     assert digest(folder) == before and not deep_archive_for(folder).exists()
     assert "descomprimido" in journal.read(folder) and "lanzado: Alpha.exe" in journal.read(folder)
@@ -94,7 +94,7 @@ def test_a_failed_archive_check_deletes_nothing(tmp_path):
     before = digest(folder)
     frozen = freezer(storage)
     with patch.object(GameFreezer, "_listed_bytes", return_value=1):
-        with pytest.raises(RuntimeError, match="no se borra nada"):
+        with pytest.raises(RuntimeError, match="lxArchiveMismatch"):
             frozen.deep_freeze(1, "Alpha")
     assert digest(folder) == before and frozen.record(1) is None
     assert not any(p.name.startswith(deep_archive_for(folder).name) for p in folder.iterdir())
@@ -102,16 +102,16 @@ def test_a_failed_archive_check_deletes_nothing(tmp_path):
 
 def test_linked_open_or_cramped_games_are_refused(tmp_path):
     storage, folder = game(tmp_path)
-    with pytest.raises(ValueError, match="está abierto"):
+    with pytest.raises(ValueError, match="lxFreezeGameOpen"):
         GameFreezer(storage, is_running=lambda f: True).freeze(1, "Alpha")
 
     class Usage:
         total, used, free = 10, 10, 0
     with patch("game_library_manager.freezer.shutil.disk_usage", return_value=Usage):
-        with pytest.raises(ValueError, match="No hay espacio"):
+        with pytest.raises(ValueError, match="lxNo(Temp|Thaw)Space"):
             freezer(storage).deep_freeze(1, "Alpha")
     with patch.object(storage.linked, "get", return_value={"path": str(folder)}):
-        with pytest.raises(ValueError, match="vinculado"):
+        with pytest.raises(ValueError, match="lxFreezeLinked"):
             freezer(storage).freeze(1, "Alpha")
 
 
@@ -169,7 +169,7 @@ def test_a_failure_is_written_as_the_end_of_the_progress(tmp_path):
         with pytest.raises(ValueError):
             freezer(storage).deep_freeze(1, "Alpha")
     state = json.loads((storage.data / ".cache" / "digital_frozen" / "1.progress.json").read_text(encoding="utf-8"))
-    assert state["finished"] and state["ok"] is False and state["events"][-1]["kind"] == "failed" and "espacio" in state["events"][-1]["error"]
+    assert state["finished"] and state["ok"] is False and state["events"][-1]["kind"] == "failed" and "lxNoTempSpace" in state["events"][-1]["error"]
 
 
 # -- edge cases: one at a time, cancel, pause, a closed app -----------------------------------------
@@ -288,8 +288,8 @@ def test_nothing_else_touches_a_game_while_it_is_frozen(tmp_path):
     try:
         (records(storage) / "freeze.lock").write_text(json.dumps({"pid": alive.pid, "app_id": 1, "action": "freeze"}))
         refused = DigitalProcessRunner(storage).run("uninstall", 1, "Alpha")
-        assert refused["ok"] is False and "Se está comprimiendo" in refused["error"]
-        assert GameLibraryManager(storage, freezer=freezer(storage)).batch("uninstall", [1])[0]["error"].startswith("Se está comprimiendo")
+        assert refused["ok"] is False and "lxBusyFreezing" in refused["error"]
+        assert GameLibraryManager(storage, freezer=freezer(storage)).batch("uninstall", [1])[0]["error"].startswith("⟦lxBusyFreezing")
         assert folder.is_dir()
     finally:
         alive.kill()
@@ -303,7 +303,7 @@ def test_a_game_that_hardly_compresses_is_not_deep_frozen(tmp_path):
     for level in (folder / "data" / "levels").iterdir():
         level.unlink()
     before = digest(folder)
-    with pytest.raises(ValueError, match="casi no se comprime"):
+    with pytest.raises(ValueError, match="lxBarelyCompresses"):
         freezer(storage).deep_freeze(1, "Alpha")
     assert digest(folder) == before and not deep_archive_for(folder).exists()
     assert "compresión profunda no hecha" in journal.read(folder)

@@ -10,6 +10,7 @@ from launcher_data import data_dir
 from .archives import ARCHIVE_SUFFIXES, checked_archive
 from .launch import checked_executable, parse_arguments
 from .runtimes import REDIST_DIRS
+from game_download_manager.ui_text import ui
 
 LANGUAGES = {"spanish": ("es", "ES"), "english": ("en", "US"),
              "portuguese": ("pt", "BR"), "french": ("fr", "FR"), "german": ("de", "DE")}
@@ -48,7 +49,7 @@ class DigitalGameOptions:
         options = {**saved, **{key: values[key] for key in saved if key in values}}
         if (not isinstance(options["administrator"], bool) or (options["language"] and options["language"] not in LANGUAGES and options["language"] != KEEP_LANGUAGE)
                 or not isinstance(options["backupEnabled"], bool)):
-            raise ValueError("Opciones de ejecución no válidas.")
+            raise ValueError(ui("lxBadRunOptions"))
         options["arguments"] = str(options["arguments"]).strip()
         parse_arguments(options["arguments"])
         for key, check in (("backupArchive", checked_archive), ("executable", checked_executable)):
@@ -162,11 +163,11 @@ GMOD_CODES = {"spanish": "es-ES", "english": "en", "portuguese": "pt-BR", "frenc
 
 def repair_language(folder, language, logger, known_only=False):
     if language not in LANGUAGES:
-        raise ValueError("Idioma no compatible.")
+        raise ValueError(ui("lxBadLanguage"))
     known = {"steam_api.ini", "steam_api64.ini", "steam_emu.ini", "onlinefix.ini", "flt.ini", "tenoke.ini", "rune.ini", "codex.ini", "ali213.ini", "plaza.ini", "epic_emu.ini", "language.ini", "goggame.ini", "anadius.ini", "cream_api.ini"}
     changes, errors = [], []
     if not folder.is_dir():
-        raise ValueError("No existe la carpeta del juego.")
+        raise ValueError(ui("lxNoGameFolder"))
     for path in folder.rglob("*"):
         gmod = path.name.lower() == "config.cfg" and path.parent.name.lower() == "cfg" and path.parent.parent.name.lower() == "garrysmod"
         if not path.is_file() or (path.suffix.lower() not in (".ini", ".txt") and not gmod):

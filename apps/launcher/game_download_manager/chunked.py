@@ -403,10 +403,10 @@ class ChunkedDownloader:
                     eta = int((total - got) / speed) if speed > 0 else 0
                     if inflight:
                         context.emit_progress(app_id, "downloading", got / total * 100.0 if total else 0.0, got, total, speed, eta,
-                                              f"Descargando {game_name} ({got / total * 100.0 if total else 0.0:.1f}%)")
+                                              ui("lxDownloadingPercent", game=str(game_name), percent=format(got / total * 100.0 if total else 0.0, ".1f")))
                     else:
                         context.emit_progress(app_id, "downloading", got / total * 100.0 if total else 0.0, got, total, 0, 0,
-                                              f"Esperando el siguiente fragmento de {game_name}...")
+                                              ui("lxChunkWaiting", game=str(game_name)))
         except ChunkedDownloadError:
             self.abort.set()
             pool.shutdown(wait=True, cancel_futures=True)
@@ -422,7 +422,7 @@ class ChunkedDownloader:
         if context.cancelled.is_set():
             self._discard(dest, created, state_path)
             return ""
-        context.emit_progress(app_id, "downloading", 100.0, total, total, 0, 0, f"Descarga de {game_name} completa.")
+        context.emit_progress(app_id, "downloading", 100.0, total, total, 0, 0, ui("lxChunkComplete", game=str(game_name)))
         ordered = [paths[i] for i in sorted(paths)]
         if len(ordered) == 1:
             return str(ordered[0])

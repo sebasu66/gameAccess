@@ -32,10 +32,12 @@ export function factLines(before: StepFacts | undefined, facts: StepFacts | unde
   if (changed("from")) lines.push({ level: "INF", text: translate("dlLogFrom", { file: facts.from ?? "" }) });
   if (changed("folder", "drive") && facts.folder) lines.push({ level: "INF", text: facts.drive ? translate("dlLogFolderOn", { folder: facts.folder, drive: facts.drive }) : translate("dlLogFolder", { folder: facts.folder }) });
   if (changed("library") && facts.library) lines.push({ level: "INF", text: translate("dlLogLibrary", { library: facts.library }) });
-  if (changed("freeBytes", "neededBytes") && typeof facts.freeBytes === "number" && typeof facts.neededBytes === "number") {
-    const short = facts.freeBytes < facts.neededBytes;
+  // One line per disk, each with its own numbers: the download and the install may be on two.
+  for (const room of facts.rooms ?? []) {
+    if (before?.rooms?.some(old => old.drive === room.drive && old.freeBytes === room.freeBytes && old.neededBytes === room.neededBytes)) continue;
+    const short = room.freeBytes < room.neededBytes;
     lines.push({ level: short ? "ERR" : "INF", text: translate(short ? "dlLogRoomShort" : "dlLogRoom", {
-      drive: facts.drive ?? "", free: formatDownloadBytes(facts.freeBytes), needed: formatDownloadBytes(facts.neededBytes) }) });
+      drive: room.drive, free: formatDownloadBytes(room.freeBytes), needed: formatDownloadBytes(room.neededBytes) }) });
   }
   return lines;
 }

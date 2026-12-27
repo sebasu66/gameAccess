@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from pathlib import Path
+from game_download_manager.ui_text import ui
 
 # What the options form offers as a fix archive.
 ARCHIVE_SUFFIXES = (".zip", ".rar", ".7z", ".001")
@@ -34,5 +35,5 @@ def checked_archive(folder: Path, value: str) -> Path:
     target = candidate.resolve()
     if (not target.is_relative_to(folder.resolve()) or not target.is_file()
             or target.suffix.lower() not in ARCHIVE_SUFFIXES or candidate.is_symlink()):
-        raise ValueError("Selecciona un archivo comprimido dentro de la carpeta del juego.")
+        raise ValueError(ui("lxPickArchive"))
     return target

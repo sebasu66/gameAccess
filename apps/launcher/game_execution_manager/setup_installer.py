@@ -144,7 +144,7 @@ def install_if_needed(folder, profile, logger, progress=lambda text: None, runne
         return False
     target = folder / TARGET_FOLDER
     target.mkdir(exist_ok=True)
-    progress(f"Instalando con {setup.name}...")
+    progress(ui("lxInstallingWith", name=str(setup.name)))
     logger.info("Setup: running %s into %s", setup, target)
     journal.note(folder, "instalador", f"ejecutando {setup.name} en silencio hacia {TARGET_FOLDER}")
     log = folder / LOG_FILE
@@ -155,7 +155,7 @@ def install_if_needed(folder, profile, logger, progress=lambda text: None, runne
         journal.note(folder, "instalador", f"falló con código {code}; {message}")
         raise RuntimeError(message)
     if not has_game_executable(target):
-        raise RuntimeError(f"error intentando instalar {setup.name}: terminó pero no dejó ningún ejecutable del juego")
+        raise RuntimeError(ui("lxSetupNoExe", name=str(setup.name)))
     if remove_sources:
         remove_installer_files(setup)
     logger.info("Setup: %s finished; installer files %s", setup.name, "removed" if remove_sources else "kept")

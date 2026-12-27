@@ -77,7 +77,7 @@ export class DigitalCatalog {
     let record = this.rawRecords.get(game.id) ?? this.rawRecords.get(appId);
     if (!record) {
       record = {
-        name: game.name || `Juego ${appId}`,
+        name: game.name || translate("txGameNumber", { id: appId }),
         id: appId,
         downloadSource: (game as any).downloadSource ?? "",
         installProcess: (game as any).installProcess ?? (game as any).install_process ?? "",
@@ -184,7 +184,7 @@ export class DigitalCatalog {
         game = queried.items[0];
       }
     }
-    if (!game) throw new Error("Juego no encontrado en el catálogo Digital");
+    if (!game) throw new Error(translate("txGameNotInCatalog"));
 
     // The browser mock-up has no Steam to ask: a few real games carry their store data, so a detail looks as it does in the app.
     if (import.meta.env.DEV && uiDemo() && game.app_id) {
@@ -283,7 +283,7 @@ export class DigitalCatalog {
       : source ?? candidates[0] ?? listed.find(item => !item.lesson && matchesPreference(item, preference));
     // Players learned that every source of this game is bad: only an explicit choice in the source list starts one.
     if (!selected && !source && listed.length) throw new Error(translate("sourcesAllMarked"));
-    if (!selected) throw new Error("No se encontró ninguna fuente de descarga activa para este juego.");
+    if (!selected) throw new Error(translate("txNoActiveSource"));
     const prepared = await preparePluginSource(selected);
     const race = automatic && prepared.delivery !== "browser" ? await planRace(prepared, candidates.filter(item => item !== selected), preparePluginSource) : undefined;
     if (prepared.executionProfile) await saveExecutionProfile(appId, prepared.executionProfile);
@@ -354,7 +354,7 @@ export class DigitalCatalog {
         downloadSource: "", download_size: null, download_size_bytes: null, download_size_source: null,
         id,
         slug: item.slug || `digital-${id}`,
-        name: item.name || `Juego ${id}`,
+        name: item.name || translate("txGameNumber", { id: id }),
         app_id: appId,
         credit_cost_per_hour: 0,
         copies_total: item.copies_total ?? 1,

@@ -1,5 +1,7 @@
+import { localizeDeep } from "../launcherText";
 import type { RaceOrder } from "./sourceRace";
 import { invoke } from "@tauri-apps/api/core";
+import { translate } from "../i18n";
 
 /**
  * Talks to the launcher's Download Manager (game_download_manager/queue_service.py), the single owner of the
@@ -59,8 +61,8 @@ export class DownloadQueueClient {
 
   private async request(path: string, body?: unknown): Promise<QueueState> {
     const { status, data } = await this.relay(path, body);
-    const answer = (data ?? {}) as QueueState & { error?: string };
-    if (status === 409) throw new QueueRefused(answer.error || "La descarga fue rechazada.");
+    const answer = localizeDeep((data ?? {}) as QueueState & { error?: string });
+    if (status === 409) throw new QueueRefused(answer.error || translate("txDownloadRefused"));
     if (status < 200 || status >= 300) throw new Error(answer.error || `Download Manager: ${status}`);
     return answer;
   }

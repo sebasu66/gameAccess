@@ -36,6 +36,7 @@ from pathlib import Path
 
 from game_download_manager.queue_manager import DownloadQueue, Job, QueueError
 from launcher_data import data_dir
+from game_download_manager.ui_text import ui
 
 LAUNCHER_DIR = Path(__file__).resolve().parent.parent
 STATUS_DIR = data_dir(LAUNCHER_DIR) / ".cache" / "digital_downloads"
@@ -97,7 +98,7 @@ class ProcessWorkers:
                 return
             except PermissionError:
                 time.sleep(0.05)
-        raise OSError("No se pudo enviar la orden al proceso de descarga.")
+        raise OSError(ui("lxOrderNotSent"))
 
     def stop(self, app_id: int) -> None:
         """End the worker without cancelling: what it downloaded stays on disk so it can resume later."""
@@ -206,7 +207,7 @@ def make_handler(queue: DownloadQueue, token: str, on_shutdown):
             except QueueError as exc:
                 self._reply(409, {"error": str(exc)})
             except (KeyError, TypeError, ValueError) as exc:
-                self._reply(400, {"error": f"Pedido inválido: {exc}"})
+                self._reply(400, {"error": ui("lxBadRequest", error=str(exc))})
 
     return Handler
 
@@ -237,18 +238,18 @@ def accept_executable(app_id: int, name: str, executable: str) -> None:
     storage = DigitalGameStorage()
     folder = storage.folder(app_id, name)
     if not folder.is_dir():
-        raise ValueError("No existe la carpeta del juego.")
+        raise ValueError(ui("lxNoGameFolder"))
     chosen = Path(executable)
     if chosen.is_absolute():            # the file picker gives a full path; the options keep it relative to the game
         try:
             executable = str(chosen.resolve().relative_to(folder.resolve()))
         except ValueError:
-            raise ValueError("Ese archivo está fuera de la carpeta del juego.") from None
+            raise ValueError(ui("lxFileOutside")) from None
     if Path(executable).name.lower().startswith(("setup", "unins")):
-        raise ValueError("Ese es el instalador, no el juego. Instalalo primero y elegí el archivo que abre el juego.")
+        raise ValueError(ui("lxThatIsInstaller"))
     relative = DigitalGameOptions(storage).save(app_id, name, {"executable": executable})["executable"]
     if not relative:   # chosen before and gone since
-        raise ValueError("Ese archivo ya no está en la carpeta del juego.")
+        raise ValueError(ui("lxFileGone"))
     (folder / ".gameaccess_exe").write_text(relative, encoding="utf-8")
     journal.note(folder, "ejecutable", f"elegido por el jugador: {relative}")
     storage.set_status(app_id, name, "ready")

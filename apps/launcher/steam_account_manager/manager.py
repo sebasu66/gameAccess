@@ -25,6 +25,7 @@ from .switch import SteamSwitcher, active_id64
 from account_registry import AccountRegistry
 import re
 import urllib.request
+from game_download_manager.ui_text import ui
 
 STEAM_ID64 = re.compile(r"^7656119\d{10}$")
 LINK_STATE = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
@@ -95,7 +96,7 @@ class SteamAccountManager:
     # -- registering an account: Steam's own sign-in page, through the GameAccess server ---------------------
     def _server(self, api_url: str, path: str, data: bytes | None = None) -> dict:
         if not api_url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
-            raise ValueError("Dirección del servidor de Game Access inválida.")
+            raise ValueError(ui("lxBadServerAddress"))
         request = urllib.request.Request(api_url.rstrip("/") + path, data=data, method="POST" if data is not None else "GET",
                                          headers={"Content-Type": "application/json", "User-Agent": "gameAccess launcher"})
         opener = self.opener or urllib.request.urlopen
@@ -108,14 +109,14 @@ class SteamAccountManager:
         answer = self._server(api_url, "/steam/link/start", b"{}")
         url = str(answer.get("url") or "")
         if not LINK_STATE.match(str(answer.get("state") or "")) or not url.startswith(api_url.rstrip("/") + "/steam/link/go/"):
-            raise ValueError("El servidor no devolvió una vinculación válida.")
+            raise ValueError(ui("lxBadLinkAnswer"))
         os.startfile(url)
         return {"state": answer["state"], "url": url, "expires_in": int(answer.get("expires_in") or 600)}
 
     def link_poll(self, api_url: str, state: str) -> dict:
         """pending / done (the account is registered now) / cancelled / failed / expired."""
         if not LINK_STATE.match(state or ""):
-            raise ValueError("Vinculación inválida.")
+            raise ValueError(ui("lxBadLink"))
         answer = self._server(api_url, f"/steam/link/result/{state}")
         status = str(answer.get("status") or "expired")
         if status != "done":
@@ -349,17 +350,17 @@ class SteamAccountManager:
         app_id = int(app_id)
         game = next((g for g in self.installed_all() if g.app_id == app_id), None) or self._in_forgotten_library(app_id, linked)
         if game is None:
-            raise ValueError("Steam no tiene instalado este juego.")
+            raise ValueError(ui("lxSteamNotInstalledGame"))
         folder = Path(game.folder)
         steamapps = folder.parents[1]
         common = steamapps / "common"
         if folder.parent != common or folder.name in ("", ".", "..") or folder.resolve().parent != common.resolve():
-            raise ValueError("La carpeta del juego está fuera de la biblioteca de Steam.")
+            raise ValueError(ui("lxSteamOutsideLibrary"))
         if folder.is_symlink() or (hasattr(folder, "is_junction") and folder.is_junction()):
-            raise ValueError("La carpeta del juego es un enlace; no se borra.")
+            raise ValueError(ui("lxSteamFolderLink"))
         if self.root:
             switcher = self.switcher or SteamSwitcher(Path(self.root) / "steam.exe", self.log)
-            if switcher.close("Steam no se cerró a tiempo para desinstalar el juego. Cerralo y volvé a intentar."):
+            if switcher.close(ui("lxSteamSlowUninstall")):
                 self.log.info("Steam closed to uninstall AppID %s", app_id)
         leftovers = [steamapps / "workshop" / "content" / str(app_id), steamapps / "shadercache" / str(app_id),
                      steamapps / "downloading" / str(app_id), steamapps / "temp" / str(app_id)]
@@ -398,8 +399,7 @@ class SteamAccountManager:
         if (self.root and info and not info.get("installed") and not info.get("remembered") and self.settings()["switch_accounts"]
                 and info.get("owner_id64") != active_id64()):
             name = info.get("owner_persona") or info.get("owner_name") or info.get("owner_id64")
-            raise RuntimeError(f"El juego es de la cuenta de Steam {name}. Iniciá sesión con ella en Steam (marcando "
-                               "\"Recordarme\") y volvé a intentar.")
+            raise RuntimeError(ui("lxSteamOtherAccount", name=str(name)))
         switched = self._switch_to(info)
         os.startfile(f"steam://install/{int(app_id)}")
         return {**switched, "command": f"steam://install/{int(app_id)}"}

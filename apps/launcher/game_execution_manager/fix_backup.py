@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 from atomic_json import write_json
 from .archives import is_secondary_volume
+from game_download_manager.ui_text import ui
 
 class DigitalArchiveBackup:
     METADATA = ".digital-backup.json"
@@ -17,7 +18,7 @@ class DigitalArchiveBackup:
         destination = Path(extraction_dir).resolve()
         transfer_root = Path(source_root).resolve() if source_root else root
         if not source.is_relative_to(transfer_root) or not destination.is_relative_to(root):
-            raise RuntimeError("El respaldo debe permanecer en la carpeta descargada.")
+            raise RuntimeError(ui("lxBackupInFolder"))
         title = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", game_name or root.name).strip(" .") or "game"
         # Keep all volumes when the smallest logical archive is multipart.
         part = re.match(r"^(.*?)(\.part\d+\.rar|\.\d{3})$", source.name, re.I)
@@ -55,14 +56,14 @@ class DigitalArchiveBackup:
             archive = (root / record["archive"]).resolve()
             destination = (root / record["destination"]).resolve()
             if not archive.is_relative_to(root) or not destination.is_relative_to(root):
-                raise RuntimeError("El respaldo apunta fuera de la carpeta Digital.")
+                raise RuntimeError(ui("lxBackupOutside"))
             return {**record, "archive": archive, "destination": destination} if archive.is_file() else None
         # Support manually retained backups in existing downloads.
         title = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .")
         backups = [p for p in root.rglob(f"{title}_backup.*") if p.is_file()
                    and not is_secondary_volume(p.name)]
         if len(backups) > 1:
-            raise RuntimeError("Hay más de un respaldo para este juego.")
+            raise RuntimeError(ui("lxBackupSeveral"))
         return {"archive": backups[0], "destination": root, "needs_password": False} if backups else None
 
     @staticmethod
@@ -74,7 +75,7 @@ class DigitalArchiveBackup:
             root = Path(folder).resolve()
             chosen = (root / archive).resolve()
             if not chosen.is_relative_to(root) or not chosen.is_file():
-                raise RuntimeError("El archivo de respaldo elegido ya no existe en la carpeta del juego.")
+                raise RuntimeError(ui("lxBackupGone"))
             info = {"archive": chosen, "destination": root}
         else:
             info = DigitalArchiveBackup.info(folder, name)

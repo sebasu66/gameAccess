@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { InstalledGameStatus } from "./catalog/InstalledGameStatus";
 import { narrate } from "./narrationLog";
-import { getSteamStoreLanguage } from "./i18n";
+import { localizeDeep } from "./launcherText";
+import { getSteamStoreLanguage, translate } from "./i18n";
 import { openWebPage } from "./externalLinks";
 export const hasTauriRuntime = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const LOCAL_BRIDGE = (import.meta.env.VITE_GAMEACCESS_LOCAL_BRIDGE ?? "http://127.0.0.1:1431").replace(/\/$/, "");
@@ -89,14 +90,14 @@ export async function setVisualDebugViewport(mode: "medium" | "maximized"): Prom
 
 
 export async function openSteamRun(appId: number): Promise<void> {
-  if (!appId) throw new Error("Steam AppID inválido.");
+  if (!appId) throw new Error(translate("txInvalidSteamAppId"));
   await narrate(`Launching installed Steam game: app_id=${appId}.`, {area:"LAUNCH"});
   if (hasTauriRuntime()) await invoke("open_steam_run", {appId});
   else window.location.href = `steam://rungameid/${appId}`;
 }
 /** The game's Steam store page (in the Steam client, or the browser when Steam is not installed). */
 export async function openSteamStore(appId: number): Promise<void> {
-  if (!appId) throw new Error("Steam AppID inválido.");
+  if (!appId) throw new Error(translate("txInvalidSteamAppId"));
   if (hasTauriRuntime()) await invoke("open_steam_store", {appId});
   else await openWebPage(`https://store.steampowered.com/app/${appId}/`);
 }
@@ -148,14 +149,14 @@ export interface FreezeProgress {
 
 export async function freezeProgress(appId: number): Promise<FreezeProgress | null> {
   if (!hasTauriRuntime()) return null;
-  return invoke<FreezeProgress | null>("freeze_progress", { appId });
+  return localizeDeep(await invoke<FreezeProgress | null>("freeze_progress", { appId }));
 }
 
 /** What a Play is doing now (`.cache/digital_launch/<appid>-progress.json`, written by the launcher). */
 export interface LaunchProgress { started_at: number; lines: Array<{ at: number; level: string; text: string }>; finished: boolean; ok: boolean | null; error: string }
 export async function launchProgress(appId: number): Promise<LaunchProgress | null> {
   if (!hasTauriRuntime()) return null;
-  return invoke<LaunchProgress | null>("launch_progress", { appId }).catch(() => null);
+  return localizeDeep(await invoke<LaunchProgress | null>("launch_progress", { appId }).catch(() => null));
 }
 
 /** Tell the freeze going on to stop ("cancel", that game's) or to wait ("pause" / "resume", any game's). */
@@ -163,7 +164,7 @@ export async function launchProgress(appId: number): Promise<LaunchProgress | nu
 export interface ImportScanProgress { folder: string; folders: number; found: Array<{ name: string; path: string; size_bytes: number; kind: string; app_id: number | null }>; done: boolean; cancelled: boolean; started: number }
 export async function importScanProgress(): Promise<ImportScanProgress | null> {
   if (!hasTauriRuntime()) return null;
-  return invoke<ImportScanProgress | null>("import_scan_progress");
+  return localizeDeep(await invoke<ImportScanProgress | null>("import_scan_progress"));
 }
 /** "Stop": the scan ends at the next folder and still returns what it found. */
 export async function importScanStop(): Promise<void> {

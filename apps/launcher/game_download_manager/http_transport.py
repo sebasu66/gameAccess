@@ -9,6 +9,7 @@ import math
 import threading
 import requests
 from game_download_manager.source_validation import validate_http_file_response
+from game_download_manager.ui_text import ui
 
 def parts_file(output_path: str) -> str:
     """Where a segmented download records how far each segment got. While it exists the file is not complete:
@@ -83,7 +84,7 @@ class MultiSegmentTracker:
                     total_bytes=self.total_size,
                     speed_bps=speed_bps,
                     eta_seconds=eta,
-                    status_text=f"Descargando {self.game_name} ({percent:.1f}%)"
+                    status_text=ui("lxDownloadingPercent", game=str(self.game_name), percent=format(percent, ".1f"))
                 )
 
 
@@ -110,7 +111,7 @@ class HttpDownloadTransport:
                         r.raise_for_status()
                     validate_http_file_response(r)
                     if r.status_code != 206 or not r.headers.get('content-range', '').lower().startswith(f'bytes {position}-'):
-                        raise RuntimeError('El proveedor no respetó el rango solicitado; se ha detenido la descarga.')
+                        raise RuntimeError(ui("lxRangeIgnored"))
                     with open(filepath, "r+b") as f:
                         f.seek(position)
                         for chunk in r.iter_content(chunk_size=1024 * 64, decode_unicode=False):
@@ -155,7 +156,7 @@ class HttpDownloadTransport:
             if probe.status_code == 206:
                 match = re.fullmatch(r'bytes 0-\d+/(\d+)', content_range, re.I)
                 if not match:
-                    raise RuntimeError("El proveedor devolvió un rango de archivo inválido.")
+                    raise RuntimeError(ui("lxRangeInvalid"))
                 content_length = match.group(1)
                 accept_ranges = 'bytes'
             else:
@@ -167,7 +168,7 @@ class HttpDownloadTransport:
             if os.path.exists(output_path) and os.path.getsize(output_path) > 0:
                 context.logger.info("El archivo ya existe. No se puede verificar tamaño (flujo único), se re-descargará.")
 
-            context.emit_progress(app_id, "downloading", 0.0, 0, 0, 0, 0, f"Descargando {game_name} (flujo único)...")
+            context.emit_progress(app_id, "downloading", 0.0, 0, 0, 0, 0, ui("lxSingleStream", game=str(game_name)))
             with requests.get(final_url, headers=headers, stream=True, timeout=30) as r, open(output_path, 'wb') as f:
                 validate_http_file_response(r)
                 downloaded = 0
@@ -180,7 +181,7 @@ class HttpDownloadTransport:
                         f.write(chunk)
                         downloaded += len(chunk)
                         elapsed = max(time.time() - start_time, 0.001)
-                        context.emit_progress(app_id, "downloading", 50.0, downloaded, 0, int(downloaded / elapsed), 0, f"Descargando {game_name}...")
+                        context.emit_progress(app_id, "downloading", 50.0, downloaded, 0, int(downloaded / elapsed), 0, ui("lxDownloadingGame", game=str(game_name)))
             return True
 
         total_size = int(content_length)
@@ -196,7 +197,7 @@ class HttpDownloadTransport:
                 saved_parts = None  # another file or an unreadable record: start again
         if saved_parts is None and os.path.exists(output_path) and os.path.getsize(output_path) == total_size and not os.path.exists(parts_path):
             context.logger.info(f"El archivo ya está descargado al 100% ({total_size} bytes). Saltando descarga y pasando a extracción.")
-            context.emit_progress(app_id, "downloading", 100.0, total_size, total_size, 0, 0, f"{game_name} ya descargado.")
+            context.emit_progress(app_id, "downloading", 100.0, total_size, total_size, 0, 0, ui("lxAlreadyDownloaded", game=str(game_name)))
             return True
         # Now the size is known: stop before downloading what would not fit (a started file already takes its room).
         getattr(context, "ensure_room", lambda *_: None)(total_size, os.path.getsize(output_path) if os.path.exists(output_path) else 0)
@@ -276,11 +277,11 @@ class HttpDownloadTransport:
         tracker.save()
 
         if tracker.errors:
-            raise RuntimeError(f"Error descargando segmentos: {', '.join(tracker.errors[:3])}")
+            raise RuntimeError(ui("lxSegmentsFailed", errors=str(', '.join(tracker.errors[:3]))))
         if context.cancelled.is_set():
             return False
         if any(start + written <= end for start, end, written in tracker.segments):
-            raise RuntimeError("La descarga quedó incompleta.")
+            raise RuntimeError(ui("lxIncomplete"))
         try:
             os.remove(parts_path)  # complete: only now does the file's size mean it is all there
         except OSError:

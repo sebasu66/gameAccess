@@ -19,6 +19,7 @@ import urllib.request
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from game_download_manager.ui_text import ui
 
 TOOL_VERSION = "3.4.0"
 TOOL_URL = f"https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_{TOOL_VERSION}/DepotDownloader-windows-x64.zip"
@@ -62,12 +63,12 @@ def ensure_tool(root: Path | None = None, fetch=urllib.request.urlopen) -> Path:
         with zipfile.ZipFile(archive) as bundle:
             member = next((name for name in bundle.namelist() if name.lower().endswith("depotdownloader.exe")), None)
             if member is None:
-                raise RuntimeError("DepotDownloader.exe is not in the official release")
+                raise RuntimeError(ui("lxDepotMissingExe"))
             staged = Path(work) / "DepotDownloader.exe"
             with bundle.open(member) as source, open(staged, "wb") as out:
                 shutil.copyfileobj(source, out)
         if _sha256(staged) != TOOL_SHA256:
-            raise RuntimeError("DepotDownloader does not match the pinned release: it was not installed")
+            raise RuntimeError(ui("lxDepotMismatch"))
         shutil.move(str(staged), root / "DepotDownloader.exe")
     return root / "DepotDownloader.exe"
 

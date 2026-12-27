@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Callable, Iterable
 
 from steam_depot import depot_tool, steam_library_handoff as handoff
+from game_download_manager.ui_text import ui
 
 
 class DepotUnavailable(RuntimeError):
@@ -59,7 +60,7 @@ def choose_library(libraries: Iterable[Path], needed_bytes: int = 0, free=None) 
     """The first Steam library (`<library>`, not `steamapps`) with room for the game; the client's own when none says."""
     found = [Path(item).parent if Path(item).name.lower() == "steamapps" else Path(item) for item in libraries]
     if not found:
-        raise DepotFailed("no_library", "Steam has no library on this PC")
+        raise DepotFailed("no_library", ui("lxNoSteamLibrary"))
     free = free or shutil.disk_usage
     for library in found:
         try:
@@ -67,7 +68,7 @@ def choose_library(libraries: Iterable[Path], needed_bytes: int = 0, free=None) 
                 return library
         except OSError:
             continue
-    raise DepotFailed("no_space", "No Steam library has room for this game")
+    raise DepotFailed("no_space", ui("lxNoSteamRoom"))
 
 
 def ordered(accounts: Iterable[Account]) -> list[Account]:
@@ -105,14 +106,14 @@ def download_free_game(app_id: int, name: str, *, accounts: Iterable[Account], l
         if state.needs_login or state.failure == "auth":
             continue                       # no saved token for this account (or it expired): the next way to sign in
         if state.failure == "no_access":
-            raise DepotUnavailable(f"Steam does not give {name} through DepotDownloader to these accounts")
+            raise DepotUnavailable(ui("lxSteamRefuses", name=str(name)))
         if state.failure == "no_space":
-            raise DepotFailed("no_space", "The Steam library ran out of space")
+            raise DepotFailed("no_space", ui("lxSteamRanOut"))
         if code != 0:
-            raise DepotFailed("exit", f"DepotDownloader stopped (code {code})")
+            raise DepotFailed("exit", ui("lxDepotStopped", code=str(code)))
         on_status("handoff", {"library": str(library)})
         size = handoff.finish(target)
         handoff.write_manifest(library, app_id, name, folder_name, size, owner_id64=account.steam_id64 if account else "")
         return {"library": str(library), "folder": str(target), "account": account.account_name if account else "",
                 "steam_id64": account.steam_id64 if account else "", "size_bytes": size, "qr": qr}
-    raise DepotFailed("login", "No Steam account could sign in")
+    raise DepotFailed("login", ui("lxNoSteamSignIn"))

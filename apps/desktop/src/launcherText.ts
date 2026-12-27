@@ -14,11 +14,20 @@ export function localizeLauncherText(text: string | null | undefined): string | 
   if (!text || !text.includes("⟦")) return text;
   return text.replace(KEY, (whole, key: string, args?: string) => {
     try {
-      return translate(key as TranslationKey, args ? JSON.parse(args) as TranslationParams : undefined);
+      // A value can carry keys of its own (the error inside an error).
+      return translate(key as TranslationKey, args ? localizeDeep(JSON.parse(args) as TranslationParams) : undefined);
     } catch {
       return whole;
     }
   });
+}
+
+/** A whole answer of the launcher: every text in it, at any depth, in the app's language. */
+export function localizeDeep<T>(value: T): T {
+  if (typeof value === "string") return localizeLauncherText(value) as T;
+  if (Array.isArray(value)) return value.map(localizeDeep) as T;
+  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, localizeDeep(item)])) as T;
+  return value;
 }
 
 /** Every launcher text of a download row (status, error, the current step and the finished ones). */

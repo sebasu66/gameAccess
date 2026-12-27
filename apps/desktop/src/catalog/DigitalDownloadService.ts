@@ -11,7 +11,7 @@ import { gameIsAbandoned } from "./gameLessons";
 import { initialDownloadMethod, methodFromRoute, type DownloadMethod } from "../downloadMethod";
 import { digitalErrorMessage } from "../digitalErrors";
 import type { CatalogGame } from "../types";
-import type { DownloadPhase, DownloadProgressSnapshot, DownloadStepDone, DownloadStepId, DownloadStepNow, IDownloadProvider, DownloadStartOptions, RaceLane, StepFacts } from "../downloadProvider";
+import type { DiskRoom, DownloadPhase, DownloadProgressSnapshot, DownloadStepDone, DownloadStepId, DownloadStepNow, IDownloadProvider, DownloadStartOptions, RaceLane, StepFacts } from "../downloadProvider";
 import type { RaceOrder } from "./sourceRace";
 import { snapshotToManagedStatus } from "../downloadProvider";
 import type { ManagedDownloadStatus } from "../downloadTypes";
@@ -47,7 +47,9 @@ function stepFacts(value: unknown): StepFacts | undefined {
   if (!value || typeof value !== "object") return undefined;
   const raw = value as Record<string, unknown>, facts: StepFacts = {};
   for (const key of ["folder", "drive", "from", "account", "library"] as const) if (typeof raw[key] === "string" && raw[key]) facts[key] = raw[key] as string;
-  for (const key of ["freeBytes", "neededBytes"] as const) if (typeof raw[key] === "number" && Number.isFinite(raw[key])) facts[key] = raw[key] as number;
+  const rooms = (Array.isArray(raw.rooms) ? raw.rooms as Partial<DiskRoom>[] : [])
+    .filter((room): room is DiskRoom => typeof room?.drive === "string" && Number.isFinite(room.freeBytes) && Number.isFinite(room.neededBytes));
+  if (rooms.length) facts.rooms = rooms;
   return Object.keys(facts).length ? facts : undefined;
 }
 /** The launcher's current step, if it is well formed. */
@@ -255,7 +257,7 @@ export class DigitalDownloadService implements IDownloadProvider {
 
   // ---------------------------------------------------------------- orders
   async start(game: CatalogGame, options?: JobOptions): Promise<void> {
-    if (libraryMembership.isBusy()) throw new Error("Espera a que termine la operación de biblioteca.");
+    if (libraryMembership.isBusy()) throw new Error(translate("txLibraryBusy"));
     const id = game.app_id ?? game.id;
     // Plugin sources give their size as text ("12.4 GB"): it counts for the check as well.
     const size = game.download_size_bytes ?? parseDownloadSize(game.download_size);
@@ -266,7 +268,7 @@ export class DigitalDownloadService implements IDownloadProvider {
     }
     const previous = this.activeJobs.get(id);
     if (previous && !isDownloadHistory(previous.phase)) return;
-    if (!hasTauriRuntime()) throw new Error("Las descargas Digital requieren la aplicación de escritorio.");
+    if (!hasTauriRuntime()) throw new Error(translate("txDownloadsNeedDesktop"));
     this.startedNow.add(id);
     // The game joins the library only once it is installed (updateSnapshot, "completed"), never while it downloads.
     this.speeds.delete(id);
@@ -278,7 +280,7 @@ export class DigitalDownloadService implements IDownloadProvider {
     const name = record?.name ?? game.name;
     const source = (record?.downloadSource ?? (game as { downloadSource?: string }).downloadSource ?? "").trim();
     if (!source) {
-      const error = `El juego '${name}' no posee fuentes de descarga disponibles.`;
+      const error = translate("txGameNoSources", { name });
       this.updateSnapshot({ gameId: id, phase: "error", progress: 0, statusText: translate("dlsNoSources"), error });
       throw new Error(error);
     }
@@ -331,7 +333,7 @@ export class DigitalDownloadService implements IDownloadProvider {
    * player says which file starts the game and it ends as completed, with that file remembered for Play.
    */
   async acceptExecutable(game: CatalogGame, executable: string): Promise<void> {
-    if (!hasTauriRuntime()) throw new Error("Las descargas Digital requieren la aplicación de escritorio.");
+    if (!hasTauriRuntime()) throw new Error(translate("txDownloadsNeedDesktop"));
     const id = game.app_id ?? game.id;
     this.apply(await this.queue.accept(this.appIds.get(id) ?? game.app_id ?? id, executable));
   }
@@ -340,7 +342,7 @@ export class DigitalDownloadService implements IDownloadProvider {
     const id = game.app_id ?? game.id;
     const previous = this.activeJobs.get(id);
     if (previous && !isDownloadHistory(previous.phase)) return;
-    if (!hasTauriRuntime()) throw new Error("Las descargas Digital requieren la aplicación de escritorio.");
+    if (!hasTauriRuntime()) throw new Error(translate("txDownloadsNeedDesktop"));
     // With no step to go on from, a retry downloads everything again: the player decides that, never the app.
     if (!previous?.resumeStep && !(await this.confirmStartOver(game))) return;
     this.startedNow.add(id);
@@ -400,7 +402,7 @@ export class DigitalDownloadService implements IDownloadProvider {
   async discardStopped(gameId: number): Promise<void> {
     const results = (await digitalProcessManager.libraryBatch("discard_transfer", [this.appIdOf(gameId)])).results;
     const failed = results?.find(result => !result.ok);
-    if (failed) throw new Error(failed.error || "No se pudo borrar la descarga.");
+    if (failed) throw new Error(failed.error || translate("txCouldNotDeleteDownload"));
     await this.remove(gameId);
   }
 
@@ -470,7 +472,7 @@ export class DigitalDownloadService implements IDownloadProvider {
     if (!previous) return;
     if (!isDownloadHistory(previous.phase)) await this.cancel(gameId);
     const current = this.activeJobs.get(gameId);
-    if (current && !isDownloadHistory(current.phase)) throw new Error("Espera a que termine la cancelación de la descarga.");
+    if (current && !isDownloadHistory(current.phase)) throw new Error(translate("txWaitCancel"));
     await this.queue.remove(this.appIdOf(gameId)).catch(() => undefined);
     this.forget(gameId, current ?? previous);
   }
@@ -539,7 +541,7 @@ export class DigitalDownloadService implements IDownloadProvider {
   async uninstall(game: CatalogGame): Promise<{ folder?: string }> {
     const id = game.app_id ?? game.id;
     const snapshot = this.activeJobs.get(id);
-    if (snapshot && !isDownloadHistory(snapshot.phase)) throw new Error("Aborte la descarga antes de desinstalar el juego.");
+    if (snapshot && !isDownloadHistory(snapshot.phase)) throw new Error(translate("txCancelBeforeUninstall"));
     const result = await digitalProcessManager.executeUninstall(game);
     this.updateSnapshot({ gameId: id, phase: "cancelled", progress: 0, statusText: translate("dlsUninstalled") });
     return { folder: result?.folder };

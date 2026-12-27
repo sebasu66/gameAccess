@@ -146,7 +146,7 @@ def test_linking_the_same_folder_twice_is_not_an_error(disk, library):
     again = lib.import_games([item])[0]
     assert again["ok"] and again.get("already")
     other = lib.import_games([{**item, "path": str(disk / "Games" / "Alpha")}])[0]
-    assert not other["ok"] and "otra carpeta" in other["error"]
+    assert not other["ok"] and "lxImportLinked" in other["error"]
 
 
 def test_scan_reads_the_appid_left_by_emulators_and_fixes(tmp_path, monkeypatch):

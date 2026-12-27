@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { narrate } from "./narrationLog";
 import type { SteamDownloadStatus } from "./native";
+import { translate } from "./i18n";
 
 const hasTauriRuntime = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const delay = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -37,7 +38,7 @@ async function waitForSteamUninstall(appId: number): Promise<void> {
 }
 
 export async function uninstallGame(appId: number): Promise<void> {
-  if (!appId || !hasTauriRuntime()) throw new Error("Desinstalar requiere la aplicación de escritorio.");
+  if (!appId || !hasTauriRuntime()) throw new Error(translate("txUninstallNeedsDesktop"));
   await invoke("uninstall_game", { appId });
   await narrate(`Steam uninstall flow opened for AppID ${appId}; Steam remains authoritative for deletion.`, { area: "STORAGE" });
   void waitForSteamUninstall(appId).catch(() => undefined);

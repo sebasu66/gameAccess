@@ -42,7 +42,7 @@ class ExtractionTest(unittest.TestCase):
         arc = self.archive(password="fixture-password")
         result = self.extract(arc)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("El archivo requiere contraseña", result.stdout)
+        self.assertIn("lxNeedsPassword", result.stdout)
         self.assertNotIn('"phase": "completed"', result.stdout)
         self.assertTrue(arc.exists())
     @unittest.skipUnless(SEVEN_ZIP.exists(), "portable 7-Zip required")
@@ -69,7 +69,7 @@ class ExtractionTest(unittest.TestCase):
         (output / "profile-fixture.json").write_text(json.dumps({"archivePasswords": ["wrong-password", "fixture-password"]}), encoding="utf-8")
         result = self.extract(arc)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Probando contraseña 3/3", result.stdout)
+        self.assertIn('lxTryingPassword {\\"attempt\\": \\"3\\"', result.stdout)
         self.assertNotIn("wrong-password", result.stdout)
         self.assertEqual((output / "fixture.bin").read_bytes(), self.source.read_bytes())
     @unittest.skipUnless(SEVEN_ZIP.exists(), "portable 7-Zip required")
@@ -80,7 +80,7 @@ class ExtractionTest(unittest.TestCase):
         (output / "profile-fixture.json").write_text(json.dumps({"archivePasswords": ["wrong-one", "wrong-two"]}), encoding="utf-8")
         result = self.extract(arc)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("ninguna contraseña del perfil funcionó", result.stdout)
+        self.assertIn("lxNoPasswordWorked", result.stdout)
         self.assertTrue(arc.exists())
     def test_smallest_flat_archive_is_last_and_goes_inside_game_folder(self):
         import zipfile
@@ -101,7 +101,7 @@ class ExtractionTest(unittest.TestCase):
                 worker.extract_archives_in_path(str(packages), str(output), delete_archive=False, retain_backup=False)
             self.assertEqual((output / "Game" / "fix.dll").read_bytes(), b"fix")
             self.assertFalse((output / "fix.dll").exists())
-            organizing = [e["status_text"] for e in events if e.get("status_text", "").startswith("Organizando")]
+            organizing = [e["status_text"] for e in events if e.get("status_text", "").startswith("⟦lxOrganizing")]
             self.assertIn("z-large-game.zip", organizing[0])
             self.assertIn("a-small-fix.zip", organizing[1])
 

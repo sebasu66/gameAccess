@@ -4,6 +4,7 @@ import re
 import shlex
 from pathlib import Path
 from .execution_profile import executable_matches
+from game_download_manager.ui_text import ui
 
 # What is never the game itself: installers, helpers, redistributables and the programs that report a crash. "crash" alone is NOT
 # on the list: a game can be called that (Crashday, Crash Bandicoot), so only the reporters are (crashhandler, crashpad...).
@@ -69,7 +70,7 @@ def find_candidates(folder: Path, name: str, command: str = "", patterns=(), log
     folder = Path(folder)
     if command.strip():
         if re.search(r"[&|<>\r\n]|steam:", command, re.I):
-            raise ValueError("Comando rechazado: contiene caracteres prohibidos.")
+            raise ValueError(ui("lxCommandRejected"))
         parts = shlex.split(command, posix=False)
         executable = (folder / parts[0].strip('"')).resolve()
         if executable.is_relative_to(folder) and executable.is_file():
@@ -90,7 +91,7 @@ def find_candidates(folder: Path, name: str, command: str = "", patterns=(), log
     if not candidates:
         if remembered:
             return [(item, []) for item in remembered]
-        raise ValueError("No se encontraron ejecutables validos en la carpeta.")
+        raise ValueError(ui("lxNoExecutables"))
     candidates.sort(key=lambda p: rank_executable(p, name), reverse=True)
     if patterns:
         # The profile's list is tried first, in its own order; GAMENAME stands for the game's name.

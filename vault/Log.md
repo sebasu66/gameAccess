@@ -1201,3 +1201,14 @@ Commit 450e426. Compilación final correcta en el checkout compartido.
 2026-12-27 | Claude | archivo | Panel: puerta de solo lectura para asistentes (Claude, ChatGPT, Muse): MCP remoto en `/mcp` con OAuth aprobado desde el panel, claves revocables y API web (`/openapi.json`), con estado, historial, avisos y correos (decisión de Seba: los correos van incluidos). Probado en local; sin conectar a un asistente real, sin commit ni publicar. | `apps/panel/src/agents.js`, `apps/panel/src/db.js`, `apps/panel/README.md`
 
 2026-12-27 | Claude | archivo | Panel publicado en https://gameaccess-panel.gameaccess.workers.dev (Worker + D1) con OK de Seba. Faltan los secretos (`scripts/secretos.mjs`, los carga Seba), desplegar el servidor, publicar la web y el webhook de Patreon. Sin commit. | `apps/panel/`
+
+2026-12-27 | Claude | archivo | Versión 0.37.0: web publicada en gameaccess.site, servidor en main (`eaa2878`) para que Seba dispare Render, instalador local `GameAccess-Setup-0.37.0.exe` (SHA-256 b1de8f55…35f7), sin publicar como release ni probar instalado. La web dice 15 días de prueba y el servidor da 14. | `apps/desktop/public/changelog.json`
+
+2026-12-27 | Claude | archivo | Seba desplegó el servidor en Render (con `GAMEACCESS_PANEL_TOKEN`) y configuró el webhook de Patreon. Verificado: el panel lee el servidor y el token de creador sincroniza sin error (0 miembros). Falta el release 0.37.0, el script de correo y ver el primer aviso real de Patreon. | `apps/panel/`
+
+2026-12-27 | Claude | archivo | Textos fijos sin traducir: «listo para jugar» y los mensajes del launcher pasan por `ui()` (claves `lx*`), los de la app por claves `tx*`; la app traduce toda respuesta del launcher (`localizeDeep`). Sin commit. `tsc` limpio, launcher 94/94; 5 tests de vitest fallan igual que en HEAD.
+2026-12-27 | Claude | prueba | Suite del launcher con pytest: ajustadas a claves las aserciones que esperaban frases en español (corrige el «94/94» anterior, que era solo unittest). 421 pasan, 2 salteados; queda `test_runner_actions_expose_the_library` por la reserva de 30 GB en C:. Sin commit.
+
+2026-12-27 | Claude | archivo | Versión 0.38.0: instalador local `GameAccess-Setup-0.38.0.exe` (SHA-256 f4930e9a…8109) con la letra de unidad y los textos traducidos. Sin commit, sin publicar ni probar instalado. Quedan errores de Rust solo en español. | `apps/desktop/public/changelog.json`
+2026-12-27 | Claude | cambio | El panel confirma cada aviso de Patreon contra Patreon: las pruebas ("Send test") ya no se cuentan. Probado en local; falta publicar y borrar los 2 eventos de prueba. | `apps/panel/`
+2026-12-27 | Claude | archivo | Publicado el panel que descarta las pruebas de Patreon; borrados de D1 los 2 eventos y 2 avisos de prueba y puesto en 0 el pago falso de las lecturas. Falta probar con "Send test". Sin commit. | `apps/panel/`

@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { narrate } from "../narrationLog";
-import { getSteamStoreLanguage } from "../i18n";
-import { localizeLauncherText } from "../launcherText";
+import { getSteamStoreLanguage, translate } from "../i18n";
+import { localizeDeep, localizeLauncherText } from "../launcherText";
 import { ensureExecutionProfile } from "./ExecutionProfiles";
 import type { CatalogGame } from "../types";
 import type { DigitalGameRecord } from "./DigitalCatalog";
@@ -100,7 +100,8 @@ export interface AccountLibrary { store: "steam"; account_id: string; account: s
 /** "freeze": Windows compression, playable as it is; "deep": one 7-Zip archive, thawed before it runs. */
 export type FreezeLevel = "freeze" | "deep";
 export interface LibrarySummary { count: number; by_state: Record<string, number>; needs_repair: number; nonstandard: number; partial_downloads: number; used_bytes: number; transfers_bytes: number; reclaimable_bytes: number; frozen_saved_bytes?: number; disk_free_bytes?: number; disk_total_bytes?: number; linked_count?: number; linked_bytes?: number }
-export interface LibrarySpace { ok: boolean; needed_bytes: number; free_bytes: number; message: string }
+/** `disks`: each disk the download and install would use, with its own numbers (the totals may mix two disks). */
+export interface LibrarySpace { ok: boolean; needed_bytes: number; free_bytes: number; message: string; disks?: { drive: string; free_bytes: number; needed_bytes: number }[] }
 export type LibraryBatchAction = "uninstall" | "steam_uninstall" | "repair" | "analyze" | "adopt" | "discard_transfer" | "linked_delete" | "linked_move" | "linked_move_resume" | "linked_move_discard" | "manual_fixed";
 export interface GameAnalysis { state: "empty" | "extract" | "setup" | "blocked" | "ready"; ready: boolean; warning: string; needs: string[]; executable: string }
 export interface RelocationGame { app_id: number; name: string; folder: string; size_bytes: number; same_disk: boolean; fits: boolean; taken: boolean; must_move: boolean }
@@ -109,19 +110,6 @@ export interface DigitalStorageSettings { games_root: string; temporary_root: st
   /** Days without playing before a game is compressed; deep freeze at three times that (30, 60 or 90). */ auto_freeze_days?: number;
   /** What each disk keeps free after a game lands on it: the smaller of the two (game_library_manager/storage.keep_free). */ free_reserve?: { percent: number; gb: number } }
 export interface DigitalLaunchOptions { executable: string; arguments: string; administrator: boolean; language: string; backupEnabled?: boolean; backupArchive?: string }
-
-/** The launcher sends errors and warnings as keys of the app's translations (ui_text.py): said in the app's language. */
-const localizeGame = (game: LibraryGame): LibraryGame => ({
-  ...game, error: localizeLauncherText(game.error), warning: localizeLauncherText(game.warning),
-  issues: game.issues?.map(issue => ({ ...issue, message: localizeLauncherText(issue.message) })),
-});
-const localizeResult = (result: ProcessExecutionResult): ProcessExecutionResult => ({
-  ...result,
-  ...(result.library ? { library: result.library.map(localizeGame) } : {}),
-  ...(result.results ? { results: result.results.map(row => ({ ...row, error: localizeLauncherText(row.error) ?? undefined })) } : {}),
-  ...(result.relocated ? { relocated: { ...result.relocated, error: localizeLauncherText(result.relocated.error) ?? undefined } } : {}),
-  ...(result.plans ? { plans: result.plans.map(plan => ({ ...plan, error: localizeLauncherText(plan.error) ?? undefined, actions: plan.actions.map(action => ({ ...action, label: localizeLauncherText(action.label) })) })) } : {}),
-});
 
 const hasTauriRuntime = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -157,18 +145,18 @@ export class DigitalProcessManager {
   repairGame(game: CatalogGame) { return this.execute("game-repair", game); }
   gameLog(game: CatalogGame) { return this.execute("game-log", game); }
   /** `heal`: "Refresh" first looks again at the library's broken folders (a game unpacked by hand becomes ready). */
-  libraryList(heal = false) { return this.execute("library-list", {id:0,name:""} as CatalogGame, undefined, undefined, heal ? JSON.stringify({ heal: true }) : undefined).then(localizeResult); }
-  libraryPlan(appIds: number[]) { return this.execute("library-plan", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ app_ids: appIds })).then(localizeResult); }
+  libraryList(heal = false) { return this.execute("library-list", {id:0,name:""} as CatalogGame, undefined, undefined, heal ? JSON.stringify({ heal: true }) : undefined); }
+  libraryPlan(appIds: number[]) { return this.execute("library-plan", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ app_ids: appIds })); }
   /** With the game, what an unfinished download of it already has on disk counts. */
   librarySpace(bytes: number, appId?: number, name?: string) { return this.execute("library-space", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ bytes, app_id: appId ?? 0, name: name ?? "" })); }
   /** Moving the library to `target`: the games outside it, their sizes and whether they fit there. */
   relocatePlan(target: string) { return this.execute("library-relocate-plan", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ target })); }
   /** One game into `target` ("move"), or linked where it is ("link"; an unfinished or deep-frozen game always moves). */
-  async relocate(appId: number, target: string, mode: "move" | "link") { return this.execute("library-relocate", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ app_id: appId, target, mode })).then(localizeResult); }
+  async relocate(appId: number, target: string, mode: "move" | "link") { return this.execute("library-relocate", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ app_id: appId, target, mode })); }
   /** After the moves: the old games folders with nothing of ours left leave the list. */
   async relocateFinish() { return this.execute("library-relocate-finish", {id:0,name:""} as CatalogGame); }
   async libraryBatch(action: LibraryBatchAction, appIds: number[]) {
-    const result = await this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action, app_ids: appIds })).then(localizeResult);
+    const result = await this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action, app_ids: appIds }));
     // The app log says what each library action did, not only the launcher's own log.
     const results = (result as { results?: Array<{ app_id: number; ok: boolean; error?: string }> }).results ?? [];
     const failed = results.filter(item => !item.ok);
@@ -178,17 +166,17 @@ export class DigitalProcessManager {
   }
   /** A game with two folders: this one stays, the others are deleted. */
   /** A step of repairing a game: what is left to unpack it from, unpacking it again, or how its test went. */
-  libraryRepair(action: "unpack_sources" | "unpack_again" | "mark_test", appId: number, name: string, extra: { passed?: boolean; error?: string } = {}) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action, app_ids: [appId], name, ...extra })).then(localizeResult); }
-  libraryDeleteFolder(appId: number, folder: string) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action: "delete_folder", app_ids: [appId], folder })).then(localizeResult); }
+  libraryRepair(action: "unpack_sources" | "unpack_again" | "mark_test", appId: number, name: string, extra: { passed?: boolean; error?: string } = {}) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action, app_ids: [appId], name, ...extra })); }
+  libraryDeleteFolder(appId: number, folder: string) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action: "delete_folder", app_ids: [appId], folder })); }
   /** The player says which file opens a game: remembered for Play, and its folder is marked ready. */
-  librarySetExecutable(appId: number, name: string, executable: string) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action: "set_executable", app_ids: [appId], name, executable })).then(localizeResult); }
+  librarySetExecutable(appId: number, name: string, executable: string) { return this.execute("library-batch", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ action: "set_executable", app_ids: [appId], name, executable })); }
   importDrives() { return this.execute("import-drives", {id:0,name:""} as CatalogGame); }
   /** Manager › Space: the fixed disks and the library's folder on each (drives.py); with `drive`, one turned on or off. */
-  libraryDrives(change?: { drive: string; on: boolean; role?: DriveRole } | { profile: true; only_missing: boolean }) { return this.execute("library-drives", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify(change ?? {})).then(localizeResult) as Promise<{ drives?: LibraryDrive[] }>; }
+  libraryDrives(change?: { drive: string; on: boolean; role?: DriveRole } | { profile: true; only_missing: boolean }) { return this.execute("library-drives", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify(change ?? {})) as Promise<{ drives?: LibraryDrive[] }>; }
   /** One library game to the library's folder on another disk; its progress is the game's move progress file. */
   /** Free a disk: `planOnly` checks what would move and whether it fits; otherwise it moves (checked first). */
-  libraryDriveEvacuate(source: string, target: string, planOnly = false) { return this.execute("library-drive-evacuate", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ source, target, plan_only: planOnly })).then(localizeResult) as Promise<{ evacuate?: DriveEvacuation }>; }
-  libraryDriveMove(appId: number, target: string) { return this.execute("library-drive-move", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ app_id: appId, target })).then(localizeResult) as Promise<{ moved?: { ok: boolean; cancelled?: boolean; error?: string; moved_bytes?: number; seconds?: number } }>; }
+  libraryDriveEvacuate(source: string, target: string, planOnly = false) { return this.execute("library-drive-evacuate", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ source, target, plan_only: planOnly })) as Promise<{ evacuate?: DriveEvacuation }>; }
+  libraryDriveMove(appId: number, target: string) { return this.execute("library-drive-move", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ app_id: appId, target })) as Promise<{ moved?: { ok: boolean; cancelled?: boolean; error?: string; moved_bytes?: number; seconds?: number } }>; }
   importScan(drives: string[], folders: string[] = []) { return this.execute("import-scan", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ drives, folders })); }
   async importRun(items: ImportItem[]) { return this.execute("import-run", {id:0,name:""} as CatalogGame, undefined, undefined, JSON.stringify({ items })); }
   /** Steam Account Manager: the local Steam client, its accounts and who owns each game. */
@@ -254,21 +242,24 @@ export class DigitalProcessManager {
       if (hasTauriRuntime()) {
         if (action === "play") {
           void narrate(`Digital AppID ${appId} · checking game folder and backup requirements before launch.`, { area: "DIGITAL_EXECUTION" });
-          const backup = await invoke<ProcessExecutionResult>("run_digital_process", { action: "status", appId, name, command: "", workingDir: null, autoInstalled });
-          if (!backup.ok) throw new Error(backup.error || "No se pudo verificar el respaldo Digital.");
+          const backup = localizeDeep(await invoke<ProcessExecutionResult>("run_digital_process", { action: "status", appId, name, command: "", workingDir: null, autoInstalled }));
+          if (!backup.ok) throw new Error(backup.error || translate("txBackupUnverified"));
           await ensureExecutionProfile(appId);
         }
-        const result = await invoke<ProcessExecutionResult>("run_digital_process", {
+        // The launcher says its texts as keys of the app's translations (launcherText.ts): in the app's language from here on.
+        const result = localizeDeep(await invoke<ProcessExecutionResult>("run_digital_process", {
           action, appId, name, command, workingDir: null, autoInstalled, language: getSteamStoreLanguage(),
-        });
-        if (!result.ok) throw new Error(result.error || result.stderr || `El proceso terminó con código ${result.exit_code ?? "desconocido"}`);
+        }));
+        if (!result.ok) throw new Error(result.error || result.stderr || translate("txProcessExit", { code: result.exit_code ?? "?" }));
         if (action === "play" || action === "uninstall") void narrate(`Digital AppID ${appId} · ${action} completed; ok=${result.ok}, pid=${result.pid ?? "none"}, exit=${result.exit_code ?? "running"}; folder=${result.folder ?? "unknown"}.`, { area: "DIGITAL_EXECUTION" });
         return result;
       }
       return { ok: true, action, app_id: appId, name, command, installed: false, statuses: action === "snapshot" && import.meta.env.DEV && uiDemo() ? demoInstalledStatuses() : {}, ...(action === "local-games" && import.meta.env.DEV && uiDemo() ? { games: demoLocalGames() } : {}), ...(action === "play" ? { pid: 12345 } : { exit_code: 0 }) };
     } catch (error) {
-      void narrate(`Digital AppID ${appId} · ${action}: ${error instanceof Error ? error.message : String(error)}`, { area: "DIGITAL_EXECUTION", level: "ERROR" });
-      throw error;
+      const message = localizeLauncherText(error instanceof Error ? error.message : String(error));
+      void narrate(`Digital AppID ${appId} · ${action}: ${message}`, { area: "DIGITAL_EXECUTION", level: "ERROR" });
+      // The native side rejects with plain text: it goes on as it came, in the app's language.
+      throw error instanceof Error ? Object.assign(error, { message }) : message;
     }
   }
 }

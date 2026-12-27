@@ -5,11 +5,12 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+from game_download_manager.ui_text import ui
 
 
 def parse_arguments(value):
     if "\n" in value or "\r" in value or "\x00" in value:
-        raise ValueError("Los argumentos no pueden contener saltos de línea.")
+        raise ValueError(ui("lxArgsNewline"))
     if sys.platform != "win32":
         return shlex.split(value)
     from ctypes import wintypes
@@ -57,17 +58,17 @@ def checked_executable(folder, value):
     candidate = folder / value
     target = candidate.resolve()
     if not target.is_relative_to(folder.resolve()) or not target.is_file() or target.suffix.lower() != ".exe":
-        raise ValueError("Selecciona un archivo .exe dentro de la carpeta del juego.")
+        raise ValueError(ui("lxPickExe"))
     if candidate.is_symlink() or any(p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction())
                                      for p in [candidate, *candidate.parents] if p != folder.parent):
-        raise ValueError("El ejecutable no puede estar en un enlace.")
+        raise ValueError(ui("lxExeInLink"))
     return target
 
 
 def launch_as_administrator(executable, arguments, working_dir):
     """Use Windows UAC; cancellation is reported, never retried as a different exe."""
     if sys.platform != "win32":
-        raise ValueError("La ejecución como administrador solo está disponible en Windows.")
+        raise ValueError(ui("lxAdminWindowsOnly"))
     from ctypes import wintypes
     class ShellExecuteInfo(ctypes.Structure):
         _fields_ = [("cbSize", wintypes.DWORD), ("fMask", wintypes.ULONG), ("hwnd", wintypes.HWND),
@@ -92,12 +93,40 @@ def launch_as_administrator(executable, arguments, working_dir):
     if not shell.ShellExecuteExW(ctypes.byref(info)):
         error = ctypes.get_last_error()
         if error == 1223:
-            raise ValueError("Se canceló la autorización de administrador.")
+            raise ValueError(ui("lxAdminCancelled"))
         raise ctypes.WinError(error)
     pid = kernel.GetProcessId(info.hProcess) if info.hProcess else None
     if info.hProcess:
         kernel.CloseHandle(info.hProcess)
     return pid
+
+
+# A game's own launcher is also a dialog window: by its title, or by having something to choose.
+ERROR_TITLES = ("error", "exception", "fail", "fatal", "missing", "message")
+LAUNCHER_TITLES = ("launcher", "lanzador", "configuration", "configuración", "setup", "settings")
+CHOICE_CONTROLS = ("combobox", "comboboxex32", "listbox", "syslistview32", "systreeview32", "systabcontrol32", "msctls_trackbar32")
+
+
+def _has_choices(hwnd) -> bool:
+    """Whether a dialog offers options (lists, tabs, check boxes, or the several buttons of a task dialog): an error
+    box only has its text and the buttons to close it."""
+    from ctypes import wintypes
+    user32 = ctypes.windll.user32
+    controls: list[tuple[str, int]] = []
+
+    def collect(child, _):
+        if user32.IsWindowVisible(child):
+            name = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(child, name, 256)
+            controls.append((name.value.lower(), user32.GetWindowLongW(child, -16) & 0xF))  # GWL_STYLE, button type
+        return True
+
+    callback = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)(collect)
+    user32.EnumChildWindows(wintypes.HWND(hwnd), callback, 0)
+    if any(name in CHOICE_CONTROLS or (name == "button" and kind in (2, 3, 4, 5, 6, 9)) for name, kind in controls):
+        return True
+    # DirectUIHWND is a task dialog, where each option is one more button.
+    return any(name == "directuihwnd" for name, _ in controls) and sum(name == "button" for name, _ in controls) >= 3
 
 
 def check_error_dialog(pid: int) -> tuple[bool, str]:
@@ -127,7 +156,8 @@ def check_error_dialog(pid: int) -> tuple[bool, str]:
                 class_name = class_buff.value
                 
                 # Check for standard dialog box or error keywords in title
-                if class_name == "#32770" or any(k in title for k in ["error", "exception", "fail", "fatal", "missing", "message"]):
+                if any(k in title for k in ERROR_TITLES) or (
+                        class_name == "#32770" and not any(k in title for k in LAUNCHER_TITLES) and not _has_choices(hwnd)):
                     error_found = True
                     reason = f"Class '{class_name}', Title '{buff.value}'"
                     return False # stop enum

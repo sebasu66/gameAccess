@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { narrate } from "../narrationLog";
 import { providerAvailable } from "./PluginRuntime";
 import type { PluginManifest } from "./PluginSources";
+import { translate } from "../i18n";
+
 export interface ExecutionProfile {
   version: number; id?: string; name?: string; origin?: "plugin" | "manual";
   archivePasswords: string[]; beforePlay: Array<Record<string, unknown>>;
@@ -12,14 +14,14 @@ export interface ExecutionProfile {
 export interface AutomationFields { decompressEachRun: boolean; decompressFile: string; executablePatterns: string[]; runAsAdmin: boolean; runSetup: boolean | null }
 export const emptyAutomation: AutomationFields = { decompressEachRun: false, decompressFile: "", executablePatterns: [], runAsAdmin: false, runSetup: null };
 export function parseExecutionProfile(input: unknown): ExecutionProfile {
-  if (!input || typeof input !== "object") throw new Error("El perfil debe ser un objeto JSON.");
+  if (!input || typeof input !== "object") throw new Error(translate("txProfileNotObject"));
   const raw = input as Partial<ExecutionProfile>;
   const passwords = raw.archivePasswords ?? [];
   const steps = raw.beforePlay ?? [];
-  if (!Array.isArray(passwords) || passwords.length > 5000 || passwords.some(p => typeof p !== "string" || p.length > 1024)) throw new Error("Contraseñas del perfil inválidas.");
-  if (!Array.isArray(steps) || steps.length > 32 || steps.some(s => !s || !["ini-set","run"].includes(String(s.type)))) throw new Error("Pasos de preparación inválidos.");
+  if (!Array.isArray(passwords) || passwords.length > 5000 || passwords.some(p => typeof p !== "string" || p.length > 1024)) throw new Error(translate("txProfilePasswords"));
+  if (!Array.isArray(steps) || steps.length > 32 || steps.some(s => !s || !["ini-set","run"].includes(String(s.type)))) throw new Error(translate("txProfileSteps"));
   const patterns = raw.executablePatterns ?? [];
-  if (!Array.isArray(patterns) || patterns.length > 32 || patterns.some(p => typeof p !== "string" || p.length > 260 || /[\\/:]|\.\./.test(p))) throw new Error("Archivos a probar inválidos.");
+  if (!Array.isArray(patterns) || patterns.length > 32 || patterns.some(p => typeof p !== "string" || p.length > 260 || /[\\/:]|\.\./.test(p))) throw new Error(translate("txProfileCandidates"));
   return {...raw, version:1, archivePasswords:passwords, beforePlay:steps};
 }
 export function automationOf(profile: Partial<ExecutionProfile> | null | undefined): AutomationFields {

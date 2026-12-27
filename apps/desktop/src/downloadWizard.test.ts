@@ -98,7 +98,7 @@ describe("a free Steam game's stages", () => {
   it("a stopped unpacking keeps which folder and disk ran short", () => {
     const { stages, at } = wizardStages({ gameId: 1, phase: "error", progress: 50, error: "no room", resumeStep: "extract", step: null,
       steps: [{ id: "download", state: "done", result: "", ms: 1 },
-        { id: "extract", state: "failed", result: "no room", ms: 1, facts: { folder: "D:/Games/X", drive: "D:", freeBytes: 1, neededBytes: 9 } }] });
+        { id: "extract", state: "failed", result: "no room", ms: 1, facts: { folder: "D:/Games/X", drive: "D:", rooms: [{ drive: "D:", freeBytes: 1, neededBytes: 9 }] } }] });
     expect(stages[at].id).toBe("install");
     expect(stages[at].state).toBe("failed");
     expect(stageFacts(stages[at])).toMatchObject({ drive: "D:", folder: "D:/Games/X" });
@@ -108,7 +108,7 @@ describe("a free Steam game's stages", () => {
 describe("a step's specifics go to the log", () => {
   it("writes which file, which folder and disk, and the space that ran short, once", () => {
     const failed: DownloadProgressSnapshot = { gameId: 1, phase: "error", progress: 50, error: "no room", step: null,
-      steps: [{ id: "extract", state: "failed", result: "no room", ms: 1, facts: { from: "game.part01.rar", folder: "D:/Games/X", drive: "D:", freeBytes: 1e9, neededBytes: 9e9 } }] };
+      steps: [{ id: "extract", state: "failed", result: "no room", ms: 1, facts: { from: "game.part01.rar", folder: "D:/Games/X", drive: "D:", rooms: [{ drive: "D:", freeBytes: 1e9, neededBytes: 9e9 }] } }] };
     const lines = downloadEvents(undefined, failed, 5).filter(event => event.stage === "install");
     expect(lines.map(line => line.level)).toEqual(["INF", "INF", "ERR", "ERR"]);
     expect(lines[1].text).toContain("D:/Games/X");

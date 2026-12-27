@@ -235,7 +235,7 @@ def test_the_local_service_requires_the_session_token():
         assert state["jobs"][0]["appId"] == 7 and w.started == [7]
         with pytest.raises(urllib.error.HTTPError) as conflict:
             call("/jobs", {"appId": 8, "name": "G8", "source": ""})
-        assert conflict.value.code == 409 and "fuentes" in json.loads(conflict.value.read())["error"]
+        assert conflict.value.code == 409 and "lxNoSourcesFor" in json.loads(conflict.value.read())["error"]
         assert call("/jobs/7/pause", {})["jobs"][0]["state"] == "paused"
     finally:
         server.shutdown()

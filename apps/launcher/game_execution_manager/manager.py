@@ -15,6 +15,7 @@ from .archives import pending_archives
 from .execution_profile import load_profile
 from .executables import find_candidates, has_game_executable
 from .setup_installer import find_setup, install_if_needed
+from game_download_manager.ui_text import ui
 
 MAX_ROUNDS = 4
 
@@ -45,7 +46,7 @@ class GameExecutionManager:
         """Side-effect-free diagnosis: {state, ready, warning, needs: [...], executable}."""
         folder = self.storage.folder(app_id, name)
         if not folder.is_dir() or not any(self.storage.has_content(folder)):
-            return {"state": "empty", "ready": False, "warning": "La carpeta del juego está vacía.", "needs": ["download"], "executable": ""}
+            return {"state": "empty", "ready": False, "warning": ui("lxFolderEmpty"), "needs": ["download"], "executable": ""}
         profile = load_profile(self.storage.launcher, app_id)
         # The file the player said opens it (.gameaccess_exe) counts, also one the search would not take for a game.
         try:
@@ -61,11 +62,11 @@ class GameExecutionManager:
             except ValueError:
                 pass
         if pending_archives(folder):
-            return {"state": "extract", "ready": False, "warning": "Hay archivos comprimidos sin descomprimir.", "needs": ["extract"], "executable": ""}
+            return {"state": "extract", "ready": False, "warning": ui("lxPendingArchives"), "needs": ["extract"], "executable": ""}
         setup = find_setup(folder, profile.get("setupPattern") or "setup*.exe")
         if setup is not None and profile.get("runSetup") is not False:
-            return {"state": "setup", "ready": False, "warning": f"Falta ejecutar el instalador ({setup.name}).", "needs": ["setup"], "executable": ""}
-        return {"state": "blocked", "ready": False, "warning": "No se encontró ningún ejecutable del juego.", "needs": [], "executable": ""}
+            return {"state": "setup", "ready": False, "warning": ui("lxRunInstaller", name=str(setup.name)), "needs": ["setup"], "executable": ""}
+        return {"state": "blocked", "ready": False, "warning": ui("lxNoGameExe"), "needs": [], "executable": ""}
 
     def prepare(self, app_id: int, name: str, progress=lambda text: None) -> dict:
         """Do whatever is needed so the game can run. Raises GameExecutionError when nothing more can be done."""
@@ -80,13 +81,13 @@ class GameExecutionManager:
             if result["state"] == "extract" and self.extractor and not extraction_tried:
                 extraction_tried = True
                 for archive in pending_archives(folder):
-                    progress(f"Descomprimiendo {archive.name}...")
+                    progress(ui("lxDecompressing", name=str(archive.name)))
                     journal.note(folder, "descompresión", f"{archive.name}")
                     try:
                         self.extractor(folder, archive)
                     except Exception as error:
                         self.log.error("AppID %s: extracting %s failed: %s", app_id, archive.name, error)
-                        raise GameExecutionError(f"error intentando descomprimir {archive.name}: {error}", archive.name) from error
+                        raise GameExecutionError(ui("lxUnpackError", archive=str(archive.name), error=str(error)), archive.name) from error
                 continue
             if result["state"] in ("extract", "setup"):
                 profile = load_profile(self.storage.launcher, app_id)

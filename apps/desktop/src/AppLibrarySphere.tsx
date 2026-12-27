@@ -6,7 +6,7 @@ import { DEFAULT_LIBRARY_FILTERS, filterLibraryGames, getLibrarySearchFacets, LI
 import { genreLabel } from "./libraryGenres";
 import type { LibrarySearchFilters } from "./librarySearch";
 import type { CatalogGame } from "./types";
-import { useI18n } from "./i18n";
+import { useI18n, translate } from "./i18n";
 import { GaClose } from "./components/ga/Buttons";
 
 export function LibrarySphere({ games, query, setQuery, searchFilters = DEFAULT_LIBRARY_FILTERS, onSearchFiltersChange = () => undefined, onOpen, onClose, detailOpen = false }: {
@@ -88,7 +88,7 @@ export function LibrarySphere({ games, query, setQuery, searchFilters = DEFAULT_
           <GaSearchField ref={searchRef} className="library-search" value={draftQuery} onChange={setDraftQuery} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); setQuery(draftQuery.trim()); } }} hint={t("uiBuscarEnTuBiblioteca")} onIcon={() => setQuery(draftQuery.trim())} clearLabel={t("uiLimpiarBusqueda")} onClear={draftQuery || query ? () => { setDraftQuery(""); setQuery(""); } : undefined} />
           <div className="library-search-filters">
             <details className="library-search-filter-dropdown">
-              <summary>Géneros{searchFilters.genres.length ? ` · ${searchFilters.genres.length}` : ""}</summary>
+              <summary>{translate("txGenres")}{searchFilters.genres.length ? ` · ${searchFilters.genres.length}` : ""}</summary>
               <div className="library-search-filter-menu">
                 <GaSearchField compact value={genreQuery} onChange={setGenreQuery} hint={t("uiBuscarGenero")} />
                 <div className="library-search-filter-options">
@@ -99,7 +99,7 @@ export function LibrarySphere({ games, query, setQuery, searchFilters = DEFAULT_
               </div>
             </details>
             <details className="library-search-filter-dropdown">
-              <summary>Modo de juego{searchFilters.features.length ? ` · ${searchFilters.features.length}` : ""}</summary>
+              <summary>{translate("txPlayMode")}{searchFilters.features.length ? ` · ${searchFilters.features.length}` : ""}</summary>
               <div className="library-search-filter-menu">
                 <GaSearchField compact value={featureQuery} onChange={setFeatureQuery} hint={t("uiBuscarModo")} aria-label={t("uiBuscarModoDeJuego")} />
                 <div className="library-search-filter-options">

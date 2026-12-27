@@ -154,18 +154,18 @@ export function buildLibraryCollection(
     const sort = view === "latest" ? "release-date" : view === "top" ? "steam-review-score" : view === "popular" ? effectiveSort : catalogSort;
     return compareCatalogGames(a, b, sort);
   });
-  return { id: "catalog", title: titles[view], description: descriptions[view], emptyMessage: view === "top" && !hasSteamReviewData ? "Steam todavía no proporcionó reseñas para calcular este ranking." : view === "library" ? translate("emptyLibraryBody") : undefined, games: collection };
+  return { id: "catalog", title: titles[view], description: descriptions[view], emptyMessage: view === "top" && !hasSteamReviewData ? translate("txNoReviewsYet") : view === "library" ? translate("emptyLibraryBody") : undefined, games: collection };
 }
 export function buildLibrarySections(games: CatalogGame[], downloads: Record<number, ManagedDownloadStatus>, preferences: Record<number, 1 | -1> = {}, history: Record<number, number> = {}, catalogSort: CatalogSort = "steam-popularity"): LibrarySection[] {
   const hasSteamPopularity = hasPopularityData(games);
   const effectiveSort = catalogSort === "steam-popularity" && !hasSteamPopularity ? "name" : catalogSort;
   const catalogPresentation = effectiveSort === "steam-popularity"
-    ? { title: "Catálogo", description: "Ordenados por popularidad global en Steam (recomendaciones o cantidad de reseñas); no es un ranking regional de Argentina." }
+    ? { title: translate("txCatalog"), description: translate("descCatalogPopularity") }
     : catalogSort === "release-date"
-      ? { title: "Catálogo", description: "Ordenados por fecha de lanzamiento, del más reciente al más antiguo." }
+      ? { title: translate("txCatalog"), description: translate("descCatalogRelease") }
       : catalogSort === "steam-review-score"
-        ? { title: "Catálogo", description: "Ordenados por puntuación de reseñas de Steam." }
-        : { title: "Catálogo", description: catalogSort === "steam-popularity" ? "No hay datos de recomendaciones para estos juegos; se muestran por título." : "Ordenados alfabéticamente por título." };
+        ? { title: translate("txCatalog"), description: translate("txDescByReviews") }
+        : { title: translate("txCatalog"), description: translate(catalogSort === "steam-popularity" ? "descCatalogPopularityNoData" : "txDescByTitle") };
   const sections: LibrarySection[] = [
     { id: "installed", title: translate("sectionInstalled"), games: [] },
     { id: "downloads", title: "Descargas", games: [] },

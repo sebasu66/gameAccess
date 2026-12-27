@@ -19,6 +19,7 @@ from game_paths import fits, longest_inside
 from game_scanner import GameScanner
 from .freeze_control import FreezeBusy, FreezeCancelled
 from .mover import move_folder, staging_of
+from game_download_manager.ui_text import ui
 
 GAME_FOLDER = re.compile(r"^\d+-")
 
@@ -121,39 +122,39 @@ class LibraryDrives:
         made), or stop it. A disk holding games of ours keeps installing until they are moved or uninstalled; one with
         a download under way keeps downloads; at least one disk stays for each."""
         if role not in ("install", "download"):
-            raise ValueError("Rol de disco desconocido.")
+            raise ValueError(ui("lxDiskRole"))
         disks = {_drive(Path(disk["path"])): disk["path"] for disk in GameScanner.drives()}
         letter = _drive(Path(drive))
         if letter not in disks:
-            raise ValueError("Ese disco no está conectado o no es un disco fijo.")
+            raise ValueError(ui("lxDiskNotFixed"))
         storage = self.storage
         listed = {disk["letter"]: disk for disk in self.list()}
         if role == "install":
             folder = storage.library_folder_on(letter)
             if on:
                 if folder.is_symlink() or (hasattr(folder, "is_junction") and folder.is_junction()):
-                    raise ValueError("La carpeta de ese disco no puede ser un enlace.")
+                    raise ValueError(ui("lxDiskFolderLink"))
                 folder.mkdir(parents=True, exist_ok=True)
                 if folder != storage.root:
                     storage.preferences.set_library_drives([*map(str, storage.drive_roots), str(folder)])
             else:
                 if folder.is_dir() and _games_in(folder):
-                    raise ValueError("Ese disco todavía tiene juegos de la biblioteca: movelos a otro disco antes de dejar de usarlo.")
+                    raise ValueError(ui("lxDiskStillHasGames"))
                 if not any(disk["roles"]["install"] for other, disk in listed.items() if other != letter):
-                    raise ValueError("Tiene que quedar al menos un disco para instalar juegos.")
+                    raise ValueError(ui("lxDiskKeepOneInstall"))
                 if folder != storage.root:
                     storage.preferences.set_library_drives([str(root) for root in storage.drive_roots if _drive(root) != letter])
         else:
             folder = storage.temporary_folder_on(letter)
             if on:
                 if folder.is_symlink() or (hasattr(folder, "is_junction") and folder.is_junction()):
-                    raise ValueError("La carpeta de ese disco no puede ser un enlace.")
+                    raise ValueError(ui("lxDiskFolderLink"))
                 folder.mkdir(parents=True, exist_ok=True)
             else:
                 if any(t["active"] and _drive(Path(t["folder"])) == letter for t in storage.transfers()):
-                    raise ValueError("Hay una descarga en curso en ese disco: esperá a que termine o cancelala.")
+                    raise ValueError(ui("lxDiskBusy"))
                 if not any(disk["roles"]["download"] for other, disk in listed.items() if other != letter):
-                    raise ValueError("Tiene que quedar al menos un disco para las descargas.")
+                    raise ValueError(ui("lxDiskKeepOneDownload"))
         storage.preferences.set_drive_role(letter, role, on)
         self._refresh_roots()
         return self.list()
@@ -176,11 +177,11 @@ class LibraryDrives:
         else:
             targets = [_drive(Path(target))]
             if targets[0] == letter:
-                raise ValueError("Elegí otro disco como destino.")
+                raise ValueError(ui("lxDiskChooseOther"))
             if not listed.get(targets[0], {}).get("roles", {}).get("install"):
-                raise ValueError("Ese disco no está habilitado para instalar juegos.")
+                raise ValueError(ui("lxDiskNotEnabledInstall"))
         if not targets:
-            raise ValueError("No hay otro disco habilitado para instalar juegos: activá uno primero.")
+            raise ValueError(ui("lxDiskNoOther"))
         # Each target keeps its reserve free (storage.keep_free).
         room = {other: listed[other]["free_bytes"] - self.storage.keep_free(listed[other]["total_bytes"]) - SAFETY_MARGIN for other in targets}
         moves, skipped, short = [], [], {}
@@ -235,30 +236,30 @@ class LibraryDrives:
         app_id = int(app_id)
         game = next((g for g in self.library.list_games(with_sizes=False) if g.get("app_id") == app_id), None)
         if game is None:
-            raise ValueError("Ese juego no está en la biblioteca.")
+            raise ValueError(ui("lxGameNotInLibrary"))
         if game.get("linked") or game.get("state") == "steam_owned":
-            raise ValueError("Un juego vinculado se queda en su carpeta: no se mueve entre los discos de la biblioteca.")
+            raise ValueError(ui("lxLinkedStays"))
         if game.get("frozen"):
-            raise ValueError("Descomprimí el juego antes de moverlo a otro disco.")
+            raise ValueError(ui("lxThawBeforeMove"))
         if game.get("partial") or game.get("unfinished"):
-            raise ValueError("Esperá a que termine de descargarse antes de moverlo.")
+            raise ValueError(ui("lxWaitDownloadToMove"))
         name = game["name"]
         source = self.storage.folder(app_id, name)
         root = Path(target).resolve()
         if root not in self.storage.library_roots():
-            raise ValueError("Ese disco no está habilitado para la biblioteca.")
+            raise ValueError(ui("lxDiskNotEnabled"))
         if source.parent.resolve() == root:
             return {"ok": True, "unchanged": True}
         destination = root / source.name
         if destination.exists():
-            raise ValueError(f"Ya existe una carpeta con ese nombre en {root}.")
+            raise ValueError(ui("lxFolderExistsIn", path=str(root)))
         size = folder_size(source)
         usage = shutil.disk_usage(root)
         if usage.free - size - GIB < self.storage.keep_free(usage.total):
-            raise ValueError("No hay espacio suficiente en ese disco para este juego dejando libre la reserva del disco.")
+            raise ValueError(ui("lxDiskNoRoom"))
         longest = longest_inside(source)
         if not fits(destination, longest):
-            raise ValueError("Una ruta del juego quedaría demasiado larga en ese disco.")
+            raise ValueError(ui("lxPathTooLong"))
         freezer = self.library.freezer
         control = freezer._control(app_id)
         try:

@@ -56,7 +56,7 @@ def server():
 def test_html_rejected_before_output_is_created(server, tmp_path, path):
     output = tmp_path / "download.bin"
     with patch.object(downloader, "emit_progress"):
-        with pytest.raises(RuntimeError, match="página web|HTML"):
+        with pytest.raises(RuntimeError, match="lxSourceIs(Page|Html)"):
             downloader.download_segmented(server + path, str(output), "7", "Fixture", connections=2)
     assert not output.exists()
 

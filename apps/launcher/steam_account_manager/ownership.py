@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import urllib.request
 from .client import SteamAccount, InstalledSteamGame
+from game_download_manager.ui_text import ui
 
 SERVER_PATH = "/steam/owned-games"
 SERVER_BATCH = 50
@@ -60,7 +61,7 @@ def fetch_owned_games(api_url: str, steam_ids: list[str], opener=urllib.request.
     """{"accounts": {id64: [{app_id, name, playtime (minutes), last_played (Unix time)}]}, "private": [id64], "errors": {id64: text}} from the GameAccess server, in
     batches of 50 accounts. A private profile has no games and is listed in `private`."""
     if not api_url.startswith(("https://", "http://127.0.0.1", "http://localhost")):
-        raise ValueError("Dirección del servidor de Game Access inválida.")
+        raise ValueError(ui("lxBadServerAddress"))
     result: dict = {"accounts": {}, "private": [], "errors": {}}
     for start in range(0, len(steam_ids), SERVER_BATCH):
         batch = steam_ids[start:start + SERVER_BATCH]

@@ -67,7 +67,7 @@ def play_history(folder: Path) -> dict:
     return {"plays": plays, "last_played": last, "added_at": added}
 
 
-UNFINISHED_MESSAGE = "La descarga no terminó: primero hay que completarla (o descartarla) antes de corregir la carpeta."
+UNFINISHED_MESSAGE = ui("lxFinishDownloadFirst")
 
 
 def _owner(info: dict) -> dict:
@@ -223,7 +223,7 @@ class GameLibraryManager:
                     analysis = self.manager.analyze(app_id, title)
                     entry["issues"] = self.importer.issues(app_id, folder, state, analysis)
                     if state == "ERROR":
-                        entry["issues"].insert(0, {"code": "error", "message": entry["error"] or "Terminó con error."})
+                        entry["issues"].insert(0, {"code": "error", "message": entry["error"] or ui("lxFinishedWithError")})
                 else:
                     entry["issues"] = []
         entry["standard"] = not entry["issues"]
@@ -471,9 +471,8 @@ class GameLibraryManager:
                                            download_at=began.parent if began is not None else None)
         if not plan["install"] or not plan["download"]:
             # No allowed disk takes it and keeps its reserve free (storage.keep_free): nothing starts.
-            role = "instalar" if not plan["install"] else "descargar"
-            message = (f"Ningún disco habilitado para {role} tiene lugar para este juego dejando libre su reserva. "
-                       f"Liberá espacio o habilitá otro disco en Espacio.")
+            role = ui("lxRoleInstall") if not plan["install"] else ui("lxRoleDownload")
+            message = (ui("lxNoDiskHasRoom", role=str(role)))
             self.log.warning("Download refused (%s bytes): %s", download_bytes, message)
             return {"ok": False, "needed_bytes": int(download_bytes), "free_bytes": 0, "message": message}
         games, temporary = Path(plan["install"]), Path(plan["download"])
@@ -548,7 +547,7 @@ class GameLibraryManager:
         """A Steam game deleted from disk (its folder, manifest and leftovers); no Steam account is needed."""
         record = self.storage.linked.get(app_id)
         if self.steam is None or not record or record.get("kind") != "steam":
-            return {"ok": False, "error": "No es un juego de Steam instalado."}
+            return {"ok": False, "error": ui("lxNotSteamInstalled")}
         try:
             return {"ok": True, **self.steam.uninstall(app_id, self.storage.linked)}
         except (OSError, ValueError, RuntimeError) as error:
@@ -600,7 +599,7 @@ class GameLibraryManager:
         target = Path(pending["target"])
         inside = any(target.resolve().parent == root.resolve() for root in self.storage.roots)
         if not inside or not target.name.startswith(f"{int(app_id)}-"):
-            return {"ok": False, "error": "La copia a medias no está en la carpeta de juegos."}
+            return {"ok": False, "error": ui("lxHalfCopyElsewhere")}
         shutil.rmtree(staging_of(target) if staging_of(target).is_dir() else target)
         path = self.freezer.records / f"{int(app_id)}.progress.json"
         state = json.loads(path.read_text(encoding="utf-8"))
@@ -676,7 +675,7 @@ class GameLibraryManager:
             folder = self.storage.set_status(app_id, name, "ready")
         except (OSError, ValueError) as failure:
             journal.note(folder, "arreglo manual", f"no se pudo marcar como lista: {failure}")
-            return {"ok": False, "error": "La carpeta del juego está abierta en otro programa (el Explorador, el juego o un instalador). Cerralo y volvé a tocar «Arreglado manualmente».", "analysis": analysis}
+            return {"ok": False, "error": ui("lxFolderOpenElsewhere"), "analysis": analysis}
         self.storage.clear_resume(app_id)
         journal.note(folder, "arreglo manual", f"el jugador la arregló a mano; ejecutable {analysis['executable']}")
         self.log.info("AppID %s: fixed by hand, executable %s", app_id, analysis["executable"])
@@ -686,7 +685,7 @@ class GameLibraryManager:
         """Run one action on many games; one failure never stops the rest."""
         self.log.info("Batch %s on %s", action, list(app_ids))
         if action not in BATCH_ACTIONS:
-            raise ValueError(f"Acción en lote no soportada: {action}")
+            raise ValueError(ui("lxBadBatch", action=str(action)))
         listed = [g for g in self.list_games(with_sizes=False) if g["app_id"] is not None]
         names = {g["app_id"]: g["name"] for g in listed}
         linked = {g["app_id"] for g in listed if g.get("linked")}
@@ -701,7 +700,7 @@ class GameLibraryManager:
         for app_id in dict.fromkeys(int(i) for i in app_ids if i is not None):
             name = names.get(app_id)
             if app_id == busy:
-                results.append({"app_id": app_id, "ok": False, "error": "Se está comprimiendo o descomprimiendo: esperá a que termine o cancelalo."})
+                results.append({"app_id": app_id, "ok": False, "error": ui("lxBusyFreezingShort")})
                 continue
             if action == "steam_uninstall":
                 results.append({"app_id": app_id, **self._steam_uninstall(app_id)})
@@ -718,10 +717,10 @@ class GameLibraryManager:
                                else {"app_id": app_id, **self._steam_uninstall(app_id)})
                 continue
             if app_id in steam_only:
-                results.append({"app_id": app_id, "ok": False, "error": "Es un juego de Steam sin instalar: lo instala Steam."})
+                results.append({"app_id": app_id, "ok": False, "error": ui("lxSteamInstalls")})
                 continue
             if app_id in linked and action != "uninstall":
-                results.append({"app_id": app_id, "ok": False, "error": "Es un juego vinculado: sus archivos no se modifican."})
+                results.append({"app_id": app_id, "ok": False, "error": ui("lxLinkedUntouched")})
                 continue
             if name is None:
                 if action == "uninstall":
@@ -729,10 +728,10 @@ class GameLibraryManager:
                     self.log.info("Batch uninstall AppID %s: not in the library any more; nothing to remove", app_id)
                     results.append({"app_id": app_id, "ok": True, "already_gone": True})
                 else:
-                    results.append({"app_id": app_id, "ok": False, "error": "El juego no está en la biblioteca."})
+                    results.append({"app_id": app_id, "ok": False, "error": ui("lxNotInLibrary")})
                 continue
             if action in ("adopt", "repair", "analyze") and self.freezer.is_deep(app_id):
-                results.append({"app_id": app_id, "ok": False, "error": "Tiene compresión profunda: descomprimilo antes."})
+                results.append({"app_id": app_id, "ok": False, "error": ui("lxThawFirst")})
                 continue
             if action == "manual_fixed":
                 results.append({"app_id": app_id, **self._manual_fixed(app_id, name)})

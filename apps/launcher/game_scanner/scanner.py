@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 import app_log
 from .live import ScanCancelled, ScanReport
+from game_download_manager.ui_text import ui
 
 MIN_GAME_BYTES = 200 * 1024 ** 2
 MAX_FILES = 60000            # per candidate: stop counting a huge tree rather than crawl it for minutes
@@ -168,7 +169,7 @@ class GameScanner:
                 root = Path(drive)
                 if not _is_dir(root):
                     continue
-                self.progress(f"Buscando en {drive}")
+                self.progress(ui("lxScanSearching", drive=str(drive)))
                 self.report.folder(root)
                 try:
                     for steamapps in self._steam_libraries(root):
@@ -178,7 +179,7 @@ class GameScanner:
                     for container, source in self._containers(root):
                         if source == "steam":
                             continue            # the Steam client folder itself holds no loose games
-                        self.progress(f"Revisando {container}")
+                        self.progress(ui("lxScanChecking", folder=str(container)))
                         for sub in self._subdirs(container):
                             for game in self._collect(sub, source, 1):
                                 keep(game)
@@ -202,7 +203,7 @@ class GameScanner:
         if not _is_dir(folder):
             self.log.info("Import scan: chosen folder %s does not exist", folder)
             return []
-        self.progress(f"Revisando {folder}")
+        self.progress(ui("lxScanChecking", folder=str(folder)))
         self.report.folder(folder)
         games: list[dict] = []
         try:

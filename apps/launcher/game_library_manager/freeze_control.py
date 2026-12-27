@@ -15,6 +15,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from game_download_manager.ui_text import ui
 
 LOCK, PAUSE = "freeze.lock", "freeze.pause"
 BELOW_NORMAL = 0x00004000          # Windows priority class: the work never slows down the app or a game
@@ -109,8 +110,7 @@ class FreezeControl:
         if owner and int(owner.get("pid", 0)) != os.getpid():
             if priority:
                 return
-            raise FreezeBusy(f"Ya se está {'descomprimiendo' if str(owner.get('action', '')).startswith('thaw') else 'comprimiendo'} otro juego: "
-                             "esperá a que termine (queda en cola) o cancelalo.")
+            raise FreezeBusy(ui("lxOtherThawing"))
         self._cancel_file.unlink(missing_ok=True)   # a cancel left from an earlier run is not for this one
         record = {"pid": os.getpid(), "app_id": self.app_id, "action": action, "started": round(time.time(), 1)}
         temporary = self.records / f"{LOCK}.{os.getpid()}"
@@ -140,4 +140,4 @@ class FreezeControl:
         while self.paused() and not self.cancelled():
             self.sleep(0.5)
         if self.cancelled():
-            raise FreezeCancelled("Cancelado: el juego quedó como estaba.")
+            raise FreezeCancelled(ui("lxCancelledUntouched"))

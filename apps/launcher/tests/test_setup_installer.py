@@ -52,7 +52,7 @@ def test_failure_keeps_installer_and_reports_it(tmp_path):
     with pytest.raises(RuntimeError, match="setupCode5"):
         install_if_needed(folder, {}, LOG, runner=fake_runner(code=5))
     other = gog_folder(tmp_path / "second") if (tmp_path / "second").mkdir() is None else None
-    with pytest.raises(RuntimeError, match="ejecutable"):
+    with pytest.raises(RuntimeError, match="lxSetupNoExe"):
         install_if_needed(other, {}, LOG, runner=fake_runner(creates=None))
     assert list(folder.glob("setup_*.exe"))
 

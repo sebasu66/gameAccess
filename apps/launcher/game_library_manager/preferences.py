@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from atomic_json import write_json
 from launcher_data import data_dir, default_games_root, default_temporary_root, installed
+from game_download_manager.ui_text import ui
 
 
 class DigitalPreferences:
@@ -44,14 +45,14 @@ class DigitalPreferences:
             value = str(values.get(key, current[key])).strip()
             path = Path(value)
             if not value or not path.is_absolute():
-                raise ValueError("Selecciona una ruta absoluta.")
+                raise ValueError(ui("lxPrefAbsolute"))
             if any(p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction()) for p in [path, *path.parents]):
-                raise ValueError("La carpeta no puede estar dentro de un enlace.")
+                raise ValueError(ui("lxPrefInLink"))
             path = path.resolve()
             if path == Path(path.anchor) or self.launcher.is_relative_to(path):
-                raise ValueError("Selecciona una carpeta dedicada, no una raíz de disco o del proyecto.")
+                raise ValueError(ui("lxPrefDedicated"))
             if path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
-                raise ValueError("La carpeta no puede ser un enlace.")
+                raise ValueError(ui("lxPrefIsLink"))
             current[key] = str(path)
         if "delete_download_sources" in values:
             current["delete_download_sources"] = bool(values["delete_download_sources"])
@@ -59,18 +60,18 @@ class DigitalPreferences:
             reserve = values["free_reserve"] or {}
             percent, gb = float(reserve.get("percent", 5)), float(reserve.get("gb", 30))
             if not (0 <= percent <= 50 and 0 <= gb <= 2000):
-                raise ValueError("La reserva de cada disco va de 0 a 50 % y de 0 a 2000 GB.")
+                raise ValueError(ui("lxPrefReserve"))
             current["free_reserve"] = {"percent": percent, "gb": gb}
         if "auto_freeze" in values:
             current["auto_freeze"] = bool(values["auto_freeze"])
         if "auto_freeze_days" in values:
             days = int(values["auto_freeze_days"])
             if days not in (30, 60, 90):
-                raise ValueError("La autocompresión espera 30, 60 o 90 días.")
+                raise ValueError(ui("lxPrefAutoDays"))
             current["auto_freeze_days"] = days
         games, temporary = Path(current["games_root"]), Path(current["temporary_root"])
         if games == temporary or games.is_relative_to(temporary) or temporary.is_relative_to(games):
-            raise ValueError("Los juegos y las descargas temporales necesitan carpetas separadas.")
+            raise ValueError(ui("lxPrefSeparate"))
         old = self.load()["games_root"]
         roots = current.get("previous_roots", [])
         if old != current["games_root"]:
@@ -86,7 +87,7 @@ class DigitalPreferences:
     def set_drive_role(self, letter: str, role: str, on: bool) -> dict:
         """One role of one disk (drives.py checks it before it gets here)."""
         if role not in ("install", "download"):
-            raise ValueError("Rol de disco desconocido.")
+            raise ValueError(ui("lxDiskRole"))
         current = self.load()
         roles = dict(current.get("drive_roles") or {})
         roles[letter] = {**roles.get(letter, {}), role: bool(on)}

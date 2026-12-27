@@ -12,6 +12,7 @@ import subprocess
 import time
 from pathlib import Path
 from .client import STEAM_ID64_BASE
+from game_download_manager.ui_text import ui
 
 STEAM_KEY = r"Software\Valve\Steam"
 LOGIN_TIMEOUT = 180.0
@@ -180,7 +181,7 @@ class SteamSwitcher:
         self.start = start or (lambda *args: subprocess.Popen([str(self.steam_exe), *args], close_fds=True, creationflags=_flags()))
         self.sleep, self.clock, self.release = sleep, clock, release
 
-    def close(self, too_slow: str = "Steam no se cerró a tiempo. Cerralo y volvé a intentar.") -> bool:
+    def close(self, too_slow: str = ui("lxSteamSlowClose")) -> bool:
         """Close Steam when it is running (and wait for it); True when it had to be closed."""
         if not self.running():
             return False
@@ -193,12 +194,12 @@ class SteamSwitcher:
         """Signs Steam out and in to `account_id`, also when it looks already signed in: what Steam reports as active
         can be left over from a session that is closed."""
         self.log.info("Steam: signing out, then in to %s", account_name)
-        self.close("Steam no se cerró a tiempo para cambiar de cuenta. Cerralo y volvé a intentar.")
+        self.close(ui("lxSteamSlowSwitch"))
         self.release(self.steam_exe.parent)
         self.auto_login(account_name)
         self.forget()
         self.start(*_start_flags())
         if not _wait(lambda: self.active() == account_id, login_timeout, step=1.0, sleep=self.sleep, clock=self.clock):
-            raise RuntimeError(f"Steam no inició sesión con {account_name}. Si te pidió la contraseña, ingresala en Steam y volvé a jugar.")
+            raise RuntimeError(ui("lxSteamNoSignIn", account=str(account_name)))
         self.log.info("Steam: signed in as %s", account_name)
         return {"switched": True, "account": account_name}

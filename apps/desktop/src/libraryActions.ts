@@ -2,8 +2,10 @@ import { libraryMembership } from "./libraryMembership";
 import { digitalDownloadService } from "./catalog/DigitalDownloadService";
 import { narrate } from "./narrationLog";
 import type { CatalogGame } from "./types";
+import { translate } from "./i18n";
+
 export async function removeLibraryGame(game: CatalogGame) {
-  if (libraryMembership.isBusy()) throw new Error("Espera a que termine la operación de biblioteca.");
+  if (libraryMembership.isBusy()) throw new Error(translate("txLibraryBusy"));
   libraryMembership.setBusy(true);
   try {
     await digitalDownloadService.uninstall(game);
@@ -12,7 +14,7 @@ export async function removeLibraryGame(game: CatalogGame) {
   } finally { libraryMembership.setBusy(false); }
 }
 export async function clearGameLibrary() {
-  if (libraryMembership.isBusy() || digitalDownloadService.hasActiveDownloads()) throw new Error("Detén las descargas antes de vaciar la biblioteca.");
+  if (libraryMembership.isBusy() || digitalDownloadService.hasActiveDownloads()) throw new Error(translate("txStopDownloadsFirst"));
   libraryMembership.setBusy(true);
   const failed: string[] = [];
   try {

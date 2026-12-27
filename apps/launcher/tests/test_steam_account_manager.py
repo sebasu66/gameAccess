@@ -240,7 +240,7 @@ def test_in_a_childs_account_steam_starts_minimised(monkeypatch):
 
 def test_switch_fails_clearly_when_steam_asks_for_the_password():
     steam = FakeSteam(active=1, signs_in=False)
-    with pytest.raises(RuntimeError, match="contraseña"):
+    with pytest.raises(RuntimeError, match="lxSteamNoSignIn"):
         steam.switcher().ensure_account(39734273, "owner_acc", login_timeout=5)
 
 
@@ -434,8 +434,8 @@ def test_steam_uninstall_only_for_installed_steam_games(setup):
     steam, storage, *_ = setup
     library = GameLibraryManager(storage, steam=steam)
     library.steam_sync()
-    assert library.batch("steam_uninstall", [99])[0] == {"app_id": 99, "ok": False, "error": "No es un juego de Steam instalado."}
-    with pytest.raises(ValueError, match="no tiene instalado"):
+    assert library.batch("steam_uninstall", [99])[0] == {"app_id": 99, "ok": False, "error": "⟦lxNotSteamInstalled⟧"}
+    with pytest.raises(ValueError, match="lxSteamNotInstalledGame"):
         steam.uninstall(99)
 
 

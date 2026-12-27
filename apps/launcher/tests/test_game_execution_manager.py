@@ -33,7 +33,7 @@ def test_analyze_reports_each_state(tmp_path):
     (folder / "setup_my_game.exe").unlink()
     (folder / "readme.txt").write_text("hi")
     blocked = manager.analyze(1, "My Game")
-    assert blocked["state"] == "blocked" and "ejecutable" in blocked["warning"]
+    assert blocked["state"] == "blocked" and "lxNoGameExe" in blocked["warning"]
     (folder / "bin").mkdir()
     (folder / "bin" / "MyGame.exe").write_bytes(b"g")
     ready = manager.analyze(1, "My Game")
@@ -61,13 +61,13 @@ def test_prepare_fails_with_the_file_and_reason(tmp_path):
     storage, folder = make(tmp_path, {"broken.zip": b"x"})
     def extractor(target, archive):
         raise RuntimeError("CRC")
-    with pytest.raises(GameExecutionError, match="descomprimir broken.zip: CRC") as caught:
+    with pytest.raises(GameExecutionError, match=r'lxUnpackError \{"archive": "broken.zip", "error": "CRC"\}') as caught:
         GameExecutionManager(storage, extractor=extractor).prepare(1, "My Game")
     assert caught.value.file == "broken.zip"
 
 def test_prepare_without_anything_runnable_explains_it(tmp_path):
     storage, folder = make(tmp_path, {"readme.txt": b"hi"})
-    with pytest.raises(GameExecutionError, match="ningún ejecutable"):
+    with pytest.raises(GameExecutionError, match="lxNoGameExe"):
         GameExecutionManager(storage).prepare(1, "My Game")
 
 def test_retained_fix_backup_is_not_pending(tmp_path):
@@ -114,7 +114,7 @@ def test_kid_entry_uses_the_ready_folder_the_library_showed(tmp_path):
     save_profile(storage.launcher, 311690, {"runAsAdmin": True})
     assert runner.run("kid-entry", 311690, "Enter the Gungeon", '{"folder": "%s"}' % str(elsewhere).replace("\\", "\\\\"))["entry"]["administrator"] is True
     missing = runner.run("kid-entry", 311690, "Enter the Gungeon", '{"folder": ""}')
-    assert not missing["ok"] and "carpeta" in missing["error"]
+    assert not missing["ok"] and "lxNoFolderNamed" in missing["error"]
 
 
 def test_a_download_with_nothing_runnable_is_not_a_game(tmp_path):

@@ -16,7 +16,7 @@ export const diskView = (drive: LibraryDrive) => ({
   drive: drive.letter, label: drive.name || null, kind: drive.kind ?? "unknown", external: Boolean(drive.external),
   free_gb: gb(drive.free_bytes), total_gb: gb(drive.total_bytes),
   installs_games: Boolean(drive.roles?.install ?? drive.enabled), holds_downloads: Boolean(drive.roles?.download),
-  library_games: drive.games, too_full: Boolean(drive.too_full),
+  library_games: drive.games, too_full: Boolean(drive.too_full), next_install: Boolean(drive.install), next_download: Boolean(drive.temporary),
 });
 
 const appIdOf = (args: Record<string, unknown>): number => {

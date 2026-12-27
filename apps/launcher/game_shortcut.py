@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import uuid
+from game_download_manager.ui_text import ui
 
 log = logging.getLogger("DigitalExecution")
 
@@ -19,7 +20,7 @@ LINK_NAME = re.compile(r"^(?P<name>.+) - GameAccess (?P<id>\d+)\.lnk$", re.I)
 
 def desktop_directory() -> Path:
     if os.name != "nt":
-        raise RuntimeError("Los accesos directos de escritorio requieren Windows.")
+        raise RuntimeError(ui("lxShortcutWindows"))
     from ctypes import wintypes
     class GUID(ctypes.Structure):
         _fields_ = [("Data1", wintypes.DWORD), ("Data2", wintypes.WORD), ("Data3", wintypes.WORD), ("Data4", ctypes.c_ubyte * 8)]
@@ -30,7 +31,7 @@ def desktop_directory() -> Path:
     shell.restype = ctypes.c_long
     code = shell(ctypes.byref(guid), 0, None, ctypes.byref(result))
     if code != 0:
-        raise RuntimeError("No se pudo encontrar el escritorio de Windows.")
+        raise RuntimeError(ui("lxShortcutNoDesktop"))
     try:
         return Path(result.value)
     finally:
@@ -38,7 +39,7 @@ def desktop_directory() -> Path:
 
 def shortcut_name(app_id: int, name: str) -> str:
     if not 0 < app_id <= 0xFFFFFFFF:
-        raise ValueError("AppID inválido.")
+        raise ValueError(ui("txInvalidAppId"))
     safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", name).strip(" .")[:100] or str(app_id)
     return f"{safe} - GameAccess {app_id}.lnk"
 
@@ -88,7 +89,7 @@ def game_icon(app_id: int, name: str, launcher_dir: Path | None = None) -> Path 
 def create_shortcut(app_id: int, name: str, launcher: Path, desktop: Path | None = None, icon: Path | None = None) -> Path:
     launcher = launcher.resolve(strict=True)
     if launcher.suffix.lower() != ".exe":
-        raise ValueError("El destino debe ser GameAccess.exe.")
+        raise ValueError(ui("lxShortcutTarget"))
     desktop = desktop or desktop_directory()
     desktop.mkdir(parents=True, exist_ok=True)
     path = desktop / shortcut_name(app_id, name)
@@ -100,7 +101,7 @@ def create_shortcut(app_id: int, name: str, launcher: Path, desktop: Path | None
                             input=json.dumps(payload), text=True, encoding="utf-8", capture_output=True,
                             timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode != 0 or not path.is_file():
-        raise RuntimeError("No se pudo guardar el acceso directo de GameAccess.")
+        raise RuntimeError(ui("lxShortcutSave"))
     log.info("AppID %s: acceso directo de GameAccess creado", app_id)
     return path
 
@@ -128,7 +129,7 @@ def _powershell(script: str, data: object) -> str:
                             input=json.dumps(data), text=True, encoding="utf-8", capture_output=True,
                             timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode != 0:
-        raise RuntimeError("No se pudieron leer los accesos directos.")
+        raise RuntimeError(ui("lxShortcutsUnreadable"))
     return result.stdout
 
 
