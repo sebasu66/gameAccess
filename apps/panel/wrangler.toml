@@ -1,0 +1,24 @@
+# Panel de Game Access para el celular (PWA con avisos). Cloudflare, plan gratis. Publicación y secretos: README.md.
+name = "gameaccess-panel"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "public"
+
+# El vigía: cada minuto mira el servidor.
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gameaccess-panel"
+# Lo imprime `wrangler d1 create gameaccess-panel`.
+database_id = "6604226b-436d-4e5b-81f4-9327d6e4265c"
+
+[vars]
+SERVER_URL = "https://gameaccess-api-dev.onrender.com"
+# Solo si Patreon admite un único webhook: apuntarlo acá y poner la URL del servidor para que el aviso le siga llegando.
+PATREON_FORWARD_URL = ""
+# Secretos (`wrangler secret put ...`): PANEL_PASSWORD, PANEL_TOKEN, PATREON_SECRET, VAPID_PUBLIC, VAPID_PRIVATE, MAIL_TOKEN y, opcional, PATREON_TOKEN

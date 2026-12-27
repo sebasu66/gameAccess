@@ -1,4 +1,6 @@
-"""Endpoints for the piece-by-piece TorBox -> ViKiNG download (PLUS only)."""
+"""Endpoints for the piece-by-piece TorBox -> ViKiNG download.
+
+PLUS and the trial reach all of it; the free plan only what ViKiNG already holds complete (device_access.py)."""
 from __future__ import annotations
 
 import asyncio
@@ -8,16 +10,14 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
-from sqlmodel import Session
+from sqlmodel import Session, select
 
-from .access_keys import canonical_installation_id
-from .access_overrides import CourtesySession, courtesy_access_tier
-from .access_service import _activation_for_request
+from .device_access import download_access
 from .api_dependencies import get_session
 from .local_database import get_local_session, local_engine
 from .download_events import log_event
 from .game_lessons import game_is_abandoned
-from .telemetry import record_transfer, record_transfers
+from .telemetry import ChunkTransfer, record_transfer, record_transfers
 from .viking_link_cache import link_cache, probe_direct_link
 from .viking_map import VikingMapStore, restore_from_viking
 from .link_sealing import seal
@@ -50,24 +50,36 @@ class ChunkJobRequest(BaseModel):
     app_id: int | None = Field(default=None, ge=1)
 
 
-async def _installation_for_plus_async(request: Request, session: Session) -> str:
+async def _access_async(request: Request, session: Session) -> tuple[str, str]:
     """The license check touches the shared Supabase pool; run it off the event loop so one slow
     connection does not stall every other request this instance is handling at the same time."""
-    return await run_in_threadpool(_installation_for_plus, request, session)
+    return await run_in_threadpool(_access, request, session)
 
 
-def _installation_for_plus(request: Request, session: Session) -> str:
-    access = _activation_for_request(request, session)
+def _access(request: Request, session: Session) -> tuple[str, str]:
+    """(installation, "plus" | "trial" | "free")."""
+    access = download_access(request, session)
     if access is None:
-        raise HTTPException(401, "Se requiere una activación vigente de GameAccess.")
-    try:
-        installation_id = canonical_installation_id(request.headers.get("X-GameAccess-Installation", ""))
-    except ValueError as exc:
-        raise HTTPException(401, "La instalación de GameAccess no es válida.") from exc
-    tier = courtesy_access_tier(access) if isinstance(access, CourtesySession) else access.access_tier
-    if tier != "plus":
-        raise HTTPException(403, "La descarga por piezas requiere el plan PLUS.")
-    return installation_id
+        raise HTTPException(401, "Se requiere una sesión vigente de GameAccess.")
+    return access
+
+
+FREE_REFUSAL = "Sin PLUS el servidor solo entrega lo que ya tiene guardado."
+
+
+def _ready_job(local_session: Session, job_id: str, level: str):
+    """The job, refused to the free plan unless ViKiNG holds it complete (anything else needs TorBox)."""
+    job = get_job(local_session, job_id)
+    if job is not None and level == "free" and job.status != "ready":
+        raise HTTPException(403, FREE_REFUSAL)
+    return job
+
+
+def _other_transfer_running(local_session: Session, installation_id: str, job_id: str) -> bool:
+    started = local_session.exec(select(ChunkTransfer.job_id).where(
+        ChunkTransfer.installation_id == installation_id, ChunkTransfer.kind == "start",
+    )).all()
+    return any(other != job_id and is_running(other) for other in set(started))
 
 
 async def _sealed_torbox_links(job_id: str, pieces: list, request: Request, refresh: bool) -> list[dict]:
@@ -150,7 +162,7 @@ async def start_chunk_download(
 ) -> dict:
     """Start (or resume, or join) the transfer of a source and return its manifest."""
     response.headers["Cache-Control"] = "no-store"
-    installation_id = await _installation_for_plus_async(request, session)
+    installation_id, level = await _access_async(request, session)
     try:
         identity = normalize_source_url(req.source_url)
     except ValueError as exc:
@@ -163,6 +175,8 @@ async def start_chunk_download(
     job = await _known_or_restored(local_session, identity.fingerprint, source_url=req.source_url.strip())
     existed = job is not None
     previous_error = job.error_code if job is not None else ""
+    if level == "free" and (job is None or job.status != "ready"):
+        raise HTTPException(403, FREE_REFUSAL)
     # preparing/running/ready: join it. failed (or never run in this process): resume with the same job.
     if job is None:
         job = create_job(
@@ -176,6 +190,10 @@ async def start_chunk_download(
         or missing_for(local_session, job, have)
         or (job.status in ("preparing", "running") and not is_running(job.job_id))
     )
+    if level == "free" and needs_worker:
+        raise HTTPException(403, FREE_REFUSAL)
+    if level == "trial" and needs_worker and _other_transfer_running(local_session, installation_id, job.job_id):
+        raise HTTPException(403, "trial_one_at_a_time")
     name = job.item_name or "un juego"
     if not existed:
         log_event(local_engine, job.job_id, "request", f"El cliente pidió «{name}»: no estaba en el caché, se prepara desde cero.", installation_id=installation_id, item_name=job.item_name)
@@ -215,7 +233,7 @@ async def peek_chunk_source(
 
     "viking": its pieces are already on ViKiNG; "torbox": TorBox already holds the torrent. Nothing is started."""
     response.headers["Cache-Control"] = "no-store"
-    await _installation_for_plus_async(request, session)
+    _, level = await _access_async(request, session)
     try:
         identity = normalize_source_url(req.source_url)
     except ValueError as exc:
@@ -223,8 +241,10 @@ async def peek_chunk_source(
     if await run_in_threadpool(game_is_abandoned, session, req.app_id):
         return {"ready": False, "where": ""}
     job = await _known_or_restored(local_session, identity.fingerprint)
-    if job is not None and job.status in ("ready", "partial", "running"):
+    if job is not None and job.status in (("ready",) if level == "free" else ("ready", "partial", "running")):
         return {"ready": True, "where": "viking"}
+    if level == "free":
+        return {"ready": False, "where": ""}
     info_hash = magnet_infohash(req.source_url)
     if info_hash:
         try:
@@ -242,8 +262,8 @@ async def chunk_manifest(
 ) -> dict:
     """The player polls this: which pieces can already be downloaded."""
     response.headers["Cache-Control"] = "no-store"
-    await _installation_for_plus_async(request, session)
-    job = get_job(local_session, job_id)
+    _, level = await _access_async(request, session)
+    job = _ready_job(local_session, job_id, level)
     if job is None:
         raise HTTPException(404, "No existe esa descarga.")
     return build_manifest(local_session, job)
@@ -256,13 +276,15 @@ async def chunk_piece_link(
 ) -> dict:
     """A working direct link for one ready piece (`refresh` asks for a new one because the player's did not work)."""
     response.headers["Cache-Control"] = "no-store"
-    installation_id = await _installation_for_plus_async(request, session)
+    installation_id, level = await _access_async(request, session)
+    _ready_job(local_session, job_id, level)
     piece = get_ready_piece(local_session, job_id, index)
-    if piece is None:
+    if piece is None and level != "free":
         sealed = await _sealed_torbox_links(job_id, get_torbox_pieces(local_session, job_id, index, 1), request, refresh)
         if sealed:
             _note_served(job_id, installation_id, "torbox", [index])
             return sealed[0]
+    if piece is None:
         raise HTTPException(404, "Esa pieza todavía no está lista.")
     try:
         url = await link_cache.get(piece.viking_hash, create_provider().resolve_viking_direct_link, probe_direct_link, refresh)
@@ -290,7 +312,8 @@ async def chunk_piece_links(
     Links come from a shared memory cache and are tried before being handed out; a new one is asked for only when
     ViKiNG refuses the cached one (or the player sends `refresh` because it did not work for them)."""
     response.headers["Cache-Control"] = "no-store"
-    installation_id = await _installation_for_plus_async(request, session)
+    installation_id, level = await _access_async(request, session)
+    _ready_job(local_session, job_id, level)
     start, count = max(0, start), max(1, min(count, MAX_LINKS_PER_CALL))
     pieces = get_ready_pieces(local_session, job_id, start, count)
     provider = create_provider()
@@ -308,7 +331,8 @@ async def chunk_piece_links(
         else:
             links.append({"index": piece.piece_index, "size": piece.size_bytes, "sha256": piece.sha256, "url": result})
             served.append(piece)
-    sealed = await _sealed_torbox_links(job_id, get_torbox_pieces(local_session, job_id, start, count), request, refresh)
+    sealed = [] if level == "free" else await _sealed_torbox_links(
+        job_id, get_torbox_pieces(local_session, job_id, start, count), request, refresh)
     links += sealed
     _note_served(job_id, installation_id, "viking", [p.piece_index for p in served])
     _note_served(job_id, installation_id, "torbox", [link["index"] for link in sealed])
@@ -359,12 +383,7 @@ async def client_download_event(
 ) -> dict:
     """The player tells the server how its download went: route chosen, started, finished or failed."""
     response.headers["Cache-Control"] = "no-store"
-    if await run_in_threadpool(_activation_for_request, request, session) is None:
-        raise HTTPException(401, "Se requiere una activación vigente de GameAccess.")
-    try:
-        installation_id = canonical_installation_id(request.headers.get("X-GameAccess-Installation", ""))
-    except ValueError as exc:
-        raise HTTPException(401, "La instalación de GameAccess no es válida.") from exc
+    installation_id, _ = await _access_async(request, session)
     job_id = re.sub(r"[^A-Za-z0-9_-]", "", req.job_id)[:40] or f"app-{req.app_id}"
     message, status = client_event_message(req)
     log_event(local_engine, job_id, "client", message, status=status, installation_id=installation_id,

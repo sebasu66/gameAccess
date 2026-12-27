@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Game Access · Panel</title>
+<meta name="theme-color" content="#111416"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{--bg:#111416;--card:#191d20;--text:#f5f5f5;--muted:#adb5bd;--accent:#ff8a3d;--ok:#7be09a;--warn:#ffd166;--bad:#ff7a6b;--line:#ffffff14;--gap:12px;--radius:14px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui}[hidden]{display:none!important}
+main{max-width:520px;margin:0 auto;padding:var(--gap);padding-top:max(var(--gap),env(safe-area-inset-top));display:grid;gap:var(--gap)}
+section,form{background:var(--card);border-radius:var(--radius);padding:14px 16px}
+h2{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+button{background:var(--accent);color:var(--bg);border:0;margin-top:var(--gap);cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.num{display:block;font-size:34px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.label,.note{color:var(--muted);font-size:13px}.note{margin:10px 0 0;line-height:1.5}
+.row{display:flex;justify-content:space-between;gap:var(--gap);padding:7px 0;border-top:1px solid var(--line)}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+#status{display:flex;align-items:center;gap:14px;font-size:18px}#status .note{margin:4px 0 0}
+#status-icon{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:32px;font-weight:700;color:var(--bg);background:var(--muted)}
+#status.ok #status-icon{background:var(--ok)}#status.warn #status-icon{background:var(--warn)}#status.bad #status-icon{background:var(--bad)}
+.ranges{display:flex;gap:8px}.ranges button{margin:0;padding:8px;background:var(--bg);color:var(--muted)}.ranges button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.chart h3{margin:18px 0 6px;font-size:15px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px var(--gap);margin-bottom:6px}
+.item{display:grid;grid-template-columns:10px 1fr auto;align-items:baseline;gap:0 6px;font-size:13px}.item i{width:10px;height:10px;border-radius:2px}.item b{font-size:20px;font-variant-numeric:tabular-nums}.item small{grid-column:2/4;color:var(--muted)}
+svg{width:100%;height:auto;display:block;touch-action:pan-y}.grid{stroke:var(--line)}.tick{fill:var(--muted);font-size:11px;text-anchor:end}.cross{stroke:var(--muted)}.end{stroke:var(--card);stroke-width:2}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding-left:30px}
+#mcp-url,#agent-new{word-break:break-all;user-select:all}li button{float:right;width:auto;margin:0;padding:4px 10px;background:var(--bg);color:var(--text)}
+ul{list-style:none;margin:0;padding:0}li{padding:7px 0;border-top:1px solid var(--line)}li:first-child{border:0}li.warn{color:var(--warn)}li.bad{color:var(--bad)}li.ok{color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:12px}.bars i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+</style>
+<main id="boot"><section>Cargando… Si no avanza, la página se abrió como archivo suelto: tiene que abrirse desde su servidor.</section></main>
+<main id="login" hidden><form id="login-form"><h2>Panel de Game Access</h2><input id="password" type="password" autocomplete="current-password" placeholder="Contraseña" required><button>Entrar</button><button type="button" id="passkey-login" hidden>Entrar con huella o Windows Hello</button><p class="note" id="login-error" role="alert"></p></form></main>
+<main id="panel" hidden>
+<section id="status" class="warn" role="status"><span id="status-icon" aria-hidden="true">…</span><div><div id="status-text">Consultando…</div><p class="note" id="status-note"></p></div></section>
+<section id="push" hidden><button id="push-button" style="margin-top:0">Activar avisos</button><p class="note" id="push-note"></p></section>
+<section><h2>Línea de tiempo</h2><div class="ranges"><button type="button" data-range="day" aria-pressed="true">24 horas</button><button type="button" data-range="month" aria-pressed="false">30 días</button></div><div id="charts"></div><p class="note" id="readout"></p></section>
+<section><h2>Problemas</h2><ul id="problems"></ul></section>
+<section><h2>Web</h2>
+<div class="pair"><div><span class="num" id="web-today">–</span><span class="label">visitantes hoy</span></div><div><span class="num" id="web-week">–</span><span class="label">en 7 días</span></div></div>
+<div class="bars" id="web-bars" role="img" aria-label="Páginas vistas por día, últimos 7 días"></div><div id="web-rows"></div></section>
+<section><h2>Patreon</h2>
+<div class="pair"><div><span class="num" id="pat-today">–</span><span class="label">miembros nuevos hoy</span></div><div><span class="num" id="pat-week">–</span><span class="label">en 7 días</span></div></div>
+<div id="pat-rows"></div><p class="note" id="pat-note"></p></section>
+<section><h2>Servidor</h2><div id="server-rows"></div></section>
+<section><h2>Últimos avisos</h2><ul id="alerts"></ul></section>
+<section><h2>Asistentes</h2><p class="note">Conector MCP: <b id="mcp-url"></b></p><ul id="agents"></ul><button type="button" id="agent-key">Crear clave para un asistente</button><p class="note" id="agent-new"></p></section>
+<section id="passkey" hidden><button id="passkey-add" style="margin-top:0">Entrar con huella en este dispositivo</button><p class="note" id="passkey-note"></p></section>
+</main>
+<script src="/charts.js"></script><script src="/app.js"></script></html>

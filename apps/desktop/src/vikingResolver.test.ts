@@ -13,7 +13,7 @@ const messages = () => narrate.mock.calls.map(call => String(call[0]));
 afterEach(() => { narrate.mockClear(); vi.unstubAllGlobals(); tier = "plus"; });
 
 describe("free mode", () => {
-  it("never calls the server and gives no chunk session unless the key is Plus", async () => {
+  it("never resolves a link unless the key is Plus, and needs a download session to fetch by pieces", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     for (const value of ["base", null] as const) {

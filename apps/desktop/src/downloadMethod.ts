@@ -40,9 +40,9 @@ export function downloadMethodLabel(method: DownloadMethod, locale: string): { l
   return { label: translate(LABELS[method].label, undefined, localeOf(locale)), hint: translate(LABELS[method].hint, undefined, localeOf(locale)) };
 }
 
-/** The plan pill: PLUS downloads can be accelerated, BASE ones never are. */
-export function planLabel(tier: "base" | "plus", locale: string): { label: string; hint: string } {
-  return tier === "plus"
-    ? { label: "PLUS", hint: translate("dlPlanPlusHint", undefined, localeOf(locale)) }
+/** The plan pill: PLUS downloads can be accelerated (the trial, one at a time), BASE ones only if the server has them. */
+export function planLabel(tier: "base" | "trial" | "plus", locale: string): { label: string; hint: string } {
+  return tier !== "base"
+    ? { label: "PLUS", hint: translate(tier === "trial" ? "dlPlanTrialHint" : "dlPlanPlusHint", undefined, localeOf(locale)) }
     : { label: "BASE", hint: translate("dlPlanBaseHint", undefined, localeOf(locale)) };
 }

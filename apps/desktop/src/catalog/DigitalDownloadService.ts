@@ -6,6 +6,7 @@ import { confirmNotice, getNotice, hideNotice } from "../notice/notice";
 import { invoke } from "@tauri-apps/api/core";
 import { narrate } from "../narrationLog";
 import { buildChunkSession, canAccelerate } from "../vikingResolver";
+import { accountTrialDaysLeft, trialDaysLeft } from "../trial";
 import { gameIsAbandoned } from "./gameLessons";
 import { initialDownloadMethod, methodFromRoute, type DownloadMethod } from "../downloadMethod";
 import { digitalErrorMessage } from "../digitalErrors";
@@ -16,7 +17,7 @@ import { snapshotToManagedStatus } from "../downloadProvider";
 import type { ManagedDownloadStatus } from "../downloadTypes";
 import { digitalProcessManager } from "./DigitalProcessManager";
 import type { DigitalGameRecord } from "./DigitalCatalog";
-import { DownloadQueueClient, QueueRefused, type QueueJob, type QueueState } from "./downloadQueueClient";
+import { type PlanTier, DownloadQueueClient, QueueRefused, type QueueJob, type QueueState } from "./downloadQueueClient";
 
 import { getActivationTier } from "../activation";
 import { localizeSnapshot } from "../launcherText";
@@ -99,11 +100,14 @@ export class DigitalDownloadService implements IDownloadProvider {
   getSpeedSamples(gameId: number): readonly DownloadSpeedSample[] { return this.speeds.get(gameId) ?? []; }
   /** The download's log in the wizard (downloadEvents.ts): kept while the app runs. */
   getEvents(gameId: number): readonly DownloadEvent[] { return this.events.get(gameId) ?? []; }
-  get maxParallelDownloads(): number { return this.lastState?.limit ?? (this.plan() === "plus" ? 4 : 1); }
-  /** The plan downloads run under (shown as a pill). Without a key the app is in free mode, which is BASE: one
-   *  download at a time, torrents only. */
-  planTier(): "base" | "plus" { return this.plan(); }
-  private plan(): "base" | "plus" { return this.tier() === "plus" ? "plus" : "base"; }
+  get maxParallelDownloads(): number { return this.lastState?.limit ?? 4; }
+  /** The plan downloads run under (shown as a pill). Without a key the app is in free mode: the trial while it
+   *  lasts, BASE after it. */
+  planTier(): PlanTier { return this.plan(); }
+  private plan(): PlanTier {
+    if (accountTrialDaysLeft() > 0) return "trial"; // the trial is a PLUS key too
+    return this.tier() === "plus" ? "plus" : trialDaysLeft() > 0 ? "trial" : "base";
+  }
 
   constructor(
     private storageKey?: string,
@@ -185,7 +189,7 @@ export class DigitalDownloadService implements IDownloadProvider {
   private async syncConfig(): Promise<void> {
     const tier = this.plan();
     try {
-      const session = tier === "plus" && hasTauriRuntime() ? await buildChunkSession() : null;
+      const session = hasTauriRuntime() ? await buildChunkSession() : null;
       this.apply(await this.queue.configure(tier, session));
     } catch (error) {
       void narrate(`Could not tell the Download Manager the plan: ${String(error)}`, { area: "DIGITAL_DOWNLOAD", level: "WARN" });
@@ -281,14 +285,15 @@ export class DigitalDownloadService implements IDownloadProvider {
     // PLUS can have a source accelerated by the server: the Download Manager needs the session to ask for it.
     let accelerated = false;
     // A game marked abandoned can still be downloaded, only not through the server (gameLessons.ts).
-    const abandoned = this.plan() === "plus" && canAccelerate(source) && await gameIsAbandoned(appId);
+    const abandoned = this.plan() !== "base" && canAccelerate(source) && await gameIsAbandoned(appId);
     if (abandoned) void narrate(`${name} está marcado como abandonado: se descarga sin la aceleración del servidor.`, { area: "DOWNLOAD" });
     // A link that needs the player's session with the host cannot be fetched by our server.
-    if (this.plan() === "plus" && canAccelerate(source) && !abandoned && !record?.sourceHeaders) {
+    if (canAccelerate(source) && !abandoned && !record?.sourceHeaders) {
       const session = await buildChunkSession();
       if (session) {
-        accelerated = true;
-        this.apply(await this.queue.configure("plus", session));
+        // BASE only gets what the server already holds, so its download is not announced as an accelerated one.
+        accelerated = this.plan() !== "base";
+        this.apply(await this.queue.configure(this.plan(), session));
         void narrate(`Descarga por fragmentos disponible para ${name}; el Download Manager elige la ruta.`, { area: "DOWNLOAD" });
       }
     }

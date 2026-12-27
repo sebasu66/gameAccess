@@ -7,12 +7,12 @@ import { libraryMembership, useLibraryBusy, useLibraryGames } from "./libraryMem
 import { openSteamStore } from "./native";
 import { notify } from "./toasts";
 import { SOURCES_CHANGED_EVENT, sourceAvailability } from "./catalog/PluginSources";
-import { getPluginStatuses, PLUGINS_CHANGED_EVENT, subscribePluginStatuses } from "./catalog/PluginRuntime";
+import { getInstalledPlugins, PLUGINS_CHANGED_EVENT, subscribePluginStatuses } from "./catalog/PluginRuntime";
 import type { ManagedDownloadStatus } from "./downloadTypes";
 import type { CatalogGame } from "./types";
 
 /** Some source plugin is running: without one there is nothing to install from. */
-const sourcePluginOn = () => getPluginStatuses().some(plugin => plugin.type === "source_provider" && plugin.alive);
+const sourcePluginOn = () => getInstalledPlugins().some(plugin => plugin.type === "source_provider" && plugin.alive);
 
 /**
  * A catalog card's menu, in the same glass side panel as the library's: add to the library, install (only when the

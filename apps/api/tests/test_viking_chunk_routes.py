@@ -43,7 +43,7 @@ def nothing_on_viking(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def plus_user(monkeypatch):
-    monkeypatch.setattr(routes, "_installation_for_plus", lambda request, session: "inst-1")
+    monkeypatch.setattr(routes, "_access", lambda request, session: ("inst-1", "plus"))
     started: list[str] = []
     monkeypatch.setattr(routes, "start_job", lambda engine, job_id, **kw: started.append(job_id))
     return started

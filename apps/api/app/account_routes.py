@@ -20,12 +20,12 @@ from pydantic import BaseModel, Field
 from sqlmodel import Field as SQLField
 from sqlmodel import Session, SQLModel, select
 
-from .access_keys import AccessKey, canonical_installation_id, digest, utc
-from .accounts import Account, check_password, create_account, link_key, normalize_email, now_utc, plus_active
+from .access_keys import AccessKey, canonical_installation_id, digest, reveal_key, utc
+from .accounts import Account, check_password, create_account, grant_trial_key, link_key, normalize_email, now_utc, plus_active
 from .api_dependencies import get_session
 from .password_link import send_password_link
 from .steam_link_routes import public_base
-from .trials import TrialGrant, seconds_left
+from .trials import AccountTrial, TrialGrant, seconds_left
 
 router = APIRouter()
 
@@ -110,9 +110,25 @@ def _open_session(session: Session, account: Account, installation_id: str) -> s
     return token
 
 
-def _me(account: Account) -> dict:
+def _plus_key(session: Session, account: Account, installation_id: str) -> str | None:
+    """The account's PLUS key (paid or trial) this PC can use: the one already on it, else one not yet used anywhere."""
+    keys = session.exec(select(AccessKey).where(AccessKey.account_id == account.id, AccessKey.access_tier == "plus",
+                                                AccessKey.revoked_at.is_(None))).all()
+    for wanted in (installation_id, None):
+        for key in keys:
+            if key.installation_id == wanted and (printable := reveal_key(key)):
+                return printable
+    return None
+
+
+def _me(session: Session, account: Account, installation_id: str) -> dict:
+    trial = session.get(AccountTrial, account.id)
+    left = seconds_left(trial) if trial is not None else 0
+    paid = plus_active(account)
     return {"name": account.name, "email": account.email, "language": account.language,
-            "plus_active": plus_active(account), "plus_until": utc(account.plus_until).isoformat() if account.plus_until else None}
+            "plus_active": paid, "plus_until": utc(account.plus_until).isoformat() if account.plus_until else None,
+            "trial_seconds_left": 0 if paid else left,
+            "plus_key": _plus_key(session, account, installation_id) if (paid or left > 0) and installation_id else None}
 
 
 def current_account(request: Request, session: Session = Depends(get_session)) -> tuple[Account, AccountSession]:
@@ -147,7 +163,8 @@ def register(req: RegisterRequest, request: Request, background: BackgroundTasks
     attach_installation_keys(session, account, installation_id)
     token = _open_session(session, account, installation_id)
     session.refresh(account)
-    return {"token": token, "account": _me(account)}
+    grant_trial_key(session, account, installation_id, _address(request))
+    return {"token": token, "account": _me(session, account, installation_id)}
 
 
 @router.post("/accounts/login")
@@ -165,15 +182,17 @@ def login(req: LoginRequest, request: Request, session: Session = Depends(get_se
     attach_installation_keys(session, account, installation_id)
     token = _open_session(session, account, installation_id)
     session.refresh(account)
-    return {"token": token, "account": _me(account)}
+    grant_trial_key(session, account, installation_id, _address(request))
+    return {"token": token, "account": _me(session, account, installation_id)}
 
 
 @router.get("/accounts/me")
 def me(signed=Depends(current_account), session: Session = Depends(get_session)) -> dict:
-    # The free trial belongs to the installation this session was opened on; asking here never starts one.
+    # Asking here never starts a trial. One started before trials needed an account belongs to the installation.
     installation_id = signed[1].installation_id
-    trial = session.get(TrialGrant, installation_id) if installation_id else None
-    return {**_me(signed[0]), "trial_active": trial is not None and seconds_left(trial) > 0}
+    old = session.get(TrialGrant, installation_id) if installation_id else None
+    reply = _me(session, signed[0], installation_id)
+    return {**reply, "trial_active": reply["trial_seconds_left"] > 0 or (old is not None and seconds_left(old) > 0)}
 
 
 @router.post("/accounts/link-installation")
@@ -182,7 +201,7 @@ def link_installation(request: Request, signed=Depends(current_account), session
     account = session.get(Account, signed[0].id)
     linked = attach_installation_keys(session, account, _installation(request))
     session.refresh(account)
-    return {"linked": linked, "account": _me(account)}
+    return {"linked": linked, "account": _me(session, account, _installation(request))}
 
 
 @router.post("/accounts/logout")

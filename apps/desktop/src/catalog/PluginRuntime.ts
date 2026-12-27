@@ -1,11 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
 import { narrate } from "../narrationLog";
 import type { PluginManifest } from "./PluginSources";
+import { scriptPluginForms } from "./ScriptPlugins";
 export const PLUGINS_CHANGED_EVENT = "gameaccess:plugins-changed";
 export interface PluginStatus extends PluginManifest {
   alive: boolean; revision: string; instanceId: string; dirty: boolean;
 }
 let statuses: PluginStatus[] = [];
+// Every installed plugin, for what is shown: `statuses` holds only the ones that run as a program and are asked over HTTP.
+let installed: PluginStatus[] = [];
+export const getInstalledPlugins = () => installed;
 let generation = 0;
 let signature = "";
 let polling: Promise<void> | null = null;
@@ -25,6 +29,7 @@ const lastAliveStatuses = new Map<string, PluginStatus>();
 
 export function resetPluginRuntime(): void {
   statuses = [];
+  installed = [];
   signature = "";
   failureCounts.clear();
   lastAliveStatuses.clear();
@@ -94,10 +99,15 @@ export function pollPluginRuntime(): Promise<void> {
       }
       const next = await Promise.all(providers.map(inspect));
       next.sort((a, b) => a.id.localeCompare(b.id) || a.endpoint.localeCompare(b.endpoint));
-      const key = JSON.stringify(next);
+      // A script plugin has no program to be down: installed and on is all it takes.
+      const scripts: PluginStatus[] = (await scriptPluginForms()).map(form => ({
+        id: form.id, name: form.name, type: "source_provider", endpoint: "", enabled: form.enabled,
+        alive: form.enabled, revision: form.version, instanceId: "", dirty: false,
+      }));
+      const key = JSON.stringify([next, scripts]);
       if (key === signature) return;
-      signature = key; statuses = next; generation++;
-      void narrate("Plugin state changed: " + (next.length ? next.map(item => item.name + "=" + (item.alive ? "online r" + item.revision + (item.dirty ? " (outdated)" : "") : "offline")).join(", ") : "no source plugins"), { area: "DOWNLOAD_SOURCES" });
+      signature = key; statuses = next; installed = [...next, ...scripts]; generation++;
+      void narrate("Plugin state changed: " + (installed.length ? installed.map(item => item.name + "=" + (item.alive ? "online r" + item.revision + (item.dirty ? " (outdated)" : "") : "offline")).join(", ") : "no source plugins"), { area: "DOWNLOAD_SOURCES" });
       for (const listener of listeners) listener();
       if (typeof window !== "undefined") window.dispatchEvent(new Event(PLUGINS_CHANGED_EVENT));
     } catch (error) {

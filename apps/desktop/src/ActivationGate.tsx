@@ -11,6 +11,7 @@ import { activationRetryDelay, waitForActivationConnection } from "./activationC
 import { devAutoLoginKey } from "./devAutoLogin";
 import { ACTIVATION_WARNING_MS, nextActivationTimerDelay } from "./activationLifetime";
 import { PREMIUM_ACTIVATED_EVENT } from "./premiumContent";
+import { refreshAccount } from "./account";
 import { refreshTrial, trialDaysLeft } from "./trial";
 
 /**
@@ -192,6 +193,9 @@ export default function ActivationGate({ children }: { children: ReactNode }) {
     else if (ended && (ended.reason === "expired" || ended.reason === "revoked")) reportPlus(trialDaysLeft() > 0);
     else if (ended?.reason === "unavailable") reportPlusUnreachable();
   }, [verificationReady, status, ended]);
+
+  // La cuenta: si pagó (o empezó su prueba) en otro lado, su llave PLUS se activa sola.
+  useEffect(() => { if (verificationReady) void refreshAccount(); }, [verificationReady, status?.access_tier]);
 
   // La prueba gratis de PLUS: se pregunta cuando ya se sabe que no hay PLUS pago (trial.ts).
   useEffect(() => {

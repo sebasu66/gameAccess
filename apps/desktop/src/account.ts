@@ -1,9 +1,11 @@
-import { ACTIVATION_CHANGED_EVENT, getActivationTier, getInstallationId } from "./activation";
+import { ACTIVATION_CHANGED_EVENT, getActivationTier, getInstallationId, redeemActivation } from "./activation";
 import { narrate } from "./narrationLog";
+import { PREMIUM_ACTIVATED_EVENT } from "./premiumContent";
 import { getApiBaseUrl } from "./settings";
+import { setAccountTrial } from "./trial";
 
 /** The player's own account (vault/Tareas.md L3): optional, BASE needs none; it keeps the PLUS key in the player's name. */
-export type Account = { name: string; email: string; language: string; plus_active: boolean; plus_until: string | null };
+export type Account = { name: string; email: string; language: string; plus_active: boolean; plus_until: string | null; trial_seconds_left?: number; plus_key?: string | null };
 export type AccountResult = "ok" | "offline" | "too_many" | "invalid_email" | "invalid_password" | "invalid_name" | "email_taken" | "bad_credentials" | "failed";
 
 export const ACCOUNT_CHANGED_EVENT = "gameaccess:account-changed";
@@ -63,9 +65,26 @@ async function call(path: string, init: { method?: string; body?: unknown; token
   }
 }
 
+/**
+ * Keeps what the server says of the account and, when it has a PLUS key (paid or trial) this PC is not using yet,
+ * activates it: paying is all it takes to go from the trial or BASE to PLUS.
+ */
+async function adopt(token: string, account: Account): Promise<void> {
+  const { plus_key: key, ...kept } = account;
+  save({ token, account: kept });
+  if (typeof kept.trial_seconds_left === "number") setAccountTrial(kept.trial_seconds_left);
+  if (!key || getActivationTier() === "plus") return;
+  try {
+    await redeemActivation(key);
+    window.dispatchEvent(new Event(PREMIUM_ACTIVATED_EVENT));
+  } catch (error) {
+    void narrate(`The account's PLUS could not be activated on this PC: ${error instanceof Error ? error.message : String(error)}.`, { area: "ACCOUNT", level: "WARN" });
+  }
+}
+
 async function signIn(path: string, body: unknown, fetcher: typeof fetch): Promise<AccountResult> {
   const { result, body: reply } = await call(path, { body }, fetcher);
-  if (result === "ok" && typeof reply?.token === "string") save({ token: reply.token, account: reply.account as Account });
+  if (result === "ok" && typeof reply?.token === "string") await adopt(reply.token, reply.account as Account);
   void narrate(`Account ${path.endsWith("register") ? "registration" : "sign-in"}: ${result}.`, { area: "ACCOUNT" });
   return result;
 }
@@ -88,7 +107,7 @@ export async function refreshAccount(fetcher: typeof fetch = fetch): Promise<voi
   const current = saved();
   if (!current) return;
   const { result, body } = await call("/accounts/me", { method: "GET", token: current.token }, fetcher);
-  if (result === "ok" && body) save({ token: current.token, account: body as unknown as Account });
+  if (result === "ok" && body) await adopt(current.token, body as unknown as Account);
   else if (result === "failed" && body?.detail === "signed_out") save(null);
 }
 
@@ -102,6 +121,8 @@ export async function linkInstallation(fetcher: typeof fetch = fetch): Promise<v
 
 if (typeof window !== "undefined") {
   // The event comes with every access check: tie the key once, when this PC turns PLUS.
+  // A payment made in the browser shows up when the player comes back.
+  window.addEventListener("focus", () => { if (saved()) void refreshAccount(); });
   let wasPlus = false;
   window.addEventListener(ACTIVATION_CHANGED_EVENT, () => {
     const plus = getActivationTier() === "plus";

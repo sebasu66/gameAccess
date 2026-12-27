@@ -1,4 +1,4 @@
-import { DownloadQueueClient, QueueRefused, type EnqueueOrder, type QueueJob, type QueueState } from "./downloadQueueClient";
+import { DownloadQueueClient, QueueRefused, type EnqueueOrder, type PlanTier, type QueueJob, type QueueState } from "./downloadQueueClient";
 
 /**
  * A stand-in for the launcher's Download Manager in interface tests. It records the orders and answers with a
@@ -7,7 +7,7 @@ import { DownloadQueueClient, QueueRefused, type EnqueueOrder, type QueueJob, ty
 export class FakeDownloadQueue extends DownloadQueueClient {
   readonly orders: Array<{ action: string; appId?: number; body?: unknown }> = [];
   readonly jobs = new Map<number, QueueJob>();
-  tier: "base" | "plus" | null = "base";
+  tier: PlanTier | null = "base";
   failNext: Error | null = null;
 
   constructor() {
@@ -21,11 +21,11 @@ export class FakeDownloadQueue extends DownloadQueueClient {
 
   private answer(): QueueState {
     if (this.failNext) { const error = this.failNext; this.failNext = null; throw error; }
-    return { tier: this.tier, limit: this.tier === "plus" ? 4 : this.tier ? 1 : 0, running: 0, jobs: [...this.jobs.values()].map(job => ({ ...job })) };
+    return { tier: this.tier, limit: this.tier ? 4 : 0, running: 0, jobs: [...this.jobs.values()].map(job => ({ ...job })) };
   }
 
   override async state(): Promise<QueueState> { return this.answer(); }
-  override async configure(tier: "base" | "plus" | null, chunkSession: string | null): Promise<QueueState> {
+  override async configure(tier: PlanTier | null, chunkSession: string | null): Promise<QueueState> {
     this.orders.push({ action: "configure", body: { tier, chunkSession } });
     this.tier = tier;
     return this.answer();
@@ -33,7 +33,7 @@ export class FakeDownloadQueue extends DownloadQueueClient {
   override async enqueue(order: EnqueueOrder): Promise<QueueState> {
     this.orders.push({ action: "enqueue", appId: order.appId, body: order });
     if (this.failNext) return this.answer();
-    if (this.tier !== "plus" && /^https?:/i.test(order.source) && !/\.torrent/i.test(order.source)) throw new QueueRefused("El modo gratuito descarga solo por torrent.");
+    if (!order.source) throw new QueueRefused("El juego no tiene fuentes de descarga disponibles.");
     this.jobs.set(order.appId, { appId: order.appId, name: order.name, phase: "queued", state: "waiting", position: this.jobs.size, error: "", status: {}, route: "" });
     return this.answer();
   }

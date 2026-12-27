@@ -2,7 +2,7 @@ import { usePlanStatus } from "../planStatus";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Archive, Bell, Download, HardDrive, Puzzle, TriangleAlert } from "lucide-react";
 import BackendStatus from "../BackendStatus";
-import { getPluginStatuses, subscribePluginStatuses } from "../catalog/PluginRuntime";
+import { getInstalledPlugins, subscribePluginStatuses } from "../catalog/PluginRuntime";
 import { setAppScreen } from "../appScreen";
 import { useActiveDownloads } from "../downloads/useActiveDownloadCount";
 import { openSection } from "../gameArea";
@@ -31,7 +31,7 @@ const openSpace = () => { selectNavigationSection("manage", "space"); openSectio
 /** The shell's status bar (vault/Rediseño de navegación.md §4.5): each part opens its place. */
 export default function StatusBar() {
   const { t, locale } = useI18n();
-  const plugins = useSyncExternalStore(subscribePluginStatuses, getPluginStatuses, getPluginStatuses);
+  const plugins = useSyncExternalStore(subscribePluginStatuses, getInstalledPlugins, getInstalledPlugins);
   const livePlugins = plugins.filter(plugin => plugin.alive && plugin.enabled !== false).length;
   const downloads = useActiveDownloads();
   // La compresión (o el traslado) en curso: es un proceso largo y tiene que verse siempre, no solo en la campanita.

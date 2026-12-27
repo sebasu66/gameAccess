@@ -44,7 +44,10 @@ def register(client, installation, email="laura@ejemplo.com", password="clave-se
 def test_register_sign_in_and_out(client):
     pc = str(uuid4())
     first = register(client, pc)
-    assert first.status_code == 200 and first.json()["account"] == {"name": "Laura", "email": "laura@ejemplo.com", "language": "es", "plus_active": False, "plus_until": None}
+    assert first.status_code == 200
+    account = first.json()["account"]
+    assert (account["email"], account["plus_active"]) == ("laura@ejemplo.com", False)
+    assert account["trial_seconds_left"] > 13 * 86400  # registering starts the trial
     token = first.json()["token"]
     assert client.get("/accounts/me", headers=headers(pc, token)).json()["name"] == "Laura"
     with Session(client.engine) as session:

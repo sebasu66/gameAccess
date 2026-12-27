@@ -11,7 +11,8 @@ from .database import engine
 from .access_keys import AccessKey, canonical_installation_id, note_client, redeem_key, session_end_details, utc, valid_session
 from .access_overrides import CourtesySession, courtesy_access_tier, redeem_courtesy_key, valid_courtesy_session
 from .access_service import now_utc, _activation_for_request, _record_access_event
-from .trials import TRIAL_DAYS, claim_trial, seconds_left
+from .device_access import issue_device_session
+from .trials import TRIAL_DAYS, TrialGrant, seconds_left
 
 router = APIRouter()
 
@@ -94,15 +95,18 @@ def redeem_access_key(req: AccessKeyRedeemRequest, session: Session = Depends(ge
 @router.post("/activation/trial")
 def free_trial(req: TrialRequest, session: Session = Depends(get_session), response: Response = None,
                request: Request = None) -> dict:
-    """Starts the installation's free PLUS trial, or says how much of it is left. It issues no token."""
+    """The installation's download session (device_access.py) and what is left of a trial it already had. Trials start
+    with an account (account_routes.py), never here."""
     if response is not None:
         response.headers["Cache-Control"] = "no-store"
     try:
-        row = claim_trial(session, req.installation_id, client_address(request) if request is not None else "")
+        installation_id = canonical_installation_id(req.installation_id)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    left = seconds_left(row)
-    return {"active": left > 0, "seconds_left": left, "expires_at": utc(row.expires_at), "days": TRIAL_DAYS}
+    row = session.get(TrialGrant, installation_id)
+    left = seconds_left(row) if row is not None else 0
+    return {"active": left > 0, "seconds_left": left, "expires_at": utc(row.expires_at) if row else None, "days": TRIAL_DAYS,
+            "session_token": issue_device_session(session, installation_id)}
 
 
 @router.get("/activation/status")

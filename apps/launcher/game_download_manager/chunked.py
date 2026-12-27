@@ -110,12 +110,15 @@ class ChunkSession:
     api: str
     token: str
     installation: str
+    # The free plan (and the trial's second download): only what the server already holds on ViKiNG.
+    viking_only: bool = False
 
     @staticmethod
     def from_env(raw: str | None) -> "ChunkSession | None":
         try:
             data = json.loads(raw or "")
-            session = ChunkSession(str(data["api"]).rstrip("/"), str(data["token"]), str(data["installation"]))
+            session = ChunkSession(str(data["api"]).rstrip("/"), str(data["token"]), str(data["installation"]),
+                                   bool(data.get("vikingOnly")))
         except (ValueError, KeyError, TypeError):
             return None
         return session if session.api and session.token and session.installation else None

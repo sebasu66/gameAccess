@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useI18n } from "./i18n";
-import { getPluginStatuses, subscribePluginStatuses, monitorPluginRuntime } from "./catalog/PluginRuntime";
+import { getInstalledPlugins, subscribePluginStatuses, monitorPluginRuntime } from "./catalog/PluginRuntime";
 import { openPluginSection } from "./pluginNav";
 
 /**
@@ -10,7 +10,7 @@ import { openPluginSection } from "./pluginNav";
  */
 export function PluginIndicator() {
   const { t } = useI18n();
-  const plugins = useSyncExternalStore(subscribePluginStatuses, getPluginStatuses, getPluginStatuses);
+  const plugins = useSyncExternalStore(subscribePluginStatuses, getInstalledPlugins, getInstalledPlugins);
   useEffect(() => monitorPluginRuntime(), []);
   if (plugins.length === 0) return null;
   return <div className="plugin-indicator-group" role="status" aria-live="polite">

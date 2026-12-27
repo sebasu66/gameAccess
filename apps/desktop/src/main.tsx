@@ -35,6 +35,7 @@ import { startSteamGuide } from "./steamGuide";
 import { holdStartup } from "./centralDialog/startupSettled";
 import { startSmokeStage } from "./components/ga/smokeStage";
 import { startMcpBridge } from "./mcp/bridge";
+import { startPresence } from "./presence";
 import { loadGallery } from "./collections/gallery";
 import { addIncludedCollections } from "./collections/included";
 import { startExternalLinks } from "./externalLinks";
@@ -159,6 +160,8 @@ startClientErrorReporting();
 startDownloadNotifications();
 // The player's own AI (Settings › AI clients): the window answers what it asks (mcp/bridge.ts).
 startMcpBridge();
+// Counted by the owner's panel as open (presence.ts).
+if (isTauri()) startPresence();
 startModalStack();
 startSingleAccordion();
 startPlusLook();

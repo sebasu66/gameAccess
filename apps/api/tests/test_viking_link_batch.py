@@ -28,7 +28,7 @@ def session():
 @pytest.fixture(autouse=True)
 def setup(monkeypatch):
     routes.link_cache.clear()
-    monkeypatch.setattr(routes, "_installation_for_plus", lambda request, session: "inst-1")
+    monkeypatch.setattr(routes, "_access", lambda request, session: ("inst-1", "plus"))
 
     async def alive(url):
         return True

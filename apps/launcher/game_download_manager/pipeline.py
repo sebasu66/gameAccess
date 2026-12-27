@@ -90,17 +90,21 @@ class DownloadPipeline:
             getattr(steps, action)(*args)
 
     def server_or_torrent(self, args, download_source, is_torrent, dest_dir, app_id, game_name):
-        """PLUS: download through the server (TorBox -> ViKiNG pieces) or let the torrent run here.
+        """Download through the server (TorBox -> ViKiNG pieces) or let the torrent run here.
 
         Returns (path from the server, path from the torrent, cancelled). Both paths are None when the
         caller should run the normal download (no session, or the server could not serve it)."""
         context = self.context
         chunk_path = torrent_path = None
         chunk_session = ChunkSession.from_env(os.getenv("GAMEACCESS_CHUNK_SESSION"))
-        # Only PLUS players get a session: they can ask the server, which streams the game back in pieces.
+        # With a session the server can stream the game back in pieces; a "Viking only" one just what it already holds.
         use_server = bool(chunk_session) and args.source_delivery != "browser" and (
             is_torrent or download_source.lower().startswith(("http://", "https://")))
-        if use_server and is_torrent:
+        if use_server and chunk_session.viking_only:
+            use_server = self.chunked(chunk_session).peek(download_source, app_id) == "viking"
+            if use_server:
+                self.drop_race_winner()
+        elif use_server and is_torrent:
             # A torrent the server already holds is streamed from it. Any other one is measured first:
             # it stays with the player when it is small, well seeded or already fast.
             self.step("start", "route", ui("dlRouteLooking"))

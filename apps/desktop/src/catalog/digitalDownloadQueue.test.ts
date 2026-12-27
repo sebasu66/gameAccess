@@ -3,6 +3,7 @@ import { narrate } from "../narrationLog";
 vi.mock("../narrationLog", () => ({ narrate: vi.fn().mockResolvedValue(undefined) }));
 import { DigitalDownloadService } from "./DigitalDownloadService";
 import { FakeDownloadQueue } from "./fakeDownloadQueue";
+import { QueueRefused } from "./downloadQueueClient";
 import type { CatalogGame } from "../types";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn().mockResolvedValue({}) }));
 vi.mock("../activation", () => ({ getActivationTier: () => "base" }));
@@ -51,11 +52,12 @@ describe("Digital downloads through the Download Manager", () => {
   });
 
   it("shows the Download Manager's refusal to the player", async () => {
-    const { service } = setup("base");
-    await expect(service.start(game(1, "https://host/game.zip"))).rejects.toThrow("solo por torrent");
+    const { queue, service } = setup("base");
+    vi.spyOn(queue, "enqueue").mockRejectedValue(new QueueRefused("No hay lugar en la cola."));
+    await expect(service.start(game(1))).rejects.toThrow("No hay lugar");
     const status = await service.getStatus(1);
     expect(status.phase).toBe("error");
-    expect(status.statusText).toContain("torrent");
+    expect(status.statusText).toContain("No hay lugar");
   });
 
   it("passes pause, resume, move and cancel on and shows the answer", async () => {
@@ -114,7 +116,8 @@ describe("Digital downloads through the Download Manager", () => {
     expect(service.getDownloadMethod(1)).toBe("measuring");
     const base = setup("base");
     await base.service.start(game(2));
-    expect(base.queue.orders.some(order => order.action === "configure")).toBe(false);
+    expect(base.queue.orders.find(order => order.action === "configure")?.body).toMatchObject({ tier: "base" });
+    expect(base.service.getDownloadMethod(2)).toBe("torrent");
   });
 
   it("downloads an abandoned game without the server's acceleration", async () => {

@@ -10,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from game_download_manager import queue_manager
 from game_download_manager.queue_manager import STALE_SECONDS, DownloadQueue, QueueError
 from game_download_manager.queue_service import make_handler
 
@@ -47,6 +48,13 @@ class FakeWorkers:
         self.statuses[app_id] = ({"phase": phase, **extra}, age)
 
 
+@pytest.fixture(autouse=True)
+def one_place(request, monkeypatch):
+    """Places, order and pauses are easier to follow with one download at a time."""
+    if "plans" not in request.node.name:
+        monkeypatch.setitem(queue_manager.LIMITS, "base", 1)
+
+
 def queue(tier="base", state_file=None):
     workers = FakeWorkers()
     q = DownloadQueue(workers, state_file)
@@ -78,14 +86,18 @@ def test_plus_runs_four_and_gets_the_server_session():
     assert w.started == [1, 2, 3, 4]
 
 
-def test_base_never_sends_the_server_session_and_only_takes_torrents():
-    q, w = queue("base")
-    q.enqueue(1, "G1", MAGNET)
-    assert w.sessions == [None]
+def test_the_plans_differ_in_what_the_server_does():
+    session = json.dumps({"api": "a", "token": "t", "installation": "i"})
+    for tier, accelerated in (("base", 0), ("trial", 1), ("plus", 4)):
+        workers = FakeWorkers()
+        q = DownloadQueue(workers, None)
+        q.configure(tier, session)
+        for app_id in range(1, 6):
+            q.enqueue(app_id, f"G{app_id}", "https://host/game.zip")
+        assert workers.started == [1, 2, 3, 4]
+        assert [not json.loads(given).get("vikingOnly") for given in workers.sessions].count(True) == accelerated
     with pytest.raises(QueueError):
-        q.enqueue(2, "G2", "https://host/game.zip")
-    with pytest.raises(QueueError):
-        q.enqueue(3, "G3", "")
+        q.enqueue(9, "G9", "")
 
 
 def test_without_a_plan_nothing_starts_and_upgrading_admits_more():
@@ -222,30 +234,21 @@ def test_the_local_service_requires_the_session_token():
         state = call("/jobs", {"appId": 7, "name": "G7", "source": MAGNET})
         assert state["jobs"][0]["appId"] == 7 and w.started == [7]
         with pytest.raises(urllib.error.HTTPError) as conflict:
-            call("/jobs", {"appId": 8, "name": "G8", "source": "https://host/g.zip"})
-        assert conflict.value.code == 409 and "torrent" in json.loads(conflict.value.read())["error"]
+            call("/jobs", {"appId": 8, "name": "G8", "source": ""})
+        assert conflict.value.code == 409 and "fuentes" in json.loads(conflict.value.read())["error"]
         assert call("/jobs/7/pause", {})["jobs"][0]["state"] == "paused"
     finally:
         server.shutdown()
         server.server_close()
 
 
-def test_after_plus_ends_a_torrent_resumes_in_base_but_a_direct_link_waits_for_plus():
+def test_after_plus_ends_a_direct_link_resumes_in_base():
     q, w = queue("plus")
-    q.enqueue(1, "Torrent", MAGNET)
     q.enqueue(2, "Direct", "https://host/game.zip")
     q.suspend()                      # PLUS ended: everything pauses...
     q.configure("base", None)        # ...and the app goes on in free mode
-    states = lambda: {job["appId"]: job["state"] for job in q.snapshot()["jobs"]}
-    assert states() == {1: "paused", 2: "paused"}
-    q.resume(1)
-    assert states()[1] == "active"
-    with pytest.raises(QueueError, match="Plus"):
-        q.resume(2)
-    assert states()[2] == "paused"
-    q.configure("plus", "session")
     q.resume(2)
-    assert states()[2] == "active"
+    assert q.snapshot()["jobs"][0]["state"] == "active"
 
 
 def test_a_stopped_download_keeps_its_row_after_a_restart(tmp_path):

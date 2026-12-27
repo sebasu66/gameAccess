@@ -1,6 +1,7 @@
 import { getActivationTier, getInstallationId, readActivationSession } from "./activation";
 import { narrate } from "./narrationLog";
 import { getApiBaseUrl } from "./settings";
+import { downloadSessionToken } from "./trial";
 
 declare const __BUILD_TIMESTAMP__: string;
 
@@ -136,13 +137,13 @@ export async function resolveVikingDownload(request: VikingResolveRequest, waitM
 }
 
 /**
- * Credentials the launcher needs to download a source piece by piece from the server
- * (TorBox -> ViKiNG). Returns null when there is no activation, so the normal download runs.
+ * Credentials the launcher needs to download a source piece by piece from the server. Paid PLUS uses its activation;
+ * the trial and BASE use the installation's download session (trial.ts), and the server limits what it hands out.
+ * Returns null when there is neither, so the normal download runs.
  */
 export async function buildChunkSession(): Promise<string | null> {
-  // Free mode never asks the server to accelerate: it downloads torrents on its own.
-  if (!isPlusAccess()) return null;
-  const [api, token, installationId] = await Promise.all([getApiBaseUrl(), readActivationSession(), getInstallationId()]);
+  const [api, token, installationId] = await Promise.all([
+    getApiBaseUrl(), isPlusAccess() ? readActivationSession() : downloadSessionToken(), getInstallationId()]);
   if (!api || !token || !installationId) return null;
   return JSON.stringify({ api, token, installation: installationId });
 }

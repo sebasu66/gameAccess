@@ -12,7 +12,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { heroArt } from "../activity/activityFeed";
 import { AlertTriangle } from "lucide-react";
 import { EyeSlash } from "@phosphor-icons/react";
-import { useI18n } from "../i18n";
 import DigitalGameOptions from "../DigitalGameOptions";
 import SteamCover from "../SteamCover";
 import type { CatalogGame as CatalogGameType } from "../types";
@@ -22,7 +21,9 @@ import { ArtworkFallback } from "../GameArt";
 import { digitalProcessManager, type LibraryGame } from "../catalog/DigitalProcessManager";
 import { isHiddenGame, useGameCards } from "../gameCard";
 import OwnArt from "../gameImages";
+import { useI18n } from "../i18n";
 import { libraryDemo } from "../libraryScan";
+import { localizeGameLog } from "../logText";
 import { isSteamOwned } from "../steamLibrary";
 import { uiDemo } from "../devDemo/uiDemo";
 import type { CatalogGame } from "../types";
@@ -32,6 +33,7 @@ import { formatBytes } from "./format";
 /** The game's log, as the unfolded row used to show it (gameaccess-log.txt: import, install, each Play, each freeze). */
 function GameLog({ game, c }: { game: LibraryGame; c: LibraryCopy }) {
   const [text, setText] = useState<string | null>(null);
+  const { locale } = useI18n();
   useEffect(() => {
     let live = true;
     // A folder not yet identified (no AppID) has no game log the launcher can find.
@@ -41,7 +43,7 @@ function GameLog({ game, c }: { game: LibraryGame; c: LibraryCopy }) {
       .then(result => { if (live) setText(result.log ?? ""); }).catch(() => { if (live) setText(""); });
     return () => { live = false; };
   }, [game.app_id, game.name]);
-  const lines = (text ?? "").split("\n").filter(line => line.trim());
+  const lines = localizeGameLog(text ?? "", locale).split("\n").filter(line => line.trim());
   return <div className="lm-history" tabIndex={-1}>
     {text === null ? <p>{c.working}</p> : !lines.length ? <p>{c.noHistory}</p> : lines.map((line, index) => <p key={index}>{line}</p>)}
   </div>;

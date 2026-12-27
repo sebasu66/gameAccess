@@ -142,9 +142,9 @@ def test_an_abandoned_game_is_downloadable_but_not_accelerated(client, admin, mo
     from app import viking_chunk_routes
 
     async def plus(request, session):
-        return "inst"
+        return "inst", "plus"
 
-    monkeypatch.setattr(viking_chunk_routes, "_installation_for_plus_async", plus)
+    monkeypatch.setattr(viking_chunk_routes, "_access_async", plus)
     assert client.post("/admin/game-lessons", json={**ABANDONED, "scope": "source", "subject": FP}).status_code == 422
     client.post("/admin/game-lessons", json=ABANDONED)
     with Session(client.engine) as session:

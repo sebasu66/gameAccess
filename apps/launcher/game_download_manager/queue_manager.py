@@ -5,10 +5,10 @@ starts this process. Every download still runs in its own worker process (`digit
 starts, pauses and stops those workers and reads their status files.
 
 Rules (the plan comes from the app with its activation):
-- BASE runs 1 download at a time, PLUS 4. A paused download does not take a place: pausing one lets the next
+- Every plan runs 4 downloads at a time. A paused download does not take a place: pausing one lets the next
   queued one start, and resuming a paused one waits for a free place.
 - The queue order is the start order; queued downloads can be moved up or down.
-- BASE downloads only torrents (a direct link needs PLUS).
+- The plans differ in the server: BASE gets what ViKiNG already holds, the trial one TorBox download at a time.
 - Closing the app stops the workers without deleting anything; the downloads that were running resume when the
   app opens again (each transfer resumes from what is on disk). User-paused downloads stay paused.
 """
@@ -27,7 +27,9 @@ TERMINAL_PHASES = ("completed", "error", "cancelled", "interrupted", "external")
 STOPPED_PHASES = ("error", "interrupted")   # ended without finishing: kept across restarts so they can go on
 KEPT_STATUS = ("errorCode", "errorDetail", "resumeStep", "statusText")
 STALE_SECONDS = 20.0          # an active worker that has not written its status for this long has stopped
-LIMITS = {"base": 1, "plus": 4}
+# Downloads at a time. The plans differ in what the server does for each: BASE only hands over what it already holds,
+# the trial accelerates one download at a time, PLUS all of them.
+LIMITS = {"base": 4, "trial": 4, "plus": 4}
 
 
 class QueueError(ValueError):
@@ -48,6 +50,7 @@ class Job:
     race: dict | None = None
     # The player asked for the normal download (the torrent with this PC's own client), without the server's help.
     direct_only: bool = False
+    accelerated: bool = False    # its session lets the server fetch from TorBox
     # What the file host asks for with the link (a source plugin resolved it): cookie, referer...
     headers: dict | None = None
     # waiting: queued for a place; active: a worker is moving data (the only state that takes a place);
@@ -126,8 +129,6 @@ class DownloadQueue:
             source = (source or "").strip()
             if not source:
                 raise QueueError(f"El juego '{name}' no tiene fuentes de descarga disponibles.")
-            if self.tier != "plus" and source.lower().startswith(("http://", "https://")) and not is_torrent(source) and delivery != "browser":
-                raise QueueError(f"El modo gratuito descarga solo por torrent. '{name}' no tiene un torrent disponible; con Plus también se aceptan enlaces directos.")
             current = self.jobs.get(app_id)
             if current and current.state != "done":
                 return current  # already queued or running: asking again changes nothing
@@ -197,9 +198,6 @@ class DownloadQueue:
             job = self._job(app_id)
             if job.state != "paused":
                 return
-            if self.tier != "plus" and job.delivery != "browser" and job.source.lower().startswith(("http://", "https://")) and not is_torrent(job.source):
-                # PLUS ended (or the app is in free mode): a direct link waits paused until PLUS is back.
-                raise QueueError(f"El modo gratuito descarga solo por torrent. '{job.name}' es un enlace directo: se reanuda con Plus.")
             job.state, job.phase = "waiting", "queued"
             self.order.append(app_id)
             self.pump()
@@ -264,11 +262,25 @@ class DownloadQueue:
                 else:
                     job.phase, job.status = "preparing", {}
                     try:
-                        self.workers.start(job, self.chunk_session if self.tier == "plus" and not job.direct_only else None)
+                        self.workers.start(job, self._session_for(job))
                         job.worker_alive = True
                     except Exception as exc:  # noqa: BLE001 - shown to the player
                         self._finish(job, "error", f"No se pudo iniciar la descarga: {exc}")
             self._save()
+
+    def _session_for(self, job: Job) -> str | None:
+        """The server session a starting download gets, limited by the plan ("vikingOnly": nothing from TorBox)."""
+        if not self.chunk_session or job.direct_only:
+            job.accelerated = False
+            return None
+        taken = any(other.accelerated and other.state == "active" and other is not job for other in self.jobs.values())
+        job.accelerated = self.tier == "plus" or (self.tier == "trial" and not taken)
+        if job.accelerated:
+            return self.chunk_session
+        try:
+            return json.dumps({**json.loads(self.chunk_session), "vikingOnly": True})
+        except (ValueError, TypeError):
+            return None
 
     def tick(self) -> None:
         """Read every worker's status: follow its phase, notice when it ends or stops answering."""

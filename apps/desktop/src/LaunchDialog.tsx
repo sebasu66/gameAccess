@@ -8,6 +8,7 @@ import { useDialogFocus } from "./dialogFocus";
 import { useI18n } from "./i18n";
 import { LAUNCH_LOCK_MS, closeLaunch, type LaunchSession } from "./launchSession";
 import { fetchRunFix, holdLearnedFix } from "./catalog/runFixes";
+import { say } from "./logText";
 import { launchProgress, type LaunchProgress } from "./native";
 import "./launch-dialog.css";
 
@@ -169,7 +170,7 @@ export default function LaunchDialog({ session, onRetry, kid = false, text: kidT
         {kid ? null : <section className="ga-launch-log-wrap" aria-label={t("launchDlgLogLabel")}>
           <span className="ga-label">{t("launchDlgLogLabel")}</span>
           <div className="ga-launch-log" ref={logRef}>
-            {lines.length ? lines.map((line, index) => <div key={index} className={line.level === "WARNING" || line.level === "ERROR" ? "warn" : undefined}><time>{line.at.toFixed(1)}s</time><span>{line.text}</span></div>)
+            {lines.length ? lines.map((line, index) => <div key={index} className={line.level === "WARNING" || line.level === "ERROR" ? "warn" : undefined}><time>{line.at.toFixed(1)}s</time><span>{say(line.text)}</span></div>)
               : <div className="idle"><time>0.0s</time><span>{t("launchDlgLogEmpty")}</span></div>}
             {mode === "starting" ? <div className="cursor" aria-hidden="true">▌</div> : null}
           </div>

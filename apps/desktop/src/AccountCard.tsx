@@ -39,7 +39,7 @@ function Profile({ account }: { account: Account }) {
       <div><h3 className="ga-heading">{account.name}</h3><p className="ga-hint">{account.email}</p></div>
     </div>
     <GaFacts rows={[
-      { label: t("accountPlanLabel"), value: account.plus_active && until ? t("accountPlusUntil", { date: until }) : t("accountNoPlus") },
+      { label: t("accountPlanLabel"), value: account.plus_active && until ? t("accountPlusUntil", { date: until }) : pc.trial ? t("pcPlusTrial", { n: pc.trialDays }) : t("accountNoPlus") },
       { label: t("accountPcLabel"), value: pc.text },
       ...(pc.keyEnd ? [{ label: t("accountKeyLabel"), value: `•••• ${pc.keyEnd}` }] : []),
     ]} />

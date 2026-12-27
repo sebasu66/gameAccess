@@ -3,9 +3,12 @@ import { invoke } from "@tauri-apps/api/core";
 
 /**
  * Talks to the launcher's Download Manager (game_download_manager/queue_service.py), the single owner of the
- * download queue: which downloads run, wait, pause or resume, BASE 1 / PLUS 4. The app only sends orders and
+ * download queue: which downloads run, wait, pause or resume, how much each plan asks of the server. The app only sends orders and
  * shows the state it returns; it keeps no queue rules of its own.
  */
+
+/** BASE, the free PLUS trial or paid PLUS. */
+export type PlanTier = "base" | "trial" | "plus";
 
 export interface QueueJob {
   appId: number;
@@ -23,7 +26,7 @@ export interface QueueJob {
 }
 
 export interface QueueState {
-  tier: "base" | "plus" | null;
+  tier: PlanTier | null;
   limit: number;
   running: number;
   jobs: QueueJob[];
@@ -63,7 +66,7 @@ export class DownloadQueueClient {
   }
 
   state(): Promise<QueueState> { return this.request("/state"); }
-  configure(tier: "base" | "plus" | null, chunkSession: string | null): Promise<QueueState> {
+  configure(tier: PlanTier | null, chunkSession: string | null): Promise<QueueState> {
     return this.request("/config", { tier, chunkSession });
   }
   enqueue(order: EnqueueOrder): Promise<QueueState> { return this.request("/jobs", order); }

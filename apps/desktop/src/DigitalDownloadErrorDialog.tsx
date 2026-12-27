@@ -14,13 +14,14 @@ import { noticeGame } from "./notice/noticeGame";
 import { reportBadSource } from "./catalog/gameLessons";
 import { digitalProcessManager } from "./catalog/DigitalProcessManager";
 import { localizeLauncherText } from "./launcherText";
+import { localizeGameLog } from "./logText";
 import { addReadyGameToLibrary } from "./libraryMembership";
 import type { CatalogGame } from "./types";
 
 /** The game's log: its steps up to the error and, when its installer ran, why that installer stopped. */
 async function failureLog(game: CatalogGame): Promise<string> {
   const result = await digitalProcessManager.gameLog(game);
-  const steps = localizeLauncherText(result.log || "").trim();
+  const steps = localizeGameLog(result.log || "").trim();
   const installer = (result.installer_log || "").trim();
   const parts = [steps || translate("noticeLogEmpty")];
   if (installer) parts.push("", translate("noticeInstallerLog"), installer);

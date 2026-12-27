@@ -24,6 +24,7 @@ from sqlmodel import Field as SQLField
 from sqlmodel import Session, SQLModel, select
 
 from .access_keys import AccessKey, issue_keys, reveal_key, utc
+from .trials import AccountTrial, seconds_left, start_account_trial
 
 # "Por vencer" in the console: PLUS ends within this many days.
 EXPIRING_DAYS = 7
@@ -123,6 +124,9 @@ def sync_keys(session: Session, account: Account, now: datetime | None = None) -
     for key in account_keys(session, account):
         if key.access_tier != "plus" or key.revoked_at is not None:
             continue
+        trial = session.get(AccountTrial, account.id)
+        if not active and trial is not None and trial.key_id == key.id and seconds_left(trial) > 0:
+            continue  # the trial runs without a payment
         if active:
             end = utc(account.plus_until)
         elif key.expires_at is None or utc(key.expires_at) > now:
@@ -174,6 +178,23 @@ def issue_account_key(session: Session, account: Account) -> tuple[int, str]:
     [(key_id, printable)] = issue_keys(session, hours=None, months=1, count=1, access_tier="plus", label=account.name)
     link_key(session, account, key_id)
     return key_id, printable
+
+
+def grant_trial_key(session: Session, account: Account, installation_id: str, ip: str = "") -> None:
+    """The first 14 days of an unpaid account: a PLUS key that ends with the trial. Paying only moves that date."""
+    if plus_active(account):
+        return
+    trial = start_account_trial(session, account.id, installation_id, ip)
+    if trial.key_id is not None or seconds_left(trial) <= 0 or account_keys(session, account):
+        return
+    [(key_id, _)] = issue_keys(session, hours=None, months=1, count=1, access_tier="plus", label=f"Prueba gratis: {account.name}"[:80])
+    key = session.get(AccessKey, key_id)
+    key.account_id = account.id
+    key.expires_at = key.key_expires_at = utc(trial.expires_at)
+    trial.key_id = key_id
+    session.add(key)
+    session.add(trial)
+    session.commit()
 
 
 def describe(session: Session, account: Account, now: datetime | None = None) -> dict:

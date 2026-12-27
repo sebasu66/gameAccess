@@ -7,6 +7,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getAccount } from "../account";
 import { activitySeverity, activitySnapshot } from "../activity/activity";
+import { onTrial } from "../trial";
 import { getActivationTier } from "../activation";
 import { isDownloadHistory } from "../catalog/DigitalDownloadService";
 import { activeDownloadService } from "../downloads/activeService";
@@ -87,7 +88,7 @@ export const diagnoseTools: McpTool[] = [
       if (scan.error) say.push("The last scan of the library failed.");
       if (!running.length && !problems.length && !downloads.length && !flagged.length) say.push("Nothing is failing right now: ask the player what they see, and look at `log` for older lines.");
       return {
-        app: { plan: getActivationTier() === "plus" ? "PLUS" : "BASE", signed_in: Boolean(account), online: navigator.onLine, library_scan_error: clean(scan.error) },
+        app: { plan: getActivationTier() === "plus" ? "PLUS" : onTrial() ? "PLUS_TRIAL" : "BASE", signed_in: Boolean(account), online: navigator.onLine, library_scan_error: clean(scan.error) },
         running, problems, downloads,
         library: { summary: scan.summary ?? null, games_with_problems: flagged },
         log: { lines: named, area: area ?? "all", count: named.length },

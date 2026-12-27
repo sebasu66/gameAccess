@@ -157,6 +157,7 @@ from .run_fixes import router as run_fixes_router
 from .support import router as support_router
 from .account_routes import router as account_router
 from .payment_routes import router as payment_router
+from .panel import router as panel_router
 from .password_link import router as password_link_router
 from .web_install import router as web_install_router
 from .race_plan import router as race_plan_router
@@ -173,6 +174,7 @@ app.include_router(run_fixes_router)
 app.include_router(support_router)
 app.include_router(account_router)
 app.include_router(payment_router)
+app.include_router(panel_router)
 app.include_router(password_link_router)
 app.include_router(web_install_router)
 app.include_router(race_plan_router)

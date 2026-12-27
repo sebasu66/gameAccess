@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { ACTIVATION_CHANGED_EVENT, getActivationTier, getRegularAccess } from "./activation";
 import { useI18n } from "./i18n";
-import { trialDaysLeft } from "./trial";
+import { onTrial, trialDaysLeft } from "./trial";
 
 const subscribe = (listener: () => void) => {
   window.addEventListener(ACTIVATION_CHANGED_EVENT, listener);
@@ -14,8 +14,8 @@ export function usePlanStatus() {
   const tier = useSyncExternalStore(subscribe, getActivationTier, () => null);
   const access = useSyncExternalStore(subscribe, getRegularAccess, () => null);
   const days = useSyncExternalStore(subscribe, () => trialDaysLeft(), () => 0);
-  const paid = tier === "plus";
-  const trial = !paid && days > 0;
+  const trial = days > 0 && onTrial();
+  const paid = tier === "plus" && !trial;
   const until = paid && access?.expires_at ? new Date(access.expires_at).toLocaleDateString(locale) : "";
   return {
     /** Con las funciones PLUS abiertas: pagas o de prueba. */

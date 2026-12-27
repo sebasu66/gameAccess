@@ -3,6 +3,20 @@
   "_help": "The change log shown in Game Access > News (releaseNotes.ts). Ships inside the app, so it always matches the installed version. Newest first. Each version: an optional summary (the text on top) and one object per change, in the player's words, with its kind (new, improved or fixed) and both languages together. Add the new version's entry in the same commit that raises the version.",
   "versions": [
     {
+      "version": "0.37.0", "date": "2026-12-27",
+      "summary": {
+        "es": "Descargas sin límite en BASE y la prueba de PLUS con tu cuenta.",
+        "en": "No download limit on BASE, and the PLUS trial now goes with your account."
+      },
+      "changes": [
+        {"kind": "improved", "es": "**Descargas en BASE**: ya no se limitan a torrents ni a una por vez.", "en": "**Downloads on BASE**: no longer limited to torrents or to one at a time."},
+        {"kind": "improved", "es": "**Prueba de PLUS**: empieza al crear tu cuenta o iniciar sesión, y si pagás con el mismo correo se activa sola.", "en": "**PLUS trial**: it starts when you create your account or sign in, and paying with the same email activates PLUS by itself."},
+        {"kind": "improved", "es": "**Registros en tu idioma**: el detalle de descargas y del arranque de un juego se muestra en el idioma de la app.", "en": "**Logs in your language**: download and game launch details are shown in the app's language."},
+        {"kind": "fixed", "es": "**Plugins**: vuelve el indicador del pie, con todos los plugins.", "en": "**Plugins**: the footer indicator is back, listing every plugin."},
+        {"kind": "new", "es": "**Aviso de app abierta**: la app le avisa al servidor que está abierta, con su plan y si está descargando, para saber cuántos la usan. No envía tus juegos.", "en": "**App-is-open signal**: the app tells the server it is open, with its plan and whether it is downloading, to know how many use it. Your games are not sent."}
+      ]
+    },
+    {
       "version": "0.36.0", "date": "2026-12-26",
       "summary": {
         "es": "La prueba gratis de PLUS también abre la IA en la web.",

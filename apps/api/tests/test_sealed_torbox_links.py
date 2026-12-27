@@ -68,7 +68,7 @@ def make_job(session):
 
 
 def test_while_viking_imports_players_get_sealed_torbox_links(session, monkeypatch):
-    monkeypatch.setattr(routes, "_installation_for_plus", lambda request, session: "inst-1")
+    monkeypatch.setattr(routes, "_access", lambda request, session: ("inst-1", "plus"))
     job = make_job(session)
     source = FakeTorboxSource()
     svc._torbox_sources[job.job_id] = source
